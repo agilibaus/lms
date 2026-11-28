@@ -1,5 +1,6 @@
 /**
- * «Registrato il» nella scheda dell'utente (20/11, Alessandro).
+ * «Registrato il» nella scheda dell'utente (20/11, Alessandro), e sotto
+ * «Ultimo accesso» (28/11), per l'Amministratore e per il supervisore.
  *
  * Sotto il ruolo, un campo in sola lettura con data e ora in cui l'account
  * e' nato. Non c'e' quando si crea un utente nuovo, non viaggia con il
@@ -8,7 +9,8 @@
  * Esecuzione:  node tests/utente_registrato.js   (server di sviluppo acceso)
  *
  * Crea lo studente «studente@utente-registrato.test» con una data di
- * registrazione nota e alla fine lo cancella.
+ * registrazione nota e il supervisore «supervisore@utente-registrato.test»,
+ * e alla fine li cancella.
  */
 'use strict';
 
@@ -45,6 +47,11 @@ const esegui = (sql, ...a) => php('$pdo->prepare($argv[1])->execute(array_slice(
     esegui("INSERT INTO users (email, password_hash, first_name, last_name, role, is_active, email_verified_at, created_at)"
         + " VALUES (?, 'x', 'Prova', 'Registrato', 'studente', 1, NOW(), '2026-03-07 09:05:00')", EMAIL);
     const id = uno('SELECT id FROM users WHERE email = ?', EMAIL);
+    const SUPERVISORE = 'supervisore@utente-registrato.test';
+    esegui('DELETE FROM users WHERE email = ?', SUPERVISORE);
+    php('$pdo->prepare("INSERT INTO users (email, password_hash, first_name, last_name, role, is_active, email_verified_at, welcome_seen_at)'
+        + ' VALUES (?, ?, \'Prova\', \'Supervisore\', \'supervisore\', 1, NOW(), NOW())")->execute([$argv[1], password_hash($argv[2], PASSWORD_DEFAULT)]);',
+    SUPERVISORE, PASSWORD);
 
     const browser = await chromium.launch();
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
@@ -93,9 +100,54 @@ const esegui = (sql, ...a) => php('$pdo->prepare($argv[1])->execute(array_slice(
 
         await page.goto(BASE + '/admin/users/create');
         check('nella creazione di un utente nuovo non c\'è', await page.locator('#registrato_il').count() === 0);
+
+        // «Ultimo accesso» (28/11): sotto «Registrato il», come lui.
+        const accesso = async () => page.evaluate(() => {
+            const campo = document.getElementById('ultimo_accesso');
+            const etichetta = document.querySelector('label[for="ultimo_accesso"]');
+            const prima = document.getElementById('registrato_il');
+            return campo === null ? null : {
+                etichetta: etichetta ? etichetta.textContent.trim() : null,
+                valore: campo.value,
+                solaLettura: campo.readOnly,
+                nome: campo.getAttribute('name'),
+                sottoRegistrato: prima !== null && prima.nextElementSibling === etichetta,
+                sfondo: getComputedStyle(campo).backgroundColor === getComputedStyle(prima).backgroundColor,
+            };
+        });
+        await page.goto(BASE + '/admin/users/' + id + '/edit');
+        let a = await accesso();
+        check('«Ultimo accesso» mai avvenuto: «Nessun accesso», sotto «Registrato il», in sola lettura e senza nome, come lui',
+            a !== null && a.etichetta === 'Ultimo accesso' && a.valore === 'Nessun accesso' && a.sottoRegistrato && a.solaLettura && a.nome === null && a.sfondo,
+            [JSON.stringify(a)]);
+        // Le stesse parole nel report dello studente.
+        await page.goto(BASE + '/reports/students/' + id);
+        const report = await page.evaluate(() => [...document.querySelectorAll('.page-header .page-subtitle')]
+            .map((p) => p.textContent.replace(/\s+/g, ' ').trim()).find((t) => t.startsWith('Ultimo accesso')) ?? null);
+        check('nel report dello studente: «Ultimo accesso: nessun accesso»', report === 'Ultimo accesso: nessun accesso', [String(report)]);
+        esegui("UPDATE users SET last_seen_at = '2026-11-24 11:52:00' WHERE id = ?", id);
+        await page.goto(BASE + '/admin/users/' + id + '/edit');
+        a = await accesso();
+        check('«Ultimo accesso» con data e ora', a !== null && a.valore === '24/11/2026 11:52', [JSON.stringify(a)]);
+        await page.goto(BASE + '/admin/users/create');
+        check('nella creazione di un utente nuovo «Ultimo accesso» non c\'è', await page.locator('#ultimo_accesso').count() === 0);
+
+        const sup = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+        await sup.goto(BASE + '/login');
+        await sup.fill('input[name="email"]', SUPERVISORE);
+        await sup.fill('input[name="password"]', PASSWORD);
+        await Promise.all([sup.waitForNavigation(), sup.click('form.auth-form button[type="submit"]')]);
+        await sup.goto(BASE + '/admin/users/' + id + '/edit');
+        const s = await sup.evaluate(() => ({
+            registrato: document.getElementById('registrato_il')?.value ?? null,
+            accesso: document.getElementById('ultimo_accesso')?.value ?? null,
+        }));
+        check('anche il supervisore, nella scheda dello studente, vede «Registrato il» e «Ultimo accesso»',
+            s.registrato === '07/03/2026 09:05' && s.accesso === '24/11/2026 11:52', [JSON.stringify(s)]);
     } finally {
         await browser.close();
         esegui('DELETE FROM users WHERE email = ?', EMAIL);
+        esegui('DELETE FROM users WHERE email = ?', 'supervisore@utente-registrato.test');
     }
 
     console.log(`\n${ok} OK, ${fail} FAIL`);

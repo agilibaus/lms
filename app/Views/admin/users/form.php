@@ -102,6 +102,13 @@ $haFoto = !empty($user['avatar_path']);
                  Dopo i tutor di un assistente, che dipendono dal ruolo. */ ?>
         <label for="registrato_il">Registrato il</label>
         <input type="text" id="registrato_il" value="<?= htmlspecialchars(Quando::dataOra($user['created_at'] ?? null)) ?>" readonly>
+        <?php /* L'ultimo accesso (28/11, Alessandro), sotto «Registrato il» e
+                 come lui: data e ora, in sola lettura, senza `name`. E' lo
+                 stesso dato del report dello studente (`users.last_seen_at`,
+                 scritto da `Presenza` al piu' ogni cinque minuti); quando
+                 manca, «Nessun accesso», come nel report. */ ?>
+        <label for="ultimo_accesso">Ultimo accesso</label>
+        <input type="text" id="ultimo_accesso" value="<?= htmlspecialchars(empty($user['last_seen_at']) ? 'Nessun accesso' : Quando::dataOra((string) $user['last_seen_at'])) ?>" readonly>
     <?php endif; ?>
 
     <?php if ($puoCaricareFoto): ?>

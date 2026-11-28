@@ -111,7 +111,9 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
     <p class="page-subtitle">
         Ultimo accesso:
         <?php if (empty($student['last_seen_at'])): ?>
-            non ancora registrato
+            <?php /* «Nessun accesso» (28/11, Alessandro): prima «non ancora
+                     registrato», che si leggeva come un account non registrato. */ ?>
+            nessun accesso
         <?php else: ?>
             <?php /* Data e ora come in tutta la piattaforma (25/11, Alessandro):
                      prima anche «ieri» o «3 giorni fa», con la data fra parentesi. */ ?>
