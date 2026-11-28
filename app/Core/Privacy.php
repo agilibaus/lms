@@ -43,12 +43,15 @@ final class Privacy
      * Il parametro `da` e' una chiave di questo elenco, mai un indirizzo: un
      * collegamento confezionato non puo' mandare il genitore altrove.
      */
+    // Il terzo elemento dice se il pulsante riporta indietro: allora ha il
+    // triangolo, lo stesso del collegamento «indietro» e delle frecce dei mesi
+    // dell'Agenda (28/11, Alessandro; prima una «←» scritta nel testo).
     private const RITORNI = [
-        'registrazione' => ['/register', '← Torna alla registrazione'],
-        'accesso' => ['/login', '← Torna all’accesso'],
-        'email' => ['/login', 'Vai all’accesso'],
-        'profilo' => ['/profilo', '← Torna al profilo'],
-        'avviso' => ['/', '← Torna a Pistacchio'],
+        'registrazione' => ['/register', 'Torna alla registrazione', true],
+        'accesso' => ['/login', 'Torna all’accesso', true],
+        'email' => ['/login', 'Vai all’accesso', false],
+        'profilo' => ['/profilo', 'Torna al profilo', true],
+        'avviso' => ['/', 'Torna a Pistacchio', true],
     ];
 
     /**
@@ -58,7 +61,7 @@ final class Privacy
      * l'accesso: chi e' dentro torna a Pistacchio, chi e' fuori va
      * all'accesso.
      *
-     * @return array{0: string, 1: string} indirizzo e testo
+     * @return array{0: string, 1: string, 2: bool} indirizzo, testo, e se riporta indietro
      */
     public static function ritorno(?string $da, bool $collegato): array
     {

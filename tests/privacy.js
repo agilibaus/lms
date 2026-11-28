@@ -226,11 +226,31 @@ function ripristina() {
         check('niente capolettera, come nelle lezioni', lettera[0] === lettera[1], lettera);
 
         console.log('\n3. La pagina /privacy');
-        for (const [da, testo, dove] of [['registrazione', '← Torna alla registrazione', '/register'], ['accesso', '← Torna all’accesso', '/login'],
-            ['email', 'Vai all’accesso', '/login']]) {
+        // Il triangolo dei pulsanti che riportano indietro (28/11): lo stesso
+        // del collegamento «indietro» e delle frecce dei mesi dell'Agenda, e
+        // nessuna «←» scritta.
+        const triangolo = (btn) => btn.evaluate((b) => {
+            const t = b.querySelector('.freccia-triangolo');
+            return t === null ? null : { maschera: getComputedStyle(t).maskImage || getComputedStyle(t).webkitMaskImage, nascosto: t.getAttribute('aria-hidden') };
+        });
+        const delMese = await anonimo.evaluate(() => {
+            const t = document.createElement('span');
+            t.className = 'freccia-triangolo';
+            document.body.append(t);
+            const m = getComputedStyle(t).maskImage || getComputedStyle(t).webkitMaskImage;
+            t.remove();
+            return m;
+        });
+        for (const [da, testo, dove, indietro] of [['registrazione', 'Torna alla registrazione', '/register', true], ['accesso', 'Torna all’accesso', '/login', true],
+            ['email', 'Vai all’accesso', '/login', false]]) {
             await anonimo.goto(BASE + '/privacy?da=' + da);
             const btn = anonimo.locator('.privacy-barra .btn');
-            check(`da=${da}: «${testo}» → ${dove}`, (await btn.innerText()).trim() === testo && (await btn.getAttribute('href')) === dove);
+            const t = await triangolo(btn);
+            const scritto = (await btn.innerText()).trim();
+            check(`da=${da}: «${testo}» → ${dove}` + (indietro ? ', con il triangolo dell\'Agenda e senza «←»' : ', senza triangolo'),
+                scritto === testo && !/[←→]/.test(scritto) && (await btn.getAttribute('href')) === dove
+                    && (indietro ? t !== null && t.maschera === delMese && t.nascosto === 'true' : t === null),
+                [scritto, JSON.stringify(t)]);
         }
         await anonimo.goto(BASE + '/privacy?da=' + encodeURIComponent('https://altrove.example'));
         check('una provenienza confezionata porta all\'accesso, non altrove', (await anonimo.locator('.privacy-barra .btn').getAttribute('href')) === '/login');
@@ -248,9 +268,11 @@ function ripristina() {
         check('al telefono resta il logo, il nome no', await telefono.locator('.privacy-marchio span').isHidden());
 
         await st.page.goto(BASE + '/privacy?da=profilo');
-        check('da dentro, dal profilo: «← Torna al profilo»', (await st.page.locator('.privacy-barra .btn').innerText()).trim() === '← Torna al profilo');
+        check('da dentro, dal profilo: «Torna al profilo», con il triangolo', (await st.page.locator('.privacy-barra .btn').innerText()).trim() === 'Torna al profilo'
+            && await st.page.locator('.privacy-barra .btn .freccia-triangolo').count() === 1);
         await st.page.goto(BASE + '/privacy');
-        check('da dentro, senza provenienza: «← Torna a Pistacchio»', (await st.page.locator('.privacy-barra .btn').getAttribute('href')) === '/');
+        check('da dentro, senza provenienza: «Torna a Pistacchio»', (await st.page.locator('.privacy-barra .btn').getAttribute('href')) === '/'
+            && (await st.page.locator('.privacy-barra .btn').innerText()).trim() === 'Torna a Pistacchio');
         const vecchia = await anonimo.goto(BASE + '/privacy?versione=' + v1);
         check('una versione per numero: non a chi non e\' Amministratore', vecchia.status() === 404);
 
@@ -268,7 +290,7 @@ function ripristina() {
         check('nel browser niente password', salvatiNelBrowser.includes(NUOVO) && !salvatiNelBrowser.includes('Segreta123'), [salvatiNelBrowser]);
         await anonimo.locator('.privacy-barra .btn').click();
         await anonimo.waitForLoadState('networkidle');
-        check('«← Torna alla registrazione» riporta al modulo', new URL(anonimo.url()).pathname === '/register');
+        check('«Torna alla registrazione» riporta al modulo', new URL(anonimo.url()).pathname === '/register');
         check('nome, cognome ed email rimessi', await anonimo.inputValue('#first_name') === 'Nuova'
             && await anonimo.inputValue('#last_name') === 'Privacy' && await anonimo.inputValue('#email') === NUOVO);
         check('la password no', await anonimo.inputValue('#password') === '');

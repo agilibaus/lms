@@ -18,6 +18,7 @@ use App\Core\Quando;
  * @var bool $precedente una versione non piu' in vigore, aperta dall'Amministratore
  * @var string $tornaA
  * @var string $tornaTesto
+ * @var bool $indietro il pulsante riporta indietro: il triangolo prima del testo
  */
 ?>
 <!DOCTYPE html>
@@ -40,7 +41,7 @@ use App\Core\Quando;
 <body class="privacy-body">
 <header class="privacy-barra">
     <div class="privacy-barra-dentro">
-        <a href="<?= htmlspecialchars($tornaA) ?>" class="btn btn-primary"><?= htmlspecialchars($tornaTesto) ?></a>
+        <a href="<?= htmlspecialchars($tornaA) ?>" class="btn btn-primary privacy-torna"><?php if ($indietro): ?><span class="freccia-triangolo" aria-hidden="true"></span><?php endif; ?><span><?= htmlspecialchars($tornaTesto) ?></span></a>
         <span class="privacy-marchio">
             <img src="/assets/img/pistacchio.png" alt="" width="26" height="26">
             <span>Pistacchio LMS</span>

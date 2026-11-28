@@ -980,6 +980,12 @@ h3 { font-size: var(--fs-sottotitolo); }
     margin-left: 0.45em;
 }
 
+/* Lo stesso triangolo nel pulsante della pagina dell'informativa, con la
+   stessa distanza dal testo (28/11, Alessandro: prima una «←»). */
+.privacy-torna .freccia-triangolo {
+    margin-right: 0.45em;
+}
+
 /* ---------- Course grid / cards ---------- */
 
 .course-grid {

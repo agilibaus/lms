@@ -49,17 +49,17 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 echo "1. Il pulsante della barra\n";
 
 foreach ([
-    ['registrazione', false, '/register', '← Torna alla registrazione'],
-    ['accesso', false, '/login', '← Torna all’accesso'],
-    ['email', false, '/login', 'Vai all’accesso'],
-    ['profilo', true, '/profilo', '← Torna al profilo'],
-    ['avviso', true, '/', '← Torna a Pistacchio'],
-] as [$da, $collegato, $href, $testo]) {
-    check("da={$da}: «{$testo}» verso {$href}", P::ritorno($da, $collegato) === [$href, $testo]);
+    ['registrazione', false, '/register', 'Torna alla registrazione', true],
+    ['accesso', false, '/login', 'Torna all’accesso', true],
+    ['email', false, '/login', 'Vai all’accesso', false],
+    ['profilo', true, '/profilo', 'Torna al profilo', true],
+    ['avviso', true, '/', 'Torna a Pistacchio', true],
+] as [$da, $collegato, $href, $testo, $indietro]) {
+    check("da={$da}: «{$testo}» verso {$href}" . ($indietro ? ', con il triangolo' : ', senza'), P::ritorno($da, $collegato) === [$href, $testo, $indietro]);
 }
 
-check('provenienza sconosciuta, fuori: all\'accesso', P::ritorno('https://altrove.example', false) === ['/login', 'Vai all’accesso']);
-check('provenienza sconosciuta, dentro: a Pistacchio', P::ritorno('//altrove', true) === ['/', '← Torna a Pistacchio']);
+check('provenienza sconosciuta, fuori: all\'accesso', P::ritorno('https://altrove.example', false) === ['/login', 'Vai all’accesso', false]);
+check('provenienza sconosciuta, dentro: a Pistacchio', P::ritorno('//altrove', true) === ['/', 'Torna a Pistacchio', true]);
 check('senza provenienza, fuori: all\'accesso', P::ritorno(null, false)[0] === '/login');
 check('il collegamento porta la provenienza', P::link('profilo') === '/privacy?da=profilo');
 

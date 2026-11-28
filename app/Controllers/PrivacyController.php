@@ -41,8 +41,8 @@ class PrivacyController
             $precedente = $versione !== null && $versione['id'] !== PrivacyModel::idInVigore();
         }
 
-        [$tornaA, $tornaTesto] = $chiesta !== null
-            ? ['/admin/settings/privacy', '← Privacy']
+        [$tornaA, $tornaTesto, $indietro] = $chiesta !== null
+            ? ['/admin/settings/privacy', 'Privacy', true]
             : Privacy::ritorno(isset($_GET['da']) ? (string) $_GET['da'] : null, Auth::check());
 
         View::render('privacy/show', [
@@ -51,6 +51,7 @@ class PrivacyController
             'precedente' => $precedente,
             'tornaA' => $tornaA,
             'tornaTesto' => $tornaTesto,
+            'indietro' => $indietro,
         ], false);
     }
 
