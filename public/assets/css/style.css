@@ -6739,10 +6739,15 @@ fieldset.checkbox-group legend {
 /* ---------- «Studenti fermi» (21/10) ----------
 
    Lo stato e' un pallino; che cosa vuol dire lo dice la legenda sotto la
-   tabella. I tre colori stanno sopra 3:1 sul bianco (1.4.11, elementi
-   grafici) e non si distinguono solo per tinta: grigio, ocra e rosso hanno
-   anche luminosita' diverse, cosi' restano separabili per chi non vede il
-   rosso. Il testo per i lettori di schermo e' nella cella. */
+   tabella, e il testo per i lettori di schermo e' nella cella.
+
+   Nero, blu e rosso (29/11, Alessandro, su un mockup): «non ha mai
+   iniziato», «entra ma non avanza», «non entra piu'». Prima grigio e ocra,
+   che avevano la stessa luminosita' (0,234 e 0,231) e si confondevano. I
+   tre stanno sopra 3:1 sul bianco (1.4.11, elementi grafici: 16,5, 5,3 e
+   6,5) e hanno tinte e luminosita' diverse. Resta un caso noto e
+   accettato: con la protanopia, e meno con la deuteranopia, il rosso si
+   avvicina al nero. */
 .pallino {
     display: inline-block;
     flex: none;
@@ -6752,8 +6757,8 @@ fieldset.checkbox-group legend {
     vertical-align: middle;
 }
 
-.pallino-mai { background: #8a847d; }
-.pallino-entra { background: #b07a00; }
+.pallino-mai { background: #1f1f1f; }
+.pallino-entra { background: #2f6db5; }
 .pallino-esce { background: #b91c1c; }
 
 /* Le parole vanno a capo fra una parola e l'altra, non a meta': con nove
