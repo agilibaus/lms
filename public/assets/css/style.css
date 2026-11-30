@@ -1077,9 +1077,6 @@ h3 { font-size: var(--fs-sottotitolo); }
 
 /* La scheda del catalogo e' una .card: il margine sotto lo gestisce la
    griglia con gap, altrimenti si sommano. */
-.catalog-card {
-    margin-bottom: 0;
-}
 
 /* Il blocco finale in fondo (06/11, variante B): la scheda e' una colonna, e
    numero di lezioni o prezzo con il pulsante scendono insieme in fondo, alla
@@ -1087,6 +1084,7 @@ h3 { font-size: var(--fs-sottotitolo); }
    sopra e' quella di prima, 1,4 rem: ora la tiene il blocco, non la riga
    delle lezioni. Al telefono, una scheda per riga, non cambia niente. */
 .catalog-card {
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
 }
@@ -1664,7 +1662,6 @@ h3 { font-size: var(--fs-sottotitolo); }
 }
 
 .gruppo-titolo {
-    margin: 0 0 0.2rem;
     /* Sopra i titoli dei riquadri (1,2 rem), sotto quello della pagina
        (1,5 rem), a 600 come tutti i titoli (18/11): era 1,05 rem a 700,
        piu' piccolo dei riquadri che contiene. */
@@ -2631,12 +2628,6 @@ form.form + form {
 
 .material-list li form {
     display: inline;
-}
-
-.material-size {
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
-    white-space: nowrap;
 }
 
 /* Icona quadrata con la sigla del formato: si legge a colpo d'occhio anche
@@ -3953,7 +3944,6 @@ body.has-focus-video {
 /* ---------- Svolgimento quiz ---------- */
 
 .quiz-question-list {
-    padding-left: 1.2rem;
 }
 
 .quiz-question {
@@ -4050,11 +4040,6 @@ body.has-focus-video {
        destra di quelli delle lezioni — misurato. */
     width: calc(var(--gutter-ordine) - 0.5rem);
     flex-shrink: 0;
-}
-
-.course-progress-hint {
-    color: var(--color-text-muted);
-    font-size: var(--fs-secondario);
 }
 
 /* ---------- Alert e badge aggiuntivi ---------- */
@@ -4168,10 +4153,6 @@ body.has-focus-video {
        pulsante a destra, space-between altrimenti spingerebbe il nome in
        mezzo al vuoto. */
     flex: 1 1 auto;
-}
-
-.table-scroll {
-    overflow-x: auto;
 }
 
 .ruoli > .card > h2 {
@@ -4786,8 +4767,6 @@ fieldset.checkbox-group legend {
    pixel con il contenuto che le esce a sinistra. Visto misurando. Per
    l'allineamento verticale basta la regola generale di `.row-actions > *`,
    che li rende `inline-block` centrati. */
-.reports-index .data-table th:last-child,
-.reports-index .data-table td:last-child,
 .reports-elenco .col-azioni {
     width: 1%;
     white-space: nowrap;
@@ -5110,15 +5089,10 @@ fieldset.checkbox-group legend {
     }
 
     .tabella-schede .data-table td.row-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.4rem 1.1rem;
         margin-top: 0.45rem;
     }
 
     .tabella-schede .data-table td.row-actions::before {
-        content: none;
     }
 
     .tabella-schede .data-table td.row-actions form:has(.link-btn-danger),
@@ -5152,7 +5126,7 @@ fieldset.checkbox-group legend {
 .elimina-riga > .comando-con-icona,
 .elimina-riga > .comando-spento,
 .danger-zone > .comando-con-icona {
-    line-height: 1.5;
+    line-height: inherit;
 }
 
 /* Il comando spento non e' un pulsante: gli si danno la misura e l'altezza
@@ -5165,7 +5139,6 @@ fieldset.checkbox-group legend {
 .elimina-gruppo .form-hint,
 .elimina-riga .form-hint {
     margin: calc((var(--tap-target) - 1.5em) / 2) 0 0;
-    line-height: 1.5;
     flex: 1 1 18rem;
 }
 
@@ -5814,12 +5787,10 @@ fieldset.checkbox-group legend {
 
 .danger-zone .form-hint {
     margin: calc((var(--tap-target) - 1.5em) / 2) 0 0;
-    line-height: 1.5;
     flex: 1 1 18rem;
 }
 
 /* Stessa cosa per «Materiali» nella pagina della lezione. */
-.lesson-materials h2,
 .materials-section h2 {
     font-size: var(--fs-sottotitolo);
 }
@@ -6538,42 +6509,12 @@ fieldset.checkbox-group legend {
     .tp-nuvola .tp-poco-giu { padding-top: 0.25rem; }
 }
 
-.tp-ricorrenti {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0 0 1.4rem;
-    padding: 0;
-    list-style: none;
-}
-
-.tp-ricorrenti li {
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: var(--color-primary-soft);
-    font-weight: 600;
-}
-
 .tp-volte {
     margin-left: 0.2rem;
     font-size: var(--fs-secondario);
     font-weight: 400;
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
-}
-
-.tp-terne {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    columns: 2 18rem;
-    column-gap: 2rem;
-}
-
-.tp-terne li {
-    padding: 0.45rem 0;
-    border-bottom: 1px solid var(--color-border);
-    break-inside: avoid;
 }
 
 .tp-manca td {
@@ -7381,6 +7322,10 @@ fieldset.checkbox-group legend {
     container: gruppo / inline-size;
 }
 
+/* La foto del tutor: 104 px (09/10, Elena: «leggermente piu' grande»; era
+   88). Una misura sola per la griglia e per il cerchio, che la usano tutti e
+   due; le iniziali crescono nella stessa proporzione. */
+
 .gruppo-cerchio {
     list-style: none;
     /* Nel riquadro (13/10) il primo elemento non ha margine sopra: lo
@@ -7390,6 +7335,7 @@ fieldset.checkbox-group legend {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
     gap: 1.4rem 0.75rem;
+    --foto-tutor: 104px;
 }
 
 .persona {
@@ -7421,13 +7367,6 @@ fieldset.checkbox-group legend {
    griglia: la foto piccola nella scheda della presentazione non ce l'ha. */
 .persona .persona-foto {
     box-shadow: 0 0 0 1px var(--color-primary);
-}
-
-/* La foto del tutor: 104 px (09/10, Elena: «leggermente piu' grande»; era
-   88). Una misura sola per la griglia e per il cerchio, che la usano tutti e
-   due; le iniziali crescono nella stessa proporzione. */
-.gruppo-cerchio {
-    --foto-tutor: 104px;
 }
 
 .persona-tutor .persona-foto {
