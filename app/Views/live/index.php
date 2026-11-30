@@ -77,7 +77,7 @@ $sessions = $ordine->applica($sessions);
                      Alessandro, forma 1): «Stato» in una colonna sua, che
                      non va mai a capo, e «Link Meet» per intero. */ ?>
             <?= $ordine->th('Stato', 'stato') ?>
-            <?= $ordine->th('Sessione', 'sessione') ?>
+            <?= $ordine->th('Titolo', 'sessione') ?>
             <?php /* «Corso» e «Gruppo» in due colonne (24/11, Alessandro): era
                      «Destinatari», con le due cose nella stessa cella. Una
                      sessione e' di un modulo oppure di un gruppo: dove manca,
@@ -110,7 +110,7 @@ $sessions = $ordine->applica($sessions);
                 <td role="cell" data-label="Stato" class="live-stato">
                     <?= $isLive ? '<strong class="live-in-corso">In corso</strong>' : ($isPast ? 'Conclusa' : 'In programma') ?>
                 </td>
-                <td role="cell" data-label="Sessione"><a href="/live/<?= (int) $session['id'] ?>"><?= htmlspecialchars((string) $session['title']) ?></a></td>
+                <td role="cell" data-label="Titolo"><a href="/live/<?= (int) $session['id'] ?>"><?= htmlspecialchars((string) $session['title']) ?></a></td>
                 <?php /* Il corso sopra e il modulo sotto (24/11). */ ?>
                 <td role="cell" data-label="Corso">
                     <?php if (!empty($session['course_title'])): ?>
@@ -167,7 +167,7 @@ $sessions = $ordine->applica($sessions);
 
     <?php
     // Il telefono: le prossime dalla piu' vicina, le concluse dalla piu'
-    // recente. L'ordine fisso fa il lavoro di «Quando» e «Sessione», che qui
+    // recente. L'ordine fisso fa il lavoro di «Quando» e «Titolo», che qui
     // non ci sono (proposta 1).
     $prossime = [];
     $concluse = [];
@@ -207,7 +207,7 @@ $sessions = $ordine->applica($sessions);
         $html = '<tr role="row" class="' . ($isPast ? 'row-past' : '') . '">'
             . '<td role="cell" data-label="Quando" class="live-quando"><span class="cell-line">' . $e($startsAt->format('d/m/Y')) . '</span><span class="cell-line">' . $e($startsAt->format('H:i')) . '–' . $e($endsAt->format('H:i')) . '</span></td>'
             . '<td role="cell" data-label="Stato">' . $stato . '</td>'
-            . '<td role="cell" data-label="Sessione"><a href="/live/' . $id . '">' . $e((string) $session['title']) . '</a></td>'
+            . '<td role="cell" data-label="Titolo"><a href="/live/' . $id . '">' . $e((string) $session['title']) . '</a></td>'
             . '<td role="cell" data-label="Corso">' . $corso . '</td>'
             . '<td role="cell" data-label="Gruppo">' . $gruppo . '</td>'
             . '<td role="cell" data-label="Link Meet">' . $link . '</td>';
@@ -234,7 +234,7 @@ $sessions = $ordine->applica($sessions);
     $tabellaSchede = static function (array $elenco) use ($scheda): string {
         return '<div class="tabella-schede schede-senza-titolo"><table class="data-table" role="table"><thead role="rowgroup"><tr role="row">'
             . '<th scope="col" role="columnheader">Quando</th><th scope="col" role="columnheader">Stato</th>'
-            . '<th scope="col" role="columnheader">Sessione</th><th scope="col" role="columnheader">Corso</th><th scope="col" role="columnheader">Gruppo</th>'
+            . '<th scope="col" role="columnheader">Titolo</th><th scope="col" role="columnheader">Corso</th><th scope="col" role="columnheader">Gruppo</th>'
             . '<th scope="col" role="columnheader">Link Meet</th><th scope="col" role="columnheader">Accesso</th>'
             . '<th scope="col" role="columnheader"><span class="sr-only">Azioni</span></th></tr></thead>'
             . '<tbody role="rowgroup">' . implode('', array_map($scheda, $elenco)) . '</tbody></table></div>';
