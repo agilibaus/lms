@@ -86,7 +86,7 @@ $tutti = Auth::can('course.welcome');
                 <label for="<?= $c ?>-audio"><?= $esiste ? 'Sostituisci l\'audio' : 'Audio' ?></label>
                 <input type="file" id="<?= $c ?>-audio" name="audio" accept=".mp3,.m4a,audio/mpeg,audio/mp4"
                        <?= $esiste ? '' : 'required' ?>>
-                <p class="form-hint">MP3 o M4A, fino a <?= $maxAudioMb ?> MB: un minuto o due.</p>
+                <p class="form-hint">MP3 o M4A, fino a <?= $maxAudioMb ?> MB.</p>
 
                 <?= CampoContato::html($c . '-testo', 'Testo del benvenuto', 'transcript',
                     TutorWelcomeController::TRANSCRIPT_MAX_CHARS, (string) ($w['transcript'] ?? ''), 5, true) ?>

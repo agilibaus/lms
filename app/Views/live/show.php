@@ -233,12 +233,14 @@ $apribile = (bool) ($session['joinable'] ?? false);
                  07/10): un titolo «Elimina …» sopra un comando «Elimina
                  definitivamente» diceva la stessa cosa due volte. Un `div` e non
                  una `section`: senza titolo non e' una sezione della pagina. */ ?>
+    <?php /* Il comando e accanto, a 0,92 rem, che cosa sparisce: come in
+             «Elimina gruppo» (30/11, Alessandro). */ ?>
     <div class="card">
-        <p class="card-meta">Viene rimosso anche l’evento su Google Calendar, se collegato.</p>
-        <form action="/live/<?= $id ?>/delete" method="post"
+        <form action="/live/<?= $id ?>/delete" method="post" class="elimina-riga"
               onsubmit="return confirm('Eliminare questa sessione e le presenze registrate?');">
             <?= Csrf::field() ?>
             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina sessione</button>
+            <p class="form-hint">Viene rimosso anche l’evento su Google Calendar, se collegato.</p>
         </form>
     </div>
 <?php endif; ?>

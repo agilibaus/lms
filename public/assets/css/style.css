@@ -5127,14 +5127,18 @@ fieldset.checkbox-group legend {
 /* Il riquadro «Elimina gruppo» (20/11, Alessandro, variante A): il
    comando, acceso o spento, e accanto la frase che dice che cosa sparisce o
    che cosa fare prima; sul telefono la frase va sotto. */
-.elimina-gruppo {
+/* Lo stesso per «Elimina corso» ed «Elimina sessione» (30/11, Alessandro):
+   il comando e accanto che cosa sparisce, a 0,92 rem. */
+.elimina-gruppo,
+.elimina-riga {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem 1rem;
 }
 
-.elimina-gruppo .form-hint {
+.elimina-gruppo .form-hint,
+.elimina-riga .form-hint {
     margin: 0;
     flex: 1 1 18rem;
 }
