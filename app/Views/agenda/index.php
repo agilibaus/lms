@@ -414,7 +414,7 @@ $titoliGruppi = [
             Outlook: si aggiorna da sola, e i nuovi incontri compaiono lì senza che tu
             debba rifare niente.
         </p>
-        <p class="hint">
+        <p class="form-hint">
             Verrà creato un indirizzo personale. <strong>Chi ha quell'indirizzo vede i tuoi
             impegni</strong> senza bisogno di entrare in Pistacchio: trattalo come una
             password, e se ti sfugge puoi rigenerarlo da qui — il collegamento vecchio
@@ -464,7 +464,7 @@ $titoliGruppi = [
             </div>
         </dl>
 
-        <p class="hint">
+        <p class="form-hint">
             <strong>Chi ha questo indirizzo vede i tuoi impegni</strong> senza entrare in
             Pistacchio. Se la data di lettura non ti torna, o se lo hai mandato a qualcuno
             per sbaglio, rigeneralo: quello vecchio smette di funzionare subito.

@@ -73,7 +73,7 @@ $riquadro = static function (array $s) use ($adesso): string {
     }
 
     if (!$passata && !$apribile && !empty($s['meet_link'])) {
-        $html .= '<span class="agenda-attesa">Si entra da 15 minuti prima</span>';
+        $html .= '<span class="nota">Si entra da 15 minuti prima</span>';
     }
 
     $html .= '</span><span class="agenda-azioni">';

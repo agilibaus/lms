@@ -140,7 +140,7 @@ $casella = static function (array $c) use ($esc): string {
              l'indirizzo dice che cosa si sta guardando. Il gruppo si sceglie
              solo se ce n'e' piu' d'uno. */ ?>
     <div class="griglia-filtri">
-        <span class="griglia-filtri-etichetta" id="griglia-modulo">Modulo</span>
+        <span class="nota" id="griglia-modulo">Modulo</span>
         <nav class="agenda-viste" aria-labelledby="griglia-modulo">
             <a href="<?= $esc($indirizzo(['modulo' => null])) ?>" class="<?= $modulo === null ? 'attiva' : '' ?>"
                <?= $modulo === null ? 'aria-current="page"' : '' ?>>Tutti</a>
@@ -152,7 +152,7 @@ $casella = static function (array $c) use ($esc): string {
             <?php endforeach; ?>
         </nav>
         <?php if (count($gruppi) > 1): ?>
-            <span class="griglia-filtri-etichetta" id="griglia-gruppo">Gruppo</span>
+            <span class="nota" id="griglia-gruppo">Gruppo</span>
             <nav class="agenda-viste" aria-labelledby="griglia-gruppo">
                 <a href="<?= $esc($indirizzo(['gruppo' => null])) ?>" class="<?= $gruppo === null ? 'attiva' : '' ?>"
                    <?= $gruppo === null ? 'aria-current="page"' : '' ?>>Tutti</a>

@@ -149,7 +149,7 @@ $minimeGiuste = $valutate > 0 ? (int) ceil($soglia / 100 * $valutate) : 0;
                     </div>
 
                     <?php if ($tipo === 'open'): ?>
-                        <p class="hint">La risposta la scrive lo studente. Non fa punteggio.</p>
+                        <p class="form-hint">La risposta la scrive lo studente. Non fa punteggio.</p>
                     <?php else: ?>
                         <ul class="option-preview">
                             <?php foreach ($optionsByQuestion[$question['id']] ?? [] as $option): ?>

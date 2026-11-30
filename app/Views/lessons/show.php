@@ -180,7 +180,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
                 <li>
                     <span class="live-session-info">
                         <span class="live-session-title"><?= htmlspecialchars((string) $session['title']) ?></span>
-                        <span class="live-session-when">
+                        <span class="nota">
                             <?= htmlspecialchars($inizio->format('d/m/Y')) ?>,
                             <?= htmlspecialchars($inizio->format('H:i')) ?>–<?= htmlspecialchars($fine->format('H:i')) ?>
                             <?= $iniziato ? ' · in corso' : ($apribile ? ' · si può entrare' : '') ?>
@@ -188,7 +188,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
                     </span>
 
                     <?php if ($link === ''): ?>
-                        <span class="live-session-note">Link non ancora disponibile</span>
+                        <span class="nota">Link non ancora disponibile</span>
                     <?php elseif ($apribile): ?>
                         <?php /* Si passa da /live/{id}/join, non dritti a Meet: e' li'
                                  che l'ingresso viene registrato fra le presenze. Da qui
@@ -204,7 +204,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
                            href="/live/<?= (int) $session['id'] ?>/join"
                            target="_blank" rel="noopener">Entra nella riunione</a>
                     <?php else: ?>
-                        <span class="live-session-note">Si entra da 15 minuti prima</span>
+                        <span class="nota">Si entra da 15 minuti prima</span>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>

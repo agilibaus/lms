@@ -40,7 +40,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
         <h2 class="giro-domanda" id="domanda-<?= (int) $q['id'] ?>"><?= nl2br(htmlspecialchars((string) $q['question']), false) ?></h2>
         <?php $risposte = $q['risposte']; ?>
         <?php if ($risposte === []): ?>
-            <p class="giro-conto">Nessuna risposta.</p>
+            <p class="nota">Nessuna risposta.</p>
         <?php endif; ?>
         <?php require __DIR__ . '/_risposte.php'; ?>
     </section>

@@ -60,7 +60,7 @@ use App\Core\Icona;
 
     <div class="gruppo-impostazioni">
         <h2 class="gruppo-titolo">Tutta la piattaforma</h2>
-        <p class="gruppo-nota">Valgono ovunque: pagine pubbliche, corsi, report, pannello.</p>
+        <p class="riquadro-intro">Valgono ovunque: pagine pubbliche, corsi, report, pannello.</p>
 
     <details class="card aspetto-sezione" open>
         <summary class="aspetto-sommario"><h3>Colori</h3></summary>
@@ -296,7 +296,7 @@ use App\Core\Icona;
 
     <div class="gruppo-impostazioni">
         <h2 class="gruppo-titolo">Solo le pagine pubbliche</h2>
-        <p class="gruppo-nota">
+        <p class="riquadro-intro">
             Accesso, registrazione, recupero password, nuova password e cambio password
             obbligato. La scelta vale per tutte e cinque insieme: cambiare aspetto nel giro
             di tre clic si leggerebbe come un difetto.

@@ -64,7 +64,7 @@ const RUOLI = [
     // Il nome di un elemento nei ritocchi di Aspetto (22/11, Alessandro).
     ['nome di un ritocco', '.ritocco-nome', 1, '600', null],
     ['etichetta', 'main label:not(.checkbox-label), .ruoli-interruttore-nome, .tavolozza-nome', 0.92, '500', null],
-    ['nota', 'main .form-hint, .gruppo-nota, .ruoli-interruttore-cosa, .ruoli-sempre li', 0.92, '400', 'grigio'],
+    ['nota', 'main .form-hint, main .nota, .ruoli-interruttore-cosa, .ruoli-sempre li', 0.92, '400', 'grigio'],
     // Il testo che apre un riquadro (25/11, Alessandro).
     ['testo introduttivo di un riquadro', '.riquadro-intro', 0.92, '400', 'grigio'],
     ['messaggio «nessun…»', '.empty-state, .empty-state-small', 0.92, '400', 'grigio'],
@@ -231,7 +231,7 @@ async function descrizioneCorsi(browser) {
         .map((e) => getComputedStyle(e).fontSize), sel);
 
     await page.goto(BASE + '/');
-    const miei = await misure('.course-card-excerpt');
+    const miei = await misure('.course-card .riquadro-intro');
     await page.goto(BASE + '/catalogo');
     await page.evaluate(() => document.querySelectorAll('.catalogo-leggi').forEach((d) => { d.open = true; }));
     const catalogo = await misure('.catalog-card > .card-meta.testo-breve, .catalogo-leggi[open] > .card-meta');
@@ -266,7 +266,11 @@ async function descrizioneCorsi(browser) {
 
         const r = await page.evaluate((RUOLI) => {
             const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-            const grigio = getComputedStyle(document.querySelector('.back-link-testo') || document.body).color;
+            // Il grigio delle note, letto dalla variabile (una pagina senza
+            // «indietro» non ha un elemento grigio da cui prenderlo).
+            const sonda = document.body.appendChild(Object.assign(document.createElement('span'), { style: 'color: var(--color-text-muted)' }));
+            const grigio = getComputedStyle(sonda).color;
+            sonda.remove();
             const visibile = (e) => e.getClientRects().length > 0 && !e.closest('.sr-only, .tox');
             const testo = (e) => (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
             const pagina = getComputedStyle(document.body).fontFamily;

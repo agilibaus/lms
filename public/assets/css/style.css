@@ -705,18 +705,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     margin: 0;
 }
 
-/* La frase sullo stato della sorveglianza, come il testo che apre un
-   riquadro. */
-.sorveglianza-stato {
-    margin: 0 0 0.3rem;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
-.sorveglianza-stato code {
-    overflow-wrap: anywhere;
-}
-
 .sorveglianza-comandi {
     display: flex;
     flex-wrap: wrap;
@@ -1168,12 +1156,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     font-size: var(--fs-sottotitolo);
 }
 
-.course-card-excerpt {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-    margin: 0.25rem 0 0.6rem;
-}
-
 /* Un testo breve con qualche tag (TestoBreve::html()): fra un blocco e
    l'altro una riga vuota; primo e ultimo senza margine. 1lh dove c'e'. */
 .testo-breve > * {
@@ -1399,13 +1381,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     font-size: var(--fs-gruppo);
 }
 
-.gruppo-nota {
-    margin: 0 0 0.9rem;
-    max-width: 44rem;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
 /* Dentro un gruppo i riquadri stanno piu' vicini fra loro che al gruppo
    successivo. */
 .gruppo-impostazioni .card + .card {
@@ -1624,11 +1599,6 @@ h3 { font-size: var(--fs-sottotitolo); }
 .settings-card:hover .settings-card-title,
 .settings-card:focus-visible .settings-card-title {
     color: var(--color-primary);
-}
-
-.settings-card-text {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 /* ---------- Pagine pubbliche: aspetto "affiancato" ----------
@@ -2199,13 +2169,6 @@ form.form + form {
     display: none;
 }
 
-/* Il testo di aiuto sotto un campo. Il grigio e' a 4,59:1: non schiarirlo. */
-.hint {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-    margin: 0.2rem 0;
-}
-
 /* ---------- Materiali / video embed ---------- */
 
 .materials-section {
@@ -2411,12 +2374,6 @@ form.form + form {
 
 .live-session-title {
     font-weight: 600;
-}
-
-.live-session-when,
-.live-session-note {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 /* Un pulsante disabilitato deve sembrarlo. */
@@ -2899,9 +2856,22 @@ body.has-focus-video {
    Quiz, certificati e report
    ===================================================== */
 
-.page-subtitle {
+/* Il testo che spiega: grigio, 0,92 rem. .page-subtitle sotto il titolo
+   della pagina, .riquadro-intro in apertura di un riquadro, .form-hint
+   sotto un campo, .nota dentro una riga o una frase. */
+.page-subtitle,
+.riquadro-intro,
+.form-hint,
+.nota {
     color: var(--color-text-muted);
     font-size: var(--fs-secondario);
+}
+
+.nota {
+    margin: 0;
+}
+
+.page-subtitle {
     margin: 0.35rem 0 0;
 }
 
@@ -2992,15 +2962,13 @@ body.has-focus-video {
 
 /* Il testo che apre un riquadro, sotto il titolo. */
 .riquadro-intro {
-    color: var(--color-text-muted);
-    font-size: var(--fs-secondario);
     margin: 0.2rem 0 0.9rem;
 }
 
 /* Percorsi e indirizzi lunghi vanno a capo ovunque. */
 .card-meta code,
 .riquadro-intro code,
-.hint code {
+.form-hint code {
     overflow-wrap: anywhere;
 }
 
@@ -3217,8 +3185,6 @@ body.has-focus-video {
 }
 
 .form-hint {
-    color: var(--color-text-muted);
-    font-size: var(--fs-secondario);
     margin-top: 0.5rem;
 }
 
@@ -5469,12 +5435,6 @@ fieldset.checkbox-group legend {
     color: var(--color-danger);
 }
 
-.tre-parole-mie {
-    margin: 0 0 0.8rem;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
 .tre-parole-mie span {
     color: var(--color-text);
 }
@@ -5648,11 +5608,6 @@ fieldset.checkbox-group legend {
     min-width: 2.4rem;
     justify-content: center;
     padding: 0 0.7rem;
-}
-
-.griglia-filtri-etichetta {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 /* position: relative per i testi .sr-only assoluti delle caselle. */
@@ -5856,12 +5811,6 @@ fieldset.checkbox-group legend {
 
 .fermi-legenda dd {
     margin: 0;
-}
-
-.agenda-attesa {
-    /* La misura delle altre righe del riquadro. */
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 .agenda-azioni {
@@ -6890,12 +6839,6 @@ fieldset.checkbox-group legend {
     text-underline-offset: 0.15em;
 }
 
-.gruppo-incontro-quando {
-    margin: 0.15rem 0 0;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
 .gruppo-incontro-chi {
     display: flex;
     flex-wrap: wrap;
@@ -6925,11 +6868,6 @@ fieldset.checkbox-group legend {
 
 .gruppo-volto:first-child {
     margin-left: 0;
-}
-
-.gruppo-ci-saranno {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 .gruppo-ci-saro {
@@ -6982,16 +6920,8 @@ fieldset.checkbox-group legend {
     font-size: var(--fs-sottotitolo);
 }
 
-.giro-conto,
-.giro-spiega {
-    margin: 0;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
 .giro-spiega {
     margin-bottom: 0.4rem;
-    font-size: var(--fs-secondario);
 }
 
 .giro-modulo {
@@ -7131,12 +7061,6 @@ fieldset.checkbox-group legend {
 .tutor-benvenuto-testo h2 {
     margin: 0 0 0.3rem;
     font-size: var(--fs-riquadro);
-}
-
-.tutor-benvenuto-sotto {
-    margin: 0 0 0.8rem;
-    color: var(--color-text-muted);
-    font-size: var(--fs-secondario);
 }
 
 /* I contatti del tutor, ciascuno con un'icona in un cerchio tenue (non il
@@ -7484,13 +7408,8 @@ details[open] > summary .obiettivo-se-aperto {
     vertical-align: middle;
 }
 
-/* Dove riprendere: il conto delle lezioni sopra l'elenco, e la riga da cui
-   riprendere su fondo verde chiaro con il comando a destra (lo dice anche la
-   parola). */
 .lezioni-fatte {
-    margin: 0.5rem 0 0;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
+    margin-top: 0.5rem;
 }
 
 .lezioni-fatte + .lesson-list {
@@ -7609,8 +7528,6 @@ details[open] > summary .obiettivo-se-aperto {
 
 .modulo-riga-stato {
     grid-area: stato;
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
 }
 
 /* L'etichetta sulla riga del testo, senza margine sopra. */
@@ -7769,12 +7686,6 @@ details[open] > summary .obiettivo-se-aperto {
 
 .qa-contenuto {
     padding: 0 1.25rem 1.25rem;
-}
-
-.qa-intro {
-    color: var(--color-text-muted);
-    margin: 0 0 0.8rem;
-    font-size: var(--fs-secondario);
 }
 
 /* In cima, prima del primo modulo. */
@@ -8374,11 +8285,6 @@ details[open] > summary .obiettivo-se-aperto {
     font-weight: 600;
 }
 
-.bacheca-cat {
-    font-size: var(--fs-secondario);
-    color: var(--color-text-muted);
-}
-
 .bacheca-descrizione {
     margin: 0.4rem 0 0.3rem;
     max-width: 68ch;
@@ -8403,12 +8309,6 @@ details[open] > summary .obiettivo-se-aperto {
 
 .bacheca-azioni form {
     display: contents;
-}
-
-.bacheca-chi {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--fs-secondario);
 }
 
 .bacheca-tengo.tenuta {

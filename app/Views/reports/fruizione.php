@@ -115,7 +115,7 @@ $righe = $ordine->applica($righe);
         </table>
     </div>
 
-    <p class="hint">
+    <p class="form-hint">
         <?php if ($dettaglioApribile): ?>
             Il titolo di ogni lezione porta al suo dettaglio, con i tempi e le date di
             ciascuno studente.

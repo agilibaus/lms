@@ -63,13 +63,13 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
             <span><span class="casella-nome">Verifica finale</span>: il modulo contiene solo il questionario finale del corso, che si apre quando lo studente ha completato tutti gli altri moduli. Sta sempre in fondo al corso, e ce n’è una sola per corso.</span>
         </label>
         <?php if ($finale): ?>
-            <p class="hint" id="is_final_aiuto">
+            <p class="form-hint" id="is_final_aiuto">
                 Spegnendola, il modulo resta senza lezioni e il suo questionario si apre subito a tutti gli studenti,
                 anche a chi non ha completato gli altri moduli.
             </p>
         <?php endif; ?>
         <?php if ($spentaSenza): ?>
-            <p class="hint" id="verifica_senza_questionario_aiuto"><?= htmlspecialchars(ModuleController::VERIFICA_SENZA_QUESTIONARIO) ?></p>
+            <p class="form-hint" id="verifica_senza_questionario_aiuto"><?= htmlspecialchars(ModuleController::VERIFICA_SENZA_QUESTIONARIO) ?></p>
         <?php endif; ?>
     <?php endif; ?>
 
@@ -83,7 +83,7 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
              accendono (il server lo rifiuta comunque). Gia' accese da prima
              restano attive, per poterle spegnere. */ ?>
     <?php if ($quizH5P): ?>
-        <p class="hint" id="quiz_h5p_aiuto">
+        <p class="form-hint" id="quiz_h5p_aiuto">
             Il questionario di questo modulo è un contenuto H5P: non può essere obbligatorio né la verifica finale,
             che devono avere un questionario a domande.
         </p>
@@ -114,7 +114,7 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
     <input type="datetime-local" id="available_from" name="available_from"
            value="<?= htmlspecialchars($availableFromInput) ?>"
            aria-describedby="available_from_aiuto">
-    <p class="hint" id="available_from_aiuto">
+    <p class="form-hint" id="available_from_aiuto">
         Lascia vuoto per tenere il modulo aperto da subito. Con una data, gli studenti
         vedono il titolo del modulo in grigio con l’indicazione di quando si aprirà, e
         non possono aprirne le lezioni, i questionari, i materiali né gli incontri dal vivo.

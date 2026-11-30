@@ -134,13 +134,13 @@ function check(etichetta, condizione, dettagli = []) {
         await page.goto(BASE + '/admin/settings/comandi');
         const statoSorveglianza = await page.evaluate(() => {
             const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-            const p = document.querySelector('.sorveglianza-stato');
+            const p = document.querySelector('.sorveglianza .riquadro-intro');
             const aiuto = document.querySelector('.sorveglianza .form-hint');
             if (!p || !aiuto) return null;
             const s = getComputedStyle(p);
             return [Math.round(parseFloat(s.fontSize) / rem * 100) / 100, s.color === getComputedStyle(aiuto).color, Math.round(parseFloat(s.lineHeight) / parseFloat(s.fontSize) * 100) / 100].join(' ');
         });
-        const spiegazione = await page.evaluate(() => (document.querySelector('.sorveglianza-stato + .form-hint')?.textContent || '').replace(/\s+/g, ' ').trim());
+        const spiegazione = await page.evaluate(() => (document.querySelector('.sorveglianza .riquadro-intro + .form-hint')?.textContent || '').replace(/\s+/g, ' ').trim());
         check('/admin/settings/comandi: la spiegazione sotto la frase di stato', spiegazione.startsWith('Con la chiave, a ogni giro i comandi mandano un segnale a Healthchecks.io, che ti avvisa per SMS o email quando un segnale non arriva. I check devono chiamarsi '), [spiegazione]);
         check('/admin/settings/comandi: la frase di stato a 0,92 rem, grigia, interlinea 1,5', statoSorveglianza === '0.92 true 1.5', [String(statoSorveglianza)]);
 
@@ -175,7 +175,7 @@ function check(etichetta, condizione, dettagli = []) {
 
         await page.goto(BASE + '/admin/settings');
         for (const [indirizzo, attesa] of RIQUADRI) {
-            const testo = await page.evaluate((h) => (document.querySelector('a.settings-card[href="' + h + '"] .settings-card-text')?.textContent || '')
+            const testo = await page.evaluate((h) => (document.querySelector('a.settings-card[href="' + h + '"] .nota')?.textContent || '')
                 .replace(/\s+/g, ' ').trim(), indirizzo);
             check('Impostazioni: il testo del riquadro ' + indirizzo, testo === attesa, [testo]);
         }

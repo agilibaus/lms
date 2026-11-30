@@ -147,7 +147,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
         <div class="gruppo-incontro-testo">
             <h2 class="gruppo-riquadro-titolo" id="gruppo-incontro-titolo">Prossimo incontro del gruppo</h2>
             <h3 class="gruppo-incontro-nome"><a href="<?= htmlspecialchars(Ritorno::link('/live/' . (int) $incontro['id'], 'gruppo', (int) $group['id'], $_GET)) ?>"><?= htmlspecialchars((string) $incontro['title']) ?></a></h3>
-            <p class="gruppo-incontro-quando"><?= htmlspecialchars(GiroDelCerchio::quando((string) $incontro['starts_at'], (string) $incontro['ends_at'])) ?></p>
+            <p class="form-hint"><?= htmlspecialchars(GiroDelCerchio::quando((string) $incontro['starts_at'], (string) $incontro['ends_at'])) ?></p>
         </div>
         <div class="gruppo-incontro-chi">
             <?php if ($quantiCi > 0): ?>
@@ -160,11 +160,11 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </span>
-                <span class="gruppo-ci-saranno">
+                <span class="nota">
                     <?= $quantiCi === 1 ? '1 ci sarà' : $quantiCi . ' ci saranno' ?><span class="sr-only">: <?= htmlspecialchars(implode(', ', array_map(static fn (array $p): string => (string) $p['full_name'], $ciSaranno))) ?></span>
                 </span>
             <?php else: ?>
-                <span class="gruppo-ci-saranno">Ancora nessuno ha detto «Ci sarò»</span>
+                <span class="nota">Ancora nessuno ha detto «Ci sarò»</span>
             <?php endif; ?>
             <?php if ($partecipa): ?>
                 <form action="/gruppi/<?= (int) $group['id'] ?>/ci-saro<?= $ramo ?>" method="post" class="gruppo-ci-saro">
@@ -189,7 +189,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
     <section class="card gruppo-incontro" aria-labelledby="gruppo-incontro-titolo">
         <div class="gruppo-incontro-testo">
             <h2 class="gruppo-riquadro-titolo" id="gruppo-incontro-titolo">Prossimo incontro del gruppo</h2>
-            <p class="gruppo-incontro-quando">Nessun incontro in programma, per ora.</p>
+            <p class="form-hint">Nessun incontro in programma, per ora.</p>
         </div>
     </section>
 <?php endif; ?>
@@ -277,7 +277,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                     </div>
                 </div>
                 <h3 class="giro-domanda"><?= nl2br(htmlspecialchars((string) $domanda['question']), false) ?></h3>
-                <p class="giro-conto"><?= htmlspecialchars(GiroDelCerchio::conto($contate, $partecipanti)) ?></p>
+                <p class="nota"><?= htmlspecialchars(GiroDelCerchio::conto($contate, $partecipanti)) ?></p>
 
                 <?php if ($partecipa && ($mia === null || $mia['hidden_at'] === null)): ?>
                     <?php $valore = $daRiprendere['answer'] ?? ($mia['answer'] ?? ''); ?>
@@ -310,7 +310,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
             <?php if ($modera): ?>
                 <?php if ($domanda === null): ?>
                     <h2 class="gruppo-riquadro-titolo" id="giro-titolo">Il giro del cerchio</h2>
-                    <p class="giro-spiega">Fai una domanda al gruppo: i partecipanti rispondono in una o due righe, e le risposte si leggono qui. Resta aperta finché non ne fai una nuova.</p>
+                    <p class="nota giro-spiega">Fai una domanda al gruppo: i partecipanti rispondono in una o due righe, e le risposte si leggono qui. Resta aperta finché non ne fai una nuova.</p>
                 <?php endif; ?>
                 <?php $nuova = '<form action="/gruppi/' . $gid . '/domanda' . $ramo . '" method="post" class="giro-modulo">'
                     . Csrf::field()
@@ -340,7 +340,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                  ce n'e' nessuna in archivio. */ ?>
         <section class="card giro" id="giro" aria-labelledby="giro-titolo">
             <h2 class="gruppo-riquadro-titolo" id="giro-titolo">Il giro del cerchio</h2>
-            <p class="giro-spiega">Il tutor non ha ancora fatto una domanda al gruppo. Quando la farà, la trovi qui.</p>
+            <p class="nota giro-spiega">Il tutor non ha ancora fatto una domanda al gruppo. Quando la farà, la trovi qui.</p>
         </section>
     <?php endif; ?>
 

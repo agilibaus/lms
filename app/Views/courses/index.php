@@ -65,7 +65,7 @@ use App\Models\CourseModel;
                              con un lettore di schermo. */ ?>
                     <h2><?= htmlspecialchars($course['title']) ?></h2>
                     <?php if (!empty($course['description'])): ?>
-                        <p class="course-card-excerpt">
+                        <p class="riquadro-intro">
                             <?= htmlspecialchars(CourseModel::estratto((string) $course['description'])) ?>
                         </p>
                     <?php endif; ?>

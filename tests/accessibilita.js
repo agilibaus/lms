@@ -2511,7 +2511,7 @@ async function giroBenvenuto(browser) {
         // «Tutor del tuo gruppo in questo corso» (12/10, Alessandro): «tuo
         // gruppo» porta alla pagina del gruppo, che lo studente puo' aprire.
         const tuoGruppo = await page.evaluate(() => {
-            const a = document.querySelector('section.tutor-benvenuto .tutor-benvenuto-sotto a');
+            const a = document.querySelector('section.tutor-benvenuto p.riquadro-intro a');
             return a ? { testo: a.textContent.trim(), href: a.getAttribute('href'),
                 frase: a.closest('p').textContent.replace(/\s+/g, ' ').trim() } : null;
         });

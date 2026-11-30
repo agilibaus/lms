@@ -37,7 +37,7 @@ $courseId = (int) $corso['id'];
 <?php foreach ($proposte as $p): ?>
     <?php $pid = (int) $p['id']; ?>
     <section class="card bacheca-proposta" id="proposta-<?= $pid ?>" aria-labelledby="proposta-<?= $pid ?>-titolo">
-        <p class="bacheca-chi">
+        <p class="nota bacheca-chi">
             Proposta da <?= htmlspecialchars($p['autore']) ?><?= $p['gruppo'] !== null ? ' · gruppo ' . htmlspecialchars($p['gruppo']) : '' ?>
             · <?= htmlspecialchars(date('d/m/Y', strtotime((string) $p['created_at']))) ?>
         </p>

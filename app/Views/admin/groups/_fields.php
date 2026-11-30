@@ -20,7 +20,7 @@ use App\Core\GroupLogo;
 
 <?php $logo = isset($group) ? GroupLogo::url($group) : null; ?>
 <?php if ($logo !== null): ?>
-    <p class="hint">Immagine attuale:</p>
+    <p class="form-hint">Immagine attuale:</p>
     <p><img src="<?= htmlspecialchars($logo) ?>" alt="" class="group-logo group-logo-lg"></p>
 <?php endif; ?>
 

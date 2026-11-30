@@ -101,7 +101,7 @@ $attivo = !empty($corso['three_words_since']);
             <button type="submit" class="btn btn-secondary tp-mostra">Mostra</button>
         </form>
     <div class="griglia-filtri">
-        <span class="griglia-filtri-etichetta" id="tp-vista">Vista</span>
+        <span class="nota" id="tp-vista">Vista</span>
         <nav class="agenda-viste" aria-labelledby="tp-vista">
             <?php foreach ([TreParole::ANONIME => 'Anonime', TreParole::NOMI => 'Nominative'] as $v => $etichetta): ?>
                 <a href="<?= $esc($indirizzo(['vista' => $v === TreParole::NOMI ? $v : null])) ?>" class="<?= $vista === $v ? 'attiva' : '' ?>"

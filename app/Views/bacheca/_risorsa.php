@@ -31,7 +31,7 @@ $torna = '<input type="hidden" name="torna" value="' . htmlspecialchars($qui, EN
             <span class="badge badge-success">In evidenza</span>
         <?php endif; ?>
         <?php if ($conCategoria): ?>
-            <span class="bacheca-cat"><?= htmlspecialchars((string) $r['category_name']) ?></span>
+            <span class="nota"><?= htmlspecialchars((string) $r['category_name']) ?></span>
         <?php endif; ?>
     </div>
 
@@ -51,7 +51,7 @@ $torna = '<input type="hidden" name="torna" value="' . htmlspecialchars($qui, EN
     <?php endif; ?>
 
     <div class="bacheca-azioni">
-        <span class="bacheca-chi"><?= htmlspecialchars($r['chi']) ?> · <?= htmlspecialchars($r['quando']) ?></span>
+        <span class="nota bacheca-chi"><?= htmlspecialchars($r['chi']) ?> · <?= htmlspecialchars($r['quando']) ?></span>
         <form action="/bacheca/risorse/<?= $rid ?>/tengo" method="post">
             <?= Csrf::field() ?><?= $torna ?>
             <button type="submit" class="link-btn bacheca-tengo<?= $r['tenuta'] ? ' tenuta' : '' ?>" aria-pressed="<?= $r['tenuta'] ? 'true' : 'false' ?>">

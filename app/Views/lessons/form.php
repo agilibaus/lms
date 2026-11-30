@@ -64,7 +64,7 @@ $provider = $valori['video_provider'] ?? 'none';
 
     <label for="content_html">Contenuto della lezione</label>
     <textarea id="content_html" name="content_html" rows="18"><?= htmlspecialchars($valori['content_html'] ?? '') ?></textarea>
-    <p class="hint">
+    <p class="form-hint">
         Testo formattato, elenchi, tabelle, immagini e video incorporati da YouTube o Vimeo
         (pulsante <em>Inserisci &rarr; Media</em>).
         <?php if (!$isEdit): ?>
@@ -108,9 +108,9 @@ $provider = $valori['video_provider'] ?? 'none';
         </div>
 
         <div class="video-provider-fields" data-provider="self_hosted" <?= $provider !== 'self_hosted' ? 'hidden' : '' ?>>
-            <p class="hint">Sconsigliato in produzione: preferisci Bunny/Cloudflare Stream per non appesantire il server.</p>
+            <p class="form-hint">Sconsigliato in produzione: preferisci Bunny/Cloudflare Stream per non appesantire il server.</p>
             <?php if ($isEdit && $provider === 'self_hosted' && !empty($lesson['video_ref'])): ?>
-                <p class="hint">
+                <p class="form-hint">
                     Video attuale: <code><?= htmlspecialchars($lesson['video_ref']) ?></code> —
                     per toglierlo vedi "Video caricato sul server", sotto il pulsante Salva.
                 </p>
@@ -128,7 +128,7 @@ $provider = $valori['video_provider'] ?? 'none';
             </label>
             <input type="file" id="video_file" name="video_file" accept="video/*">
             <?php if ($limiteIni < $limiteApp): ?>
-                <p class="hint">
+                <p class="form-hint">
                     Il limite lo impone la configurazione di PHP
                     (<code>upload_max_filesize</code> e <code>post_max_size</code> nel php.ini),
                     non la piattaforma, che accetterebbe fino a
@@ -178,7 +178,7 @@ $provider = $valori['video_provider'] ?? 'none';
 
         <label for="h5p_nuovi">Aggiungi un contenuto .h5p</label>
         <input type="file" id="h5p_nuovi" name="h5p_nuovi[]" accept=".h5p" multiple>
-        <p class="hint">
+        <p class="form-hint">
             Qualunque contenuto H5P creato con Lumi, anche più d'uno: si aggiunge al «<?= $isEdit ? 'Salva' : 'Crea lezione' ?>».
             Per metterlo nel testo usa <em>Esercizio H5P</em> nella barra dell'editor; se non lo metti, compare dopo il testo.
             Lo studente deve usare tutti gli esercizi per segnare la lezione come completata.
@@ -196,7 +196,7 @@ $provider = $valori['video_provider'] ?? 'none';
             <legend>Materiali scaricabili</legend>
             <label for="materials">Aggiungi materiali</label>
             <input type="file" id="materials" name="materials[]" multiple>
-            <p class="hint">
+            <p class="form-hint">
                 PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
                 Si caricano con «Crea lezione»; l'ordine si cambia poi dalla modifica.
             </p>
@@ -222,7 +222,7 @@ $provider = $valori['video_provider'] ?? 'none';
 <?php if ($isEdit && $provider !== 'none'): ?>
     <?php /* Il rendiconto si raggiunge da qui e non dal menu: riguarda una
              lezione, e la lezione è questa. */ ?>
-    <p class="hint">
+    <p class="form-hint">
         <a href="/lessons/<?= $lessonId ?>/fruizione">Fruizione del video</a> &mdash;
         quanta parte del video ha guardato ciascuno studente, con lo scarico in CSV e XLSX.
     </p>
@@ -254,7 +254,7 @@ $provider = $valori['video_provider'] ?? 'none';
 <?php if ($isEdit): ?>
     <section class="materials-section lesson-form" id="materiali">
         <h2>Materiali scaricabili</h2>
-        <p class="hint">PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
+        <p class="form-hint">PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
             L'ordine di questo elenco è quello che vedono gli studenti.</p>
 
         <?php if (empty($materials)): ?>
@@ -308,7 +308,7 @@ $provider = $valori['video_provider'] ?? 'none';
 
     <?php $scollegati = OrphanFiles::forLesson($lessonId, $lesson); ?>
     <?php if ($scollegati['count'] > 0): ?>
-        <p class="hint">
+        <p class="form-hint">
             In questa lezione ci sono <?= (int) $scollegati['count'] ?> file caricati che nessun
             contenuto usa più, per <?= htmlspecialchars(OrphanFiles::humanSize($scollegati['bytes'])) ?>
             (<?= htmlspecialchars(implode(', ', $scollegati['folders'])) ?>).

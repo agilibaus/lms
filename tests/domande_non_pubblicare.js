@@ -63,7 +63,7 @@ function domanda(azione) {
             const testo = (e) => (e?.textContent || '').replace(/\s+/g, ' ').trim();
             const bottone = document.querySelector('button[form="pubblicata-' + id + '-togli"]');
             return {
-                intro: testo(document.querySelector('.qa-pubblicate .qa-intro')),
+                intro: testo(document.querySelector('.qa-pubblicate .riquadro-intro')),
                 comando: testo(bottone),
                 icona: !!bottone?.querySelector('svg'),
                 conferma: document.getElementById('pubblicata-' + id + '-togli')?.getAttribute('onsubmit') || '',

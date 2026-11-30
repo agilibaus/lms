@@ -99,7 +99,7 @@ $etichette = [
         <?php $nomi = implode(', ', array_map(static fn (string $c): string => '<code>' . $c . '</code>', array_slice(Sorveglianza::CHECK, 0, -1)))
             . ' e <code>' . Sorveglianza::CHECK[count(Sorveglianza::CHECK) - 1] . '</code>'; ?>
         <?php if ($sorveglianza === Sorveglianza::ATTIVA): ?>
-            <p class="sorveglianza-stato">
+            <p class="riquadro-intro">
                 <?= $chiaveNelFile
                     ? 'Chiave scritta nel file <code>.env</code>.'
                     : 'Chiave salvata per <code>' . htmlspecialchars((string) $sorveglianzaPer) . '</code>.' ?>
@@ -116,7 +116,7 @@ $etichette = [
                 un'altra installazione. Per usarla qui, salva una chiave nuova.
             </p>
         <?php else: ?>
-            <p class="sorveglianza-stato">Nessuna chiave: i comandi girano, ma non avvisano nessuno se si fermano.</p>
+            <p class="riquadro-intro">Nessuna chiave: i comandi girano, ma non avvisano nessuno se si fermano.</p>
             <p class="form-hint">
                 Con la chiave, a ogni giro i comandi mandano un segnale a Healthchecks.io, che ti avvisa per SMS o
                 email quando un segnale non arriva. I check devono chiamarsi <?= $nomi ?>.

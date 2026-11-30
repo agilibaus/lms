@@ -103,7 +103,7 @@ $sezioni = [
         } ?>
         <a class="settings-card" href="<?= $sezione['href'] ?>">
             <span class="settings-card-title"><?= htmlspecialchars($sezione['titolo']) ?><?php if (!empty($sezione['avviso'])): ?><span class="settings-card-avviso" aria-hidden="true">!</span><span class="sr-only"> (da controllare)</span><?php endif; ?></span>
-            <span class="settings-card-text"><?= htmlspecialchars($sezione['testo']) ?></span>
+            <span class="nota"><?= htmlspecialchars($sezione['testo']) ?></span>
         </a>
     <?php endforeach; ?>
 </div>

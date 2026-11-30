@@ -65,7 +65,7 @@ $scheda = '<section class="tutor-benvenuto" aria-labelledby="tutor-benvenuto-tit
     . '</div>'
     . '<div class="tutor-benvenuto-testo">'
     . '<h2 id="tutor-benvenuto-titolo">Il benvenuto di ' . $nome . '</h2>'
-    . '<p class="tutor-benvenuto-sotto">Tutor del ' . $tuoGruppo . ' in questo corso.</p>'
+    . '<p class="riquadro-intro">Tutor del ' . $tuoGruppo . ' in questo corso.</p>'
     . ($contatti !== '' ? '<ul class="tutor-benvenuto-contatti" role="list">' . $contatti . '</ul>' : '')
     . '<details class="tutor-benvenuto-trascrizione"><summary>Leggi il testo</summary>'
     . '<p>' . nl2br(htmlspecialchars((string) $welcome['transcript']), false) . '</p>'

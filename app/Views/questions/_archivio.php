@@ -40,7 +40,7 @@ foreach ($archivio as $q) {
 $data = static fn (?string $d): string => $d === null ? '' : date('d/m/Y', strtotime($d));
 $tutte = $indirizzo . ($campiNascosti !== [] ? '?' . http_build_query($campiNascosti) : '');
 ?>
-<p class="qa-intro">Le domande degli studenti di questo corso, con la risposta dell'esperto.</p>
+<p class="riquadro-intro">Le domande degli studenti di questo corso, con la risposta dell'esperto.</p>
 
 <?php if ($conRicerca): ?>
 <?php /* La ricerca e' un GET sulla pagina, senza JavaScript, e l'indirizzo si

@@ -210,7 +210,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
                         <?php /* La spunta sta nell'etichetta «Completato», come nel
                                  riquadro aperto: non piu' anche a sinistra del titolo. */ ?>
                         <h2 class="modulo-riga-titolo"><?= htmlspecialchars($module['title']) ?></h2>
-                        <span class="modulo-riga-stato"><?php if ($etichettaRiga !== null): ?><span class="badge <?= $etichettaRiga[0] ?>"><?= $etichettaRiga[1] ?></span> · <?php endif; ?><?= htmlspecialchars($statoRiga) ?></span>
+                        <span class="nota modulo-riga-stato"><?php if ($etichettaRiga !== null): ?><span class="badge <?= $etichettaRiga[0] ?>"><?= $etichettaRiga[1] ?></span> · <?php endif; ?><?= htmlspecialchars($statoRiga) ?></span>
                         <span class="obiettivo-comando"><span class="obiettivo-se-chiuso">Mostra</span><span class="obiettivo-se-aperto">Nascondi</span></span>
                     </summary>
                     <div class="modulo-riga-corpo <?= $isLocked ? 'module-locked' : '' ?>">
@@ -316,7 +316,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
                          rileggere: non si cambiano. */ ?>
                 <?php $parole = $treParole['mie'][$moduleId] ?? null; ?>
                 <?php if ($parole !== null): ?>
-                    <p class="tre-parole-mie">
+                    <p class="riquadro-intro tre-parole-mie">
                         Le tue tre parole:
                         <span><?= htmlspecialchars($parole['word1']) ?> · <?= htmlspecialchars($parole['word2']) ?> · <?= htmlspecialchars($parole['word3']) ?></span>
                     </p>
@@ -366,7 +366,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
                         <p class="empty-state-small">Nessuna lezione in questo modulo.</p>
                     <?php else: ?>
                         <?php if ($ripresa !== null || $restaQuestionario): ?>
-                            <p class="lezioni-fatte">
+                            <p class="nota lezioni-fatte">
                                 <?= $ripresa !== null ? $ripresa['fatte'] . ' di ' . $ripresa['totale'] : $nLezioni . ' di ' . $nLezioni ?>
                                 lezioni fatte
                             </p>
