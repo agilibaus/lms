@@ -165,9 +165,9 @@ $scollegati = OrphanFiles::summary();
         <p class="riquadro-intro">
             Restano <strong><?= (int) $scollegati['total']['count'] ?></strong> file per
             <strong><?= htmlspecialchars(OrphanFiles::humanSize($scollegati['total']['bytes'])) ?></strong>.
-            Nascono togliendo dalla lezione un video (senza eliminarlo) o un contenuto H5P, sostituendone
-            uno, o eliminando una lezione, un questionario, un modulo o un corso: la piattaforma non
-            cancella mai da sola i file caricati.
+            Si creano togliendo dalla lezione un video (senza eliminarlo) o un contenuto H5P,
+            sostituendone uno, o eliminando un corso, un modulo, una lezione o un questionario.
+            Vanno cancellati a mano dal server.
         </p>
 
         <table class="data-table">
@@ -185,10 +185,6 @@ $scollegati = OrphanFiles::summary();
             <?php endforeach; ?>
             </tbody>
         </table>
-
-        <p class="form-hint">
-            Vanno cancellati a mano dal server: nessuna pagina può sapere se ti servono ancora.
-        </p>
     <?php endif; ?>
 </section>
 <?php endif; ?>
