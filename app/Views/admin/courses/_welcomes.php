@@ -51,7 +51,7 @@ $tutti = Auth::can('course.welcome');
         ?>
         <div class="tutor-benvenuto-admin">
             <h3><?= htmlspecialchars((string) $w['tutor_name']) ?></h3>
-            <p class="card-meta">
+            <p class="riquadro-intro">
                 Tutor di: <?= htmlspecialchars((string) $w['groups']) ?>.
                 Email per gli studenti:
                 <?= $w['contact_email'] !== null && $w['contact_email'] !== ''
@@ -63,7 +63,7 @@ $tutti = Auth::can('course.welcome');
             <?php /* La foto e' quella del profilo (09/10): qui si vede, non si
                      carica. Si cambia dal profilo del tutor o, per l'admin, da
                      «Modifica utente». */ ?>
-            <p class="card-meta">
+            <p class="riquadro-intro">
                 La foto è quella del profilo<?= $tutti ? ' del tutor: si cambia dal suo profilo o da «Modifica utente».' : ': si cambia dal tuo profilo.' ?>
             </p>
 

@@ -3481,6 +3481,10 @@ body.has-focus-video {
     justify-content: space-between;
 }
 
+/* La nota piccola: solo per i dati brevi accanto a un titolo («Tutor: … ·
+   8 membri», «Da …, gruppo … · data», «12 lezioni»). Le frasi che spiegano
+   qualcosa vanno a 0,92 rem, `.riquadro-intro` o `.form-hint` (30/11,
+   Alessandro). */
 .card-meta {
     color: var(--color-text-muted);
     font-size: var(--fs-piccolo);
@@ -9837,7 +9841,7 @@ details[open] > summary .obiettivo-se-aperto {
     font-size: var(--fs-testo);
 }
 
-.bacheca-cat-admin-azioni .card-meta {
+.bacheca-cat-admin-azioni .form-hint {
     margin: 0;
 }
 

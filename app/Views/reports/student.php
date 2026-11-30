@@ -189,7 +189,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
             <?php if ($course['completed_at'] !== null
                 && ((int) $course['lessons_completed'] < (int) $course['lessons_total']
                     || (int) $course['quizzes_passed'] < (int) $course['quizzes_total'])): ?>
-                <p class="card-meta">
+                <p class="riquadro-intro">
                     Completato il <?= htmlspecialchars($quando((string) $course['completed_at'])) ?>, prima che il corso cambiasse.
                 </p>
             <?php endif; ?>

@@ -124,7 +124,7 @@ $campiCategoria = static function (string $p, array $c) use ($temi): string {
                                         <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina</button>
                                     </form>
                                 <?php else: ?>
-                                    <span class="card-meta">Ha delle risorse (anche proposte o tolte): non si può eliminare.</span>
+                                    <span class="form-hint">Ha delle risorse (anche proposte o tolte): non si può eliminare.</span>
                                 <?php endif; ?>
                             </div>
                         </div>

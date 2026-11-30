@@ -106,7 +106,7 @@ $groups = $ordine->applica($groups);
     ));
     ?>
     <div class="gruppi-righe">
-        <p class="card-meta gruppi-aiuto">
+        <p class="riquadro-intro gruppi-aiuto">
             <?php
             // Quello che c'e' davvero nel menu «⋯» (06/11): la pagina del
             // gruppo solo per chi la apre, l'eliminazione solo per l'admin.

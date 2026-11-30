@@ -353,7 +353,7 @@ $titoliGruppi = [
                     <?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
-            <p class="card-meta agenda-giorni-aiuto">Tocca un altro giorno con i puntini per vederne gli impegni.</p>
+            <p class="riquadro-intro agenda-giorni-aiuto">Tocca un altro giorno con i puntini per vederne gli impegni.</p>
         </div>
     </div>
     <script src="/assets/js/agenda-mese.js"></script>
