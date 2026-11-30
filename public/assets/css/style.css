@@ -5129,17 +5129,39 @@ fieldset.checkbox-group legend {
    che cosa fare prima; sul telefono la frase va sotto. */
 /* Lo stesso per «Elimina corso» ed «Elimina sessione» (30/11, Alessandro):
    il comando e accanto che cosa sparisce, a 0,92 rem. */
+/* Allineati in alto, non sulla linea di base (30/11): il comando e' un
+   contenitore flessibile che comincia con l'icona, e la sua linea di base
+   e' il fondo dell'icona, non quella del testo; la frase scendeva di 3,5 px.
+   La prima riga della frase sta al centro dell'altezza del comando, come il
+   testo del comando: (bersaglio - interlinea) / 2. Il comando prende la
+   stessa interlinea della frase (resta alto 24 px): con 1,2 contro 1,5
+   ogni carattere arrotonda in modo suo e restava quasi un pixel. */
 .elimina-gruppo,
 .elimina-riga {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 0.5rem 1rem;
+}
+
+.elimina-gruppo > .comando-con-icona,
+.elimina-riga > .comando-con-icona,
+.elimina-riga > .comando-spento,
+.danger-zone > .comando-con-icona {
+    line-height: 1.5;
+}
+
+/* Il comando spento non e' un pulsante: gli si danno la misura e l'altezza
+   del pulsante acceso (prima era a 1 rem, piu' grande del comando vero). */
+.elimina-riga > .comando-spento {
+    font-size: var(--fs-secondario);
+    min-height: var(--tap-target);
 }
 
 .elimina-gruppo .form-hint,
 .elimina-riga .form-hint {
-    margin: 0;
+    margin: calc((var(--tap-target) - 1.5em) / 2) 0 0;
+    line-height: 1.5;
     flex: 1 1 18rem;
 }
 
@@ -5781,12 +5803,14 @@ fieldset.checkbox-group legend {
 .danger-zone {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    /* In alto, come «Elimina gruppo» (30/11): vedi la' perche'. */
+    align-items: flex-start;
     gap: 0.5rem;
 }
 
 .danger-zone .form-hint {
-    margin: 0;
+    margin: calc((var(--tap-target) - 1.5em) / 2) 0 0;
+    line-height: 1.5;
     flex: 1 1 18rem;
 }
 
