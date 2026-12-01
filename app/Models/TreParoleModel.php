@@ -130,6 +130,30 @@ final class TreParoleModel
     }
 
     /**
+     * Dei moduli dati, quelli che hanno parole per i gruppi indicati: la
+     * stessa condizione di delModulo() !== [], in una query.
+     *
+     * @param int[]      $moduleIds
+     * @param int[]|null $groupIds  null: tutti
+     * @return int[]
+     */
+    public static function moduliConParole(array $moduleIds, ?array $groupIds): array
+    {
+        if ($moduleIds === [] || $groupIds === []) {
+            return [];
+        }
+
+        $filtro = $groupIds === null ? '' : ' AND w.group_id IN (' . implode(',', array_map('intval', $groupIds)) . ')';
+        $stmt = Database::connection()->query(
+            'SELECT DISTINCT w.module_id
+               FROM module_words w JOIN users u ON u.id = w.user_id
+              WHERE w.module_id IN (' . implode(',', array_map('intval', $moduleIds)) . ')' . $filtro
+        );
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Gli studenti dei gruppi indicati che hanno completato il modulo da
      * quando il corso chiede le parole: quelli a cui le parole sono state
      * chieste. Chi le ha gia' scritte compreso; la vista toglie da qui chi

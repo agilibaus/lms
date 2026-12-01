@@ -168,8 +168,10 @@ class TreParoleController
      */
     private static function moduloDiPartenza(array $moduli, ?array $groupIds): int
     {
+        $conParole = TreParoleModel::moduliConParole(array_map(static fn (array $m): int => (int) $m['id'], $moduli), $groupIds);
+
         for ($i = count($moduli) - 1; $i >= 0; $i--) {
-            if (TreParoleModel::delModulo((int) $moduli[$i]['id'], $groupIds) !== []) {
+            if (in_array((int) $moduli[$i]['id'], $conParole, true)) {
                 return $i + 1;
             }
         }

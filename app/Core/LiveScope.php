@@ -103,10 +103,16 @@ class LiveScope
             return true;
         }
 
-        $group = GroupModel::find($groupId);
+        // I gruppi del tutor si leggono una volta per richiesta: l'elenco
+        // degli incontri lo chiede per ogni riga.
+        $io = (int) Auth::id();
+        self::$gruppiDelTutor[$io] ??= array_map(static fn (array $g): int => (int) $g['id'], GroupModel::forTutor($io));
 
-        return $group !== null && (int) ($group['tutor_id'] ?? 0) === (int) Auth::id();
+        return in_array($groupId, self::$gruppiDelTutor[$io], true);
     }
+
+    /** @var array<int, int[]> */
+    private static array $gruppiDelTutor = [];
 
     /**
      * Gli incontri che questa persona puo' vedere.

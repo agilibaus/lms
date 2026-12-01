@@ -48,10 +48,7 @@ class GroupController extends AdminController
             // La pagina del gruppo dei partecipanti, solo per chi la puo'
             // aprire (06/11): il supervisore no, e senza questo vedrebbe un
             // collegamento che porta a «Non fai parte di questo gruppo».
-            'pagineApribili' => array_values(array_map('intval', array_column(array_filter(
-                $groups,
-                static fn (array $g): bool => GroupPeers::canViewGroup((int) Auth::id(), (int) $g['id'])
-            ), 'id'))),
+            'pagineApribili' => GroupPeers::viewableGroups((int) Auth::id(), array_column($groups, 'id')),
         ]);
     }
 

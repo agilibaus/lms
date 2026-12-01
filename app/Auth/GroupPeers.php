@@ -56,6 +56,28 @@ final class GroupPeers
         return $stmt->fetchColumn() !== false;
     }
 
+    /**
+     * Dei gruppi dati, quelli che chi guarda puo' aprire: la stessa regola
+     * di canViewGroup(), in una query per tutto l'elenco.
+     *
+     * @param int[] $groupIds
+     * @return int[]
+     */
+    public static function viewableGroups(int $viewerId, array $groupIds): array
+    {
+        $groupIds = array_values(array_unique(array_map('intval', $groupIds)));
+
+        if ($groupIds === [] || Auth::hasRole('admin')) {
+            return $groupIds;
+        }
+
+        $parte = Database::connection()->prepare(sprintf(self::PARTE_DI, ':v1', ':v2'));
+        $parte->execute(['v1' => $viewerId, 'v2' => $viewerId]);
+        $suoi = array_map('intval', $parte->fetchAll(\PDO::FETCH_COLUMN));
+
+        return array_values(array_intersect($groupIds, $suoi));
+    }
+
     public static function canSeeAvatar(int $viewerId, int $ownerId): bool
     {
         if ($viewerId === $ownerId || Auth::hasRole('admin')) {
