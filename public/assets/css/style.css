@@ -123,7 +123,11 @@ h1, h2, h3 {
    --color-text-muted. Fuori scala solo il testo dentro un disegno e la
    presentazione delle pagine pubbliche. tests/scala_testi.js le controlla. */
 h1 { font-size: var(--fs-pagina); }
-h3 { font-size: var(--fs-sottotitolo); }
+/* Il sottotitolo: h3, o un h2 che ne ha la misura (.sottotitolo; nel
+   riquadro batte .card h2). */
+h3,
+.sottotitolo,
+.card .sottotitolo { font-size: var(--fs-sottotitolo); }
 
 /* ---------- App shell ---------- */
 
@@ -1141,11 +1145,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     padding: 0.9rem 1rem 1.1rem;
 }
 
-/* Il titolo della scheda e' un h2 (non salta livelli) alla misura di un h3. */
-.course-card-body h2 {
-    font-size: var(--fs-sottotitolo);
-}
-
 /* Un testo breve con qualche tag (TestoBreve::html()): fra un blocco e
    l'altro una riga vuota; primo e ultimo senza margine. 1lh dove c'e'. */
 .testo-breve > * {
@@ -1983,11 +1982,6 @@ form.form + form {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-}
-
-/* Il titolo del modulo e' un h2 alla misura di prima. */
-.module-card-header h2 {
-    font-size: var(--fs-sottotitolo);
 }
 
 /* L'h2 contiene solo il nome, le etichette gli stanno accanto nella riga. */
@@ -4689,12 +4683,6 @@ fieldset.checkbox-group legend {
     }
 }
 
-/* Le sezioni di Modifica lezione: h2 alla misura di prima. */
-.materials-section h2,
-.video-actions h2 {
-    font-size: var(--fs-sottotitolo);
-}
-
 /* Collegamenti che sono bersagli: lo spazio dentro il collegamento. */
 .card-head h2 a,
 .lesson-list-item > a {
@@ -4875,11 +4863,6 @@ fieldset.checkbox-group legend {
 .danger-zone .form-hint {
     margin: calc((var(--tap-target) - 1.5em) / 2) 0 0;
     flex: 1 1 18rem;
-}
-
-/* Stessa cosa per «Materiali» nella pagina della lezione. */
-.materials-section h2 {
-    font-size: var(--fs-sottotitolo);
 }
 
 /* Tabelle strette con parole lunghe (i segnaposto fra graffe): vanno a capo
@@ -6169,10 +6152,6 @@ fieldset.checkbox-group legend {
 
 .agenda-calendario {
     margin-top: 1.8rem;
-}
-
-.agenda-calendario h2 {
-    font-size: var(--fs-sottotitolo);
 }
 
 /* Staccato dal paragrafo che lo spiega. */

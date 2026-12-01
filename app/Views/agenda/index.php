@@ -406,7 +406,7 @@ $titoliGruppi = [
 <?php /* Il calendario esterno sta in fondo: si configura una volta sola,
          e in cima ruberebbe spazio a quello che si guarda ogni giorno. */ ?>
 <section class="card agenda-calendario">
-    <h2>Calendario personale</h2>
+    <h2 class="sottotitolo">Calendario personale</h2>
 
     <?php if ($calendario === null): ?>
         <p>

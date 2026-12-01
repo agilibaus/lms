@@ -234,7 +234,7 @@ $provider = $valori['video_provider'] ?? 'none';
              Invio in un campo di testo avrebbe tolto il video invece di
              salvare. */ ?>
     <section class="card video-actions">
-        <h2>Video caricato sul server</h2>
+        <h2 class="sottotitolo">Video caricato sul server</h2>
 
         <form action="/lessons/<?= $lessonId ?>/video/detach" method="post" class="inline-form">
             <?= Csrf::field() ?>
@@ -253,7 +253,7 @@ $provider = $valori['video_provider'] ?? 'none';
 
 <?php if ($isEdit): ?>
     <section class="materials-section lesson-form" id="materiali">
-        <h2>Materiali scaricabili</h2>
+        <h2 class="sottotitolo">Materiali scaricabili</h2>
         <p class="form-hint">PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
             L'ordine di questo elenco è quello che vedono gli studenti.</p>
 

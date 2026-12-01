@@ -63,7 +63,7 @@ use App\Models\CourseModel;
                     <?php /* h2 e non h3: sotto l'h1 della pagina non c'e' nessun h2,
                              e saltare un livello disorienta chi naviga per titoli
                              con un lettore di schermo. */ ?>
-                    <h2><?= htmlspecialchars($course['title']) ?></h2>
+                    <h2 class="sottotitolo"><?= htmlspecialchars($course['title']) ?></h2>
                     <?php if (!empty($course['description'])): ?>
                         <p class="riquadro-intro">
                             <?= htmlspecialchars(CourseModel::estratto((string) $course['description'])) ?>

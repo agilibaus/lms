@@ -218,7 +218,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
 
 <?php if (!empty($materials)): ?>
     <section class="materials-section">
-        <h2>Materiali</h2>
+        <h2 class="sottotitolo">Materiali</h2>
         <ul class="material-list">
             <?php foreach ($materials as $material): ?>
                 <?php $extension = pathinfo((string) $material['file_name'], PATHINFO_EXTENSION); ?>

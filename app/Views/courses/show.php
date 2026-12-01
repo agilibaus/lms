@@ -223,7 +223,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
                              («Seconda tappa In corso»). Il titolo e' l'h2 da solo;
                              la riga che li contiene li mostra come prima. */ ?>
                     <div class="modulo-titolo">
-                        <h2><?= htmlspecialchars($module['title']) ?></h2>
+                        <h2 class="sottotitolo"><?= htmlspecialchars($module['title']) ?></h2>
                         <?php if ($stato === Percorso::IN_CORSO): ?>
                             <span class="badge badge-success etichetta-modulo">In corso</span>
                         <?php elseif ($stato === Percorso::PROSSIMO): ?>
