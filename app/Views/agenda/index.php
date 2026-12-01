@@ -466,7 +466,7 @@ $titoliGruppi = [
 
         <p class="form-hint">
             <strong>Chi ha questo indirizzo vede i tuoi impegni</strong> senza entrare in
-            Pistacchio. Se la data di lettura non ti torna, o se lo hai mandato a qualcuno
+            Pistacchio. Se l'ultima lettura non ti risulta, o se lo hai mandato a qualcuno
             per sbaglio, rigeneralo: quello vecchio smette di funzionare subito.
         </p>
         <div class="form-actions">
