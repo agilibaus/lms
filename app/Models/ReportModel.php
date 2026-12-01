@@ -101,8 +101,13 @@ class ReportModel
      * con `%c` al posto del corso; contano solo i corsi che chi guarda segue
      * con quello studente. null = tutti.
      */
-    public static function studentsOverview(?string $perimetro = null): array
+    public static function studentsOverview(?string $perimetro = null, ?array $studenti = null): array
     {
+        if ($studenti === []) {
+            return [];
+        }
+
+        $solo = $studenti === null ? '' : ' AND u.id IN (' . implode(',', array_map('intval', $studenti)) . ')';
         $e = $perimetro === null ? '' : ' AND ' . str_replace('%c', 'e.course_id', $perimetro);
         $c = $perimetro === null ? '' : ' AND ' . str_replace('%c', 'c.course_id', $perimetro);
 
@@ -111,7 +116,7 @@ class ReportModel
                     (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id{$e}) AS enrolled_count,
                     (SELECT COUNT(*) FROM certificates c WHERE c.user_id = u.id AND c.revoked_at IS NULL{$c}) AS certificate_count
              FROM users u
-             WHERE u.role = 'studente'
+             WHERE u.role = 'studente'{$solo}
              ORDER BY u.full_name, u.email"
         )->fetchAll();
     }

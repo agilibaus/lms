@@ -44,7 +44,7 @@ final class StudentiFermiModel
             return [];
         }
 
-        $ultime = self::ultimeAttivita($filtro);
+        $ultime = self::ultimeAttivita($studentIds === null ? null : array_map('intval', $studentIds));
         $gruppi = self::gruppi($filtro);
         $righe = [];
 
@@ -90,47 +90,56 @@ final class StudentiFermiModel
     /**
      * L'ultima attivita' di ogni studente in ogni corso: chiave
      * «utente-corso». Tutte le attivita' che lasciano una data, in una
-     * query sola; la piu' recente si sceglie qui.
+     * query sola: ogni ramo tiene solo gli studenti dati e la piu' recente
+     * per studente e corso, scritta come «data|priorita'|tipo|titolo» cosi'
+     * che MAX la scelga; a parita' di data vince il ramo che viene prima.
      *
+     * @param int[]|null $studenti null: tutti
      * @return array<string, array{at: string, tipo: string, titolo: string}>
      */
-    private static function ultimeAttivita(string $filtro): array
+    private static function ultimeAttivita(?array $studenti): array
     {
+        $di = static fn (string $colonna): string => $studenti === null ? '' : " AND {$colonna} IN (" . implode(',', array_map('intval', $studenti)) . ')';
         // Tipo e titolo in una collazione sola: le tabelle non l'hanno tutte
         // uguale, e una UNION fra collazioni diverse non si fa.
-        $utenti = $filtro === '' ? '' : ' AND x.user_id IN (SELECT u.id FROM users u WHERE 1' . $filtro . ')';
+        $voce = static fn (string $at, int $priorita, string $tipo, string $titolo): string
+            => "MAX(CONCAT(CONVERT(DATE_FORMAT({$at}, '%Y-%m-%d %H:%i:%s') USING utf8mb4) COLLATE utf8mb4_unicode_ci, '|{$priorita}|{$tipo}|', CONVERT({$titolo} USING utf8mb4) COLLATE utf8mb4_unicode_ci))";
 
-        $sql = "SELECT x.user_id, x.course_id, x.at, x.tipo, x.titolo FROM (
-                    SELECT lp.user_id, m.course_id, lp.completed_at AS at, CONVERT('lezione' USING utf8mb4) COLLATE utf8mb4_unicode_ci AS tipo, CONVERT(l.title USING utf8mb4) COLLATE utf8mb4_unicode_ci AS titolo
+        $sql = 'SELECT user_id, course_id, MAX(ultima) AS ultima FROM (
+                    SELECT lp.user_id, m.course_id, ' . $voce('lp.completed_at', 7, 'lezione', 'l.title') . ' AS ultima
                       FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id JOIN modules m ON m.id = l.module_id
+                     WHERE lp.completed_at IS NOT NULL' . $di('lp.user_id') . ' GROUP BY lp.user_id, m.course_id
                     UNION ALL
-                    SELECT v.user_id, m.course_id, v.updated_at, CONVERT('video' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(l.title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT v.user_id, m.course_id, ' . $voce('v.updated_at', 6, 'video', 'l.title') . '
                       FROM lesson_video_progress v JOIN lessons l ON l.id = v.lesson_id JOIN modules m ON m.id = l.module_id
+                     WHERE v.updated_at IS NOT NULL' . $di('v.user_id') . ' GROUP BY v.user_id, m.course_id
                     UNION ALL
-                    SELECT a.user_id, m.course_id, a.attempted_at, CONVERT('questionario' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(q.title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT a.user_id, m.course_id, ' . $voce('a.attempted_at', 5, 'questionario', 'q.title') . '
                       FROM quiz_attempts a JOIN quizzes q ON q.id = a.quiz_id JOIN modules m ON m.id = q.module_id
+                     WHERE a.attempted_at IS NOT NULL' . $di('a.user_id') . ' GROUP BY a.user_id, m.course_id
                     UNION ALL
-                    SELECT la.user_id, m.course_id, la.joined_at, CONVERT('incontro' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(s.title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT la.user_id, m.course_id, ' . $voce('la.joined_at', 4, 'incontro', 's.title') . '
                       FROM live_session_attendance la JOIN live_sessions s ON s.id = la.session_id JOIN modules m ON m.id = s.module_id
+                     WHERE la.joined_at IS NOT NULL' . $di('la.user_id') . ' GROUP BY la.user_id, m.course_id
                     UNION ALL
-                    SELECT cq.student_id, cq.course_id, cq.created_at, CONVERT('domanda' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT('' USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT cq.student_id, cq.course_id, ' . $voce('cq.created_at', 3, 'domanda', "''") . '
                       FROM course_questions cq
+                     WHERE cq.created_at IS NOT NULL' . $di('cq.student_id') . ' GROUP BY cq.student_id, cq.course_id
                     UNION ALL
-                    SELECT r.author_id, r.course_id, r.created_at, CONVERT('risorsa' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(r.title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT r.author_id, r.course_id, ' . $voce('r.created_at', 2, 'risorsa', 'r.title') . '
                       FROM board_resources r
+                     WHERE r.created_at IS NOT NULL' . $di('r.author_id') . ' GROUP BY r.author_id, r.course_id
                     UNION ALL
-                    SELECT bu.user_id, r.course_id, bu.created_at, CONVERT('racconto' USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(r.title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+                    SELECT bu.user_id, r.course_id, ' . $voce('bu.created_at', 1, 'racconto', 'r.title') . '
                       FROM board_uses bu JOIN board_resources r ON r.id = bu.resource_id
-                ) x WHERE x.at IS NOT NULL" . $utenti;
+                     WHERE bu.created_at IS NOT NULL' . $di('bu.user_id') . ' GROUP BY bu.user_id, r.course_id
+                ) x GROUP BY user_id, course_id';
 
         $ultime = [];
 
         foreach (Database::connection()->query($sql) as $r) {
-            $chiave = (int) $r['user_id'] . '-' . (int) $r['course_id'];
-
-            if (!isset($ultime[$chiave]) || (string) $r['at'] > $ultime[$chiave]['at']) {
-                $ultime[$chiave] = ['at' => (string) $r['at'], 'tipo' => (string) $r['tipo'], 'titolo' => (string) $r['titolo']];
-            }
+            [$at, , $tipo, $titolo] = explode('|', (string) $r['ultima'], 4);
+            $ultime[(int) $r['user_id'] . '-' . (int) $r['course_id']] = ['at' => $at, 'tipo' => $tipo, 'titolo' => $titolo];
         }
 
         return $ultime;

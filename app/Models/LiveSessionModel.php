@@ -124,7 +124,24 @@ class LiveSessionModel
     public static function all(): array
     {
         return Database::connection()
-            ->query(self::BASE_SELECT . ' ORDER BY ls.starts_at DESC')
+            ->query(self::BASE_SELECT . ' ORDER BY ls.starts_at DESC, ls.id')
+            ->fetchAll();
+    }
+
+    /**
+     * Gli incontri dei gruppi dati, come all(): per lo staff che vede solo
+     * i suoi gruppi, senza leggere tutti gli incontri.
+     *
+     * @param int[] $groupIds
+     */
+    public static function forGroups(array $groupIds): array
+    {
+        if ($groupIds === []) {
+            return [];
+        }
+
+        return Database::connection()
+            ->query(self::BASE_SELECT . ' WHERE ls.group_id IN (' . implode(',', array_map('intval', $groupIds)) . ') ORDER BY ls.starts_at DESC, ls.id')
             ->fetchAll();
     }
 
@@ -464,11 +481,21 @@ class LiveSessionModel
 
     /**
      * Elenco degli incontri con presenti e attesi, per la pagina dei report.
+     * Con `$gruppi` solo gli incontri di quei gruppi (null: tutti).
      *
+     * Gli attesi sono quelli di atteso(), contati per insieme invece che
+     * utente per utente: i membri attivi del gruppo, o gli iscritti attivi
+     * al corso nel periodo dell'incontro; nessuno se il corso e' in bozza.
+     *
+     * @param int[]|null $gruppi
      * @return array<int, array<string, mixed>>
      */
-    public static function overview(?string $perimetro = null): array
+    public static function overview(?string $perimetro = null, ?array $gruppi = null): array
     {
+        if ($gruppi === []) {
+            return [];
+        }
+
         // Con il perimetro (26/10, `StudentScope::sqlNelPerimetro`, `%u` per
         // lo studente) gli incontri di tutto il corso contano solo gli
         // studenti che chi guarda segue; quelli di gruppo arrivano qui solo
@@ -483,13 +510,25 @@ class LiveSessionModel
                     g.name AS group_name,
                     (SELECT COUNT(*) FROM live_session_attendance a
                       WHERE a.session_id = ls.id AND a.joined_at IS NOT NULL' . $a . ') AS attended,
-                    (SELECT COUNT(*) FROM users u
-                      WHERE u.is_active = 1 AND ' . self::atteso('u.id') . $u . ') AS expected
+                    CASE
+                      WHEN c.is_published = 0 THEN 0
+                      WHEN ls.group_id IS NOT NULL THEN (
+                        SELECT COUNT(*) FROM group_members gm_a
+                        INNER JOIN users u ON u.id = gm_a.user_id
+                        WHERE gm_a.group_id = ls.group_id AND u.is_active = 1)
+                      ELSE (
+                        SELECT COUNT(*) FROM enrollments e_a
+                        INNER JOIN users u ON u.id = e_a.user_id
+                        WHERE e_a.course_id = m.course_id AND u.is_active = 1
+                          AND e_a.enrolled_at <= ls.ends_at
+                          AND (e_a.completed_at IS NULL OR e_a.completed_at > ls.created_at)' . $u . ')
+                    END AS expected
              FROM live_sessions ls
              LEFT JOIN modules m ON m.id = ls.module_id
              LEFT JOIN courses c ON c.id = m.course_id
-             LEFT JOIN `groups` g ON g.id = ls.group_id
-             ORDER BY ls.starts_at DESC'
+             LEFT JOIN `groups` g ON g.id = ls.group_id' .
+            ($gruppi === null ? '' : ' WHERE ls.group_id IN (' . implode(',', array_map('intval', $gruppi)) . ')') . '
+             ORDER BY ls.starts_at DESC, ls.id'
         )->fetchAll();
     }
 

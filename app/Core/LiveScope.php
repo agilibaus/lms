@@ -178,10 +178,7 @@ class LiveScope
             $tutor = $ruolo === 'tutor' ? [$userId] : UserModel::tutorIdsForAssistant($userId);
             $gruppi = array_map(static fn (array $g): int => (int) $g['id'], GroupModel::forTutors($tutor));
 
-            return array_values(array_filter(
-                LiveSessionModel::all(),
-                static fn (array $s): bool => !empty($s['group_id']) && in_array((int) $s['group_id'], $gruppi, true)
-            ));
+            return LiveSessionModel::forGroups($gruppi);
         }
 
         // Gli studenti: gli incontri di cui sono destinatari, meno

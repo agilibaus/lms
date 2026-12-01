@@ -207,20 +207,15 @@ class ReportController
                 return $this->visibleGroups();
 
             case 'students':
-                $allowed = $this->allowedStudentIds();
-                $students = ReportModel::studentsOverview(StudentScope::sqlNelPerimetro('u.id', '%c'));
-
-                if ($allowed !== null) {
-                    $students = array_values(array_filter(
-                        $students,
-                        static fn (array $s): bool => in_array((int) $s['id'], $allowed, true)
-                    ));
-                }
-
-                return $students;
+                return ReportModel::studentsOverview(StudentScope::sqlNelPerimetro('u.id', '%c'), $this->allowedStudentIds());
 
             case 'live':
-                return $this->filterSessions(LiveSessionModel::overview(StudentScope::sqlNelPerimetro('%u', 'm.course_id')));
+                // Lo staff con un perimetro vede gli incontri dei suoi gruppi
+                // (`sessionVisible`): si chiedono solo quelli.
+                return LiveSessionModel::overview(
+                    StudentScope::sqlNelPerimetro('%u', 'm.course_id'),
+                    $this->visibleCourseIds() === null ? null : array_map(static fn (array $g): int => (int) $g['id'], $this->visibleGroups())
+                );
 
             case 'fruizione':
                 return $this->filterCourses(VideoProgressModel::coursesWithVideo());
@@ -1252,30 +1247,6 @@ class ReportController
         $groups = array_map(static fn (array $g): int => (int) $g['id'], $this->visibleGroups());
 
         return !empty($session['group_id']) && in_array((int) $session['group_id'], $groups, true);
-    }
-
-    /**
-     * La panoramica non porta modulo e gruppo: gli id visibili si ricavano
-     * dall'elenco completo, che li ha.
-     */
-    private function filterSessions(array $overview): array
-    {
-        if ($this->visibleCourseIds() === null) {
-            return $overview;
-        }
-
-        $visibili = [];
-
-        foreach (LiveSessionModel::all() as $session) {
-            if ($this->sessionVisible($session)) {
-                $visibili[(int) $session['id']] = true;
-            }
-        }
-
-        return array_values(array_filter(
-            $overview,
-            static fn (array $row): bool => isset($visibili[(int) $row['id']])
-        ));
     }
 
     private function filterCourses(array $courses): array
