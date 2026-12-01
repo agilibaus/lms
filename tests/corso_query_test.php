@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../config/config.php';
+require __DIR__ . '/aiuti/query_contate.php';
 
 use App\Controllers\CourseController;
 use App\Core\Database;
@@ -47,36 +48,7 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
     }
 }
 
-/** Connessione che conta le query. */
-final class PdoContato extends PDO
-{
-    public int $query = 0;
-
-    public function prepare(string $query, array $options = []): PDOStatement|false
-    {
-        $this->query++;
-
-        return parent::prepare($query, $options);
-    }
-
-    public function query(string $query, ?int $fetchMode = null, mixed ...$args): PDOStatement|false
-    {
-        $this->query++;
-
-        return $fetchMode === null ? parent::query($query) : parent::query($query, $fetchMode, ...$args);
-    }
-}
-
 $pdo = Database::connection();
-$contata = new PdoContato(
-    sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', App\Core\Env::get('DB_HOST', '127.0.0.1'), App\Core\Env::get('DB_NAME', 'lms')),
-    App\Core\Env::get('DB_USER', 'root'),
-    App\Core\Env::get('DB_PASS', ''),
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
-);
-$contata->exec("SET time_zone = '" . date('P') . "'");
-$contata->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
-$istanza = new ReflectionProperty(Database::class, 'instance');
 
 function pulisci(PDO $pdo): void
 {
@@ -99,37 +71,19 @@ function aggiungiModulo(PDO $pdo, int $corso, int $posizione): int
     return $modulo;
 }
 
-/**
- * Query fatte dalla pagina del corso per l'utente dato. Due richieste di
- * fila, contata la seconda: le memorie di classe (sessione, impostazioni)
- * sono piene in tutte le misure. Quelle di Auth riguardano l'utente e si
- * svuotano prima.
- */
-function queryPagina(PdoContato $contata, ReflectionProperty $istanza, int $corso, int $utente, string $ruolo): int
+/** Query fatte dalla pagina del corso per l'utente dato; la pagina resta in $GLOBALS['pagina']. */
+function queryPagina(int $corso, int $utente, string $ruolo): int
 {
-    $auth = new ReflectionClass(App\Auth\Auth::class);
-    foreach ($auth->getDefaultProperties() as $nome => $valore) {
-        if ($auth->getProperty($nome)->isStatic()) {
-            $auth->setStaticPropertyValue($nome, $valore);
-        }
-    }
     $_SESSION = ['user_id' => $utente, 'user_role' => $ruolo, 'user_name' => 'Prova', 'user_email' => EMAIL];
-    $istanza->setValue(null, $contata);
-    try {
-        for ($volta = 0; $volta < 2; $volta++) {
-            $contata->query = 0;
-            ob_start();
-            try {
-                (new CourseController())->show(['id' => (string) $corso]);
-            } finally {
-                $GLOBALS['pagina'] = (string) ob_get_clean();
-            }
-        }
-    } finally {
-        $istanza->setValue(null, null);
-    }
 
-    return $contata->query;
+    return contaQuery(static function () use ($corso): void {
+        ob_start();
+        try {
+            (new CourseController())->show(['id' => (string) $corso]);
+        } finally {
+            $GLOBALS['pagina'] = (string) ob_get_clean();
+        }
+    });
 }
 
 pulisci($pdo);
@@ -150,14 +104,14 @@ try {
 
     echo PHP_EOL . 'Query della pagina' . PHP_EOL;
 
-    $studente2 = queryPagina($contata, $istanza, $corso, $studente, 'studente');
+    $studente2 = queryPagina($corso, $studente, 'studente');
     check('lo studente vede il corso', str_contains($GLOBALS['pagina'], 'Lezione 2.1'));
-    $staff2 = queryPagina($contata, $istanza, $corso, $admin, 'admin');
+    $staff2 = queryPagina($corso, $admin, 'admin');
     check('lo staff vede il corso', str_contains($GLOBALS['pagina'], 'Lezione 2.1'));
     $moduli[] = aggiungiModulo($pdo, $corso, 3);
     $moduli[] = aggiungiModulo($pdo, $corso, 4);
-    $studente4 = queryPagina($contata, $istanza, $corso, $studente, 'studente');
-    $staff4 = queryPagina($contata, $istanza, $corso, $admin, 'admin');
+    $studente4 = queryPagina($corso, $studente, 'studente');
+    $staff4 = queryPagina($corso, $admin, 'admin');
 
     check('studente: stesse query con 2 e 4 moduli', $studente2 === $studente4, "$studente2 con 2 moduli, $studente4 con 4");
     check('staff: stesse query con 2 e 4 moduli', $staff2 === $staff4, "$staff2 con 2 moduli, $staff4 con 4");
@@ -179,8 +133,7 @@ try {
     check('con due questionari, il primo', $questionari[$moduli[1]]['title'] === 'Questionario 2');
     check('il modulo vuoto c e, senza lezioni e senza questionario', $lezioni[end($moduli)] === [] && $questionari[end($moduli)] === null);
 } finally {
-    $istanza->setValue(null, null);
-    pulisci(Database::connection());
+    pulisci($pdo);
 }
 
 echo PHP_EOL . "$ok OK, $fail FAIL" . PHP_EOL;

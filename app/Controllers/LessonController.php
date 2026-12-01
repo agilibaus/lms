@@ -225,10 +225,7 @@ class LessonController
             // Solo gli incontri che chi guarda puo' aprire (17/10, LiveScope):
             // un tutor che legge la lezione del corso di un collega non vede
             // un «Entra nella riunione» che lo porterebbe a un 403.
-            'liveSessions' => array_values(array_filter(
-                LiveSessionModel::upcomingForModule((int) $module['id']),
-                static fn (array $s): bool => LiveScope::visibile($s)
-            )),
+            'liveSessions' => LiveScope::soloVisibili(LiveSessionModel::upcomingForModule((int) $module['id'])),
             // Il secondo da cui riprendere, o null se non c'e' niente da
             // riprendere. Lo calcola il server: cosi' il pulsante e' gia'
             // nell'HTML con il suo minuto scritto dentro, e non compare a

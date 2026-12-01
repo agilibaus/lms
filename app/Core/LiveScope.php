@@ -74,15 +74,27 @@ class LiveScope
      */
     public static function visibile(array $session): bool
     {
-        $id = (int) $session['id'];
+        return self::soloVisibili([$session]) !== [];
+    }
 
-        foreach (self::elencoDiUtente((int) Auth::id()) as $mio) {
-            if ((int) $mio['id'] === $id) {
-                return true;
-            }
+    /**
+     * Gli incontri dati che chi e' in sessione puo' aprire, con l'elenco
+     * calcolato una volta sola.
+     *
+     * @param array<int, array<string, mixed>> $sessions
+     * @return array<int, array<string, mixed>>
+     */
+    public static function soloVisibili(array $sessions): array
+    {
+        if ($sessions === []) {
+            return [];
         }
+        $miei = array_map('intval', array_column(self::elencoDiUtente((int) Auth::id()), 'id'));
 
-        return false;
+        return array_values(array_filter(
+            $sessions,
+            static fn (array $s): bool => in_array((int) $s['id'], $miei, true)
+        ));
     }
 
     public static function gruppoMio(int $groupId): bool
@@ -176,14 +188,19 @@ class LiveScope
         // quelli di un modulo non ancora aperto **per loro**. Il blocco si
         // chiede con l'identificativo esplicito, non con quello in
         // sessione, per lo stesso motivo di tutto il resto qui dentro.
+        // I moduli chiusi si calcolano una volta per corso, non per incontro.
+        $chiusi = [];
+
         return array_values(array_filter(
             LiveSessionModel::forUser($userId),
-            static function (array $s) use ($userId): bool {
-                if (empty($s['module_id'])) {
+            static function (array $s) use ($userId, &$chiusi): bool {
+                if (empty($s['module_id']) || empty($s['course_id'])) {
                     return true;
                 }
+                $corso = (int) $s['course_id'];
+                $chiusi[$corso] ??= CourseAccess::locks($userId, $corso);
 
-                return !CourseAccess::isModuleLocked($userId, (int) $s['module_id']);
+                return !isset($chiusi[$corso][(int) $s['module_id']]);
             }
         ));
     }
