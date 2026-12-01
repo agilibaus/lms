@@ -270,17 +270,25 @@ class UserModel
      */
     public static function tutorIdsForAssistant(int $assistantId): array
     {
-        $stmt = Database::connection()->prepare(
-            'SELECT at.tutor_id
-             FROM assistant_tutors at
-             INNER JOIN users t ON t.id = at.tutor_id AND t.role = \'tutor\'
-             WHERE at.assistant_id = :id
-             ORDER BY at.tutor_id'
-        );
-        $stmt->execute(['id' => $assistantId]);
+        // Una volta per richiesta: i permessi lo chiedono per ogni riga di
+        // un elenco. setAssistantTutors(), update() e delete() svuotano.
+        if (!isset(self::$tutorDiAssistente[$assistantId])) {
+            $stmt = Database::connection()->prepare(
+                'SELECT at.tutor_id
+                 FROM assistant_tutors at
+                 INNER JOIN users t ON t.id = at.tutor_id AND t.role = \'tutor\'
+                 WHERE at.assistant_id = :id
+                 ORDER BY at.tutor_id'
+            );
+            $stmt->execute(['id' => $assistantId]);
+            self::$tutorDiAssistente[$assistantId] = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        }
 
-        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        return self::$tutorDiAssistente[$assistantId];
     }
+
+    /** @var array<int, int[]> */
+    private static array $tutorDiAssistente = [];
 
     /**
      * Riscrive i tutor di un assistente. Chi non e' assistente non ne ha: se
@@ -291,6 +299,7 @@ class UserModel
      */
     public static function setAssistantTutors(int $userId, string $role, array $tutorIds): void
     {
+        self::$tutorDiAssistente = [];
         $db = Database::connection();
         $db->prepare('DELETE FROM assistant_tutors WHERE assistant_id = :id')->execute(['id' => $userId]);
 
@@ -330,6 +339,7 @@ class UserModel
         string $role,
         bool $isActive
     ): void {
+        self::$tutorDiAssistente = [];
         // I tutor di un assistente non stanno piu' qui: vedi setAssistantTutors().
         $stmt = Database::connection()->prepare(
             'UPDATE users
@@ -450,6 +460,7 @@ class UserModel
 
     public static function delete(int $id): void
     {
+        self::$tutorDiAssistente = [];
         $stmt = Database::connection()->prepare('DELETE FROM users WHERE id = :id');
         $stmt->execute(['id' => $id]);
     }

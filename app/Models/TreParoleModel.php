@@ -24,6 +24,7 @@ final class TreParoleModel
         Database::connection()->prepare(
             'UPDATE courses SET three_words_since = ' . ($chiedi ? 'COALESCE(three_words_since, NOW())' : 'NULL') . ' WHERE id = ?'
         )->execute([$courseId]);
+        CourseModel::dimentica();
     }
 
     /**

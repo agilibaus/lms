@@ -53,13 +53,30 @@ class CourseModel
             ->fetchAll(\PDO::FETCH_COLUMN));
     }
 
+    /**
+     * Ogni corso si legge una volta per richiesta: la stessa pagina lo
+     * chiede da più punti (permessi, intestazione, ritorni). Le scritture
+     * qui sotto, e quella di TreParoleModel, svuotano la memoria.
+     *
+     * @var array<int, ?array>
+     */
+    private static array $letti = [];
+
     public static function find(int $id): ?array
     {
-        $stmt = Database::connection()->prepare('SELECT * FROM courses WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $course = $stmt->fetch();
+        if (!array_key_exists($id, self::$letti)) {
+            $stmt = Database::connection()->prepare('SELECT * FROM courses WHERE id = :id LIMIT 1');
+            $stmt->execute(['id' => $id]);
+            self::$letti[$id] = $stmt->fetch() ?: null;
+        }
 
-        return $course ?: null;
+        return self::$letti[$id];
+    }
+
+    /** Dopo una scrittura su `courses`: find() torna a leggere dal database. */
+    public static function dimentica(): void
+    {
+        self::$letti = [];
     }
 
     // -----------------------------------------------------------------
@@ -106,6 +123,7 @@ class CourseModel
      */
     public static function passaAllAmministratore(int $id, string $come): bool
     {
+        self::dimentica();
         $stmt = Database::connection()->prepare(
             "UPDATE courses SET presso = 'amministratore', passato_il = NOW(), passaggio = :come
              WHERE id = :id AND is_published = 0 AND presso = 'supervisore'"
@@ -123,6 +141,7 @@ class CourseModel
      */
     public static function impostaPagamento(int $id, int $prezzoCentesimi, string $link, string $identificativo): void
     {
+        self::dimentica();
         Database::connection()->prepare(
             'UPDATE courses
              SET price_cents = :prezzo, payment_link_url = :link, payment_link_id = :plink
@@ -191,6 +210,7 @@ class CourseModel
         string $enrollmentMode = 'closed',
         ?string $objective = null
     ): void {
+        self::dimentica();
         $stmt = Database::connection()->prepare(
             'UPDATE courses
              SET title = :title, slug = :slug, objective = :objective, description = :description,
@@ -234,6 +254,7 @@ class CourseModel
      */
     public static function updateCover(int $id, ?string $coverImage, ?string $coverAlt): void
     {
+        self::dimentica();
         $stmt = Database::connection()->prepare(
             'UPDATE courses SET cover_image = :cover_image, cover_alt = :cover_alt WHERE id = :id'
         );
@@ -278,6 +299,7 @@ class CourseModel
 
     public static function delete(int $id): void
     {
+        self::dimentica();
         // Moduli, lezioni, iscrizioni e certificati seguono via FK ON DELETE CASCADE.
         $stmt = Database::connection()->prepare('DELETE FROM courses WHERE id = :id');
         $stmt->execute(['id' => $id]);
@@ -317,6 +339,7 @@ class CourseModel
      */
     public static function move(int $id, string $direction): void
     {
+        self::dimentica();
         $course = self::find($id);
 
         if ($course === null) {
@@ -359,6 +382,7 @@ class CourseModel
         $update = $db->prepare('UPDATE courses SET position = :position WHERE id = :id');
         $update->execute(['position' => (int) $neighbour['position'], 'id' => $id]);
         $update->execute(['position' => (int) $course['position'], 'id' => (int) $neighbour['id']]);
+        self::dimentica();
     }
 
     /**
@@ -373,6 +397,7 @@ class CourseModel
      */
     public static function reorder(array $ids): void
     {
+        self::dimentica();
         $db = Database::connection();
         $existing = [];
 
@@ -408,6 +433,7 @@ class CourseModel
      */
     private static function renumber(): void
     {
+        self::dimentica();
         $db = Database::connection();
         $update = $db->prepare('UPDATE courses SET position = :position WHERE id = :id');
         $position = 0;
