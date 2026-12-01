@@ -7087,36 +7087,42 @@ fieldset.checkbox-group legend {
     overflow-wrap: anywhere;
 }
 
-/* Ridotto a una riga in un details: miniatura, nome, «Riascolta». */
-.tutor-benvenuto-ridotto {
+/* Un riquadro ridotto a una riga in un details (il benvenuto del tutor,
+   l'obiettivo del corso): si apre senza JavaScript. La riga e' un
+   .riquadro con il riempimento basso. */
+
+.riga-ridotta {
     margin: 0 0 1.6rem;
 }
 
-.tutor-benvenuto-ridotto > summary {
+.riga-ridotta > summary {
     display: flex;
     align-items: center;
     gap: 0.8rem;
     list-style: none;
     cursor: pointer;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    /* 1,25 rem ai lati come i moduli. */
     padding: 0.5rem 1.25rem;
     font-size: var(--fs-secondario);
 }
 
-.tutor-benvenuto-ridotto > summary::-webkit-details-marker {
+.riga-ridotta > summary::-webkit-details-marker,
+.obiettivo-modulo-ridotto > summary::-webkit-details-marker {
     display: none;
 }
 
-.tutor-benvenuto-ridotto > summary:focus-visible {
+.riga-ridotta > summary:focus-visible,
+.obiettivo-modulo-ridotto > summary:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 
-.tutor-benvenuto-ridotto[open] > summary {
+.riga-ridotta[open] > summary {
     margin-bottom: 0.8rem;
+}
+
+.riga-ridotta-nome {
+    flex: 1;
+    min-width: 0;
 }
 
 .tutor-benvenuto-miniatura {
@@ -7127,11 +7133,6 @@ fieldset.checkbox-group legend {
     object-fit: cover;
     object-position: top;
     box-shadow: 0 0 0 1px var(--color-primary);
-}
-
-.tutor-benvenuto-ridotto-nome {
-    flex: 1;
-    min-width: 0;
 }
 
 .tutor-benvenuto-riascolta {
@@ -7197,10 +7198,6 @@ fieldset.checkbox-group legend {
     height: 15px;
 }
 
-.obiettivo-ridotto {
-    margin: 0 0 1.6rem;
-}
-
 /* Fra l'obiettivo e il benvenuto subito sotto, 1 rem; senza benvenuto (o
    senza :has) 1,6. Nell'obiettivo riaperto lo stacco lo da' il details. */
 .obiettivo-corso:has(+ .tutor-benvenuto, + .tutor-benvenuto-ridotto),
@@ -7212,42 +7209,9 @@ fieldset.checkbox-group legend {
     margin-bottom: 0;
 }
 
-.obiettivo-ridotto > summary {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    list-style: none;
-    cursor: pointer;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.5rem 1.25rem;  /* Come i moduli. */
-    font-size: var(--fs-secondario);
-}
-
-.obiettivo-ridotto[open] > summary {
-    margin-bottom: 0.8rem;
-}
-
-.obiettivo-ridotto-nome {
-    flex: 1;
-    min-width: 0;
-}
-
 /* «Mostra» e «Nascondi» attaccati al bordo destro. */
 .obiettivo-ridotto > summary .obiettivo-comando > span {
     justify-self: end;
-}
-
-.obiettivo-ridotto > summary::-webkit-details-marker,
-.obiettivo-modulo-ridotto > summary::-webkit-details-marker {
-    display: none;
-}
-
-.obiettivo-ridotto > summary:focus-visible,
-.obiettivo-modulo-ridotto > summary:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
 }
 
 .obiettivo-modulo {

@@ -100,10 +100,10 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
     <?php if ($obiettivoCorso === 'completo'): ?>
         <?= $schedaObiettivo ?>
     <?php else: ?>
-        <details class="obiettivo-ridotto">
-            <summary>
+        <details class="obiettivo-ridotto riga-ridotta">
+            <summary class="riquadro">
                 <?= Icona::svg('bullseye', 'icona-riquadro') ?>
-                <span class="obiettivo-ridotto-nome">Obiettivo del corso</span>
+                <span class="riga-ridotta-nome">Obiettivo del corso</span>
                 <span class="obiettivo-comando"><span class="obiettivo-se-chiuso">Mostra</span><span class="obiettivo-se-aperto">Nascondi</span></span>
             </summary>
             <?= $schedaObiettivo ?>

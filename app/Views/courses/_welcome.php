@@ -76,12 +76,12 @@ $scheda = '<section class="tutor-benvenuto riquadro" aria-labelledby="tutor-benv
 <?php if ($welcome['modo'] === 'completo'): ?>
     <?= $scheda ?>
 <?php else: ?>
-    <details class="tutor-benvenuto-ridotto">
-        <summary>
+    <details class="tutor-benvenuto-ridotto riga-ridotta">
+        <summary class="riquadro">
             <?php if ($foto !== null): ?>
                 <img class="tutor-benvenuto-miniatura" src="<?= $foto ?>" alt="">
             <?php endif; ?>
-            <span class="tutor-benvenuto-ridotto-nome">Il benvenuto di <?= $nome ?></span>
+            <span class="riga-ridotta-nome">Il benvenuto di <?= $nome ?></span>
             <?php /* «Mostra» da chiuso, «Nascondi» da aperto (Elena, 07/10): le
                      scambia lo stile sullo stato del `details`, quindi anche
                      senza JavaScript. Quella nascosta e' `display: none`, e un

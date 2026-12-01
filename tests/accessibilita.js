@@ -2781,9 +2781,9 @@ async function giroBenvenuto(browser) {
                 fraModuli: figli2.length > 1 ? Math.round(figli2[1].getBoundingClientRect().top - figli2[0].getBoundingClientRect().bottom) : null,
                 obiettivoBenvenuto: ob && bv && ob.nextElementSibling === bv ? Math.round(bv.getBoundingClientRect().top - ob.getBoundingClientRect().bottom) : null,
                 distanze: [
-                    distanza('details.obiettivo-ridotto > summary .icona-riquadro', 'details.obiettivo-ridotto > summary .obiettivo-ridotto-nome'),
+                    distanza('details.obiettivo-ridotto > summary .icona-riquadro', 'details.obiettivo-ridotto > summary .riga-ridotta-nome'),
                     distanza('details.obiettivo-ridotto section.obiettivo-corso .icona-riquadro', 'details.obiettivo-ridotto section.obiettivo-corso h2'),
-                    distanza('details.tutor-benvenuto-ridotto > summary .tutor-benvenuto-miniatura', 'details.tutor-benvenuto-ridotto > summary .tutor-benvenuto-ridotto-nome'),
+                    distanza('details.tutor-benvenuto-ridotto > summary .tutor-benvenuto-miniatura', 'details.tutor-benvenuto-ridotto > summary .riga-ridotta-nome'),
                     distanza('section.qa .qa-riga .icona-riquadro', 'section.qa .qa-riga .qa-riga-testo'),
                 ],
                 attesa: Math.round(2.4 * rem * 10) / 10,

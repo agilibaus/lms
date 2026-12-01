@@ -2,7 +2,9 @@
  * Il riquadro (01/12, Alessandro): fondo bianco, bordo, angoli e
  * riempimento scritti una volta sola, per .card (che stacca anche dal
  * successivo) e .riquadro (che non stacca); due varianti, .riquadro-stretto
- * e .riquadro-filo (filo verde di 4 px a sinistra). I riquadri che
+ * e .riquadro-filo (filo verde di 4 px a sinistra). Le righe ripiegate
+ * (benvenuto del tutor e obiettivo ridotti) sono una classe sola,
+ * .riga-ridotta. I riquadri che
  * ripetevano queste dichiarazioni usano le classi comuni.
  *
  * Esecuzione:  node tests/riquadro.js
@@ -50,6 +52,12 @@ for (const f of viste(path.join(RADICE, 'app', 'Views'))) {
     }
 }
 check('nelle viste quei riquadri hanno la classe .riquadro', senza.length === 0, senza);
+
+// Le righe ripiegate (01/12): una classe sola per il benvenuto del tutor e
+// l'obiettivo del corso ridotti.
+const ridotta = trova('.riga-ridotta > summary');
+check('le righe ripiegate: una regola sola, .riga-ridotta', !!ridotta && /display:\s*flex/.test(ridotta[1])
+    && !blocchi.some(([s]) => ['.tutor-benvenuto-ridotto > summary', '.obiettivo-ridotto > summary'].includes(s) || /ridotto-nome/.test(s)));
 
 const vuote = blocchi.filter(([, c]) => !c.trim()).map(([s]) => s);
 check('nessuna regola vuota nel foglio', vuote.length === 0, vuote);
