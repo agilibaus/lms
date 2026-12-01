@@ -170,13 +170,7 @@ class LiveScope
             }
 
             $tutor = $ruolo === 'tutor' ? [$userId] : UserModel::tutorIdsForAssistant($userId);
-            $gruppi = [];
-
-            foreach ($tutor as $t) {
-                foreach (GroupModel::forTutor($t) as $g) {
-                    $gruppi[] = (int) $g['id'];
-                }
-            }
+            $gruppi = array_map(static fn (array $g): int => (int) $g['id'], GroupModel::forTutors($tutor));
 
             return array_values(array_filter(
                 LiveSessionModel::all(),

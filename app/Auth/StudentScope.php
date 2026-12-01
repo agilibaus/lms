@@ -72,13 +72,7 @@ final class StudentScope
             return null;
         }
 
-        $ids = [];
-
-        foreach ($tutors as $tutorId) {
-            $ids = array_merge($ids, GroupModel::memberIdsForTutor($tutorId));
-        }
-
-        return array_values(array_unique($ids));
+        return GroupModel::memberIdsForTutors($tutors);
     }
 
     /**
@@ -95,15 +89,7 @@ final class StudentScope
             return null;
         }
 
-        $ids = [];
-
-        foreach ($tutors as $tutorId) {
-            foreach (GroupModel::forTutor($tutorId) as $g) {
-                $ids[] = (int) $g['id'];
-            }
-        }
-
-        return array_values(array_unique($ids));
+        return array_map(static fn (array $g): int => (int) $g['id'], GroupModel::forTutors($tutors));
     }
 
     /**

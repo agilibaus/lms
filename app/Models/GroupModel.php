@@ -54,6 +54,58 @@ class GroupModel
         return $stmt->fetchAll();
     }
 
+    /**
+     * I gruppi di più tutor in una query, nell'ordine dei tutor dati e per
+     * nome dentro ciascuno: lo stesso elenco di forTutor() chiamato per
+     * ognuno.
+     *
+     * @param int[] $tutorIds
+     */
+    public static function forTutors(array $tutorIds): array
+    {
+        $tutorIds = array_values(array_unique(array_map('intval', $tutorIds)));
+        if ($tutorIds === []) {
+            return [];
+        }
+        $segnaposti = implode(',', array_fill(0, count($tutorIds), '?'));
+        $stmt = Database::connection()->prepare(
+            "SELECT g.id, g.name, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
+                    (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
+             FROM `groups` g
+             LEFT JOIN users u ON u.id = g.tutor_id
+             WHERE g.tutor_id IN ($segnaposti)
+             ORDER BY g.name"
+        );
+        $stmt->execute($tutorIds);
+        $perTutor = array_fill_keys($tutorIds, []);
+        foreach ($stmt->fetchAll() as $gruppo) {
+            $perTutor[(int) $gruppo['tutor_id']][] = $gruppo;
+        }
+
+        return array_merge(...array_values($perTutor));
+    }
+
+    /**
+     * Gli id dei corsi assegnati ad almeno uno dei gruppi dati, in una query.
+     *
+     * @param int[] $groupIds
+     * @return int[]
+     */
+    public static function courseIdsForGroups(array $groupIds): array
+    {
+        $groupIds = array_values(array_unique(array_map('intval', $groupIds)));
+        if ($groupIds === []) {
+            return [];
+        }
+        $segnaposti = implode(',', array_fill(0, count($groupIds), '?'));
+        $stmt = Database::connection()->prepare(
+            "SELECT DISTINCT gca.course_id FROM group_course_access gca WHERE gca.group_id IN ($segnaposti)"
+        );
+        $stmt->execute($groupIds);
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public static function members(int $groupId): array
     {
         $stmt = Database::connection()->prepare(
@@ -168,20 +220,26 @@ class GroupModel
     }
 
     /**
-     * Id degli utenti che appartengono ad almeno un gruppo del tutor indicato —
-     * definisce il perimetro visibile all'assistente assegnato a quel tutor.
+     * Id degli utenti che appartengono ad almeno un gruppo dei tutor indicati —
+     * definisce il perimetro visibile all'assistente assegnato a quei tutor.
      *
+     * @param int[] $tutorIds
      * @return int[]
      */
-    public static function memberIdsForTutor(int $tutorId): array
+    public static function memberIdsForTutors(array $tutorIds): array
     {
+        $tutorIds = array_values(array_unique(array_map('intval', $tutorIds)));
+        if ($tutorIds === []) {
+            return [];
+        }
+        $segnaposti = implode(',', array_fill(0, count($tutorIds), '?'));
         $stmt = Database::connection()->prepare(
-            'SELECT DISTINCT gm.user_id
+            "SELECT DISTINCT gm.user_id
              FROM group_members gm
              INNER JOIN `groups` g ON g.id = gm.group_id
-             WHERE g.tutor_id = :tutor_id'
+             WHERE g.tutor_id IN ($segnaposti)"
         );
-        $stmt->execute(['tutor_id' => $tutorId]);
+        $stmt->execute($tutorIds);
 
         return array_map('intval', array_column($stmt->fetchAll(), 'user_id'));
     }

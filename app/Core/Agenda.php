@@ -114,13 +114,7 @@ class Agenda
             if ($ruolo !== 'admin') {
                 $tutor = $ruolo === 'tutor' ? [$userId]
                     : (Ruoli::acceso('ROLE_ASSISTENTE_INCONTRI') ? UserModel::tutorIdsForAssistant($userId) : []);
-                $gruppi = [];
-
-                foreach ($tutor as $t) {
-                    foreach (GroupModel::forTutor((int) $t) as $g) {
-                        $gruppi[] = (int) $g['id'];
-                    }
-                }
+                $gruppi = array_map(static fn (array $g): int => (int) $g['id'], GroupModel::forTutors($tutor));
             }
 
             foreach (AgendaModel::apertureTutte($gruppi) as $modulo) {

@@ -1182,23 +1182,21 @@ class ReportController
         ];
     }
 
+    /** I gruppi del perimetro, calcolati una volta per richiesta. */
+    private ?array $gruppiVisibili = null;
+
+    /** I corsi del perimetro (false = non ancora calcolati, null = tutti). */
+    private array|null|false $corsiVisibili = false;
+
     private function visibleGroups(): array
     {
+        if ($this->gruppiVisibili !== null) {
+            return $this->gruppiVisibili;
+        }
+
         $tutors = $this->scopeTutorIds();
 
-        if ($tutors === null) {
-            return GroupModel::all();
-        }
-
-        $groups = [];
-
-        foreach ($tutors as $tutorId) {
-            foreach (GroupModel::forTutor($tutorId) as $group) {
-                $groups[(int) $group['id']] = $group;
-            }
-        }
-
-        return array_values($groups);
+        return $this->gruppiVisibili = $tutors === null ? GroupModel::all() : GroupModel::forTutors($tutors);
     }
 
     /**
@@ -1209,19 +1207,17 @@ class ReportController
      */
     private function visibleCourseIds(): ?array
     {
+        if ($this->corsiVisibili !== false) {
+            return $this->corsiVisibili;
+        }
+
         if ($this->scopeTutorIds() === null) {
-            return null;
+            return $this->corsiVisibili = null;
         }
 
-        $ids = [];
-
-        foreach ($this->visibleGroups() as $group) {
-            foreach (GroupModel::courses((int) $group['id']) as $course) {
-                $ids[] = (int) $course['id'];
-            }
-        }
-
-        return array_values(array_unique($ids));
+        return $this->corsiVisibili = GroupModel::courseIdsForGroups(
+            array_map(static fn (array $g): int => (int) $g['id'], $this->visibleGroups())
+        );
     }
 
     /**
