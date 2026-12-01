@@ -91,7 +91,7 @@ $tutti = Auth::can('course.welcome');
                 <?= CampoContato::html($c . '-testo', 'Testo del benvenuto', 'transcript',
                     TutorWelcomeController::TRANSCRIPT_MAX_CHARS, (string) ($w['transcript'] ?? ''), 5, true) ?>
                 <p class="form-hint">
-                    Quello che il tutor dice nell'audio. Obbligatorio: lo legge chi non sente, o chi in
+                    <?= $tutti ? 'Quello che il tutor dice nell\'audio.' : 'Quello che dici nell\'audio.' ?> Obbligatorio: lo legge chi non sente, o chi in
                     quel momento non può ascoltare.
                 </p>
                 <?php /* La trascrizione dell'audio (09/10, Elena): con 7-8 tutor e un

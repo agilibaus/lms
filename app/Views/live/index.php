@@ -50,7 +50,7 @@ $sessions = $ordine->applica($sessions);
 <?php if ($canManage && !$googleConfigured): ?>
     <div class="alert alert-warning">
         Google Calendar non è configurato: le sessioni si creano comunque, ma il link Meet va inserito a mano.
-        Si configura in Impostazioni › Google Meet.
+        <?= App\Auth\Auth::hasRole('admin') ? 'Si configura in Impostazioni › Google Meet.' : 'Lo configura l’Amministratore.' ?>
     </div>
 <?php endif; ?>
 

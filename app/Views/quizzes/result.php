@@ -98,7 +98,7 @@ $soloAperte = $scoredCount === 0 && !$h5p;
 <?php if ($best !== null && !$passed): ?>
     <p class="form-hint">
         Miglior risultato finora: <?= number_format($best['score_pct'], 0) ?>%
-        su <?= (int) $best['attempts'] ?> tentativi. I tentativi sono illimitati.
+        su <?= (int) $best['attempts'] === 1 ? '1 tentativo' : (int) $best['attempts'] . ' tentativi' ?>. I tentativi sono illimitati.
     </p>
 <?php endif; ?>
 

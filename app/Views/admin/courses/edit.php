@@ -230,6 +230,8 @@ $enrollments = $ordineIscritti->applica($enrollments);
 
     <?php if ($bozza ?? false): ?>
         <?php /* A una bozza non si iscrive nessuno: niente «Iscrivi» (06/11). */ ?>
+    <?php elseif ($tutor): ?>
+        <?php /* Il tutor non iscrive: lo dice la frase in cima al riquadro. */ ?>
     <?php elseif ($availableStudents !== []): ?>
         <form action="/admin/courses/<?= $courseId ?>/enrollments" method="post" class="form form-inline">
             <?= Csrf::field() ?>
