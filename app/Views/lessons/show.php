@@ -163,7 +163,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
 <?php endif; ?>
 
 <?php if (!empty($liveSessions)): ?>
-    <section class="live-sessions-box">
+    <section class="live-sessions-box riquadro riquadro-filo">
         <h2>Incontri dal vivo di questo modulo</h2>
 
         <ul class="live-session-list">

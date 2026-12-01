@@ -92,7 +92,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
     <?php /* L'obiettivo del corso (11/10): dopo la descrizione, prima del
              benvenuto del tutor. Completo nelle prime tre visite, poi una riga
              che si riapre con «Mostra», come il benvenuto. */ ?>
-    <?php $schedaObiettivo = '<section class="obiettivo-corso" aria-labelledby="obiettivo-corso-titolo">'
+    <?php $schedaObiettivo = '<section class="obiettivo-corso riquadro" aria-labelledby="obiettivo-corso-titolo">'
         . '<div class="obiettivo-corso-testa">' . Icona::svg('bullseye', 'icona-riquadro')
         . '<h2 id="obiettivo-corso-titolo">Obiettivo del corso</h2></div>'
         . '<div class="testo-breve">' . TestoBreve::html((string) $course['objective']) . '</div>'
@@ -215,7 +215,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
                     </summary>
                     <div class="modulo-riga-corpo <?= $isLocked ? 'module-locked' : '' ?>">
             <?php else: ?>
-            <section class="module-card <?= $isLocked ? 'module-locked' : '' ?> <?= $stato === Percorso::IN_CORSO ? 'modulo-in-corso' : '' ?>" id="modulo-<?= $moduleId ?>">
+            <section class="module-card riquadro <?= $isLocked ? 'module-locked' : '' ?> <?= $stato === Percorso::IN_CORSO ? 'modulo-in-corso' : '' ?>" id="modulo-<?= $moduleId ?>">
                 <div class="module-card-header">
                     <?php /* Le etichette fuori dal titolo (23/11, Alessandro: «voglio
                              che Pistacchio sia conforme per i lettori di schermo»):

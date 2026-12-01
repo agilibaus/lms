@@ -201,7 +201,7 @@ use App\Core\Icona;
         <div class="caratteri-campi" data-caratteri-scaricati="<?= htmlspecialchars((string) json_encode($fontScaricati, JSON_UNESCAPED_UNICODE)) ?>">
             <?php foreach ($campiCarattere as $id => $c): ?>
                 <?php $scelto = $c['valore'] !== '' && in_array($c['valore'], $fontScaricati, true); ?>
-                <div class="caratteri-campo">
+                <div class="caratteri-campo riquadro">
                     <label for="<?= $id ?>"><?= $c['etichetta'] ?></label>
                     <input type="text" id="<?= $id ?>" name="<?= $id ?>" list="catalogo-caratteri"
                            value="<?= htmlspecialchars($c['valore']) ?>"

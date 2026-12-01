@@ -348,7 +348,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
         <div class="presentazioni">
             <?php foreach ($conPresentazione as $persona): ?>
                 <?php $pid = 'presentazione-' . (int) $persona['id']; ?>
-                <section class="presentazione" id="<?= $pid ?>" popover aria-labelledby="<?= $pid ?>-nome">
+                <section class="presentazione riquadro" id="<?= $pid ?>" popover aria-labelledby="<?= $pid ?>-nome">
                     <div class="presentazione-testa">
                         <?= $foto($persona) ?>
                         <h2 id="<?= $pid ?>-nome"><?= htmlspecialchars((string) $persona['full_name']) ?></h2>

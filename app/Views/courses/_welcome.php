@@ -55,7 +55,7 @@ $tuoGruppo = !empty($welcome['group_id'])
     ? '<a href="/gruppi/' . (int) $welcome['group_id'] . '">tuo gruppo</a>'
     : 'tuo gruppo';
 
-$scheda = '<section class="tutor-benvenuto" aria-labelledby="tutor-benvenuto-titolo">'
+$scheda = '<section class="tutor-benvenuto riquadro" aria-labelledby="tutor-benvenuto-titolo">'
     . '<div class="tutor-benvenuto-media">'
     . ($foto !== null ? '<img class="tutor-benvenuto-foto" src="' . $foto . '" alt="">' : '')
     . '<audio controls preload="none" src="/benvenuti/' . $wid . '/audio"'

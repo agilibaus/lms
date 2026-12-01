@@ -576,10 +576,6 @@ h3 { font-size: var(--fs-sottotitolo); }
 
 .caratteri-campo {
     min-width: 0;
-    padding: 0.9rem 1rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
 }
 
 .form .caratteri-campo label {
@@ -1571,10 +1567,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1.1rem 1.25rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     color: var(--color-text);
     text-decoration: none;
 }
@@ -2000,13 +1992,6 @@ form.form + form {
     gap: 1rem;
 }
 
-.module-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
-}
-
 /* Il titolo del modulo e' un h2 alla misura di prima. */
 .module-card-header h2 {
     font-size: var(--fs-sottotitolo);
@@ -2322,11 +2307,6 @@ form.form + form {
 .live-sessions-box {
     max-width: 720px;
     margin: 0 0 1.5rem;
-    padding: 0.9rem 1.1rem;
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-primary);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
 }
 
 /* Un h2 alla misura di prima. */
@@ -2905,14 +2885,29 @@ body.has-focus-video {
     opacity: 0.5;
 }
 
-/* ---------- Card ---------- */
+/* Il riquadro: fondo bianco, bordo, angoli. .card stacca anche dal
+   successivo, .riquadro no (lo stacco lo decide la pagina). Varianti:
+   .riquadro-stretto, riempimento ridotto; .riquadro-filo, filo verde a
+   sinistra. */
 
-.card {
+.card,
+.riquadro {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     padding: 1.1rem 1.25rem;
+}
+
+.card {
     margin-bottom: 1.25rem;
+}
+
+.riquadro-stretto {
+    padding: 0.75rem 1rem;
+}
+
+.riquadro-filo {
+    border-left: 4px solid var(--color-primary);
 }
 
 /* Un riquadro dopo una tabella stacca. */
@@ -3330,9 +3325,6 @@ body.has-focus-video {
 
 /* ---------- Svolgimento quiz ---------- */
 
-.quiz-question-list {
-}
-
 .quiz-question {
     margin-bottom: 1.4rem;
 }
@@ -3642,10 +3634,6 @@ fieldset.checkbox-group legend {
 
 .riepilogo-fruizione > div {
     flex: 1 1 10rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
 }
 
 .riepilogo-fruizione dt {
@@ -3683,10 +3671,6 @@ fieldset.checkbox-group legend {
 
 .nota-metodo {
     margin: 2rem 0 1rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
     font-size: var(--fs-secondario);
 }
 
@@ -4121,10 +4105,6 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
     color: var(--color-text);
 }
 
@@ -4290,9 +4270,6 @@ fieldset.checkbox-group legend {
 
     .tabella-schede .data-table td.row-actions {
         margin-top: 0.45rem;
-    }
-
-    .tabella-schede .data-table td.row-actions::before {
     }
 
     .tabella-schede .data-table td.row-actions form:has(.link-btn-danger),
@@ -5370,11 +5347,6 @@ fieldset.checkbox-group legend {
    in cui le leggono tutor e amministrazione. */
 .tre-parole {
     margin: 0 0 1.2rem;
-    padding: 1.2rem 1.4rem;
-    border: 1px solid var(--color-border);
-    border-left: 4px solid var(--color-primary);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
 }
 
 .tre-parole h2 {
@@ -6626,10 +6598,6 @@ fieldset.checkbox-group legend {
 
 .presentazione {
     color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.2rem 1.2rem;
     margin-bottom: 1rem;
 }
 
@@ -6768,7 +6736,7 @@ fieldset.checkbox-group legend {
             margin: auto 0 0;
             border-radius: var(--radius-md) var(--radius-md) 0 0;
             border-bottom: 0;
-            padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
         }
     }
 }
@@ -7010,10 +6978,6 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 1rem 1.4rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1.2rem;
     margin: 0 0 1.6rem;
 }
 
@@ -7192,10 +7156,6 @@ fieldset.checkbox-group legend {
    sotto il titolo, con un filetto; completo nel modulo in corso. Lo staff
    li vede sempre completi. La regola sta in App\Core\Obiettivo. */
 .obiettivo-corso {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1.1rem 1.25rem;
     margin: 0 0 1.6rem;
 }
 
@@ -7210,9 +7170,6 @@ fieldset.checkbox-group legend {
 .obiettivo-corso-testa h2 {
     margin: 0;
     font-size: var(--fs-sottotitolo);
-}
-
-.obiettivo-corso .testo-breve {
 }
 
 /* Il segno dei riquadri «in piu'» del corso: l'icona a 24 px in un cerchio
@@ -7377,7 +7334,7 @@ details[open] > summary .obiettivo-se-aperto {
 .module-card.modulo-in-corso {
     border: 2px solid var(--color-primary);
     /* Il pixel del bordo si toglie al riempimento: il titolo resta allineato. */
-    padding: calc(1rem - 1px) calc(1.25rem - 1px);
+    padding: calc(1.1rem - 1px) calc(1.25rem - 1px);
     box-shadow: 0 2px 10px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 

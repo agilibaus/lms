@@ -34,7 +34,7 @@ $modulo = $treParole['chiedi'];
     $vecchie = $errore ? (array) ($esito['parole'] ?? []) : [];
     $nomi = ['Prima parola', 'Seconda parola', 'Terza parola'];
     ?>
-    <section class="tre-parole" id="tre-parole" aria-labelledby="tre-parole-titolo">
+    <section class="tre-parole riquadro riquadro-filo" id="tre-parole" aria-labelledby="tre-parole-titolo">
         <h2 id="tre-parole-titolo">Tre parole per «<?= htmlspecialchars((string) $modulo['title']) ?>»</h2>
         <p>Hai completato il modulo. Scrivi le prime tre parole che ti vengono: sensazioni, emozioni, stati d’animo, pensieri, immagini.</p>
         <?php if ($errore): ?>

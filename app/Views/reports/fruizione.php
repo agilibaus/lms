@@ -126,7 +126,7 @@ $righe = $ordine->applica($righe);
     </section>
 <?php endif; ?>
 
-<details class="nota-metodo">
+<details class="nota-metodo riquadro riquadro-stretto">
     <summary>Come sono calcolati questi numeri</summary>
     <div>
         <p>

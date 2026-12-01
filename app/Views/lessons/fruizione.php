@@ -105,19 +105,19 @@ $quando = static function (?string $data): string {
          ha guardato direbbe sempre bene, ed è esattamente il numero che non
          serve a un rendiconto. */ ?>
 <dl class="riepilogo-fruizione">
-    <div>
+    <div class="riquadro riquadro-stretto">
         <dt>Iscritti al corso</dt>
         <dd><?= (int) $riepilogo['iscritti'] ?></dd>
     </div>
-    <div>
+    <div class="riquadro riquadro-stretto">
         <dt>Hanno aperto il video</dt>
         <dd><?= (int) $riepilogo['avviati'] ?></dd>
     </div>
-    <div>
+    <div class="riquadro riquadro-stretto">
         <dt>Percentuale media vista</dt>
         <dd><?= $riepilogo['media'] === null ? '—' : (int) $riepilogo['media'] . '%' ?></dd>
     </div>
-    <div>
+    <div class="riquadro riquadro-stretto">
         <dt>Lezione completata</dt>
         <dd><?= (int) $riepilogo['completati'] ?></dd>
     </div>
@@ -183,7 +183,7 @@ $quando = static function (?string $data): string {
 <?php /* Detto qui e non solo nel promemoria: chi legge questa pagina deve
          sapere com'è fatto il numero che sta leggendo, soprattutto se poi lo
          mette in un rendiconto. */ ?>
-<details class="nota-metodo">
+<details class="nota-metodo riquadro riquadro-stretto">
     <summary>Come sono calcolati questi numeri</summary>
     <div>
         <p>

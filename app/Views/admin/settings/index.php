@@ -101,7 +101,7 @@ $sezioni = [
         <?php if (!$sezione['visibile']) {
             continue;
         } ?>
-        <a class="settings-card" href="<?= $sezione['href'] ?>">
+        <a class="settings-card riquadro" href="<?= $sezione['href'] ?>">
             <span class="settings-card-title"><?= htmlspecialchars($sezione['titolo']) ?><?php if (!empty($sezione['avviso'])): ?><span class="settings-card-avviso" aria-hidden="true">!</span><span class="sr-only"> (da controllare)</span><?php endif; ?></span>
             <span class="nota"><?= htmlspecialchars($sezione['testo']) ?></span>
         </a>

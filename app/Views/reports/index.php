@@ -40,7 +40,7 @@ use App\Core\StudentiFermi;
     <?php /* «Studenti fermi» per primo (20/10): e' il report da cui si agisce,
              gli altri si consultano. Il numero e' quello a 7 giorni (25/11; prima 14), la
              soglia con cui la pagina si apre. */ ?>
-    <a class="report-taglio" href="/reports/fermi">
+    <a class="report-taglio riquadro" href="/reports/fermi">
         <span class="report-taglio-titolo">
             Studenti fermi
             <span class="report-taglio-numero">(<?= (int) $fermi ?>)</span>
@@ -49,7 +49,7 @@ use App\Core\StudentiFermi;
     </a>
     <?php foreach ($sezioni as $chiave => $s): ?>
         <?php $quanti = $conteggi[$chiave] ?? 0; ?>
-        <a class="report-taglio" href="/reports/elenco/<?= htmlspecialchars($chiave) ?>">
+        <a class="report-taglio riquadro" href="/reports/elenco/<?= htmlspecialchars($chiave) ?>">
             <?php /* Il nome e, accanto, quanti sono (20/10, Alessandro, variante
                      A): «Corsi (4)», con il numero nella misura e nel colore di
                      prima. E' la cosa che si cerca aprendo la pagina, e cosi'
