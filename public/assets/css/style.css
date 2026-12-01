@@ -327,12 +327,48 @@ h3,
     }
 }
 
-.link-btn {
-    /* inline-flex con min-height: il pulsante arriva al bersaglio minimo
-       senza spostare il testo. */
+/* I comandi in riga: alti almeno quanto un bersaglio (24 px), con il testo
+   centrato. Uno schema solo per tutti i comandi qui sotto. */
+.link-btn,
+.corso-tuo-gruppo-link,
+.back-link,
+.catalogo-leggi > summary,
+.module-card-actions a,
+.data-table td a,
+.data-table td button,
+.assign-list li > a,
+.assign-list .assign-info > a,
+.tabella-larga .data-table thead a,
+.card-head h2 a,
+.lesson-list-item > a,
+.quiz-link,
+.question-item-actions a,
+.question-item-actions button,
+.schede-pagina a,
+.agenda-titolo-riga > a,
+.agenda-cosa > a,
+.lesson-form .h5p-lezione-sostituisci,
+.griglia tbody .griglia-nome a,
+.agenda-azioni a:not(.btn),
+.gruppo-incontro-nome a,
+.giro-cambia-comando,
+.giro-passate-comando,
+.tutor-benvenuto-contatti a,
+.tutor-benvenuto-trascrizione summary,
+.obiettivo-modulo-ridotto > summary,
+.moduli-comando,
+.lesson-list-item .da-qui-comando,
+.module-quiz-row .da-qui-comando,
+.bacheca-comando,
+.bacheca-filtro {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap-target);
+}
+
+.link-btn {
+    /* inline-flex con min-height: il pulsante arriva al bersaglio minimo
+       senza spostare il testo. */
     background: none;
     border: none;
     padding: 0;
@@ -427,9 +463,6 @@ h3,
 }
 
 .corso-tuo-gruppo-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     color: var(--color-primary);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -742,9 +775,6 @@ h3,
 }
 
 .back-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
     margin-bottom: 0.2rem;
@@ -1034,9 +1064,6 @@ h3,
 }
 
 .catalogo-leggi > summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     list-style: none;
     cursor: pointer;
 }
@@ -2021,9 +2048,6 @@ form.form + form {
 .module-card-actions a {
     color: var(--color-text);
     /* Alti quanto un bersaglio. */
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
 }
 
 /* Il modulo di «Elimina» e' flessibile, cosi' il pulsante si allinea alle
@@ -2993,15 +3017,6 @@ body.has-focus-video {
     vertical-align: middle;
 }
 
-/* I comandi in una cella sono bersagli. */
-.data-table td a,
-.data-table td button {
-    display: inline-flex;
-    /* Centrato nel bersaglio, come il resto della cella. */
-    align-items: center;
-    min-height: var(--tap-target);
-}
-
 .data-table th {
     /* 600 come gli altri titoli. */
     font-weight: 600;
@@ -3485,14 +3500,6 @@ body.has-focus-video {
     margin-bottom: 0.4rem;
 }
 
-/* Il nome della voce, se e' un collegamento, alto quanto un bersaglio. */
-.assign-list li > a,
-.assign-list .assign-info > a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
-}
-
 /* Voce su due righe: nome sopra, dettagli sotto. */
 .assign-info {
     min-width: 0;
@@ -3924,14 +3931,6 @@ fieldset.checkbox-group legend {
 .tabella-larga .data-table {
     min-width: 100%;
     width: auto;
-}
-
-/* Il titolo della lezione nell'intestazione e' un bersaglio: lo spazio dentro
-   il collegamento. */
-.tabella-larga .data-table thead a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
 }
 
 /* Il nome dello studente e' un th scope="row" ma si legge come un nome, non
@@ -4683,14 +4682,6 @@ fieldset.checkbox-group legend {
     }
 }
 
-/* Collegamenti che sono bersagli: lo spazio dentro il collegamento. */
-.card-head h2 a,
-.lesson-list-item > a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
-}
-
 /* ---------- Quiz: tipi di domanda ---------- */
 
 /* Il gruppo di una domanda e' un fieldset, senza il bordo del browser. */
@@ -4793,24 +4784,9 @@ fieldset.checkbox-group legend {
 
 /* Tre bersagli del percorso quiz: lo spazio dentro il comando. */
 
-/* Il collegamento al quiz nell'elenco di un corso. */
-.quiz-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
-}
-
 /* Il questionario ancora chiuso: il nome in grigio, senza collegamento. */
 .quiz-link-chiuso {
     color: var(--color-text-muted);
-}
-
-/* «Modifica» e «Elimina» accanto a ogni domanda. */
-.question-item-actions a,
-.question-item-actions button {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
 }
 
 /* Il pallino resta di 13 px, l'area che lo attiva arriva a 24. */
@@ -4929,9 +4905,6 @@ fieldset.checkbox-group legend {
 
 .schede-pagina a {
     padding: 0.6rem 1rem;
-    min-height: var(--tap-target);
-    display: inline-flex;
-    align-items: center;
     color: var(--color-text-muted);
     font-weight: 600;
     text-decoration: none;
@@ -5015,9 +4988,6 @@ fieldset.checkbox-group legend {
 }
 
 .agenda-titolo-riga > a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     font-weight: 600;
 }
 
@@ -5052,10 +5022,7 @@ fieldset.checkbox-group legend {
 /* Il titolo e' un collegamento: 24 px di bersaglio, senza prendersi tutta la
    colonna. */
 .agenda-cosa > a {
-    display: inline-flex;
-    align-items: center;
     align-self: start;
-    min-height: var(--tap-target);
     font-weight: 600;
 }
 
@@ -5292,9 +5259,6 @@ fieldset.checkbox-group legend {
 }
 
 .lesson-form .h5p-lezione-sostituisci {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     margin: 0;
     color: var(--color-primary);
     font-weight: 400;
@@ -5587,9 +5551,6 @@ fieldset.checkbox-group legend {
 }
 
 .griglia tbody .griglia-nome a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     color: var(--color-text);
 }
 
@@ -5751,9 +5712,6 @@ fieldset.checkbox-group legend {
 }
 
 .agenda-azioni a:not(.btn) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     /* La misura di ogni altro comando di una riga. */
     font-size: var(--fs-secondario);
 }
@@ -6743,9 +6701,6 @@ fieldset.checkbox-group legend {
 
 /* Il titolo porta alla pagina dell'incontro: sottolineato sempre. */
 .gruppo-incontro-nome a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     color: var(--color-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -6847,9 +6802,6 @@ fieldset.checkbox-group legend {
 }
 
 .giro-cambia-comando {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     list-style: none;
     cursor: pointer;
     font-size: var(--fs-secondario);
@@ -6917,9 +6869,6 @@ fieldset.checkbox-group legend {
 }
 
 .giro-passate-comando {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     font-size: var(--fs-secondario);
     color: var(--color-text);
     text-decoration: none;
@@ -6992,9 +6941,6 @@ fieldset.checkbox-group legend {
 }
 
 .tutor-benvenuto-contatti a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     min-width: 0;
     color: var(--color-text);
     overflow-wrap: anywhere;
@@ -7033,9 +6979,6 @@ fieldset.checkbox-group legend {
 }
 
 .tutor-benvenuto-trascrizione summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     cursor: pointer;
     font-size: var(--fs-secondario);
 }
@@ -7190,10 +7133,7 @@ fieldset.checkbox-group legend {
 }
 
 .obiettivo-modulo-ridotto > summary {
-    display: inline-flex;
-    align-items: center;
     gap: 0.45rem;
-    min-height: var(--tap-target);
     list-style: none;
     cursor: pointer;
     font-size: var(--fs-secondario);
@@ -7246,9 +7186,6 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* Un comando: neutro. */
 .moduli-comando {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     font-size: var(--fs-secondario);
     color: var(--color-text);
     text-decoration: none;
@@ -7298,10 +7235,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 .lesson-list-item .da-qui-comando,
 .module-quiz-row .da-qui-comando {
-    display: inline-flex;
-    align-items: center;
     flex: 0 0 auto;
-    min-height: var(--tap-target);
     color: var(--color-primary);
     font-size: var(--fs-secondario);
     text-decoration: underline;
@@ -7981,9 +7915,6 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-comando {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     color: var(--color-text);
     font-size: var(--fs-secondario);
 }
@@ -8093,9 +8024,6 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-filtro {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
     color: var(--color-text);
     text-decoration: none;
     border-bottom: 2px solid transparent;
