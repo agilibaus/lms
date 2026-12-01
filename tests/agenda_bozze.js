@@ -137,7 +137,9 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
         check('il calendario piccolo del telefono ha i cerchietti delle bozze', mese.puntiBozza === 2, [String(mese.puntiBozza)]);
         check('il testo delle pillole in bozza resta sopra 4,5:1', mese.contrastoMinimo !== null && mese.contrastoMinimo >= 4.5, [String(mese.contrastoMinimo)]);
 
-        await admin.goto(BASE + '/agenda?vista=mese&mese=2000-01');
+        // Un mese di cinque anni fa: l'Agenda mostra solo dieci anni avanti e
+        // indietro, e per un mese piu' lontano apre quello corrente.
+        await admin.goto(BASE + '/agenda?vista=mese&mese=' + (new Date().getFullYear() - 5) + '-01');
         check('un mese senza bozze non ha «In bozza» nella legenda',
             !(await admin.evaluate(() => [...document.querySelectorAll('.agenda-legenda li')].some((li) => li.textContent.includes('In bozza')))));
 

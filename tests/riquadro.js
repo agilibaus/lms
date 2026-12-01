@@ -31,8 +31,8 @@ const trova = (sel) => blocchi.find(([s]) => s === sel);
 const comune = trova('.card, .riquadro');
 check('una regola sola per fondo, bordo, angoli e riempimento', !!comune
     && /background:\s*var\(--color-surface\)/.test(comune[1]) && /border:\s*1px solid var\(--color-border\)/.test(comune[1])
-    && /border-radius:\s*var\(--radius-md\)/.test(comune[1]) && /padding:\s*1\.1rem 1\.25rem/.test(comune[1]));
-check('.riquadro-stretto: 0,75/1 rem', /padding:\s*0\.75rem 1rem/.test((trova('.riquadro-stretto') || ['', ''])[1]));
+    && /border-radius:\s*var\(--radius-md\)/.test(comune[1]) && /padding:\s*var\(--spazio-normale\) var\(--spazio-largo\)/.test(comune[1]));
+check('.riquadro-stretto: 0,75/1 rem', /padding:\s*var\(--spazio-medio\) var\(--spazio-normale\)/.test((trova('.riquadro-stretto') || ['', ''])[1]));
 check('.riquadro-filo: 4 px nel colore principale', /border-left:\s*4px solid var\(--color-primary\)/.test((trova('.riquadro-filo') || ['', ''])[1]));
 
 const RIQUADRI = ['.caratteri-campo', '.settings-card', '.module-card', '.live-sessions-box', '.riepilogo-fruizione > div', '.nota-metodo',

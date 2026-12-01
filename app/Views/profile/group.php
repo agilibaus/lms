@@ -189,7 +189,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
     <section class="card gruppo-incontro" aria-labelledby="gruppo-incontro-titolo">
         <div class="gruppo-incontro-testo">
             <h2 class="gruppo-riquadro-titolo" id="gruppo-incontro-titolo">Prossimo incontro del gruppo</h2>
-            <p class="form-hint">Nessun incontro in programma, per ora.</p>
+            <p class="riquadro-intro">Nessun incontro in programma, per ora.</p>
         </div>
     </section>
 <?php endif; ?>

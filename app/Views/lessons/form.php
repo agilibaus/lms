@@ -254,7 +254,7 @@ $provider = $valori['video_provider'] ?? 'none';
 <?php if ($isEdit): ?>
     <section class="materials-section lesson-form" id="materiali">
         <h2 class="sottotitolo">Materiali scaricabili</h2>
-        <p class="form-hint">PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
+        <p class="riquadro-intro">PDF, documenti, presentazioni, fogli di calcolo, audio e archivi &mdash; max 50&nbsp;MB ciascuno.
             L'ordine di questo elenco è quello che vedono gli studenti.</p>
 
         <?php if (empty($materials)): ?>

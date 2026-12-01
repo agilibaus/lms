@@ -521,7 +521,8 @@ const VALIDI = { price: '49,00', payment_link_url: LINK, payment_link_id: 'plink
         };
         const avvisoIMieiCorsi = async () => {
             await studente.goto(BASE + '/?pagamento=' + sessRitorno);
-            return studente.evaluate(() => ((document.querySelector('.alert-info') || {}).textContent || '').replace(/\s+/g, ' ').trim());
+            // Non l'avviso della privacy, che sta sopra finche' lo studente non lo chiude.
+            return studente.evaluate(() => ((document.querySelector('.alert-info:not(.avviso-privacy)') || {}).textContent || '').replace(/\s+/g, ' ').trim());
         };
         const AVVISO = 'Il pagamento non è ancora confermato da Stripe: il corso comparirà qui appena arriva la conferma. Se non lo vedi, ricarica la pagina tra poco.';
         let pa = await paginaAttesa();
