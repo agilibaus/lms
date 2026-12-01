@@ -56,6 +56,15 @@ $pdo = Database::connection();
 $modo = (string) $pdo->query('SELECT @@SESSION.sql_mode')->fetchColumn();
 check('la connessione e\' in modalita\' rigorosa', str_contains($modo, 'STRICT_TRANS_TABLES'), $modo);
 
+// Ogni colonna intera …_id ha la sua chiave esterna (01/12): quelle di testo
+// sono identificativi di servizi esterni (Stripe, Google).
+$senzaChiave = $pdo->query("SELECT CONCAT(c.table_name, '.', c.column_name) FROM information_schema.columns c
+    LEFT JOIN information_schema.key_column_usage k ON k.table_schema = c.table_schema AND k.table_name = c.table_name
+        AND k.column_name = c.column_name AND k.referenced_table_name IS NOT NULL
+    WHERE c.table_schema = DATABASE() AND c.column_name LIKE '%\\_id' AND c.data_type IN ('int', 'bigint', 'smallint', 'mediumint')
+        AND k.column_name IS NULL")->fetchAll(PDO::FETCH_COLUMN);
+check('ogni colonna intera …_id ha la sua chiave esterna', $senzaChiave === [], implode(', ', $senzaChiave));
+
 // Installazione nuova contro database migrato.
 $vero = Env::get('DB_NAME', 'lms');
 $prova = $vero . '_schema_prova';

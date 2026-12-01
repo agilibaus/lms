@@ -78,7 +78,8 @@ CREATE TABLE users (
     -- (2026_10_04_agenda_calendario.sql, 2026_10_05_importazione_utenti.sql):
     -- un database installato da qui e uno aggiornato a migrazioni sono uguali.
     UNIQUE KEY uq_users_calendar_token (calendar_token),
-    KEY idx_invite_pending (invite_pending)
+    KEY idx_invite_pending (invite_pending),
+    CONSTRAINT fk_users_privacy_version FOREIGN KEY (privacy_version_id) REFERENCES privacy_versions(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- I permessi dei ruoli stanno nel codice (`app/Auth/Ruoli.php`) dal 26/10:
