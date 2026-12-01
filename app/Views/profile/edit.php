@@ -104,8 +104,12 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
         <label for="email">Email</label>
         <input type="email" id="email" value="<?= htmlspecialchars((string) $user['email']) ?>" disabled>
         <p class="form-hint">
-            L'email è la credenziale di accesso e non si cambia da qui: scrivi a chi amministra la
-            piattaforma.
+            <?php if (App\Auth\Auth::hasRole('admin')): ?>
+                L'email è la credenziale di accesso: si cambia da Utenti, nella tua scheda.
+            <?php else: ?>
+                L'email è la credenziale di accesso e non si cambia da qui: scrivi a chi amministra la
+                piattaforma.
+            <?php endif; ?>
         </p>
 
         <label for="city">Città</label>

@@ -23,7 +23,8 @@ use App\Core\Errore;
  * Profilo dell'utente: le informazioni che compila da solo e la sua immagine.
  *
  * L'email non si cambia da qui: è la credenziale di accesso e cambiarla
- * richiederebbe una nuova verifica dell'indirizzo. Resta al pannello utenti.
+ * richiederebbe una nuova verifica dell'indirizzo. Resta al pannello utenti,
+ * dove l'admin cambia anche la propria.
  */
 class ProfileController
 {
