@@ -10,6 +10,13 @@
     --fs-testo: 1rem;
     --fs-secondario: 0.92rem;
     --fs-piccolo: 0.8rem;
+    /* La scala degli spazi fra gli elementi (gap): ogni spazio usa uno di
+       questi. */
+    --spazio-minimo: 0.25rem;
+    --spazio-piccolo: 0.5rem;
+    --spazio-medio: 0.75rem;
+    --spazio-normale: 1rem;
+    --spazio-grande: 1.5rem;
     --color-bg: #fafaf9;
     /* Sfondo delle pagine pubbliche: crema con tre cerchi traslucidi. */
     --color-auth-bg: #f6f1eb;
@@ -149,7 +156,7 @@ h3,
 .sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     font-weight: 700;
     font-size: var(--fs-sottotitolo);
     padding: 0 0.5rem 1.25rem;
@@ -166,7 +173,7 @@ h3,
 .sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--spazio-minimo);
     flex-grow: 1;
 }
 
@@ -204,7 +211,7 @@ h3,
 .sidebar-user {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     min-width: 0;
     color: var(--color-text);
     text-decoration: none;
@@ -228,7 +235,7 @@ h3,
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--spazio-normale);
 }
 
 .sidebar-footer.una-riga form {
@@ -281,7 +288,7 @@ h3,
 .avatar-editor {
     display: flex;
     align-items: flex-start;
-    gap: 1.2rem;
+    gap: var(--spazio-normale);
     flex-wrap: wrap;
 }
 
@@ -300,8 +307,8 @@ h3,
     .avatar-editor {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
-        column-gap: 1rem;
-        row-gap: 0.3rem;
+        column-gap: var(--spazio-normale);
+        row-gap: var(--spazio-minimo);
         align-items: center;
     }
 
@@ -318,7 +325,7 @@ h3,
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.5rem;
+        gap: var(--spazio-piccolo);
         margin: 0;
     }
 
@@ -475,7 +482,7 @@ h3,
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-top: 1rem;
 }
 
@@ -491,7 +498,7 @@ h3,
 .dropdown > summary {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     /* Via il triangolino del browser: list-style e, per i WebKit vecchi, lo
        pseudo-elemento. */
     list-style: none;
@@ -555,7 +562,7 @@ h3,
 
 /* Una tendina con un modulo: etichette sopra i campi, pulsante in fondo. */
 .filtro-utenti {
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     min-width: 17rem;
     padding: 0.75rem 0.9rem 0.9rem;
 }
@@ -601,7 +608,7 @@ h3,
 .caratteri-campi {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.5rem;
+    gap: var(--spazio-normale) var(--spazio-grande);
     margin-bottom: 1.25rem;
 }
 
@@ -668,7 +675,7 @@ h3,
 .caratteri-elenco {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     margin: 0.6rem 0 0.8rem;
     padding: 0;
     list-style: none;
@@ -677,7 +684,7 @@ h3,
 .caratteri-voce {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     padding: 0.4rem 0.8rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
@@ -722,7 +729,7 @@ h3,
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4rem 0.75rem;
+    gap: var(--spazio-piccolo) var(--spazio-medio);
     margin-bottom: 0.4rem;
 }
 
@@ -735,7 +742,7 @@ h3,
 .sorveglianza-comandi {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-top: 1rem;
 }
 
@@ -749,7 +756,7 @@ h3,
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.35rem 1rem;
+    gap: var(--spazio-minimo) var(--spazio-normale);
     margin: 0 0 0.75rem;
 }
 
@@ -841,7 +848,7 @@ h3,
 .course-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.1rem;
+    gap: var(--spazio-normale);
 }
 
 .course-card {
@@ -911,7 +918,7 @@ h3,
 .catalog-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.1rem;
+    gap: var(--spazio-normale);
 }
 
 /* Il margine sotto lo gestisce il gap della griglia. */
@@ -1003,7 +1010,7 @@ h3,
 .pagamento-attesa-punti {
     display: flex;
     justify-content: center;
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     margin: 1.4rem 0;
 }
 
@@ -1409,7 +1416,7 @@ h3,
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     min-height: var(--tap-target);
     padding: 0.6rem 0.8rem;
     cursor: pointer;
@@ -1440,7 +1447,7 @@ h3,
 .ritocco-campi {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.5rem 0.9rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     padding: 0.6rem 0.8rem 0.9rem;
 }
 
@@ -1466,7 +1473,7 @@ h3,
     display: grid;
     /* Otto tavolozze: 8 in fila, 4+4, o 2+2+2+2 sul telefono. */
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 @media (min-width: 75rem) {
@@ -1487,7 +1494,7 @@ h3,
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     min-width: 0;
     margin: 0;
     min-height: var(--tap-target);
@@ -1579,13 +1586,13 @@ h3,
 .settings-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 0.9rem;
+    gap: var(--spazio-normale);
 }
 
 .settings-card {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     color: var(--color-text);
     text-decoration: none;
 }
@@ -1644,7 +1651,7 @@ h3,
 .scene-brand {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     margin-left: 1.2rem;
     font-size: var(--fs-riquadro);
     font-weight: 700;
@@ -1771,7 +1778,7 @@ h3,
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
 }
 
 /* In una colonna stretta le etichette piu' vicine ai campi. */
@@ -1796,14 +1803,14 @@ form.form + form {
 .campi-affiancati {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.75rem;
+    gap: 0 var(--spazio-medio);
 }
 
 .campi-affiancati > div {
     display: flex;
     flex-direction: column;
     /* Lo spazio fra etichetta e campo di .auth-form, che qui non si eredita. */
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
     flex: 1 1 8rem;
     min-width: 0;
 }
@@ -1859,7 +1866,7 @@ form.form + form {
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 4px;
+        gap: var(--spazio-minimo);
         position: fixed;
         top: 0.9rem;
         left: 1rem;
@@ -1949,7 +1956,7 @@ form.form + form {
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 4px;
+        gap: var(--spazio-minimo);
         position: fixed;
         top: 0.9rem;
         left: 1rem;
@@ -2008,7 +2015,7 @@ form.form + form {
 .module-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--spazio-normale);
 }
 
 /* L'h2 contiene solo il nome, le etichette gli stanno accanto nella riga. */
@@ -2029,7 +2036,7 @@ form.form + form {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--spazio-normale);
     flex-wrap: wrap;
 }
 
@@ -2037,8 +2044,8 @@ form.form + form {
     display: flex;
     /* Va a capo: con il testo grande i cinque comandi non entrano in 320 px. */
     flex-wrap: wrap;
-    gap: 0.75rem;
-    row-gap: 0.4rem;
+    gap: var(--spazio-medio);
+    row-gap: var(--spazio-piccolo);
     align-items: center;
     /* La misura di «Elimina» (.link-btn). */
     font-size: var(--fs-secondario);
@@ -2062,7 +2069,7 @@ form.form + form {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
 }
 
 .lesson-list-item {
@@ -2080,7 +2087,7 @@ form.form + form {
 .lesson-list-item a {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
     font-size: var(--fs-secondario);
 }
 
@@ -2096,7 +2103,7 @@ form.form + form {
 .stacked-form {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
     max-width: 780px;
     margin-bottom: 1.5rem;
 }
@@ -2150,7 +2157,7 @@ form.form + form {
     margin-top: 0.6rem;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
 }
 
 /* display: flex batte l'attributo hidden: va ribadito. */
@@ -2171,14 +2178,14 @@ form.form + form {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
 }
 
 .material-list li {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     padding: 0.5rem 0.7rem;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -2218,7 +2225,7 @@ form.form + form {
 .material-info {
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: var(--spazio-minimo);
     min-width: 0;
     margin-right: auto;
 }
@@ -2236,7 +2243,7 @@ form.form + form {
 .material-actions {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
     flex: 0 0 auto;
 }
 
@@ -2337,7 +2344,7 @@ form.form + form {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     padding: 0.5rem 0;
     border-top: 1px solid var(--color-border);
 }
@@ -2369,7 +2376,7 @@ form.form + form {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 /* In una riga flessibile il margine del titolo non si fonde con quello di
@@ -2415,7 +2422,7 @@ form.form + form {
 /* Le frecce per riordinare moduli e lezioni restano affiancate. */
 .order-actions {
     display: inline-flex;
-    gap: 0.15rem;
+    gap: var(--spazio-minimo);
     flex-shrink: 0;
 }
 
@@ -2435,7 +2442,7 @@ form.form + form {
 .group-name {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: var(--spazio-piccolo);
 }
 
 /* «Gruppi» stretto: sotto i 50 rem le righe come una rubrica, sopra la
@@ -2473,7 +2480,7 @@ form.form + form {
 .gruppi-riga {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     padding: 0.7rem 0;
     border-top: 1px solid var(--color-border);
 }
@@ -2483,7 +2490,7 @@ form.form + form {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     color: inherit;
     text-decoration: none;
 }
@@ -2528,7 +2535,7 @@ form.form + form {
 .gruppo-titolo {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: var(--spazio-medio);
     /* Il margine del titolo da solo. */
     margin: 0 0 0.6rem;
 }
@@ -2589,7 +2596,7 @@ form.form + form {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     border: none;
     background: transparent;
     cursor: pointer;
@@ -2635,7 +2642,7 @@ form.form + form {
     align-content: center;
     justify-content: center;
     justify-items: stretch;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 /* Le due scelte hanno la stessa forma; niente cerchio del play. */
@@ -2644,7 +2651,7 @@ form.form + form {
     align-items: center;
     /* Il contenuto resta centrato nel pulsante allargato. */
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     min-height: 44px;
     padding: 0.45rem 1.1rem;
     border: none;
@@ -2871,7 +2878,7 @@ body.has-focus-video {
 .comando-spento {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     color: var(--color-text-muted);
     opacity: 0.55;
     cursor: default;
@@ -2941,7 +2948,7 @@ body.has-focus-video {
 .card-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     align-items: baseline;
     justify-content: space-between;
 }
@@ -3030,7 +3037,7 @@ body.has-focus-video {
 .griglia th .ordina {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
     min-height: 24px;
     color: inherit;
     text-decoration: none;
@@ -3147,7 +3154,7 @@ body.has-focus-video {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 0.75rem;
+    column-gap: var(--spazio-medio);
     margin-top: 0.9rem;
     margin-bottom: 0.3rem;
 }
@@ -3166,7 +3173,7 @@ body.has-focus-video {
 .form-inline {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     align-items: center;
 }
 
@@ -3181,7 +3188,7 @@ body.has-focus-video {
 .form-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-top: 1.1rem;
 }
 
@@ -3214,7 +3221,7 @@ body.has-focus-video {
 
 .checkbox-label {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     /* flex-start: con l'etichetta su due righe la casella resta sulla prima. */
     align-items: flex-start;
     /* L'etichetta e' il bersaglio della casella: alta almeno 24 px. */
@@ -3257,7 +3264,7 @@ body.has-focus-video {
 
 .option-row {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     align-items: center;
     margin-bottom: 0.45rem;
 }
@@ -3291,7 +3298,7 @@ body.has-focus-video {
 
 .question-item-head {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     align-items: baseline;
     justify-content: space-between;
 }
@@ -3320,7 +3327,7 @@ body.has-focus-video {
 
 .question-item-actions {
     display: flex;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     align-items: center;
     font-size: var(--fs-secondario);
 }
@@ -3338,7 +3345,7 @@ body.has-focus-video {
 
 .quiz-option {
     display: flex;
-    gap: 0.55rem;
+    gap: var(--spazio-piccolo);
     align-items: center;
     padding: 0.35rem 0.55rem;
     border: 1px solid var(--color-border);
@@ -3395,7 +3402,7 @@ body.has-focus-video {
 /* Il questionario ha la forma delle righe delle lezioni. */
 .module-quiz-row {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     align-items: center;
     margin: 0.35rem 0 0;
     padding: 0.45rem 0.6rem;
@@ -3436,7 +3443,7 @@ body.has-focus-video {
 .video-actions .inline-form {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-top: 0.4rem;
 }
 
@@ -3490,7 +3497,7 @@ body.has-focus-video {
 
 .assign-list li {
     display: flex;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     align-items: center;
     justify-content: space-between;
     padding: 0.45rem 0.6rem;
@@ -3527,7 +3534,7 @@ body.has-focus-video {
    fa acceso e spento. */
 .form .ruoli-interruttore {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     align-items: flex-start;
     margin: 0.6rem 0;
     font-weight: 400;
@@ -3621,7 +3628,7 @@ fieldset.checkbox-group legend {
 .riepilogo-fruizione {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--spazio-medio);
     margin: 0 0 1.5rem;
     padding: 0;
 }
@@ -3707,7 +3714,7 @@ fieldset.checkbox-group legend {
 .email-due-colonne {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: var(--spazio-grande);
     align-items: start;
 }
 
@@ -3891,7 +3898,7 @@ fieldset.checkbox-group legend {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.6rem;
+        gap: var(--spazio-piccolo);
         min-height: 44px;
         cursor: pointer;
         pointer-events: auto;
@@ -4083,14 +4090,14 @@ fieldset.checkbox-group legend {
     display: grid;
     /* Tre per riga su schermo largo, una sul telefono. */
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 0.9rem;
+    gap: var(--spazio-normale);
     margin-top: 0.4rem;
 }
 
 .report-taglio {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     color: var(--color-text);
 }
 
@@ -4104,7 +4111,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     font-weight: 600;
 }
 
@@ -4141,7 +4148,7 @@ fieldset.checkbox-group legend {
 .report-ricerca-riga {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .report-ricerca-riga input {
@@ -4158,7 +4165,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     margin-top: 1rem;
 }
 
@@ -4275,7 +4282,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 0.5rem 1rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
 }
 
 .elimina-gruppo > .comando-con-icona,
@@ -4344,7 +4351,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
+    gap: var(--spazio-medio) var(--spazio-normale);
     margin-top: 1rem;
     font-size: var(--fs-secondario);
 }
@@ -4403,7 +4410,7 @@ fieldset.checkbox-group legend {
     .barra-selezione {
         flex-direction: column;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--spazio-medio);
     }
 
     .barra-selezione-riga {
@@ -4411,7 +4418,7 @@ fieldset.checkbox-group legend {
         width: 100%;
         justify-content: space-between;
         align-items: center;
-        gap: 1rem;
+        gap: var(--spazio-normale);
     }
 
     .barra-selezione-conto {
@@ -4556,7 +4563,7 @@ fieldset.checkbox-group legend {
     font-size: inherit;
     min-height: 0;
     padding: 0.25rem 0.75rem;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
     justify-self: start;
     width: max-content;
 }
@@ -4586,7 +4593,7 @@ fieldset.checkbox-group legend {
     .tabella-schede .data-table thead tr {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.35rem;
+        gap: var(--spazio-minimo);
         align-items: center;
         border: 0;
         padding: 0;
@@ -4640,7 +4647,7 @@ fieldset.checkbox-group legend {
         display: grid;
         grid-template-columns: 7.5rem minmax(0, 1fr);
         align-items: baseline;
-        gap: 0.2rem 0.75rem;
+        gap: var(--spazio-minimo) var(--spazio-medio);
     }
 
     .tabella-schede .data-table td::before,
@@ -4668,7 +4675,7 @@ fieldset.checkbox-group legend {
         justify-content: flex-start;
         align-items: center;
         text-align: left;
-        gap: 0.75rem;
+        gap: var(--spazio-medio);
         padding-top: 0.5rem;
     }
 
@@ -4813,7 +4820,7 @@ fieldset.checkbox-group legend {
 .campo-con-unita {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
 }
 
 .campo-con-unita input[type="number"] {
@@ -4833,7 +4840,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     /* In alto, come i riquadri dell'eliminazione. */
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .danger-zone .form-hint {
@@ -4854,7 +4861,7 @@ fieldset.checkbox-group legend {
 
 .agenda-viste {
     display: flex;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
     margin-bottom: 1rem;
 }
 
@@ -4898,7 +4905,7 @@ fieldset.checkbox-group legend {
 .schede-pagina {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--spazio-minimo);
     border-bottom: 1px solid var(--color-border);
     margin: 1.4rem 0 1rem;
 }
@@ -4950,7 +4957,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.3rem 0.9rem;
+    gap: var(--spazio-minimo) var(--spazio-normale);
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--color-border);
     border-left-width: 4px;
@@ -4984,7 +4991,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 0.5rem;
+    gap: 0 var(--spazio-piccolo);
 }
 
 .agenda-titolo-riga > a {
@@ -5016,7 +5023,7 @@ fieldset.checkbox-group legend {
     flex: 1 1 14rem;
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: var(--spazio-minimo);
 }
 
 /* Il titolo e' un collegamento: 24 px di bersaglio, senza prendersi tutta la
@@ -5043,7 +5050,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .report-comandi > * {
@@ -5066,7 +5073,7 @@ fieldset.checkbox-group legend {
 .form .quiz-tipo-scelta {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin: 0 0 0.5rem;
     font-weight: 400;
 }
@@ -5095,7 +5102,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.8rem;
+    gap: var(--spazio-minimo) var(--spazio-medio);
     margin: 0 0 0.9rem;
 }
 
@@ -5127,7 +5134,7 @@ fieldset.checkbox-group legend {
 .quiz-concluso-avviso {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .quiz-concluso-campi {
@@ -5236,7 +5243,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.3rem 1rem;
+    gap: var(--spazio-minimo) var(--spazio-normale);
     padding: 0.6rem 0;
     border-bottom: 1px solid var(--color-border);
 }
@@ -5254,7 +5261,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4rem 1.2rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin-left: auto;
 }
 
@@ -5303,7 +5310,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 .tre-parole-campi input[type="text"] {
@@ -5317,7 +5324,7 @@ fieldset.checkbox-group legend {
     .tre-parole-campi {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 0.6rem;
+        gap: var(--spazio-piccolo);
     }
 
     .tre-parole-campi input[type="text"] {
@@ -5353,7 +5360,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 1.4rem;
+    gap: var(--spazio-piccolo) var(--spazio-grande);
     margin-bottom: 1rem;
 }
 
@@ -5365,7 +5372,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 1.4rem;
+    gap: var(--spazio-piccolo) var(--spazio-grande);
     min-width: 0;
     max-width: 100%;
     margin: 0;
@@ -5376,7 +5383,7 @@ fieldset.checkbox-group legend {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     min-width: 0;
     max-width: 100%;
 }
@@ -5408,7 +5415,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 0.7rem 1.3rem;
+    gap: var(--spazio-medio) var(--spazio-grande);
     margin: 0;
     padding: 1.8rem 1rem;
     list-style: none;
@@ -5444,7 +5451,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.4rem 0.9rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin: 0.8rem 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -5457,7 +5464,7 @@ fieldset.checkbox-group legend {
 
 @media (max-width: 40rem) {
     .tp-nuvola {
-        gap: 0.55rem 0.9rem;
+        gap: var(--spazio-piccolo) var(--spazio-normale);
         padding: 1.2rem 0.4rem;
     }
 
@@ -5491,7 +5498,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.8rem;
+    gap: var(--spazio-piccolo) var(--spazio-medio);
     margin-bottom: 1rem;
 }
 
@@ -5634,7 +5641,7 @@ fieldset.checkbox-group legend {
 .griglia-legenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.4rem;
+    gap: var(--spazio-minimo) var(--spazio-grande);
     margin: 1rem 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -5678,7 +5685,7 @@ fieldset.checkbox-group legend {
 .fermi-legenda {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
     margin: 1.1rem 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -5688,13 +5695,13 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 0.35rem;
+    gap: 0 var(--spazio-minimo);
 }
 
 .fermi-legenda dt {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     color: var(--color-text);
     font-weight: 600;
 }
@@ -5707,7 +5714,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     margin-left: auto;
 }
 
@@ -5752,7 +5759,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-bottom: 0.8rem;
 }
 
@@ -5880,7 +5887,7 @@ fieldset.checkbox-group legend {
 .agenda-legenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     list-style: none;
     margin: 0.7rem 0 0;
     padding: 0;
@@ -5890,7 +5897,7 @@ fieldset.checkbox-group legend {
 .agenda-legenda li {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
 }
 
 .agenda-segno {
@@ -6023,7 +6030,7 @@ fieldset.checkbox-group legend {
        legenda; lo spazio c'e' anche senza. */
     .agenda-punti {
         display: flex;
-        gap: 2px;
+        gap: var(--spazio-minimo);
         justify-content: center;
         height: 6px;
         margin-top: 1px;
@@ -6065,7 +6072,7 @@ fieldset.checkbox-group legend {
 
     .agenda-giorno {
         display: grid;
-        gap: 0.35rem;
+        gap: var(--spazio-minimo);
         margin-bottom: 0.6rem;
         padding: 0.7rem 0.8rem;
         background: var(--color-surface);
@@ -6086,7 +6093,7 @@ fieldset.checkbox-group legend {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--spazio-piccolo);
         margin: 0 0 0.05rem;
         font-size: var(--fs-testo);
     }
@@ -6121,14 +6128,14 @@ fieldset.checkbox-group legend {
 .agenda-dati {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 2rem;
+    gap: var(--spazio-minimo) var(--spazio-grande);
     margin: 0.8rem 0;
 }
 
 .agenda-dati > div {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
 }
 
 .agenda-dati dt {
@@ -6172,7 +6179,7 @@ fieldset.checkbox-group legend {
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: 1.4rem 0.75rem;
+    gap: var(--spazio-grande) var(--spazio-medio);
     --foto-tutor: 104px;
 }
 
@@ -6180,7 +6187,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     min-width: 0;
     text-align: center;
 }
@@ -6331,7 +6338,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     min-width: 0;
     padding: 0;
     border: 0;
@@ -6521,7 +6528,7 @@ fieldset.checkbox-group legend {
 .presentazione-testa {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--spazio-medio);
     margin-bottom: 0.75rem;
 }
 
@@ -6682,7 +6689,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.8rem 1.2rem;
+    gap: var(--spazio-medio) var(--spazio-normale);
     /* La distanza fra i riquadri della pagina. */
     margin: 1.2rem 0 1.25rem;
 }
@@ -6711,7 +6718,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 0.8rem;
+    gap: var(--spazio-piccolo) var(--spazio-medio);
 }
 
 .gruppo-volti {
@@ -6741,7 +6748,7 @@ fieldset.checkbox-group legend {
 .gruppo-ci-saro {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     margin: 0;
 }
 
@@ -6756,7 +6763,7 @@ fieldset.checkbox-group legend {
 .giro-testa {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
 }
 
 .giro-testa .gruppo-etichetta,
@@ -6821,7 +6828,7 @@ fieldset.checkbox-group legend {
 
 .giro-risposta {
     display: flex;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--color-border);
 }
@@ -6835,7 +6842,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.8rem;
+    gap: var(--spazio-minimo) var(--spazio-medio);
     font-size: var(--fs-secondario);
     overflow-wrap: anywhere;
 }
@@ -6885,14 +6892,14 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 1rem 1.4rem;
+    gap: var(--spazio-normale) var(--spazio-grande);
     margin: 0 0 1.6rem;
 }
 
 .tutor-benvenuto-media {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     width: 15rem;
     max-width: 100%;
 }
@@ -6929,13 +6936,13 @@ fieldset.checkbox-group legend {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: var(--spazio-piccolo);
 }
 
 .tutor-benvenuto-contatti li {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     font-size: var(--fs-secondario);
     min-width: 0;
 }
@@ -7000,7 +7007,7 @@ fieldset.checkbox-group legend {
 .riga-ridotta > summary {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     list-style: none;
     cursor: pointer;
     padding: 0.5rem 1.25rem;
@@ -7066,7 +7073,7 @@ fieldset.checkbox-group legend {
     display: flex;
     align-items: center;
     /* 0,8 rem come le altre righe ridotte. */
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     margin-bottom: 0.55rem;
 }
 
@@ -7133,7 +7140,7 @@ fieldset.checkbox-group legend {
 }
 
 .obiettivo-modulo-ridotto > summary {
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
     list-style: none;
     cursor: pointer;
     font-size: var(--fs-secondario);
@@ -7177,7 +7184,7 @@ details[open] > summary .obiettivo-se-aperto {
     /* Solo il comando, a destra; e un po' d'aria prima del primo modulo. */
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 0.3rem 1rem;
+    gap: var(--spazio-minimo) var(--spazio-normale);
     min-height: var(--tap-target);
     margin: 1.75rem 0 0.6rem;
     font-size: var(--fs-secondario);
@@ -7226,7 +7233,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 .lesson-list-item.da-qui {
     justify-content: flex-start;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
 }
 
 .lesson-list-item.da-qui > a:not(.da-qui-comando) {
@@ -7274,7 +7281,7 @@ details[open] > summary .obiettivo-se-aperto {
     /* Niente gap: la spunta c'e' solo nei completati; lo spazio lo danno i
        margini. */
     column-gap: 0;
-    row-gap: 0.1rem;
+    row-gap: var(--spazio-minimo);
     min-height: 2.6rem;
     list-style: none;
     cursor: pointer;
@@ -7361,7 +7368,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     margin: 0.4rem 0 0.8rem;
 }
 
@@ -7427,7 +7434,7 @@ details[open] > summary .obiettivo-se-aperto {
 .qa-riga {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: var(--spazio-medio);
     min-height: var(--tap-target);
     padding: 0.55rem 1.25rem;
     list-style: none;
@@ -7450,7 +7457,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.8rem;
+    gap: var(--spazio-minimo) var(--spazio-medio);
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -7518,7 +7525,7 @@ details[open] > summary .obiettivo-se-aperto {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 .qa-voce {
@@ -7530,7 +7537,7 @@ details[open] > summary .obiettivo-se-aperto {
 .qa-voce > summary {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     min-height: var(--tap-target);
     padding: 0.65rem 0.9rem;
     /* Alla misura delle lezioni; quella aperta in grassetto. */
@@ -7615,7 +7622,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--spazio-normale);
     padding: 0.55rem 0;
     border-top: 1px solid var(--color-border);
     font-size: var(--fs-secondario);
@@ -7639,7 +7646,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
+    gap: var(--spazio-normale);
 }
 
 /* Il modulo di «Scarta» contiene solo il token (il pulsante usa l'attributo
@@ -7846,7 +7853,7 @@ details[open] > summary .obiettivo-se-aperto {
 .auth-form .primo-accesso-opzione {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: var(--spazio-piccolo);
     min-height: var(--tap-target);
     margin: 0.2rem 0;
     font-weight: 400;
@@ -7910,7 +7917,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.6rem 1.2rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin: 0 0 1.25rem;
 }
 
@@ -7924,7 +7931,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem 1rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin: 0 0 1rem;
     padding: 0.8rem 1.25rem;
     background: var(--color-primary-soft);
@@ -7936,7 +7943,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-griglia {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-    gap: 1.25rem;
+    gap: var(--spazio-normale);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -7945,7 +7952,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-riquadro {
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
+    gap: var(--spazio-medio);
     height: 100%;
     min-height: 12rem;
     padding: 1.1rem 1.25rem;
@@ -8012,14 +8019,14 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem 1rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin: 0 0 1.25rem;
 }
 
 .bacheca-filtri {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 1.2rem;
+    gap: var(--spazio-minimo) var(--spazio-normale);
     font-size: var(--fs-secondario);
 }
 
@@ -8060,7 +8067,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.3rem 0.6rem;
+    gap: var(--spazio-minimo) var(--spazio-piccolo);
 }
 
 .bacheca-testa .badge {
@@ -8091,7 +8098,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 1.2rem;
+    gap: 0 var(--spazio-normale);
     font-size: var(--fs-secondario);
 }
 
@@ -8121,7 +8128,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 0.8rem;
+    gap: 0 var(--spazio-medio);
     margin: 0 0 0.5rem;
     font-size: var(--fs-secondario);
 }
@@ -8158,13 +8165,13 @@ details[open] > summary .obiettivo-se-aperto {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.4rem;
+    gap: var(--spazio-piccolo);
 }
 
 .bacheca-mie li {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 0.6rem;
+    gap: var(--spazio-minimo) var(--spazio-piccolo);
     align-items: baseline;
     overflow-wrap: anywhere;
 }
@@ -8190,7 +8197,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 1.2rem;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
     margin-top: 0.6rem;
 }
 
@@ -8212,7 +8219,7 @@ details[open] > summary .obiettivo-se-aperto {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
 }
 
 .bacheca-campione {
@@ -8234,7 +8241,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 1.2rem;
+    gap: 0 var(--spazio-normale);
     margin-top: 0.6rem;
 }
 
@@ -8276,7 +8283,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-colore > summary {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     min-height: 2.5rem;
     padding: 0.45rem 0.75rem;
     border: 1px solid var(--color-border);
@@ -8324,7 +8331,7 @@ details[open] > summary .obiettivo-se-aperto {
     top: calc(100% + 0.4rem);
     left: 0;
     display: flex;
-    gap: 1.1rem;
+    gap: var(--spazio-normale);
     align-items: flex-start;
     padding: 0.9rem;
     background: var(--color-surface);
@@ -8376,7 +8383,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-colore-legenda {
     display: flex;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin: 0.35rem 0 0;
     color: var(--color-text-muted);
     font-size: var(--fs-piccolo);
@@ -8386,7 +8393,7 @@ details[open] > summary .obiettivo-se-aperto {
 .form label.bacheca-colore-codice {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin: 0.7rem 0 0;
     font-size: var(--fs-secondario);
     font-weight: 600;
@@ -8416,7 +8423,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-colore-anteprima-riquadro {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     padding: 0.9rem 1rem;
     background: var(--cat-soft);
     border-top: 4px solid var(--cat);
@@ -8442,7 +8449,7 @@ details[open] > summary .obiettivo-se-aperto {
         bottom: 1rem;
         left: 1rem;
         flex-direction: column;
-        gap: 0.7rem;
+        gap: var(--spazio-medio);
         max-height: calc(100vh - 2rem);
         overflow-y: auto;
     }
@@ -8566,7 +8573,7 @@ details[open] > summary .obiettivo-se-aperto {
 .informazioni-dato {
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
     /* 1,1 rem ai lati: con 1,2 la fila usciva dal telefono tenuto di lato. */
     padding: 0.65rem 1.1rem;
     font-size: var(--fs-secondario);
@@ -8596,7 +8603,7 @@ details[open] > summary .obiettivo-se-aperto {
     .informazioni-dato {
         flex-direction: column;
         align-items: center;
-        gap: 0.15rem;
+        gap: var(--spazio-minimo);
         padding: 0.8rem 1.4rem;
     }
 
@@ -8640,7 +8647,7 @@ details[open] > summary .obiettivo-se-aperto {
    fatta. */
 .lesson-list-item > a.lezione-voce,
 .module-quiz-row .quiz-link {
-    gap: 0.55rem;
+    gap: var(--spazio-piccolo);
 }
 
 .lezione-voce .icona,
@@ -8653,7 +8660,7 @@ details[open] > summary .obiettivo-se-aperto {
 /* «Riprendi da qui» e simili: il play a 20 px (il triangolo riempie meta' del
    riquadro); la sottolineatura resta sulla parola. */
 .da-qui-comando {
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
 }
 
 .da-qui-comando .icona {
@@ -8673,7 +8680,7 @@ details[open] > summary .obiettivo-se-aperto {
 .row-actions > .comando-con-icona {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
 }
 
 /* In una fila di comandi quelli senza icona sono flessibili centrati come gli
@@ -8684,7 +8691,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .btn-con-icona {
-    gap: 0.45rem;
+    gap: var(--spazio-piccolo);
 }
 
 /* La coda delle email: il collegamento in fondo a «Posta», allineato ai
@@ -8701,7 +8708,7 @@ details[open] > summary .obiettivo-se-aperto {
 .coda-email-comandi {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
+    gap: var(--spazio-normale);
 }
 
 .coda-email-comandi form {
@@ -8737,7 +8744,7 @@ details[open] > summary .obiettivo-se-aperto {
 .comandi-corso {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .etichetta-con-icona .icona {
@@ -8759,12 +8766,12 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-tengo {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
 }
 
 /* «Le mie risorse» fra i filtri di una categoria. */
 .bacheca-filtro {
-    gap: 0.35rem;
+    gap: var(--spazio-minimo);
 }
 
 /* La freccia di «Mostra»/«Nascondi», che gira quando il riquadro si apre:
@@ -8784,7 +8791,7 @@ details[open] > summary .obiettivo-se-aperto {
 .obiettivo-comando,
 .qa-comando {
     grid-template-columns: auto auto;
-    column-gap: 0.3rem;
+    column-gap: var(--spazio-minimo);
     align-items: center;
 }
 
@@ -8796,7 +8803,7 @@ details[open] > summary .obiettivo-se-aperto {
 .tutor-benvenuto-riascolta {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: var(--spazio-minimo);
 }
 
 details[open] > summary .obiettivo-comando::after,
@@ -8840,7 +8847,7 @@ details[open] > summary .obiettivo-comando::after,
 .settings-card-title {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
 }
 
 .settings-card-avviso {
@@ -8904,7 +8911,7 @@ input[type="file"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--spazio-normale);
 }
 
 .privacy-barra .btn {
@@ -8915,7 +8922,7 @@ input[type="file"] {
 .privacy-marchio {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spazio-piccolo);
     color: var(--color-text-muted);
     font-size: var(--fs-secondario);
     font-weight: 600;
@@ -8977,7 +8984,7 @@ input[type="file"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--spazio-normale);
     padding-right: 0.4rem;
 }
 
@@ -9011,7 +9018,7 @@ input[type="file"] {
 .privacy-azioni {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: var(--spazio-piccolo);
     margin-top: 1rem;
 }
 
