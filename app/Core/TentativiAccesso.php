@@ -70,7 +70,7 @@ final class TentativiAccesso
     {
         $db = Database::connection();
         $db->prepare('INSERT INTO login_failures (email, ip) VALUES (:e, :ip)')
-            ->execute(['e' => self::normalizza($email), 'ip' => $ip]);
+            ->execute(['e' => mb_substr(self::normalizza($email), 0, 255), 'ip' => $ip]);
         // Le righe vecchie non servono piu' a niente: si tolgono qui invece
         // che con un lavoro periodico in piu'.
         $db->exec('DELETE FROM login_failures WHERE created_at < NOW() - INTERVAL 1 DAY');

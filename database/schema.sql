@@ -278,7 +278,7 @@ CREATE TABLE lessons (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     module_id       INT UNSIGNED NOT NULL,
     title           VARCHAR(200) NOT NULL,
-    content_html    TEXT,                       -- testo/istruzioni della lezione
+    content_html    MEDIUMTEXT,                 -- testo/istruzioni della lezione (oltre i 64 KB di TEXT)
     video_provider  ENUM('bunny','cloudflare','self_hosted','none') NOT NULL DEFAULT 'none',
     video_ref       VARCHAR(255),                -- video ID o percorso file
     duration_seconds INT UNSIGNED DEFAULT 0,

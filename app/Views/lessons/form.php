@@ -60,7 +60,7 @@ $provider = $valori['video_provider'] ?? 'none';
 <form action="<?= htmlspecialchars($action) ?>" method="post" enctype="multipart/form-data" class="stacked-form lesson-form">
     <?= Csrf::field() ?>
     <label for="title">Titolo</label>
-    <input type="text" id="title" name="title" required value="<?= htmlspecialchars($valori['title'] ?? '') ?>">
+    <input type="text" id="title" name="title" required maxlength="<?= App\Controllers\LessonController::MAX_TITOLO ?>" value="<?= htmlspecialchars($valori['title'] ?? '') ?>">
 
     <label for="content_html">Contenuto della lezione</label>
     <textarea id="content_html" name="content_html" rows="18"><?= htmlspecialchars($valori['content_html'] ?? '') ?></textarea>

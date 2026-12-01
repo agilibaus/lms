@@ -21,7 +21,7 @@ ob_start();
     <?= Csrf::field() ?>
 
     <label for="email">Email</label>
-    <input type="email" id="email" name="email" required autofocus autocomplete="email">
+    <input type="email" id="email" name="email" required maxlength="190" autofocus autocomplete="email">
 
     <button type="submit" class="btn btn-primary btn-block">Invia il link</button>
 </form>

@@ -35,7 +35,7 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
 <form action="<?= htmlspecialchars($action) ?>" method="post" class="stacked-form">
     <?= Csrf::field() ?>
     <label for="title">Titolo del modulo</label>
-    <input type="text" id="title" name="title" required value="<?= htmlspecialchars((string) ($valori['title'] ?? '')) ?>">
+    <input type="text" id="title" name="title" required maxlength="<?= App\Controllers\ModuleController::MAX_TITOLO ?>" value="<?= htmlspecialchars((string) ($valori['title'] ?? '')) ?>">
 
     <?php /* La verifica finale (28/10, Alessandro): solo il questionario,
              sempre in fondo, una per corso; si apre con gli altri moduli

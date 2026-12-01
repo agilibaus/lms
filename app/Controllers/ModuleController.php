@@ -35,6 +35,9 @@ class ModuleController
         . 'aggiungilo prima da «Questionario», poi accendi la casella.';
 
     /** I titoli gia' scritti nella pagina della verifica finale (30/10, Alessandro). */
+    /** La lunghezza della colonna modules.title. */
+    public const MAX_TITOLO = 200;
+
     private const TITOLO_VERIFICA = 'Verifica finale';
     private const TITOLO_QUESTIONARIO = 'Questionario';
 
@@ -180,8 +183,10 @@ class ModuleController
 
         $title = trim($_POST['title'] ?? '');
 
-        if ($title === '') {
-            $_SESSION['flash_error'] = 'Il titolo del modulo è obbligatorio.';
+        if ($title === '' || mb_strlen($title) > self::MAX_TITOLO) {
+            $_SESSION['flash_error'] = $title === ''
+                ? 'Il titolo del modulo è obbligatorio.'
+                : 'Il titolo del modulo può avere al massimo ' . self::MAX_TITOLO . ' caratteri.';
             header('Location: /courses/' . $courseId . '/modules/create');
             exit;
         }
@@ -247,8 +252,10 @@ class ModuleController
         // Un titolo vuoto (solo spazi: il campo e' obbligatorio nel browser)
         // non si salva, e lo si dice invece di tornare al corso come se fosse
         // andato tutto bene (13/10).
-        if ($title === '') {
-            $_SESSION['flash_error'] = 'Il titolo del modulo è obbligatorio: le modifiche non sono state salvate.';
+        if ($title === '' || mb_strlen($title) > self::MAX_TITOLO) {
+            $_SESSION['flash_error'] = $title === ''
+                ? 'Il titolo del modulo è obbligatorio: le modifiche non sono state salvate.'
+                : 'Il titolo del modulo può avere al massimo ' . self::MAX_TITOLO . ' caratteri: le modifiche non sono state salvate.';
             header('Location: /modules/' . (int) $module['id'] . '/edit');
             exit;
         }

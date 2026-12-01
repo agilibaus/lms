@@ -38,7 +38,7 @@ $collega = !empty($error) ? ' aria-describedby="errore-accesso"' . (!empty($cred
 
     <label for="email">Email</label>
     <?php /* Con l'email gia' scritta il cursore va sulla password (24/11). */ ?>
-    <input type="email" id="email" name="email" required autocomplete="username"<?= $collega ?>
+    <input type="email" id="email" name="email" required maxlength="190" autocomplete="username"<?= $collega ?>
            value="<?= htmlspecialchars($emailScritta ?? '') ?>"<?= ($emailScritta ?? '') === '' ? ' autofocus' : '' ?>>
 
     <label for="password">Password</label>

@@ -31,6 +31,9 @@ use App\Core\Errore;
 
 class LessonController
 {
+    /** La lunghezza della colonna lessons.title. */
+    public const MAX_TITOLO = 200;
+
     private const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'mp3', 'wav', 'm4a', 'zip', 'txt'];
     private const MATERIAL_MAX_BYTES = 50 * 1024 * 1024; // 50 MB
 
@@ -96,8 +99,10 @@ class LessonController
 
         $title = trim($_POST['title'] ?? '');
 
-        if ($title === '') {
-            $_SESSION['flash_error'] = 'Il titolo della lezione è obbligatorio.';
+        if ($title === '' || mb_strlen($title) > self::MAX_TITOLO) {
+            $_SESSION['flash_error'] = $title === ''
+                ? 'Il titolo della lezione è obbligatorio.'
+                : 'Il titolo della lezione può avere al massimo ' . self::MAX_TITOLO . ' caratteri.';
             header('Location: /modules/' . $module['id'] . '/lessons/create');
             exit;
         }
@@ -306,10 +311,12 @@ class LessonController
         $title = trim($_POST['title'] ?? '');
         $provider = $this->videoProviderFromPost();
 
-        if ($title === '') {
+        if ($title === '' || mb_strlen($title) > self::MAX_TITOLO) {
             // Prima non succedeva niente e non lo diceva nessuno: la pagina
             // tornava identica e sembrava salvata.
-            $_SESSION['flash_error'] = 'Il titolo della lezione è obbligatorio: non ho salvato niente.';
+            $_SESSION['flash_error'] = $title === ''
+                ? 'Il titolo della lezione è obbligatorio: non ho salvato niente.'
+                : 'Il titolo della lezione può avere al massimo ' . self::MAX_TITOLO . ' caratteri: non ho salvato niente.';
             header('Location: /lessons/' . $lesson['id'] . '/edit');
             exit;
         }
