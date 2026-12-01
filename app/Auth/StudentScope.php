@@ -72,7 +72,8 @@ final class StudentScope
             return null;
         }
 
-        return GroupModel::memberIdsForTutors($tutors);
+        // Una volta per richiesta, come coppie(): la pagina lo chiede da più punti.
+        return self::$studenti[implode(',', $tutors)] ??= GroupModel::memberIdsForTutors($tutors);
     }
 
     /**
@@ -132,6 +133,9 @@ final class StudentScope
 
     /** @var array<string, array<int, list<int>>> */
     private static array $coppie = [];
+
+    /** @var array<string, list<int>> */
+    private static array $studenti = [];
 
     /**
      * I corsi di uno studente che chi guarda vede: null = tutti (admin).

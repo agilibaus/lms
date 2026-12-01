@@ -718,13 +718,15 @@ class LiveSessionController
         // Il tutor sceglie il tema fra i moduli dei corsi dei suoi gruppi.
         $suoi = Auth::hasRole('admin') ? null : CourseRights::courseIdsFor((int) Auth::id());
 
-        foreach (CourseModel::allForStaff() as $course) {
-            if ($suoi !== null && !in_array((int) $course['id'], $suoi, true)) {
-                continue;
-            }
+        $corsi = array_values(array_filter(
+            CourseModel::allForStaff(),
+            static fn (array $c): bool => $suoi === null || in_array((int) $c['id'], $suoi, true)
+        ));
+        // Senza la verifica finale (28/10): non e' un contenuto del corso.
+        $moduli = ModuleModel::contenutiDeiCorsi(array_map(static fn (array $c): int => (int) $c['id'], $corsi));
 
-            // Senza la verifica finale (28/10): non e' un contenuto del corso.
-            foreach (ModuleModel::contenuti((int) $course['id']) as $module) {
+        foreach ($corsi as $course) {
+            foreach ($moduli[(int) $course['id']] as $module) {
                 $options[] = [
                     'id' => (int) $module['id'],
                     'label' => $course['title'] . ' — ' . $module['title'],

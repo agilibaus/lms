@@ -18,9 +18,17 @@ final class PdoContato extends PDO
 {
     public int $query = 0;
 
+    /** Le sole letture (SELECT): le scritture crescono con le risposte salvate. */
+    public int $letture = 0;
+
+    /** @var list<string> il testo delle query, per contare quelle di un tipo */
+    public array $testi = [];
+
     public function prepare(string $query, array $options = []): PDOStatement|false
     {
         $this->query++;
+        $this->letture += preg_match('/^\s*SELECT/i', $query);
+        $this->testi[] = $query;
 
         return parent::prepare($query, $options);
     }
@@ -28,6 +36,8 @@ final class PdoContato extends PDO
     public function query(string $query, ?int $fetchMode = null, mixed ...$args): PDOStatement|false
     {
         $this->query++;
+        $this->letture += preg_match('/^\s*SELECT/i', $query);
+        $this->testi[] = $query;
 
         return $fetchMode === null ? parent::query($query) : parent::query($query, $fetchMode, ...$args);
     }
@@ -40,17 +50,7 @@ final class PdoContato extends PDO
  */
 function contaQuery(callable $codice): int
 {
-    static $contata = null;
-    if ($contata === null) {
-        $contata = new PdoContato(
-            sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', Env::get('DB_HOST', '127.0.0.1'), Env::get('DB_NAME', 'lms')),
-            Env::get('DB_USER', 'root'),
-            Env::get('DB_PASS', ''),
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
-        );
-        $contata->exec("SET time_zone = '" . date('P') . "'");
-        $contata->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
-    }
+    $contata = installaContatore();
 
     $auth = new ReflectionClass(App\Auth\Auth::class);
     foreach ($auth->getDefaultProperties() as $nome => $valore) {
@@ -65,6 +65,8 @@ function contaQuery(callable $codice): int
     try {
         for ($volta = 0; $volta < 2; $volta++) {
             $contata->query = 0;
+            $contata->letture = 0;
+            $contata->testi = [];
             $codice();
         }
     } finally {
@@ -72,4 +74,29 @@ function contaQuery(callable $codice): int
     }
 
     return $contata->query;
+}
+
+/**
+ * La connessione che conta, una per processo. Senza argomenti la crea e
+ * basta; `installaContatore(true)` la mette anche al posto di quella di
+ * Database, per il codice che finisce con un exit (un redirect).
+ */
+function installaContatore(bool $alPosto = false): PdoContato
+{
+    static $contata = null;
+    if ($contata === null) {
+        $contata = new PdoContato(
+            sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', Env::get('DB_HOST', '127.0.0.1'), Env::get('DB_NAME', 'lms')),
+            Env::get('DB_USER', 'root'),
+            Env::get('DB_PASS', ''),
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
+        );
+        $contata->exec("SET time_zone = '" . date('P') . "'");
+        $contata->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+    }
+    if ($alPosto) {
+        (new ReflectionProperty(Database::class, 'instance'))->setValue(null, $contata);
+    }
+
+    return $contata;
 }

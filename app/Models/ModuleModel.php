@@ -58,6 +58,35 @@ class ModuleModel
     }
 
     /**
+     * contenuti() di più corsi in una query, per corso, senza la data dello
+     * studente: per le scelte dello staff. Ogni corso c'e', anche senza moduli.
+     *
+     * @param int[] $courseIds
+     * @return array<int, list<array<string, mixed>>>
+     */
+    public static function contenutiDeiCorsi(array $courseIds): array
+    {
+        $per = array_fill_keys(array_map('intval', $courseIds), []);
+        if ($per === []) {
+            return [];
+        }
+
+        $segnaposti = implode(',', array_fill(0, count($per), '?'));
+        $stmt = Database::connection()->prepare(
+            "SELECT m.id, m.course_id, m.title, m.objective, m.position, m.quiz_required, m.is_final,
+                    m.available_from AS available_from,
+                    (m.available_from IS NULL OR m.available_from <= NOW()) AS is_available
+             FROM modules m WHERE m.course_id IN ($segnaposti) AND m.is_final = 0 ORDER BY m.position, m.id"
+        );
+        $stmt->execute(array_keys($per));
+        foreach ($stmt->fetchAll() as $modulo) {
+            $per[(int) $modulo['course_id']][] = $modulo;
+        }
+
+        return $per;
+    }
+
+    /**
      * La verifica finale del corso, o null (ce n'e' al massimo una, 28/10).
      * `$tranne` esclude un modulo: quello che si sta salvando.
      */

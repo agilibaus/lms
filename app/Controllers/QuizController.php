@@ -214,11 +214,7 @@ class QuizController
         }
 
         $questions = QuizQuestionModel::forQuiz((int) $quiz['id']);
-        $optionsByQuestion = [];
-
-        foreach ($questions as $question) {
-            $optionsByQuestion[$question['id']] = QuizOptionModel::forQuestion((int) $question['id']);
-        }
+        $optionsByQuestion = QuizOptionModel::forQuestions(array_column($questions, 'id'), true);
 
         View::render('quizzes/edit', [
             'pageTitle' => 'Modifica questionario',
@@ -683,12 +679,12 @@ class QuizController
         }
 
         $questions = QuizQuestionModel::forQuiz((int) $quiz['id']);
-        $optionsByQuestion = [];
+        // Senza il flag is_correct: la soluzione non deve finire nell'HTML.
+        $optionsByQuestion = QuizOptionModel::forQuestions(array_column($questions, 'id'), false);
+        $corretteDelQuiz = QuizOptionModel::correctIdsForQuiz((int) $quiz['id']);
         $correctCountByQuestion = [];
 
         foreach ($questions as $question) {
-            // Senza il flag is_correct: la soluzione non deve finire nell'HTML.
-            $optionsByQuestion[$question['id']] = QuizOptionModel::forQuestionWithoutAnswers((int) $question['id']);
 
             /*
              * Quante risposte corrette ha la domanda. Il **numero** si puo'
@@ -696,9 +692,7 @@ class QuizController
              * quali siano no: nell'HTML arriva un conteggio, non un indizio
              * su chi e' la giusta.
              */
-            $correctCountByQuestion[$question['id']] = count(
-                QuizOptionModel::correctIdsForQuestion((int) $question['id'])
-            );
+            $correctCountByQuestion[$question['id']] = count($corretteDelQuiz[(int) $question['id']] ?? []);
         }
 
         $best = QuizAttemptModel::bestForUserAndQuiz((int) Auth::id(), (int) $quiz['id']);
@@ -773,6 +767,13 @@ class QuizController
         }
 
         $submitted = is_array($_POST['answers'] ?? null) ? $_POST['answers'] : [];
+        // Le opzioni e le risposte giuste di tutte le domande, lette una volta.
+        $opzioniDelQuiz = array_column(
+            array_merge(...array_values(QuizOptionModel::forQuestions(array_column($questions, 'id'), true))),
+            null,
+            'id'
+        );
+        $corretteDelQuiz = QuizOptionModel::correctIdsForQuiz((int) $quiz['id']);
         $testi = is_array($_POST['open'] ?? null) ? $_POST['open'] : [];
 
         $answers = [];
@@ -837,7 +838,7 @@ class QuizController
             // senza questo controllo il punteggio sarebbe manipolabile
             // mandando l'identificativo di un'opzione corretta di un'altra.
             foreach ($scelte as $optionId) {
-                $option = QuizOptionModel::find($optionId);
+                $option = $opzioniDelQuiz[$optionId] ?? null;
 
                 if ($option === null || (int) $option['question_id'] !== $questionId) {
                     $_SESSION['flash_error'] = 'Rispondi a tutte le domande prima di inviare il questionario.';
@@ -845,7 +846,7 @@ class QuizController
                 }
             }
 
-            $corrette = QuizOptionModel::correctIdsForQuestion($questionId);
+            $corrette = $corretteDelQuiz[$questionId] ?? [];
 
             $indovinata = QuizScoring::piuRisposte($tipo)
                 ? QuizScoring::multiplaGiusta($scelte, $corrette)

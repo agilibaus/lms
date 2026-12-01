@@ -173,6 +173,46 @@ final class BoardModel
     }
 
     /**
+     * Quante proposte in attesa per corso, in una query: le stesse di
+     * inAttesa(). Con `$tutorId` solo quelle degli studenti dei suoi gruppi
+     * che hanno accesso al corso (studentiDelTutor()); null: tutte. Solo i
+     * corsi che ne hanno, nell'ordine dato.
+     *
+     * @param int[] $courseIds
+     * @return array<int, int>
+     */
+    public static function inAttesaPerCorso(array $courseIds, ?int $tutorId): array
+    {
+        $courseIds = array_values(array_unique(array_map('intval', $courseIds)));
+        if ($courseIds === []) {
+            return [];
+        }
+
+        $delTutor = $tutorId === null ? '' : ' AND r.author_id IN (
+                 SELECT gm.user_id
+                 FROM group_members gm
+                 INNER JOIN `groups` g ON g.id = gm.group_id AND g.tutor_id = ' . (int) $tutorId . '
+                 INNER JOIN group_course_access gca ON gca.group_id = g.id AND gca.course_id = r.course_id)';
+        $stmt = Database::connection()->query(
+            "SELECT r.course_id, COUNT(*)
+             FROM board_resources r
+             INNER JOIN board_categories c ON c.id = r.category_id
+             WHERE r.status = 'pending' AND r.course_id IN (" . implode(',', $courseIds) . ')' . $delTutor . '
+             GROUP BY r.course_id'
+        );
+        $quante = array_map('intval', $stmt->fetchAll(\PDO::FETCH_KEY_PAIR));
+
+        $conti = [];
+        foreach ($courseIds as $id) {
+            if (($quante[$id] ?? 0) > 0) {
+                $conti[$id] = $quante[$id];
+            }
+        }
+
+        return $conti;
+    }
+
+    /**
      * Le proposte di uno studente in un corso, dalla piu' recente, con lo
      * stato: «Le tue proposte».
      *

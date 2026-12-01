@@ -41,6 +41,34 @@ class QuizOptionModel
         return $stmt->fetchAll();
     }
 
+    /**
+     * Le opzioni di più domande in una query, per domanda: come
+     * forQuestion() (con is_correct) o forQuestionWithoutAnswers() (senza).
+     * Ogni domanda c'e', anche senza opzioni.
+     *
+     * @param int[] $questionIds
+     * @return array<int, list<array<string, mixed>>>
+     */
+    public static function forQuestions(array $questionIds, bool $conRisposte): array
+    {
+        $per = array_fill_keys(array_map('intval', $questionIds), []);
+        if ($per === []) {
+            return [];
+        }
+
+        $segnaposti = implode(',', array_fill(0, count($per), '?'));
+        $stmt = Database::connection()->prepare(
+            'SELECT id, question_id, option_text, ' . ($conRisposte ? 'is_correct, ' : '') . "position
+             FROM quiz_options WHERE question_id IN ($segnaposti) ORDER BY position, id"
+        );
+        $stmt->execute(array_keys($per));
+        foreach ($stmt->fetchAll() as $opzione) {
+            $per[(int) $opzione['question_id']][] = $opzione;
+        }
+
+        return $per;
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Database::connection()->prepare('SELECT * FROM quiz_options WHERE id = :id LIMIT 1');

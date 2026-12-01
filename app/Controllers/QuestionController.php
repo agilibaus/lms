@@ -225,11 +225,7 @@ class QuestionController
         $tutte = Auth::can('question.answer');
         $domande = QuestionModel::pending((int) Auth::id(), $tutte);
         $pubblicate = QuestionModel::publishedFor((int) Auth::id(), $tutte);
-        $moduli = [];
-
-        foreach (array_unique(array_map(static fn (array $q): int => (int) $q['course_id'], [...$domande, ...$pubblicate])) as $courseId) {
-            $moduli[$courseId] = ModuleModel::contenuti($courseId);
-        }
+        $moduli = ModuleModel::contenutiDeiCorsi(array_unique(array_map(static fn (array $q): int => (int) $q['course_id'], [...$domande, ...$pubblicate])));
 
         View::render('questions/index', [
             'pageTitle' => 'Domande',

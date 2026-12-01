@@ -114,6 +114,26 @@ final class BachecaScope
     /** @var array<string, list<int>> letti una volta per richiesta */
     private static array $moderati = [];
 
+    /**
+     * Quante proposte aspettano chi guarda, per corso, solo i corsi che ne
+     * hanno: per ogni corso, inAttesa() con moderati(), in una query.
+     *
+     * @param int[] $courseIds
+     * @return array<int, int>
+     */
+    public static function daValutare(array $courseIds): array
+    {
+        if (Auth::can('board.manage')) {
+            return BoardModel::inAttesaPerCorso($courseIds, null);
+        }
+
+        if (!Auth::can('board.manage_own') || !Auth::hasRole('tutor')) {
+            return [];
+        }
+
+        return BoardModel::inAttesaPerCorso($courseIds, (int) Auth::id());
+    }
+
     public static function puoModerare(?int $studentId, int $courseId): bool
     {
         $moderati = self::moderati($courseId);
@@ -238,8 +258,19 @@ final class BachecaScope
 
     public static function partecipa(int $courseId): bool
     {
-        return Auth::hasRole('studente') && EnrollmentModel::find((int) Auth::id(), $courseId) !== null;
+        if (!Auth::hasRole('studente')) {
+            return false;
+        }
+
+        // Una volta per richiesta: la pagina e la barra laterale lo chiedono
+        // più volte.
+        $chiave = (int) Auth::id() . ':' . $courseId;
+
+        return self::$iscritto[$chiave] ??= EnrollmentModel::find((int) Auth::id(), $courseId) !== null;
     }
+
+    /** @var array<string, bool> */
+    private static array $iscritto = [];
 
     /**
      * Propone risorse e racconta come le ha usate: lo studente iscritto, con

@@ -9,7 +9,6 @@ use App\Auth\BachecaScope;
 use App\Auth\CourseRights;
 use App\Models\BoardModel;
 use App\Models\CourseModel;
-use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
 
 /**
@@ -74,7 +73,7 @@ final class CorsoCorrente
 
         $userId = (int) Auth::id();
         $bacheca = BachecaScope::puoLeggere($courseId);
-        $iscritto = Auth::hasRole('studente') && EnrollmentModel::find($userId, $courseId) !== null;
+        $iscritto = BachecaScope::partecipa($courseId);
         // L'assistente la legge nei corsi dei suoi tutor, come la Bacheca
         // (26/10, conflitto 7).
         $esperto = $iscritto || (Auth::hasRole('tutor') && in_array($courseId, CourseRights::courseIdsFor($userId), true))

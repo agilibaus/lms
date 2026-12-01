@@ -21,7 +21,6 @@ use App\Core\TreParole;
 use App\Core\Upload;
 use App\Core\View;
 use App\Models\CertificateModel;
-use App\Models\BoardModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
@@ -93,19 +92,7 @@ class CourseController
      */
     private static function daValutare(array $courses): array
     {
-        $conti = [];
-
-        foreach ($courses as $c) {
-            $id = (int) $c['id'];
-            $moderati = BachecaScope::moderati($id);
-            $quante = $moderati === [] ? 0 : count(BoardModel::inAttesa($id, $moderati));
-
-            if ($quante > 0) {
-                $conti[$id] = $quante;
-            }
-        }
-
-        return $conti;
+        return BachecaScope::daValutare(array_map(static fn (array $c): int => (int) $c['id'], $courses));
     }
 
     /**
