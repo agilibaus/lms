@@ -49,6 +49,31 @@ class QuizModel
     }
 
     /**
+     * Il quiz di ciascun modulo in una query (null se il modulo non ne ha);
+     * come forModule, il primo per id.
+     *
+     * @param int[] $moduleIds
+     * @return array<int, ?array>
+     */
+    public static function forModules(array $moduleIds): array
+    {
+        $perModulo = array_fill_keys(array_map('intval', $moduleIds), null);
+        if ($perModulo === []) {
+            return [];
+        }
+        $segnaposti = implode(',', array_fill(0, count($perModulo), '?'));
+        $stmt = Database::connection()->prepare(
+            "SELECT * FROM quizzes WHERE module_id IN ($segnaposti) ORDER BY id"
+        );
+        $stmt->execute(array_keys($perModulo));
+        foreach ($stmt->fetchAll() as $quiz) {
+            $perModulo[(int) $quiz['module_id']] ??= $quiz;
+        }
+
+        return $perModulo;
+    }
+
+    /**
      * Quiz di tutti i moduli di un corso, con titolo del modulo e numero di domande.
      */
     public static function forCourse(int $courseId): array

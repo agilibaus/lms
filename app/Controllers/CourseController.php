@@ -173,18 +173,15 @@ class CourseController
         $isStudent = Auth::hasRole('studente');
 
         $modules = ModuleModel::forCourse($courseId);
-        $lessonsByModule = [];
-        $quizByModule = [];
+        $moduleIds = array_map(fn ($m) => (int) $m['id'], $modules);
+        $lessonsByModule = LessonModel::forModules($moduleIds);
+        $quizByModule = QuizModel::forModules($moduleIds);
+        $quizSuperati = $isStudent && array_filter($quizByModule)
+            ? QuizAttemptModel::passedQuizIdsForCourse($userId, $courseId)
+            : [];
         $quizPassedByModule = [];
-
-        foreach ($modules as $module) {
-            $moduleId = (int) $module['id'];
-            $lessonsByModule[$moduleId] = LessonModel::forModule($moduleId);
-
-            $quiz = QuizModel::forModule($moduleId);
-            $quizByModule[$moduleId] = $quiz;
-            $quizPassedByModule[$moduleId] = $quiz !== null && $isStudent
-                && QuizAttemptModel::hasPassed($userId, (int) $quiz['id']);
+        foreach ($quizByModule as $moduleId => $quiz) {
+            $quizPassedByModule[$moduleId] = $quiz !== null && in_array((int) $quiz['id'], $quizSuperati, true);
         }
 
         $completedLessonIds = $isStudent

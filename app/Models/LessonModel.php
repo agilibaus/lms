@@ -22,6 +22,32 @@ class LessonModel
         return $stmt->fetchAll();
     }
 
+    /**
+     * Lezioni di più moduli in una query, raggruppate per modulo
+     * (ogni modulo presente, anche senza lezioni).
+     *
+     * @param int[] $moduleIds
+     * @return array<int, array>
+     */
+    public static function forModules(array $moduleIds): array
+    {
+        $perModulo = array_fill_keys(array_map('intval', $moduleIds), []);
+        if ($perModulo === []) {
+            return [];
+        }
+        $segnaposti = implode(',', array_fill(0, count($perModulo), '?'));
+        $stmt = Database::connection()->prepare(
+            "SELECT id, module_id, title, video_provider, video_ref, duration_seconds, position
+             FROM lessons WHERE module_id IN ($segnaposti) ORDER BY position, id"
+        );
+        $stmt->execute(array_keys($perModulo));
+        foreach ($stmt->fetchAll() as $lezione) {
+            $perModulo[(int) $lezione['module_id']][] = $lezione;
+        }
+
+        return $perModulo;
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Database::connection()->prepare('SELECT * FROM lessons WHERE id = :id LIMIT 1');
