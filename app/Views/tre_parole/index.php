@@ -84,7 +84,7 @@ $attivo = !empty($corso['three_words_since']);
             <?php endif; ?>
             <span class="tp-scelta">
                 <label for="tp-gruppo">Gruppo</label>
-                <select id="tp-gruppo" name="gruppo">
+                <select id="tp-gruppo" name="gruppo" class="campo">
                     <?php foreach ($gruppi as $id => $nome): ?>
                         <option value="<?= (int) $id ?>" <?= $gruppo === $id ? 'selected' : '' ?>><?= $esc($nome) ?></option>
                     <?php endforeach; ?>
@@ -92,7 +92,7 @@ $attivo = !empty($corso['three_words_since']);
             </span>
             <span class="tp-scelta">
                 <label for="tp-modulo">Modulo</label>
-                <select id="tp-modulo" name="modulo">
+                <select id="tp-modulo" name="modulo" class="campo">
                     <?php foreach ($moduli as $i => $m): ?>
                         <option value="<?= $i + 1 ?>" <?= $numero === $i + 1 ? 'selected' : '' ?>><?= $esc((string) $m['title']) ?></option>
                     <?php endforeach; ?>

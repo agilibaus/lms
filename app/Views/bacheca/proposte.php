@@ -56,7 +56,7 @@ $courseId = (int) $corso['id'];
             <form action="/bacheca/risorse/<?= $pid ?>/pubblica" method="post" class="form-inline">
                 <?= Csrf::field() ?>
                 <label for="proposta-<?= $pid ?>-modulo">Modulo</label>
-                <select id="proposta-<?= $pid ?>-modulo" name="module_id">
+                <select id="proposta-<?= $pid ?>-modulo" name="module_id" class="campo">
                     <?php foreach ($moduli as $m): ?>
                         <option value="<?= (int) $m['id'] ?>" <?= (int) $m['id'] === (int) $p['module_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars((string) $m['title']) ?>
@@ -64,7 +64,7 @@ $courseId = (int) $corso['id'];
                     <?php endforeach; ?>
                 </select>
                 <label for="proposta-<?= $pid ?>-categoria">Categoria</label>
-                <select id="proposta-<?= $pid ?>-categoria" name="category_id">
+                <select id="proposta-<?= $pid ?>-categoria" name="category_id" class="campo">
                     <?php foreach ($categorie as $c): ?>
                         <option value="<?= (int) $c['id'] ?>" <?= (int) $c['id'] === (int) $p['category_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars((string) $c['name']) ?>

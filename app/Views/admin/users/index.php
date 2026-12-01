@@ -83,7 +83,7 @@ $quantiScaricati = count($users) === 1 ? '1 utente' : count($users) . ' utenti';
                 <?php endforeach; ?>
                 <?php foreach (['gruppo' => ['Gruppo', $vociFiltro['gruppi'], $filtro->gruppo()], 'tutor' => ['Tutor', $vociFiltro['tutor'], $filtro->tutor()]] as $campo => [$etichetta, $voci, $scelto]): ?>
                     <label for="filtro-<?= $campo ?>"><?= $etichetta ?></label>
-                    <select id="filtro-<?= $campo ?>" name="<?= $campo ?>">
+                    <select id="filtro-<?= $campo ?>" name="<?= $campo ?>" class="campo">
                         <option value="">Tutti</option>
                         <?php foreach ($voci as $voce): ?>
                             <option value="<?= htmlspecialchars($voce) ?>" <?= $voce === $scelto ? 'selected' : '' ?>><?= htmlspecialchars($voce) ?></option>

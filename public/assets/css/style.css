@@ -530,12 +530,6 @@ h3 { font-size: var(--fs-sottotitolo); }
 
 .filtro-utenti select {
     width: 100%;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
     margin-bottom: 0.4rem;
 }
 
@@ -1294,7 +1288,8 @@ h3 { font-size: var(--fs-sottotitolo); }
    ==========================================================
    .form (pannello), .stacked-form (moduli brevi) e .auth-form (pagine
    pubbliche) hanno qui le dichiarazioni comuni; nei loro blocchi restano
-   solo le differenze. Un quarto sistema va aggiunto a questi selettori.
+   solo le differenze. Un quarto sistema va aggiunto a questi selettori;
+   un campo fuori da un modulo prende la classe .campo.
    ========================================================== */
 
 .form label,
@@ -1332,13 +1327,11 @@ h3 { font-size: var(--fs-sottotitolo); }
 .stacked-form select,
 .stacked-form textarea,
 .auth-form input,
-/* La ricerca dei report non sta dentro un `.form`, ma e' un campo come gli
-   altri e deve essere alto e vestito come gli altri: entra nel blocco
-   comune invece di avere una regola sua, che e' il modo in cui i tre
-   sistemi erano derivati. */
+
 .report-ricerca-riga input[type="search"],
-/* E per la stessa ragione la ricerca nelle domande e risposte (07/10). */
-.qa-cerca input[type="search"] {
+
+.qa-cerca input[type="search"],
+.campo {
     padding: 0.55rem 0.65rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -5369,12 +5362,6 @@ fieldset.checkbox-group legend {
 .tre-parole-campi input[type="text"] {
     flex: 1 1 9rem;
     min-width: 0;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
 }
 
 /* Al telefono i tre campi uno sotto l'altro e «Invia» sotto, alto 44 px; la
@@ -5459,13 +5446,6 @@ fieldset.checkbox-group legend {
     width: auto;
     min-width: 0;
     max-width: 100%;
-    min-height: 40px;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
 }
 
 /* Con JavaScript la scelta ricarica da sola. */
@@ -8315,14 +8295,6 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-decidi select {
     flex: 0 1 auto;
     min-width: 0;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-family: inherit;
-    font-size: var(--fs-secondario);
-    min-height: 2.5rem;
     max-width: 100%;
 }
 

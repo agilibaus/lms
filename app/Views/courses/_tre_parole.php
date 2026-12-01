@@ -44,7 +44,7 @@ $modulo = $treParole['chiedi'];
             <?= Csrf::field() ?>
             <?php foreach ($nomi as $i => $nome): ?>
                 <label class="sr-only" for="tre-parole-<?= $i ?>"><?= $nome ?></label>
-                <input type="text" id="tre-parole-<?= $i ?>" name="parole[<?= $i ?>]" placeholder="<?= $nome ?>"
+                <input type="text" class="campo" id="tre-parole-<?= $i ?>" name="parole[<?= $i ?>]" placeholder="<?= $nome ?>"
                        maxlength="<?= TreParole::MASSIMO ?>" required autocomplete="off" spellcheck="false"
                        value="<?= htmlspecialchars((string) ($vecchie[$i] ?? '')) ?>"
                        aria-describedby="tre-parole-nota">
