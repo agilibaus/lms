@@ -18,7 +18,7 @@ use App\Core\Csrf;
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/assets/img/pistacchio-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/img/pistacchio-180.png">
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?= App\Core\FoglioDiStile::href() ?>">
 <?php /* I colori scelti dal pannello, DOPO il foglio di stile: l'ultima
          dichiarazione vince, e cosi' `style.css` non viene mai riscritto —
          le patch future non ci vanno in conflitto (§8.5). Niente quando non

@@ -141,7 +141,7 @@ use App\Core\Quando;
             plugins: 'autolink autoresize lists link',
             toolbar: 'undo redo | blocks | bold italic | bullist numlist | link | removeformat',
         },
-        content_css: '/assets/css/style.css',
+        content_css: '<?= App\Core\FoglioDiStile::href() ?>',
         // Le scelte di Aspetto anche dentro l'editor (20/11): carattere,
         // dimensione e colori del testo, come li vedra' lo studente.
         content_style: <?= json_encode(App\Core\Theme::stileEditor(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,

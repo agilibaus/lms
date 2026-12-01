@@ -31,7 +31,7 @@ use App\Core\Quando;
     <link rel="icon" type="image/png" href="/assets/img/pistacchio-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/img/pistacchio-180.png">
     <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?= App\Core\FoglioDiStile::href() ?>">
 <?php /* I colori e il carattere scelti dal pannello, come nelle altre pagine. */ ?>
 <?php $coloriTema = App\Core\Theme::bloccoFont() . App\Core\Theme::blocco(); ?>
 <?php if ($coloriTema !== ''): ?>

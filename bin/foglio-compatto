@@ -1,0 +1,29 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Rigenera `public/assets/css/style.min.css`, la copia di `style.css` senza
+ * commenti e senza spazi superflui che le pagine servono ai browser (vedi
+ * `App\Core\FoglioDiStile`). Va eseguito dopo ogni modifica a `style.css`:
+ * finche' non lo si fa, le pagine servono il sorgente.
+ *
+ *   php bin/foglio-compatto
+ */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit("Questo comando si esegue dal terminale.\n");
+}
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$cartella = __DIR__ . '/../public/assets/css';
+$sorgente = (string) file_get_contents($cartella . '/style.css');
+$compatto = App\Core\FoglioDiStile::comprimi($sorgente);
+file_put_contents($cartella . '/style.min.css', $compatto);
+
+$kb = static fn (int $b): string => number_format($b / 1024, 1, ',', '.') . ' KB';
+printf("style.css      %s\nstyle.min.css  %s (%d%% in meno)\n",
+    $kb(strlen($sorgente)), $kb(strlen($compatto)), (int) round(100 - 100 * strlen($compatto) / max(1, strlen($sorgente))));

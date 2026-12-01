@@ -1,4 +1,6 @@
-/* Pistacchio LMS — foglio di stile. Mobile-first. */
+/* Pistacchio LMS — foglio di stile. Mobile-first.
+   Dopo ogni modifica: php bin/foglio-compatto (rigenera style.min.css,
+   la copia che le pagine servono ai browser). */
 
 :root {
     /* La scala dei testi: ogni misura del foglio usa una di queste (vedi
