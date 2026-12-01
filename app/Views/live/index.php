@@ -38,7 +38,7 @@ $sessions = $ordine->applica($sessions);
     <p class="page-subtitle">
         <?= $canManage
             ? 'Incontri su Google Meet collegati a un modulo di corso o a un gruppo.'
-            : ($tabella ? 'Gli incontri dei gruppi che segui con il tuo tutor, in sola lettura.' : 'Gli incontri dal vivo dei tuoi corsi e gruppi.') ?>
+            : ($tabella ? 'Gli incontri dei gruppi dei tuoi tutor, in sola lettura.' : 'Gli incontri dal vivo dei tuoi corsi e gruppi.') ?>
     </p>
     <?php if ($canManage): ?>
         <p><a href="/live/create" class="btn btn-primary btn-con-icona"><?= Icona::svg('plus-lg') ?>Nuova sessione</a></p>

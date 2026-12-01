@@ -2605,8 +2605,8 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             const { ctx, page } = await entra(browser, 'assist@test.it');
             await page.goto(BASE + '/reports');
             const avviso = await page.locator('.page-header').innerText();
-            // «…dei gruppi seguiti dal tuo tutor.» (24/11): tutte le pagine le prova report_perimetro.js.
-            check('assistente → in Report l\'avviso dice «seguiti dal tuo tutor»', avviso.includes('dei gruppi seguiti dal tuo tutor.'), [avviso]);
+            // «…dei gruppi dei tuoi tutor.» (01/12): tutte le pagine le prova report_perimetro.js.
+            check('assistente → in Report l\'avviso dice «dei tuoi tutor»', avviso.includes('dei gruppi dei tuoi tutor.'), [avviso]);
             await ctx.close();
         }
 

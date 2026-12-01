@@ -6,7 +6,7 @@
  * tutor. Ora parla dei dati:
  *
  *   tutor        «Questi dati riguardano solo gli studenti dei gruppi che segui.»
- *   assistente   «Questi dati riguardano solo gli studenti dei gruppi seguiti dal tuo tutor.»
+ *   assistente   «Questi dati riguardano solo gli studenti dei gruppi dei tuoi tutor.»
  *
  * Si aprono le sette pagine (l'indice, i cinque elenchi, «Studenti fermi»
  * e la Griglia di un corso della semina) da tutor, da assistente e da
@@ -44,7 +44,7 @@ const PAGINE = ['/reports', '/reports/elenco/courses', '/reports/elenco/groups',
 
 const ATTESE = {
     'tutor1@test.it': 'Questi dati riguardano solo gli studenti dei gruppi che segui.',
-    'assist@test.it': 'Questi dati riguardano solo gli studenti dei gruppi seguiti dal tuo tutor.',
+    'assist@test.it': 'Questi dati riguardano solo gli studenti dei gruppi dei tuoi tutor.',
     'admin@test.it': null,
 };
 

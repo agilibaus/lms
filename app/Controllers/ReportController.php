@@ -253,7 +253,8 @@ class ReportController
             // La frase che porta alla pagina dell'incontro solo a chi la
             // puo' aprire (19/11: il supervisore legge il report, non
             // l'incontro, e il collegamento gli dava 403).
-            'apreIncontro' => LiveScope::visibile($session),
+            // Le presenze le corregge chi gestisce l'incontro, non chi lo apre e basta.
+            'correggePresenze' => LiveScope::gestibile($session),
         ]);
     }
 

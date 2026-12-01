@@ -126,7 +126,7 @@ class ReportSections
     public static function frasePerimetro(): string
     {
         return \App\Auth\Auth::hasRole('assistente')
-            ? 'Questi dati riguardano solo gli studenti dei gruppi seguiti dal tuo tutor.'
+            ? 'Questi dati riguardano solo gli studenti dei gruppi dei tuoi tutor.'
             : 'Questi dati riguardano solo gli studenti dei gruppi che segui.';
     }
 
