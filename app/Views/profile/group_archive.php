@@ -33,7 +33,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
 
 <?php foreach ($domande as $q): ?>
     <section class="card giro" aria-labelledby="domanda-<?= (int) $q['id'] ?>">
-        <p class="gruppo-etichetta">
+        <p class="etichetta-piccola gruppo-etichetta">
             <?= htmlspecialchars(GiroDelCerchio::chiChiede($q['author_first_name'] ?? null)) ?>
             · <?= htmlspecialchars(date('d/m/Y', strtotime((string) $q['created_at']))) ?>
         </p>

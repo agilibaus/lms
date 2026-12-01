@@ -269,7 +269,7 @@ $provider = $valori['video_provider'] ?? 'none';
                         </span>
                         <span class="material-info">
                             <span class="material-name"><?= htmlspecialchars($material['file_name']) ?></span>
-                            <span class="material-meta">
+                            <span class="nota-piccola">
                                 <?= htmlspecialchars(FileType::label($extension)) ?> ·
                                 <?= FileType::humanSize((int) $material['file_size_bytes']) ?>
                             </span>

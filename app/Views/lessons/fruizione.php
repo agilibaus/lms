@@ -148,7 +148,7 @@ $quando = static function (?string $data): string {
                 <tr role="row">
                     <td role="cell" data-label="Studente">
                         <?= htmlspecialchars((string) $riga['full_name']) ?>
-                        <span class="riga-secondaria"><?= htmlspecialchars((string) $riga['email']) ?></span>
+                        <span class="cell-sub"><?= htmlspecialchars((string) $riga['email']) ?></span>
                     </td>
                     <td role="cell" data-label="Vista" class="col-numero">
                         <?php if ($riga['percentage'] === null): ?>

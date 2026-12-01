@@ -192,7 +192,7 @@ $materiali = $ordineMateriali->applica(array_map(
                             <ul class="elenco-scaricati">
                                 <?php foreach ($materiale['scaricati'] as $s): ?>
                                     <li><?= htmlspecialchars((string) $s['full_name']) ?>
-                                        <span class="elenco-scaricati-quando"><?= htmlspecialchars(App\Controllers\ReportController::dateTimeLabel((string) $s['first_at'])) ?></span></li>
+                                        <span class="nota-piccola elenco-scaricati-quando"><?= htmlspecialchars(App\Controllers\ReportController::dateTimeLabel((string) $s['first_at'])) ?></span></li>
                                 <?php endforeach; ?>
                             </ul>
                         <?php endif; ?>

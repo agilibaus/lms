@@ -124,7 +124,7 @@ foreach ($pubblicate as $q) {
                         <details class="qa-voce"<?= $apri === $qid ? ' open' : '' ?>>
                             <summary><?= htmlspecialchars((string) $q['question']) ?></summary>
                             <div class="qa-corpo">
-                                <p class="qa-chi">
+                                <p class="card-meta qa-chi">
                                     Da <?= htmlspecialchars((string) ($q['student_name'] ?? 'uno studente non più iscritto')) ?>
                                     · risposta di <?= htmlspecialchars((string) ($q['answered_by_name'] ?? '—')) ?>
                                 </p>

@@ -1199,13 +1199,6 @@ h3 { font-size: var(--fs-sottotitolo); }
     background: var(--color-primary);
 }
 
-.progress-label {
-    display: block;
-    margin-top: 0.35rem;
-    font-size: var(--fs-piccolo);
-    color: var(--color-text-muted);
-}
-
 /* La frase del rilascio progressivo, staccata dalla percentuale: dicono due
    cose diverse. */
 .rilascio-stato {
@@ -2244,11 +2237,6 @@ form.form + form {
     min-height: var(--tap-target);
 }
 
-.material-meta {
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
-}
-
 .material-actions {
     display: flex;
     align-items: center;
@@ -2952,11 +2940,38 @@ body.has-focus-video {
     justify-content: space-between;
 }
 
-/* La nota piccola, per i dati brevi accanto a un titolo. Le frasi che
-   spiegano vanno a 0,92 rem (.riquadro-intro o .form-hint). */
-.card-meta {
+/* Il testo piccolo: grigio, 0,8 rem. .card-meta per i dati brevi accanto
+   a un titolo, .cell-sub in riga a se' sotto una principale, .nota-piccola
+   dentro una riga, .etichetta-piccola in maiuscolo (come le intestazioni
+   delle tabelle). Le frasi che spiegano vanno a 0,92 rem. */
+.card-meta,
+.cell-sub,
+.nota-piccola,
+.etichetta-piccola,
+.data-table th,
+.verify-details dt {
     color: var(--color-text-muted);
     font-size: var(--fs-piccolo);
+}
+
+.nota-piccola {
+    margin: 0;
+}
+
+.etichetta-piccola,
+.data-table th,
+.verify-details dt {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* La percentuale sotto la barra dell'avanzamento. */
+.progress-label {
+    margin-top: 0.35rem;
+}
+
+/* La nota piccola: il margine. */
+.card-meta {
     margin: 0.2rem 0 0.9rem;
 }
 
@@ -3006,12 +3021,8 @@ body.has-focus-video {
 }
 
 .data-table th {
-    font-size: var(--fs-piccolo);
     /* 600 come gli altri titoli. */
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
 }
 
 /* ---------- Intestazione che ordina ----------
@@ -3060,8 +3071,6 @@ body.has-focus-video {
    in quel caso .cell-line. */
 .cell-sub {
     display: block;
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
 }
 
 /* Riga a se' dentro una cella, con il testo normale. */
@@ -3456,10 +3465,6 @@ body.has-focus-video {
 }
 
 .verify-details dt {
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin-top: 0.8rem;
 }
 
@@ -3652,13 +3657,6 @@ fieldset.checkbox-group legend {
     margin: 0.15rem 0 0;
     font-size: 1.45rem;
     font-weight: 600;
-}
-
-/* L'email sotto il nome, nella stessa cella. */
-.riga-secondaria {
-    display: block;
-    font-size: var(--fs-piccolo);
-    color: var(--color-text-muted);
 }
 
 .valore-assente {
@@ -4054,7 +4052,7 @@ fieldset.checkbox-group legend {
     }
 }
 
-.data-table th.cella-studente .riga-secondaria {
+.data-table th.cella-studente .cell-sub {
     text-transform: none;
     letter-spacing: normal;
 }
@@ -5686,10 +5684,6 @@ fieldset.checkbox-group legend {
     display: block;
     white-space: nowrap;
     /* Testo da leggere: livello «piccolo». */
-    font-size: var(--fs-piccolo);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
 }
 
 .griglia-titolo-modulo {
@@ -6338,10 +6332,6 @@ fieldset.checkbox-group legend {
 
 .persona-ruolo {
     display: block;
-    font-size: var(--fs-piccolo);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
 }
 
 @container gruppo (min-width: 52rem) {
@@ -6791,10 +6781,6 @@ fieldset.checkbox-group legend {
 
 .gruppo-etichetta {
     margin: 0 0 0.3rem;
-    font-size: var(--fs-piccolo);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
 }
 
 /* I titoli dei riquadri sono h2; sotto, titolo dell'incontro e domanda sono
@@ -7771,12 +7757,6 @@ details[open] > summary .obiettivo-se-aperto {
     padding: 0 1rem 1rem 2.6rem;
 }
 
-.qa-chi {
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
-    margin: 0 0 0.7rem;
-}
-
 .qa-risposta {
     border-left: 3px solid var(--color-primary);
     padding: 0.2rem 0 0.2rem 0.9rem;
@@ -8633,12 +8613,6 @@ details[open] > summary .obiettivo-se-aperto {
     width: 14rem;
 }
 
-.bacheca-colore-anteprima-etichetta {
-    margin: 0 0 0.35rem;
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
-}
-
 .bacheca-colore-anteprima-riquadro {
     display: flex;
     flex-direction: column;
@@ -9052,8 +9026,6 @@ details[open] > summary .obiettivo-comando::after,
 }
 
 .elenco-scaricati-quando {
-    color: var(--color-text-muted);
-    font-size: var(--fs-piccolo);
     margin-left: 0.4rem;
     white-space: nowrap;
 }

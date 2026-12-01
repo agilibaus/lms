@@ -79,7 +79,7 @@ $righe = $ordine->applica($righe);
                             <?php else: ?>
                                 <?= htmlspecialchars($lezione['title']) ?>
                             <?php endif; ?>
-                            <span class="riga-secondaria"><?= htmlspecialchars($lezione['module_title']) ?></span>
+                            <span class="cell-sub"><?= htmlspecialchars($lezione['module_title']) ?></span>
                         </th>
                     <?php endforeach; ?>
                     <?= $ordine->th('Media', 'media', 'col-numero') ?>
@@ -91,7 +91,7 @@ $righe = $ordine->applica($righe);
                     <tr>
                         <th scope="row" class="cella-studente">
                             <?= htmlspecialchars((string) $riga['full_name']) ?>
-                            <span class="riga-secondaria"><?= htmlspecialchars((string) $riga['email']) ?></span>
+                            <span class="cell-sub"><?= htmlspecialchars((string) $riga['email']) ?></span>
                         </th>
                         <?php foreach ($lezioni as $lezione): ?>
                             <?php $cella = $riga['per_lezione'][$lezione['id']] ?? null; ?>

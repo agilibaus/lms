@@ -74,7 +74,7 @@ use App\Models\CourseModel;
                         <div class="progress-bar">
                             <div class="progress-bar-fill" style="width: <?= (float) $course['progress_pct'] ?>%"></div>
                         </div>
-                        <span class="progress-label"><?= (float) $course['progress_pct'] ?>% completato</span>
+                        <span class="cell-sub progress-label"><?= (float) $course['progress_pct'] ?>% completato</span>
 
                         <?php
                         /* La frase del rilascio progressivo.

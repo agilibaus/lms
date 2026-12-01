@@ -230,7 +230,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
                         <a class="material-name" href="/materials/<?= (int) $material['id'] ?>/download">
                             <?= htmlspecialchars($material['file_name']) ?>
                         </a>
-                        <span class="material-meta">
+                        <span class="nota-piccola">
                             <?= htmlspecialchars(FileType::label($extension)) ?> ·
                             <?= FileType::humanSize((int) $material['file_size_bytes']) ?>
                         </span>

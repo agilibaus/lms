@@ -75,11 +75,11 @@ $tutte = $indirizzo . ($campiNascosti !== [] ? '?' . http_build_query($campiNasc
                 <details class="qa-voce"<?= $cerca !== '' ? ' open' : '' ?>>
                     <summary><?= htmlspecialchars((string) $q['question']) ?></summary>
                     <div class="qa-corpo">
-                        <p class="qa-chi">Chiesto da <?= htmlspecialchars((string) $q['autore']) ?> · <?= $data($q['created_at']) ?></p>
+                        <p class="card-meta qa-chi">Chiesto da <?= htmlspecialchars((string) $q['autore']) ?> · <?= $data($q['created_at']) ?></p>
                         <div class="qa-risposta">
                             <p><?= nl2br(htmlspecialchars((string) $q['answer']), false) ?></p>
                             <?php if (!empty($q['answered_by_name'])): ?>
-                                <p class="qa-chi">Risposta di <?= htmlspecialchars((string) $q['answered_by_name']) ?></p>
+                                <p class="card-meta qa-chi">Risposta di <?= htmlspecialchars((string) $q['answered_by_name']) ?></p>
                             <?php endif; ?>
                         </div>
                     </div>

@@ -231,7 +231,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                     <?= $voce($tutor, '<span class="persona-nome">'
                         . htmlspecialchars((string) $tutor['full_name'])
                         . ($haPresentazione($tutor) ? '<span class="sr-only">, leggi la presentazione</span>' : '')
-                        . '<span class="persona-ruolo">tutor</span></span>') ?>
+                        . '<span class="etichetta-piccola persona-ruolo">tutor</span></span>') ?>
                 </li>
             <?php endif; ?>
 

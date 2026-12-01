@@ -59,7 +59,7 @@ $campiCategoria = static function (string $p, array $c) use ($temi): string {
         . '<p class="bacheca-colore-legenda" aria-hidden="true"><span>tutte le tinte</span><span>in alto più chiaro, in basso più scuro</span></p>'
         . '<label class="bacheca-colore-intensita">Intensità <input type="range" min="0" max="100" value="70"></label>'
         . '<label class="bacheca-colore-codice">Colore scelto <input type="color" name="color" value="' . strtolower($scelto) . '"></label>'
-        . '</div><div class="bacheca-colore-anteprima" aria-hidden="true"><p class="bacheca-colore-anteprima-etichetta">Anteprima</p>'
+        . '</div><div class="bacheca-colore-anteprima" aria-hidden="true"><p class="card-meta">Anteprima</p>'
         . '<div class="bacheca-colore-anteprima-riquadro" style="--cat:' . $scelto . ';--cat-soft:' . $col['soft'] . ';--cat-titolo:' . $col['titolo'] . '">'
         . '<span class="bacheca-colore-anteprima-titolo">' . htmlspecialchars($nome !== '' ? $nome : 'Nuova categoria') . '</span>'
         . '<span class="bacheca-colore-anteprima-testo">Il titolo prende la tinta scelta, scurita quanto serve a leggersi.</span>'

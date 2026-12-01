@@ -189,7 +189,7 @@ $casella = static function (array $c) use ($esc): string {
                             <?php foreach ($moduli as $n => $m): ?>
                                 <th scope="col" class="griglia-modulo<?= $n === 0 ? ' griglia-separa' : '' ?>">
                                     <a href="<?= $esc($indirizzo(['modulo' => $n + 1])) ?>">
-                                        <span class="griglia-numero">Modulo <?= $n + 1 ?></span>
+                                        <span class="etichetta-piccola griglia-numero">Modulo <?= $n + 1 ?></span>
                                         <?= $esc($m['titolo']) ?>
                                     </a>
                                 </th>
@@ -209,7 +209,7 @@ $casella = static function (array $c) use ($esc): string {
                             <th scope="col" class="griglia-testo">Gruppo</th>
                             <?php foreach ($aperto['voci'] as $j => $v): ?>
                                 <th scope="col" class="griglia-voce<?= $j === 0 ? ' griglia-separa' : '' ?>">
-                                    <span class="griglia-numero"><?= $tipoLeggibile[$v['tipo']] ?></span>
+                                    <span class="etichetta-piccola griglia-numero"><?= $tipoLeggibile[$v['tipo']] ?></span>
                                     <?= $esc($v['titolo']) ?>
                                 </th>
                             <?php endforeach; ?>
