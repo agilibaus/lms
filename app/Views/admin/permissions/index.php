@@ -86,7 +86,7 @@ $ruoli = [
     <a href="/admin/settings" class="back-link"><span class="back-link-testo">Impostazioni</span></a>
     <h1>Ruoli</h1>
     <p class="page-subtitle">
-        Che cosa fa ogni ruolo. Le opzioni con la casella le decide l’Amministratore e valgono in tutte le pagine. Il resto
+        Che cosa fa ogni ruolo. Le opzioni con la casella le decidi tu e valgono in tutte le pagine. Il resto
         è fisso.
     </p>
 </div>

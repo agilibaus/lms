@@ -55,7 +55,7 @@ $sezioni = [
     [
         'titolo' => 'Ruoli',
         'href' => '/admin/permissions',
-        'testo' => 'Che cosa fa ogni ruolo, e i cinque interruttori che decide l’Amministratore.',
+        'testo' => 'Che cosa fa ogni ruolo, e i cinque interruttori che decidi tu.',
         'visibile' => $canPermissions,
     ],
     [

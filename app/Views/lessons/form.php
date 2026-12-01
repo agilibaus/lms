@@ -179,7 +179,7 @@ $provider = $valori['video_provider'] ?? 'none';
         <label for="h5p_nuovi">Aggiungi un contenuto .h5p</label>
         <input type="file" id="h5p_nuovi" name="h5p_nuovi[]" accept=".h5p" multiple>
         <p class="form-hint">
-            Qualunque contenuto H5P creato con Lumi, anche più d'uno: si aggiunge al «<?= $isEdit ? 'Salva' : 'Crea lezione' ?>».
+            Qualunque contenuto H5P creato con Lumi, anche più d'uno: si carica con «<?= $isEdit ? 'Salva' : 'Crea lezione' ?>».
             Per metterlo nel testo usa <em>Esercizio H5P</em> nella barra dell'editor; se non lo metti, compare dopo il testo.
             Lo studente deve usare tutti gli esercizi per segnare la lezione come completata.
             Il punteggio non viene salvato: un esercizio che deve contare va caricato come questionario del modulo.

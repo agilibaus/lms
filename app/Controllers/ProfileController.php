@@ -99,7 +99,8 @@ class ProfileController
             $userId,
             $firstName,
             $lastName,
-            $this->optional('bio', self::MAX_BIO_CHARS),
+            // Chi non ha il campo tiene quella che c'era.
+            self::conPresentazione() ? $this->optional('bio', self::MAX_BIO_CHARS) : (UserModel::find($userId)['bio'] ?? null),
             $this->optional('phone', 40),
             $this->optional('city', 120)
         );
@@ -338,6 +339,15 @@ class ProfileController
      * campo li conta uno, quindi si convertono prima di tagliare. Prima una
      * presentazione di 1.000 caratteri con 9 a capo perdeva gli ultimi 9.
      */
+    /**
+     * La presentazione si legge solo nella pagina del gruppo: quella dei
+     * membri e quella del tutor. Agli altri ruoli il campo non serve.
+     */
+    public static function conPresentazione(): bool
+    {
+        return Auth::hasRole('studente', 'tutor');
+    }
+
     private function optional(string $field, int $maxLength): ?string
     {
         $value = CampoContato::taglia((string) ($_POST[$field] ?? ''), $maxLength);

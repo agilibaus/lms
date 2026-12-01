@@ -9,7 +9,7 @@ use App\Core\Csrf;
  * Le risposte a una domanda del giro del cerchio (12/10): nella pagina del
  * gruppo e fra le domande passate. Ogni risposta con la foto (o le
  * iniziali) e il nome come li vede chi guarda, la propria con «(tu)». Chi
- * modera ha «Nascondi» o «Rimetti»; una risposta nascosta la vedono solo chi
+ * modera ha «Nascondi» o «Rimetti»; una risposta nascosta la vede solo chi
  * l'ha scritta e chi modera, con una riga che lo dice.
  *
  * @var list<array<string, mixed>> $risposte
@@ -42,7 +42,7 @@ if ($risposte === []) {
                 </div>
                 <?php if ($nascosta): ?>
                     <p class="giro-nascosta-nota">
-                        <?= $r['mia'] ? 'Nascosta dal tutor: la vedi solo tu.' : 'Nascosta: la vedono solo chi l’ha scritta e chi modera.' ?>
+                        <?= $r['mia'] ? 'Nascosta dal tutor: la vedi solo tu.' : 'Nascosta: la vede solo chi l’ha scritta e chi modera.' ?>
                     </p>
                 <?php endif; ?>
                 <p class="giro-risposta-testo"><?= nl2br(htmlspecialchars((string) $r['answer']), false) ?></p>

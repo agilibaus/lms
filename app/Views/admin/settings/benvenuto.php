@@ -52,11 +52,7 @@ use App\Core\Welcome;
             </option>
         <?php endforeach; ?>
     </select>
-    <?php /* La frase di Alessandro (25/11). */ ?>
-    <p class="form-hint">
-        Gli stessi provider delle lezioni, meno il video caricato sul nostro server: quello
-        utilizza l'identificativo di una lezione, e il benvenuto non è una lezione.
-    </p>
+    <p class="form-hint">Gli stessi delle lezioni, tranne il video caricato sul server.</p>
 
     <label for="welcome-ref">Identificativo del video</label>
     <input type="text" id="welcome-ref" name="WELCOME_VIDEO_REF" maxlength="190"

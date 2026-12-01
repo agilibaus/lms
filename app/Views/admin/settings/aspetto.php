@@ -269,8 +269,7 @@ use App\Core\Icona;
         </select>
         <p class="form-hint" id="raggio_aiuto">
             Due valori per ogni livello: il primo veste campi e pulsanti, il secondo i
-            riquadri. Il rapporto fra i due è quello che fa sembrare la pagina disegnata
-            invece che assemblata, ed è il motivo per cui qui non c'è un numero libero.
+            riquadri.
         </p>
 
         <label for="<?= Theme::KEY_TEXT_SIZE ?>">Dimensione del testo</label>
@@ -298,8 +297,7 @@ use App\Core\Icona;
         <h2 class="gruppo-titolo">Solo le pagine pubbliche</h2>
         <p class="riquadro-intro">
             Accesso, registrazione, recupero password, nuova password e cambio password
-            obbligato. La scelta vale per tutte e cinque insieme: cambiare aspetto nel giro
-            di tre clic si leggerebbe come un difetto.
+            obbligato.
         </p>
 
     <details class="card aspetto-sezione" open>
@@ -389,9 +387,7 @@ use App\Core\Icona;
             <?php endforeach; ?>
         </select>
         <p class="form-hint" id="scena_aiuto">
-            Riguarda solo queste due righe, non il resto della piattaforma:
-            è indipendente dalla «Dimensione del testo» qui sopra, perché qui il titolo è un
-            elemento grafico e ingrandirlo è una scelta di presentazione, non di leggibilità.
+            Riguarda solo queste due righe, non il resto della piattaforma.
             Titolo e testo crescono insieme, per non rompere il rapporto fra i due.
             Su schermo stretto si riducono in proporzione alla misura scelta.
         </p>

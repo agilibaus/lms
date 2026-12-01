@@ -133,6 +133,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             </p>
         <?php endif; ?>
 
+        <?php if (ProfileController::conPresentazione()): ?>
         <?php
         /*
          * Il contatore e' quello delle risposte aperte dei questionari
@@ -165,9 +166,15 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
                       class="quiz-open-answer" aria-describedby="bio-resta bio-aiuto"><?= htmlspecialchars($bio) ?></textarea>
         </div>
         <p class="form-hint" id="bio-aiuto">
-            Due righe su di te: da dove arrivi, perché segui questi corsi. Facoltativa: se la scrivi, i
-            compagni dei tuoi gruppi la leggono nella pagina del gruppo.
+            <?php if (Auth::hasRole('tutor')): ?>
+                Due righe su di te. Facoltativa: se la scrivi, gli studenti dei tuoi gruppi la leggono nella
+                pagina del gruppo.
+            <?php else: ?>
+                Due righe su di te: da dove arrivi, perché segui questi corsi. Facoltativa: se la scrivi, i
+                compagni dei tuoi gruppi la leggono nella pagina del gruppo.
+            <?php endif; ?>
         </p>
+        <?php endif; ?>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Salva</button>
