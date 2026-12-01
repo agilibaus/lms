@@ -10,13 +10,16 @@
     --fs-testo: 1rem;
     --fs-secondario: 0.92rem;
     --fs-piccolo: 0.8rem;
-    /* La scala degli spazi fra gli elementi (gap): ogni spazio usa uno di
-       questi. */
+    /* La scala degli spazi: gap, margini e riempimenti usano uno di questi.
+       Fuori scala solo i ritocchi sotto i 4 px, le misure di impaginazione
+       oltre i 2 rem, auto, i calcoli, gli em e i negativi. */
     --spazio-minimo: 0.25rem;
     --spazio-piccolo: 0.5rem;
     --spazio-medio: 0.75rem;
     --spazio-normale: 1rem;
+    --spazio-largo: 1.25rem;
     --spazio-grande: 1.5rem;
+    --spazio-ampio: 2rem;
     --color-bg: #fafaf9;
     /* Sfondo delle pagine pubbliche: crema con tre cerchi traslucidi. */
     --color-auth-bg: #f6f1eb;
@@ -150,7 +153,7 @@ h3,
     border-right: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
-    padding: 1.25rem 1rem 0.5rem;
+    padding: var(--spazio-largo) var(--spazio-normale) var(--spazio-piccolo);
 }
 
 .sidebar-brand {
@@ -159,7 +162,7 @@ h3,
     gap: var(--spazio-piccolo);
     font-weight: 700;
     font-size: var(--fs-sottotitolo);
-    padding: 0 0.5rem 1.25rem;
+    padding: 0 var(--spazio-piccolo) var(--spazio-largo);
     color: var(--color-primary);
 }
 
@@ -178,7 +181,7 @@ h3,
 }
 
 .nav-link {
-    padding: 0.55rem 0.6rem;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     border-radius: var(--radius-sm);
     font-size: var(--fs-secondario);
     color: var(--color-text);
@@ -201,7 +204,7 @@ h3,
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 0.6rem;
+    padding: var(--spazio-piccolo);
     border-top: 1px solid var(--color-border);
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -298,7 +301,7 @@ h3,
 }
 
 .avatar-editor-actions .form-hint {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 /* Al telefono la scelta del file accanto alla foto, le note sotto a tutta
@@ -440,7 +443,8 @@ h3,
 
 .main-content {
     flex-grow: 1;
-    padding: 1.75rem 2rem;
+    /* Fuori dalla scala: misura di impaginazione. */
+    padding: 1.75rem var(--spazio-ampio);
     max-width: 1080px;
     /* min-width: 0: senza, una tabella larga allarga tutta l'area principale
        invece di scorrere. */
@@ -461,7 +465,7 @@ h3,
 /* ---------- Page header ---------- */
 
 .page-header {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 /* «Vai al tuo gruppo» sotto il titolo del corso: verde e sottolineato. */
@@ -483,7 +487,7 @@ h3,
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-piccolo);
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* ---------- Tendina (details/summary) ---------- */
@@ -537,7 +541,7 @@ h3,
     min-width: 100%;
     display: flex;
     flex-direction: column;
-    padding: 0.25rem;
+    padding: var(--spazio-minimo);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -545,7 +549,7 @@ h3,
 }
 
 .dropdown-menu a {
-    padding: 0.5rem 0.9rem;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
     border-radius: var(--radius-sm);
     color: var(--color-text);
     text-decoration: none;
@@ -564,7 +568,7 @@ h3,
 .filtro-utenti {
     gap: var(--spazio-minimo);
     min-width: 17rem;
-    padding: 0.75rem 0.9rem 0.9rem;
+    padding: var(--spazio-medio) var(--spazio-normale) var(--spazio-normale);
 }
 
 .filtro-utenti label {
@@ -574,7 +578,7 @@ h3,
 
 .filtro-utenti select {
     width: 100%;
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .filtro-utenti .btn {
@@ -602,14 +606,14 @@ h3,
 /* Aspetto, «Caratteri»: i due campi affiancati, ciascuno con l'anteprima; sul
    telefono uno sotto l'altro. */
 .caratteri-intro {
-    margin: 0 0 1.1rem;
+    margin: 0 0 var(--spazio-normale);
 }
 
 .caratteri-campi {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spazio-normale) var(--spazio-grande);
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--spazio-largo);
 }
 
 .caratteri-campo {
@@ -629,8 +633,8 @@ h3,
 }
 
 .carattere-anteprima {
-    margin-top: 0.7rem;
-    padding: 0.6rem 0.75rem;
+    margin-top: var(--spazio-medio);
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border-radius: var(--radius-sm);
     background: var(--color-bg);
 }
@@ -649,7 +653,7 @@ h3,
 
 .carattere-anteprima-avviso {
     display: block;
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
     color: var(--color-danger);
     font-size: var(--fs-secondario);
 }
@@ -659,7 +663,7 @@ h3,
 }
 
 .caratteri-server {
-    padding-top: 1rem;
+    padding-top: var(--spazio-normale);
     border-top: 1px solid var(--color-border);
 }
 
@@ -676,7 +680,7 @@ h3,
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-piccolo);
-    margin: 0.6rem 0 0.8rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-medio);
     padding: 0;
     list-style: none;
 }
@@ -685,7 +689,7 @@ h3,
     display: inline-flex;
     align-items: baseline;
     gap: var(--spazio-piccolo);
-    padding: 0.4rem 0.8rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: var(--color-surface);
@@ -700,7 +704,7 @@ h3,
 }
 
 .caratteri-voce-sconosciuta em {
-    padding: 0.05rem 0.45rem;
+    padding: 0.05rem var(--spazio-piccolo);
     border-radius: 999px;
     background: var(--color-danger-soft);
     color: var(--color-danger);
@@ -716,7 +720,7 @@ h3,
 /* «Torna al carattere…» compare solo con un carattere scelto; `hidden` va
    ribadito contro il display di .comando-con-icona. */
 .carattere-partenza {
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .carattere-partenza[hidden] {
@@ -730,7 +734,7 @@ h3,
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spazio-piccolo) var(--spazio-medio);
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 /* Due classi: .card h2 mette un margine sotto e il distintivo restava piu' in
@@ -743,12 +747,12 @@ h3,
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-piccolo);
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* «Mostra tutte» in fondo alle sessioni concluse. */
 .agenda-mostra-tutte {
-    margin: 0.75rem 0 0;
+    margin: var(--spazio-medio) 0 0;
 }
 
 /* Il filtro attivo sopra la tabella e il comando per tornare a tutti. */
@@ -757,7 +761,7 @@ h3,
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spazio-minimo) var(--spazio-normale);
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--spazio-medio);
 }
 
 /* Agganciato a destra, per una tendina sul bordo destro dello schermo. */
@@ -773,7 +777,7 @@ h3,
 
 .dropdown-menu .link-btn {
     width: 100%;
-    padding: 0.5rem 0.9rem;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
     border-radius: var(--radius-sm);
     font-size: var(--fs-secondario);
     font-weight: 600;
@@ -900,7 +904,7 @@ h3,
 .course-hero {
     width: 100%;
     aspect-ratio: 16 / 5;
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--spazio-largo);
     border-radius: var(--radius-md);
     overflow: hidden;
     background: var(--color-primary-soft);
@@ -933,7 +937,7 @@ h3,
 
 .catalog-card > .catalogo-fondo {
     margin-top: auto;
-    padding-top: 1.4rem;
+    padding-top: var(--spazio-grande);
 }
 
 /* In una colonna flessibile i margini non si fondono: azzerati. */
@@ -955,7 +959,7 @@ h3,
 /* Copertina: stesso rapporto delle card dei corsi. */
 .catalog-card-cover {
     aspect-ratio: 16 / 9;
-    margin: -1.1rem -1.25rem 0.9rem;
+    margin: -1.1rem -1.25rem var(--spazio-normale);
     /* La scheda non ritaglia: senza, l'immagine squadrerebbe gli angoli. */
     border-radius: var(--radius-md) var(--radius-md) 0 0;
     overflow: hidden;
@@ -1004,14 +1008,14 @@ h3,
 
 .pagamento-attesa h1 {
     font-size: var(--fs-pagina);
-    margin: 0 0 0.6rem;
+    margin: 0 0 var(--spazio-piccolo);
 }
 
 .pagamento-attesa-punti {
     display: flex;
     justify-content: center;
     gap: var(--spazio-piccolo);
-    margin: 1.4rem 0;
+    margin: var(--spazio-grande) 0;
 }
 
 .pagamento-attesa-punti span {
@@ -1058,7 +1062,7 @@ h3,
 .catalogo-paga-prezzo {
     display: flex;
     align-items: center;
-    padding: 0 1.1rem;
+    padding: 0 var(--spazio-normale);
     background: var(--color-primary-soft);
     color: var(--color-primary);
     font-size: var(--fs-secondario);
@@ -1161,7 +1165,7 @@ h3,
 .cover-preview {
     aspect-ratio: 16 / 9;
     max-width: 420px;
-    margin-bottom: 0.9rem;
+    margin-bottom: var(--spazio-normale);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow: hidden;
@@ -1176,7 +1180,7 @@ h3,
 }
 
 .course-card-body {
-    padding: 0.9rem 1rem 1.1rem;
+    padding: var(--spazio-normale) var(--spazio-normale) var(--spazio-normale);
 }
 
 /* Un testo breve con qualche tag (TestoBreve::html()): fra un blocco e
@@ -1198,13 +1202,13 @@ h3,
 /* Un elenco subito dopo un paragrafo ne e' il seguito: attaccato. */
 .testo-breve > p + ul,
 .testo-breve > p + ol {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 .course-description {
     color: var(--color-text-muted);
     /* Larga quanto gli altri blocchi della pagina. */
-    margin: 0 0 1.4rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 /* ---------- Progress bar ---------- */
@@ -1214,7 +1218,7 @@ h3,
     background: var(--color-border);
     border-radius: 999px;
     overflow: hidden;
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .progress-bar-fill {
@@ -1225,8 +1229,8 @@ h3,
 /* La frase del rilascio progressivo, staccata dalla percentuale: dicono due
    cose diverse. */
 .rilascio-stato {
-    margin: 0.5rem 0 0;
-    padding-left: 0.6rem;
+    margin: var(--spazio-piccolo) 0 0;
+    padding-left: var(--spazio-piccolo);
     border-left: 2px solid var(--color-border);
     font-size: var(--fs-piccolo);
     color: var(--color-text-muted);
@@ -1243,9 +1247,9 @@ h3,
     display: inline-block;
     font-size: var(--fs-piccolo);
     font-weight: 600;
-    padding: 0.15rem 0.5rem;
+    padding: 0.15rem var(--spazio-piccolo);
     border-radius: 999px;
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
     /* Le etichette: verde per gli stati positivi o attivi (badge-success),
        rosso per i negativi (badge-danger), grigio per il resto.
        tests/etichette_maiuscole.js le misura. */
@@ -1260,10 +1264,10 @@ h3,
 }
 
 .alert {
-    padding: 0.65rem 0.9rem;
+    padding: var(--spazio-medio) var(--spazio-normale);
     border-radius: var(--radius-sm);
     font-size: var(--fs-secondario);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 /* Il paragrafo dentro un avviso non aggiunge margini. */
@@ -1279,7 +1283,7 @@ h3,
 .empty-state {
     color: var(--color-text-muted);
     font-size: var(--fs-secondario);
-    padding: 2rem 0;
+    padding: var(--spazio-ampio) 0;
     text-align: center;
 }
 
@@ -1291,7 +1295,7 @@ h3,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.6rem 1.1rem;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
     min-height: 2.5rem;
     border-radius: var(--radius-sm);
     border: none;
@@ -1365,7 +1369,7 @@ h3,
 
 .qa-cerca input[type="search"],
 .campo {
-    padding: 0.55rem 0.65rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
@@ -1388,7 +1392,7 @@ h3,
    titolo del gruppo e' un h2, quelli dei riquadri h3. */
 
 .gruppo-impostazioni {
-    margin-bottom: 2.2rem;
+    margin-bottom: var(--spazio-ampio);
 }
 
 .gruppo-titolo {
@@ -1399,7 +1403,7 @@ h3,
 /* Dentro un gruppo i riquadri stanno piu' vicini fra loro che al gruppo
    successivo. */
 .gruppo-impostazioni .card + .card {
-    margin-top: 0.9rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* ---------- Ritocchi ai singoli elementi ----------
@@ -1408,7 +1412,7 @@ h3,
 .ritocco {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
     background: var(--color-surface);
 }
 
@@ -1418,7 +1422,7 @@ h3,
     flex-wrap: wrap;
     gap: var(--spazio-piccolo);
     min-height: var(--tap-target);
-    padding: 0.6rem 0.8rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     cursor: pointer;
     list-style-position: inside;
 }
@@ -1440,7 +1444,7 @@ h3,
 }
 
 .ritocco .form-hint {
-    margin: 0.7rem 0.8rem 0;
+    margin: var(--spazio-medio) var(--spazio-medio) 0;
 }
 
 /* Tre campi per riga dove c'e' spazio, uno sul telefono. */
@@ -1448,7 +1452,7 @@ h3,
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    padding: 0.6rem 0.8rem 0.9rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio) var(--spazio-normale);
 }
 
 .ritocco-campo label {
@@ -1468,7 +1472,7 @@ h3,
 
 .tavolozze {
     border: none;
-    margin: 0 0 1.2rem;
+    margin: 0 0 var(--spazio-largo);
     padding: 0;
     display: grid;
     /* Otto tavolozze: 8 in fila, 4+4, o 2+2+2+2 sul telefono. */
@@ -1498,7 +1502,7 @@ h3,
     min-width: 0;
     margin: 0;
     min-height: var(--tap-target);
-    padding: 0.55rem;
+    padding: var(--spazio-piccolo);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
@@ -1577,7 +1581,7 @@ h3,
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 1.5rem;
+    padding: var(--spazio-grande);
 }
 
 /* ---------- Raccolta delle impostazioni ----------
@@ -1652,7 +1656,7 @@ h3,
     display: flex;
     align-items: center;
     gap: var(--spazio-medio);
-    margin-left: 1.2rem;
+    margin-left: var(--spazio-largo);
     font-size: var(--fs-riquadro);
     font-weight: 700;
     color: var(--color-primary);
@@ -1669,11 +1673,11 @@ h3,
     max-width: 26rem;
     margin-top: auto;
     margin-bottom: auto;
-    margin-left: 1.2rem;
+    margin-left: var(--spazio-largo);
 }
 
 .scene-claim h2 {
-    margin: 0 0 0.9rem;
+    margin: 0 0 var(--spazio-normale);
     font-size: var(--scene-title-size);
     font-weight: 700;
     color: var(--color-scene-title);
@@ -1690,7 +1694,7 @@ h3,
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem 2rem;
+    padding: 3rem var(--spazio-ampio);
     background: var(--color-surface);
 }
 
@@ -1700,14 +1704,14 @@ h3,
 }
 
 .auth-panel-title {
-    margin: 0 0 0.25rem;
+    margin: 0 0 var(--spazio-minimo);
     font-size: var(--fs-pagina);
 }
 
 /* Qui il sottotitolo segue il titolo, allineato a sinistra con il modulo. */
 .auth-panel-inner .auth-subtitle {
     text-align: left;
-    margin: 0 0 1.6rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 @media (max-width: 860px) {
@@ -1717,7 +1721,7 @@ h3,
 
     .auth-scene {
         flex: 0 0 auto;
-        padding: 1.6rem 1.4rem 1.8rem;
+        padding: var(--spazio-grande) var(--spazio-grande) var(--spazio-ampio);
         background-image:
             radial-gradient(circle 130px at 86% 34%,
                 rgba(217, 166, 121, 0.12) 0%, rgba(217, 166, 121, 0.12) 96%, transparent 100%),
@@ -1732,7 +1736,7 @@ h3,
     }
 
     .scene-claim {
-        margin-top: 1.2rem;
+        margin-top: var(--spazio-largo);
         margin-bottom: 0;
     }
 
@@ -1749,7 +1753,7 @@ h3,
     .auth-panel {
         flex: 1 1 auto;
         align-items: flex-start;
-        padding: 2rem 1.4rem 2.5rem;
+        padding: var(--spazio-ampio) var(--spazio-grande) 2.5rem;
     }
 }
 
@@ -1757,7 +1761,7 @@ h3,
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: 2rem 1.75rem;
+    padding: var(--spazio-ampio) var(--spazio-grande);
     width: 100%;
     max-width: 360px;
 }
@@ -1772,7 +1776,7 @@ h3,
     text-align: center;
     color: var(--color-text-muted);
     font-size: var(--fs-secondario);
-    margin: 0 0 1.4rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 .auth-form {
@@ -1783,19 +1787,19 @@ h3,
 
 /* In una colonna stretta le etichette piu' vicine ai campi. */
 .auth-form label {
-    margin-top: 0.6rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 /* Una riga di comandi dopo una tabella stacca di 1,5 rem. */
 .tabella-schede + .form-inline,
 .data-table + .form-inline {
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* Anche un modulo dopo un altro modulo («Rimuovi copertina» sotto «Salva
    copertina»). */
 form.form + form {
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* Due campi sulla stessa riga (nome e cognome): almeno 8 rem ciascuno,
@@ -1821,7 +1825,7 @@ form.form + form {
 }
 
 .auth-form .btn {
-    margin-top: 1.2rem;
+    margin-top: var(--spazio-largo);
 }
 
 /* ==========================================================
@@ -1877,7 +1881,7 @@ form.form + form {
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
         cursor: pointer;
-        padding: 0 8px;
+        padding: 0 var(--spazio-piccolo);
     }
 
     /* Col cassetto aperto la fascia non serve. */
@@ -1910,7 +1914,8 @@ form.form + form {
     }
 
     .main-content {
-        padding: 4rem 1.1rem 2rem;
+        /* Fuori dalla scala: misura di impaginazione. */
+        padding: 4rem 1.1rem var(--spazio-ampio);
         max-width: 100%;
     }
 
@@ -1966,7 +1971,7 @@ form.form + form {
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
-        padding: 0 8px;
+        padding: 0 var(--spazio-piccolo);
     }
 
     .nav-collapse-btn span {
@@ -2065,7 +2070,7 @@ form.form + form {
 
 .lesson-list {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -2076,7 +2081,7 @@ form.form + form {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.45rem 0.6rem;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     border-radius: var(--radius-sm);
 }
 
@@ -2095,7 +2100,7 @@ form.form + form {
 .empty-state-small {
     color: var(--color-text-muted);
     font-size: var(--fs-secondario);
-    padding: 0.5rem 0;
+    padding: var(--spazio-piccolo) 0;
 }
 
 /* ---------- Form pagine (moduli/lezioni) ---------- */
@@ -2105,7 +2110,7 @@ form.form + form {
     flex-direction: column;
     gap: var(--spazio-minimo);
     max-width: 780px;
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 /* 780 px per l'area di testo; il resto si ferma a 520. */
@@ -2115,7 +2120,7 @@ form.form + form {
 
 /* Le etichette in rem, per crescere con lo zoom del testo (WCAG 1.4.4). */
 .stacked-form label {
-    margin-top: 0.7rem;
+    margin-top: var(--spazio-medio);
 }
 
 /* Misura e aspetto dei campi stanno nel blocco comune. L'elenco dei tipi va
@@ -2136,25 +2141,25 @@ form.form + form {
 }
 
 .stacked-form .btn {
-    margin-top: 1.1rem;
+    margin-top: var(--spazio-normale);
     align-self: flex-start;
 }
 
 .video-fieldset {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: 0.9rem 1rem 1.1rem;
-    margin-top: 1rem;
+    padding: var(--spazio-normale) var(--spazio-normale) var(--spazio-normale);
+    margin-top: var(--spazio-normale);
 }
 
 .video-fieldset legend {
     font-size: var(--fs-secondario);
     font-weight: 500;
-    padding: 0 0.4rem;
+    padding: 0 var(--spazio-piccolo);
 }
 
 .video-provider-fields {
-    margin-top: 0.6rem;
+    margin-top: var(--spazio-piccolo);
     display: flex;
     flex-direction: column;
     gap: var(--spazio-minimo);
@@ -2168,13 +2173,13 @@ form.form + form {
 /* ---------- Materiali / video embed ---------- */
 
 .materials-section {
-    margin: 1.5rem 0;
+    margin: var(--spazio-grande) 0;
     max-width: 520px;
 }
 
 .material-list {
     list-style: none;
-    margin: 0.5rem 0 1rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-normale);
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -2186,7 +2191,7 @@ form.form + form {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-piccolo);
-    padding: 0.5rem 0.7rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -2277,7 +2282,7 @@ form.form + form {
 }
 
 .video-embed {
-    margin: 1rem 0 1.5rem;
+    margin: var(--spazio-normale) 0 var(--spazio-grande);
     max-width: 720px;
 }
 
@@ -2311,12 +2316,12 @@ form.form + form {
 
 /* Il collegamento per rivedere il benvenuto, fra due schede. */
 .profilo-benvenuto {
-    margin: -0.5rem 0 1.25rem;
+    margin: -0.5rem 0 var(--spazio-largo);
     font-size: var(--fs-secondario);
 }
 
 .benvenuto-azioni {
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
     text-align: center;
 }
 
@@ -2324,12 +2329,12 @@ form.form + form {
 
 .live-sessions-box {
     max-width: 720px;
-    margin: 0 0 1.5rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 /* Un h2 alla misura di prima. */
 .live-sessions-box h2 {
-    margin: 0 0 0.6rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-size: var(--fs-sottotitolo);
 }
 
@@ -2345,7 +2350,7 @@ form.form + form {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-piccolo);
-    padding: 0.5rem 0;
+    padding: var(--spazio-piccolo) 0;
     border-top: 1px solid var(--color-border);
 }
 
@@ -2467,7 +2472,7 @@ form.form + form {
 }
 
 .gruppi-aiuto {
-    margin: 0.2rem 0 0.4rem;
+    margin: 0.2rem 0 var(--spazio-piccolo);
 }
 
 .gruppi-lista {
@@ -2481,7 +2486,7 @@ form.form + form {
     display: flex;
     align-items: center;
     gap: var(--spazio-piccolo);
-    padding: 0.7rem 0;
+    padding: var(--spazio-medio) 0;
     border-top: 1px solid var(--color-border);
 }
 
@@ -2513,7 +2518,7 @@ form.form + form {
 .gruppi-azioni > summary {
     min-width: 44px;
     min-height: 44px;
-    padding: 0 0.7rem;
+    padding: 0 var(--spazio-medio);
 }
 
 .group-logo {
@@ -2537,7 +2542,7 @@ form.form + form {
     align-items: center;
     gap: var(--spazio-medio);
     /* Il margine del titolo da solo. */
-    margin: 0 0 0.6rem;
+    margin: 0 0 var(--spazio-piccolo);
 }
 
 .gruppo-titolo h1 {
@@ -2573,7 +2578,7 @@ form.form + form {
     position: relative;
     max-width: 720px;
     aspect-ratio: 16 / 9;
-    margin: 1rem 0 1.5rem;
+    margin: var(--spazio-normale) 0 var(--spazio-grande);
     border-radius: var(--radius-md);
     overflow: hidden;
 }
@@ -2610,7 +2615,7 @@ form.form + form {
     justify-content: center;
     width: 76px;
     height: 76px;
-    padding-left: 6px; /* Il triangolo pesa a sinistra: ricentrato a occhio. */
+    padding-left: var(--spazio-minimo); /* Il triangolo pesa a sinistra: ricentrato a occhio. */
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.92);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
@@ -2628,7 +2633,7 @@ form.form + form {
     letter-spacing: 0.01em;
     background: rgba(255, 255, 255, 0.82);
     border-radius: 999px;
-    padding: 0.25rem 0.85rem;
+    padding: var(--spazio-minimo) var(--spazio-medio);
 }
 
 /* Con qualcosa da riprendere i pulsanti sono due, e la copertura passa a
@@ -2653,7 +2658,7 @@ form.form + form {
     justify-content: center;
     gap: var(--spazio-piccolo);
     min-height: 44px;
-    padding: 0.45rem 1.1rem;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
     border: none;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);
@@ -2685,7 +2690,7 @@ form.form + form {
 /* ---------- Modalità senza distrazioni ---------- */
 
 .lesson-video-actions {
-    margin: -0.75rem 0 1.5rem;
+    margin: -0.75rem 0 var(--spazio-grande);
 }
 
 /* Il display di .btn batte l'attributo hidden: va ribadito. */
@@ -2705,7 +2710,7 @@ form.form + form {
     flex-direction: column;
     justify-content: center;
     /* Spazio in alto per il pulsante di uscita. */
-    padding: 4.5rem 1.5rem 2rem;
+    padding: 4.5rem var(--spazio-grande) var(--spazio-ampio);
     overflow-y: auto;
 }
 
@@ -2745,7 +2750,7 @@ body.has-focus-video {
 
 @media (max-width: 640px) {
     .lesson-video.is-focus {
-        padding: 4rem 0.75rem 1.5rem;
+        padding: 4rem var(--spazio-medio) var(--spazio-grande);
     }
 }
 
@@ -2756,25 +2761,25 @@ body.has-focus-video {
 
 /* Il testo della lezione occupa tutta la colonna. */
 .lesson-content {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 /* Nell'editor (carica questo foglio, classe lesson-content): i margini ai
    lati li da' autoresize_overflow_padding in lessons/form.php. */
 .lesson-content.mce-content-body {
     margin: 0;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-top: var(--spazio-medio);
+    padding-bottom: var(--spazio-medio);
 }
 
 /* Il contenuto arriva dall'editor: misure sensate per immagini e tabelle. */
-.lesson-content h2 { font-size: var(--fs-riquadro); margin: 1.6rem 0 0.6rem; }
-.lesson-content h3 { font-size: var(--fs-sottotitolo); margin: 1.3rem 0 0.5rem; }
-.lesson-content h4 { font-size: var(--fs-testo); margin: 1.1rem 0 0.4rem; }
-.lesson-content p { margin: 0 0 0.9rem; }
+.lesson-content h2 { font-size: var(--fs-riquadro); margin: var(--spazio-grande) 0 var(--spazio-piccolo); }
+.lesson-content h3 { font-size: var(--fs-sottotitolo); margin: var(--spazio-largo) 0 var(--spazio-piccolo); }
+.lesson-content h4 { font-size: var(--fs-testo); margin: var(--spazio-normale) 0 var(--spazio-piccolo); }
+.lesson-content p { margin: 0 0 var(--spazio-normale); }
 .lesson-content ul,
-.lesson-content ol { margin: 0 0 0.9rem; padding-left: 1.3rem; }
-.lesson-content li { margin-bottom: 0.3rem; }
+.lesson-content ol { margin: 0 0 var(--spazio-normale); padding-left: var(--spazio-largo); }
+.lesson-content li { margin-bottom: var(--spazio-minimo); }
 
 .lesson-content img {
     max-width: 100%;
@@ -2783,18 +2788,18 @@ body.has-focus-video {
 }
 
 .lesson-content figure {
-    margin: 1.2rem 0;
+    margin: var(--spazio-largo) 0;
 }
 
 .lesson-content figcaption {
     color: var(--color-text-muted);
     font-size: var(--fs-piccolo);
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 .lesson-content blockquote {
-    margin: 1.2rem 0;
-    padding: 0.2rem 0 0.2rem 1rem;
+    margin: var(--spazio-largo) 0;
+    padding: 0.2rem 0 0.2rem var(--spazio-normale);
     border-left: 3px solid var(--color-primary);
     color: var(--color-text-muted);
 }
@@ -2803,7 +2808,7 @@ body.has-focus-video {
     background: #f5f5f4;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    padding: 0.8rem;
+    padding: var(--spazio-medio);
     overflow-x: auto;
     font-size: var(--fs-secondario);
 }
@@ -2811,14 +2816,14 @@ body.has-focus-video {
 .lesson-content table {
     width: 100%;
     border-collapse: collapse;
-    margin: 1.2rem 0;
+    margin: var(--spazio-largo) 0;
     font-size: var(--fs-secondario);
 }
 
 .lesson-content th,
 .lesson-content td {
     border: 1px solid var(--color-border);
-    padding: 0.45rem 0.6rem;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     text-align: left;
     /* Sul telefono le parole lunghe vanno a capo in sillabe (lang="it"). */
     hyphens: auto;
@@ -2858,7 +2863,7 @@ body.has-focus-video {
 }
 
 .page-subtitle {
-    margin: 0.35rem 0 0;
+    margin: var(--spazio-minimo) 0 0;
 }
 
 /* Il pulsante bianco: bordo, testo e icona nel colore principale; al
@@ -2913,15 +2918,15 @@ body.has-focus-video {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: 1.1rem 1.25rem;
+    padding: var(--spazio-normale) var(--spazio-largo);
 }
 
 .card {
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--spazio-largo);
 }
 
 .riquadro-stretto {
-    padding: 0.75rem 1rem;
+    padding: var(--spazio-medio) var(--spazio-normale);
 }
 
 .riquadro-filo {
@@ -2930,17 +2935,17 @@ body.has-focus-video {
 
 /* Un riquadro dopo una tabella stacca. */
 .orphan-summary {
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* E dopo un modulo, per non sembrarne parte. */
 .form + .card {
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* Tre livelli: titolo della pagina, titolo del riquadro, etichetta. */
 .card h2 {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
     font-size: var(--fs-riquadro);
     font-weight: 600;
 }
@@ -2980,17 +2985,17 @@ body.has-focus-video {
 
 /* La percentuale sotto la barra dell'avanzamento. */
 .progress-label {
-    margin-top: 0.35rem;
+    margin-top: var(--spazio-minimo);
 }
 
 /* La nota piccola: il margine. */
 .card-meta {
-    margin: 0.2rem 0 0.9rem;
+    margin: 0.2rem 0 var(--spazio-normale);
 }
 
 /* Il testo che apre un riquadro, sotto il titolo. */
 .riquadro-intro {
-    margin: 0.2rem 0 0.9rem;
+    margin: 0.2rem 0 var(--spazio-normale);
 }
 
 /* Percorsi e indirizzi lunghi vanno a capo ovunque. */
@@ -3001,8 +3006,8 @@ body.has-focus-video {
 }
 
 .danger-zone {
-    margin-top: 0.9rem;
-    padding-top: 0.75rem;
+    margin-top: var(--spazio-normale);
+    padding-top: var(--spazio-medio);
     border-top: 1px solid var(--color-border);
 }
 
@@ -3018,7 +3023,7 @@ body.has-focus-video {
 .data-table td {
     text-align: left;
     /* Riempimento ridotto: i comandi nelle celle sono gia' alti 24 px. */
-    padding: 0.3rem 0.6rem;
+    padding: var(--spazio-minimo) var(--spazio-piccolo);
     border-bottom: 1px solid var(--color-border);
     /* Celle centrate fra le due linee della riga. */
     vertical-align: middle;
@@ -3108,7 +3113,7 @@ body.has-focus-video {
 }
 
 .row-actions > * + * {
-    margin-left: 0.5rem;
+    margin-left: var(--spazio-piccolo);
 }
 
 /* ---------- Form generici ---------- */
@@ -3117,8 +3122,8 @@ body.has-focus-video {
 .form label,
 .form legend {
     display: block;
-    margin-top: 0.9rem;
-    margin-bottom: 0.3rem;
+    margin-top: var(--spazio-normale);
+    margin-bottom: var(--spazio-minimo);
     font-size: var(--fs-secondario);
     font-weight: 500;
 }
@@ -3155,8 +3160,8 @@ body.has-focus-video {
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--spazio-medio);
-    margin-top: 0.9rem;
-    margin-bottom: 0.3rem;
+    margin-top: var(--spazio-normale);
+    margin-bottom: var(--spazio-minimo);
 }
 
 /* Anche in .stacked-form, dove l'etichetta ha un margine suo. */
@@ -3189,7 +3194,7 @@ body.has-focus-video {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-piccolo);
-    margin-top: 1.1rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* Nei form di modulo e lezione .form-actions non aggiunge margine. */
@@ -3198,12 +3203,12 @@ body.has-focus-video {
 }
 
 .form-hint {
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 /* La frase su chi vede la foto, staccata dal riquadro «Immagine». */
 .form-hint.profilo-nota {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
 }
 
 /* L'errore di un campo, sotto il campo: piccolo e rosso (6,5:1). */
@@ -3216,7 +3221,7 @@ body.has-focus-video {
 
 /* La regola della password subito sotto il suo campo. */
 .form-hint.regola-password {
-    margin: 0.35rem 0 0;
+    margin: var(--spazio-minimo) 0 0;
 }
 
 .checkbox-label {
@@ -3226,7 +3231,7 @@ body.has-focus-video {
     align-items: flex-start;
     /* L'etichetta e' il bersaglio della casella: alta almeno 24 px. */
     min-height: var(--tap-target);
-    margin: 0.9rem 0;
+    margin: var(--spazio-normale) 0;
     font-size: var(--fs-secondario);
 }
 
@@ -3245,7 +3250,7 @@ body.has-focus-video {
 
 /* La casella a meta' della prima riga: (21,3 - 13) / 2 px. */
 .casella-descritta input[type="checkbox"] {
-    margin-top: 0.26rem;
+    margin-top: var(--spazio-minimo);
 }
 
 /* display: flex batte l'attributo hidden: va ribadito. */
@@ -3258,15 +3263,15 @@ body.has-focus-video {
 .option-set {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    padding: 0.8rem 1rem 1rem;
-    margin-top: 1rem;
+    padding: var(--spazio-medio) var(--spazio-normale) var(--spazio-normale);
+    margin-top: var(--spazio-normale);
 }
 
 .option-row {
     display: flex;
     gap: var(--spazio-piccolo);
     align-items: center;
-    margin-bottom: 0.45rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .option-row input[type="text"] {
@@ -3277,18 +3282,18 @@ body.has-focus-video {
    un titolo di campo. */
 .form label.option-row {
     display: flex;
-    margin: 0 0 0.45rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-weight: 400;
 }
 
 .question-list {
     margin: 0;
-    padding-left: 1.2rem;
+    padding-left: var(--spazio-largo);
 }
 
 .question-item {
-    margin-bottom: 1rem;
-    padding-bottom: 0.9rem;
+    margin-bottom: var(--spazio-normale);
+    padding-bottom: var(--spazio-normale);
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -3310,7 +3315,7 @@ body.has-focus-video {
 
 .option-preview {
     list-style: none;
-    margin: 0.5rem 0 0.4rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-piccolo);
     padding: 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -3335,23 +3340,23 @@ body.has-focus-video {
 /* ---------- Svolgimento quiz ---------- */
 
 .quiz-question {
-    margin-bottom: 1.4rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 .quiz-question-text {
     font-weight: 600;
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--spazio-piccolo);
 }
 
 .quiz-option {
     display: flex;
     gap: var(--spazio-piccolo);
     align-items: center;
-    padding: 0.35rem 0.55rem;
+    padding: var(--spazio-minimo) var(--spazio-piccolo);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
-    margin-bottom: 0.35rem;
+    margin-bottom: var(--spazio-minimo);
     font-size: var(--fs-secondario);
     cursor: pointer;
 }
@@ -3362,9 +3367,9 @@ body.has-focus-video {
 
 .result-panel {
     border-radius: var(--radius-md);
-    padding: 1.6rem;
+    padding: var(--spazio-grande);
     text-align: center;
-    margin-bottom: 1.2rem;
+    margin-bottom: var(--spazio-largo);
 }
 
 .result-passed {
@@ -3390,7 +3395,7 @@ body.has-focus-video {
 
 .result-detail {
     font-size: var(--fs-secondario);
-    margin: 0.5rem 0 0;
+    margin: var(--spazio-piccolo) 0 0;
 }
 
 /* ---------- Moduli bloccati / quiz nel corso ---------- */
@@ -3404,8 +3409,8 @@ body.has-focus-video {
     display: flex;
     gap: var(--spazio-piccolo);
     align-items: center;
-    margin: 0.35rem 0 0;
-    padding: 0.45rem 0.6rem;
+    margin: var(--spazio-minimo) 0 0;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     border-radius: var(--radius-sm);
     font-size: var(--fs-secondario);
 }
@@ -3444,7 +3449,7 @@ body.has-focus-video {
     display: flex;
     align-items: baseline;
     gap: var(--spazio-piccolo);
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .badge-success {
@@ -3461,12 +3466,12 @@ body.has-focus-video {
    Nella cornice delle pagine pubbliche: qui solo i dati del certificato. */
 
 .verify-details {
-    margin: 1.2rem 0 0;
+    margin: var(--spazio-largo) 0 0;
     font-size: var(--fs-secondario);
 }
 
 .verify-details dt {
-    margin-top: 0.8rem;
+    margin-top: var(--spazio-medio);
 }
 
 .verify-details dd {
@@ -3480,7 +3485,7 @@ body.has-focus-video {
 /* Il titolo «Amministrazione» della barra laterale. */
 .nav-section {
     display: block;
-    margin: 1.1rem 0.75rem 0.3rem 0.6rem;
+    margin: var(--spazio-normale) var(--spazio-medio) var(--spazio-minimo) var(--spazio-piccolo);
     font-size: var(--fs-piccolo);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -3490,7 +3495,7 @@ body.has-focus-video {
 
 .assign-list {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
     padding: 0;
     font-size: var(--fs-secondario);
 }
@@ -3500,11 +3505,11 @@ body.has-focus-video {
     gap: var(--spazio-medio);
     align-items: center;
     justify-content: space-between;
-    padding: 0.45rem 0.6rem;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 /* Voce su due righe: nome sopra, dettagli sotto. */
@@ -3520,14 +3525,14 @@ body.has-focus-video {
 
 /* Che cosa fa sempre un ruolo: come i testi che spiegano. */
 .ruoli-sempre {
-    margin: 0 0 0.5rem;
-    padding-left: 1.25rem;
+    margin: 0 0 var(--spazio-piccolo);
+    padding-left: var(--spazio-largo);
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
 }
 
 .ruoli-sempre li + li {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 /* Un interruttore di Impostazioni › Ruoli: il nome a 1 rem; sotto, che cosa
@@ -3536,13 +3541,13 @@ body.has-focus-video {
     display: flex;
     gap: var(--spazio-piccolo);
     align-items: flex-start;
-    margin: 0.6rem 0;
+    margin: var(--spazio-piccolo) 0;
     font-weight: 400;
 }
 
 /* La casella a meta' della riga del nome: (22,4 - 13) / 2 px. */
 .form .ruoli-interruttore input[type="checkbox"] {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 .ruoli-interruttore-nome {
@@ -3579,7 +3584,7 @@ body.has-focus-video {
 /* ---------- Catalogo corsi e pagine di accesso ---------- */
 
 .catalog-card .card-head {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .catalog-card h2 {
@@ -3588,7 +3593,7 @@ body.has-focus-video {
 }
 
 .auth-links {
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
     text-align: center;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -3598,13 +3603,13 @@ body.has-focus-video {
 fieldset.checkbox-group {
     border: 0;
     padding: 0;
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
     min-width: 0;
 }
 
 fieldset.checkbox-group legend {
     padding: 0;
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
     font-weight: 600;
     font-size: var(--fs-secondario);
 }
@@ -3629,7 +3634,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-medio);
-    margin: 0 0 1.5rem;
+    margin: 0 0 var(--spazio-grande);
     padding: 0;
 }
 
@@ -3657,7 +3662,7 @@ fieldset.checkbox-group legend {
     display: inline-block;
     width: 4.5rem;
     height: 0.5rem;
-    margin-right: 0.4rem;
+    margin-right: var(--spazio-piccolo);
     vertical-align: middle;
     border-radius: 999px;
     background: var(--color-border);
@@ -3671,7 +3676,7 @@ fieldset.checkbox-group legend {
 }
 
 .nota-metodo {
-    margin: 2rem 0 1rem;
+    margin: var(--spazio-ampio) 0 var(--spazio-normale);
     font-size: var(--fs-secondario);
 }
 
@@ -3684,7 +3689,7 @@ fieldset.checkbox-group legend {
 }
 
 .nota-metodo p {
-    margin: 0.6rem 0 0;
+    margin: var(--spazio-piccolo) 0 0;
     color: var(--color-text-muted);
 }
 
@@ -3694,7 +3699,7 @@ fieldset.checkbox-group legend {
 .tabella-larga {
     position: relative;
     overflow-x: auto;
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 /* «Report → Video»: una colonna per lezione. */
@@ -3747,7 +3752,7 @@ fieldset.checkbox-group legend {
 }
 
 .email-elenco h2 {
-    margin: 0.9rem 0 0.3rem;
+    margin: var(--spazio-normale) 0 var(--spazio-minimo);
     /* I gruppi dell'elenco sono sottotitoli. */
     font-size: var(--fs-sottotitolo);
 }
@@ -3757,12 +3762,12 @@ fieldset.checkbox-group legend {
 }
 
 .email-elenco .email-voci {
-    padding: 0.1rem 0.8rem;
-    margin-bottom: 0.4rem;
+    padding: 0.1rem var(--spazio-medio);
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .email-elenco .email-voci a {
-    padding: 0.38rem 0;
+    padding: var(--spazio-piccolo) 0;
 }
 
 .email-elenco .email-voce-titolo {
@@ -3773,7 +3778,7 @@ fieldset.checkbox-group legend {
 .email-elenco a[aria-current="page"] {
     margin: 0 -0.8rem;
     padding-left: calc(0.8rem - 3px);
-    padding-right: 0.8rem;
+    padding-right: var(--spazio-medio);
     border-left: 3px solid var(--color-primary);
     background: var(--color-primary-soft);
 }
@@ -3795,7 +3800,7 @@ fieldset.checkbox-group legend {
 
 .email-voci {
     list-style: none;
-    padding: 0.2rem 1rem;
+    padding: 0.2rem var(--spazio-normale);
 }
 
 .email-voci li + li {
@@ -3804,7 +3809,7 @@ fieldset.checkbox-group legend {
 
 .email-voci a {
     display: block;
-    padding: 0.7rem 0;
+    padding: var(--spazio-medio) 0;
     color: inherit;
     text-decoration: none;
 }
@@ -3834,7 +3839,7 @@ fieldset.checkbox-group legend {
 }
 
 .aspetto-sommario h3 {
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
     /* La misura dei titoli dei riquadri. */
     font-size: var(--fs-riquadro);
 }
@@ -3855,7 +3860,7 @@ fieldset.checkbox-group legend {
     }
 
     .email-elenco h2 {
-        margin: 1.1rem 0 0.4rem;
+        margin: var(--spazio-normale) 0 var(--spazio-piccolo);
         font-size: var(--fs-sottotitolo);
         letter-spacing: normal;
         text-transform: none;
@@ -3863,11 +3868,11 @@ fieldset.checkbox-group legend {
     }
 
     .email-elenco .email-voci {
-        padding: 0.2rem 1rem;
+        padding: 0.2rem var(--spazio-normale);
     }
 
     .email-elenco .email-voci a {
-        padding: 0.7rem 0;
+        padding: var(--spazio-medio) 0;
     }
 
     .email-elenco .email-voce-titolo {
@@ -3877,7 +3882,7 @@ fieldset.checkbox-group legend {
 
     .email-elenco a[aria-current="page"] {
         margin: 0;
-        padding: 0.7rem 0;
+        padding: var(--spazio-medio) 0;
         border-left: 0;
         background: none;
     }
@@ -3919,8 +3924,8 @@ fieldset.checkbox-group legend {
     }
 
     .aspetto-sezione:not([open]) {
-        padding-top: 0.6rem;
-        padding-bottom: 0.6rem;
+        padding-top: var(--spazio-piccolo);
+        padding-bottom: var(--spazio-piccolo);
     }
 
     /* «Salva» sempre in fondo allo schermo. */
@@ -3929,7 +3934,7 @@ fieldset.checkbox-group legend {
         bottom: 0;
         z-index: 5;
         margin: 0;
-        padding: 0.7rem 0 calc(0.7rem + env(safe-area-inset-bottom, 0px));
+        padding: var(--spazio-medio) 0 calc(0.7rem + env(safe-area-inset-bottom, 0px));
         background: var(--color-bg);
         border-top: 1px solid var(--color-border);
     }
@@ -4004,7 +4009,7 @@ fieldset.checkbox-group legend {
         width: max-content;
         max-width: 18rem;
         margin: 0;
-        padding: 0.5rem 0.7rem;
+        padding: var(--spazio-piccolo) var(--spazio-medio);
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
@@ -4091,7 +4096,7 @@ fieldset.checkbox-group legend {
     /* Tre per riga su schermo largo, una sul telefono. */
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
     gap: var(--spazio-normale);
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .report-taglio {
@@ -4135,12 +4140,12 @@ fieldset.checkbox-group legend {
 /* ---------- Ricerca e paginazione negli elenchi ---------- */
 
 .report-ricerca {
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 .report-ricerca label {
     display: block;
-    margin-bottom: 0.25rem;
+    margin-bottom: var(--spazio-minimo);
     font-size: var(--fs-secondario);
     font-weight: 500;
 }
@@ -4157,7 +4162,7 @@ fieldset.checkbox-group legend {
 }
 
 .report-conteggio {
-    margin: 0 0 0.9rem;
+    margin: 0 0 var(--spazio-normale);
     color: var(--color-text-muted);
 }
 
@@ -4166,7 +4171,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-medio);
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
 }
 
 .paginazione-stato {
@@ -4196,12 +4201,12 @@ fieldset.checkbox-group legend {
 @container tabella (max-width: 50rem) {
     .tabella-schede .schede-ordina {
         display: inline-block;
-        margin-bottom: 0.6rem;
+        margin-bottom: var(--spazio-piccolo);
     }
 
     .tabella-schede .schede-ordina > summary {
         min-height: 40px;
-        padding: 0.35rem 0.8rem;
+        padding: var(--spazio-minimo) var(--spazio-medio);
         font-size: var(--fs-secondario);
     }
 
@@ -4220,12 +4225,12 @@ fieldset.checkbox-group legend {
 
     /* Una precedenza in piu' delle regole delle schede piu' sotto. */
     .tabella-schede .data-table tbody tr {
-        padding: 0.8rem 0;
+        padding: var(--spazio-medio) 0;
     }
 
     .tabella-schede:not(.schede-senza-titolo) .data-table tbody tr > :first-child {
         display: block;
-        margin-bottom: 0.3rem;
+        margin-bottom: var(--spazio-minimo);
         font-size: var(--fs-testo);
         font-weight: 600;
         line-height: 1.2;
@@ -4262,7 +4267,7 @@ fieldset.checkbox-group legend {
     }
 
     .tabella-schede .data-table td.row-actions {
-        margin-top: 0.45rem;
+        margin-top: var(--spazio-piccolo);
     }
 
     .tabella-schede .data-table td.row-actions form:has(.link-btn-danger),
@@ -4352,7 +4357,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-medio) var(--spazio-normale);
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
     font-size: var(--fs-secondario);
 }
 
@@ -4386,7 +4391,7 @@ fieldset.checkbox-group legend {
     left: 50%;
     transform: translateX(-50%);
     margin: 0;
-    padding: 0.75rem 1.25rem;
+    padding: var(--spazio-medio) var(--spazio-largo);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -4441,7 +4446,7 @@ fieldset.checkbox-group legend {
         border-width: 1px 0 0;
         border-radius: 0;
         box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
-        padding: 0.8rem 1.1rem calc(0.8rem + env(safe-area-inset-bottom));
+        padding: var(--spazio-medio) var(--spazio-normale) calc(0.8rem + env(safe-area-inset-bottom));
         white-space: normal;
     }
 
@@ -4456,8 +4461,8 @@ fieldset.checkbox-group legend {
 
 /* L'elenco dei nomi parte dal bordo alto del riquadro. */
 .elenco-da-eliminare {
-    margin: 0 0 0.75rem;
-    padding-left: 1.2rem;
+    margin: 0 0 var(--spazio-medio);
+    padding-left: var(--spazio-largo);
 }
 
 .elenco-da-eliminare:last-child {
@@ -4465,7 +4470,7 @@ fieldset.checkbox-group legend {
 }
 
 .elenco-da-eliminare li + li {
-    margin-top: 0.35rem;
+    margin-top: var(--spazio-minimo);
 }
 
 /* Nelle schede la casella in alto a destra. */
@@ -4519,17 +4524,17 @@ fieldset.checkbox-group legend {
 
 .live-gruppo {
     font-size: var(--fs-riquadro);
-    margin: 0.4rem 0 0.2rem;
+    margin: var(--spazio-piccolo) 0 0.2rem;
 }
 
 .live-concluse {
-    margin-top: 1.2rem;
+    margin-top: var(--spazio-largo);
 }
 
 .live-concluse > summary {
     cursor: pointer;
     font-weight: 600;
-    padding: 0.4rem 0;
+    padding: var(--spazio-piccolo) 0;
 }
 
 .live-concluse > summary .card-meta {
@@ -4562,7 +4567,7 @@ fieldset.checkbox-group legend {
 .tabella-schede .live-entra {
     font-size: inherit;
     min-height: 0;
-    padding: 0.25rem 0.75rem;
+    padding: var(--spazio-minimo) var(--spazio-medio);
     gap: var(--spazio-piccolo);
     justify-self: start;
     width: max-content;
@@ -4587,7 +4592,7 @@ fieldset.checkbox-group legend {
        tabulatore senza vedersi). */
     .tabella-schede .data-table thead {
         display: block;
-        margin-bottom: 0.5rem;
+        margin-bottom: var(--spazio-piccolo);
     }
 
     .tabella-schede .data-table thead tr {
@@ -4618,7 +4623,7 @@ fieldset.checkbox-group legend {
     }
 
     .tabella-schede .data-table thead .ordina {
-        padding: 0.15rem 0.5rem;
+        padding: 0.15rem var(--spazio-piccolo);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
         background: var(--color-surface);
@@ -4630,7 +4635,7 @@ fieldset.checkbox-group legend {
     }
 
     .tabella-schede .data-table tr {
-        padding: 0.6rem 0;
+        padding: var(--spazio-piccolo) 0;
         border-bottom: 1px solid var(--color-border);
     }
 
@@ -4676,7 +4681,7 @@ fieldset.checkbox-group legend {
         align-items: center;
         text-align: left;
         gap: var(--spazio-medio);
-        padding-top: 0.5rem;
+        padding-top: var(--spazio-piccolo);
     }
 
     .tabella-schede .data-table td.row-actions::before {
@@ -4702,8 +4707,8 @@ fieldset.checkbox-group legend {
 /* «Seleziona 2 risposte» accanto alla domanda. */
 .quiz-question-hint {
     display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.1rem 0.5rem;
+    margin-left: var(--spazio-piccolo);
+    padding: 0.1rem var(--spazio-piccolo);
     border-radius: 999px;
     background: var(--color-primary-soft);
     color: var(--color-primary);
@@ -4717,7 +4722,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-direction: column;
     max-width: 780px;
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .quiz-open-count {
@@ -4749,7 +4754,7 @@ fieldset.checkbox-group legend {
 }
 
 .quiz-open-domanda .campo-contato-testa {
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--spazio-piccolo);
 }
 
 .quiz-open-domanda .quiz-question-text {
@@ -4762,7 +4767,7 @@ fieldset.checkbox-group legend {
 
 /* Fra i pulsanti del questionario e «I tuoi tentativi». */
 .quiz-form {
-    margin-bottom: 1.75rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 /* Le risposte aperte nell'esito: domanda sopra, risposta sotto e rientrata. */
@@ -4771,8 +4776,8 @@ fieldset.checkbox-group legend {
 }
 
 .risposte-aperte > div + div {
-    margin-top: 1rem;
-    padding-top: 1rem;
+    margin-top: var(--spazio-normale);
+    padding-top: var(--spazio-normale);
     border-top: 1px solid var(--color-border);
 }
 
@@ -4781,8 +4786,8 @@ fieldset.checkbox-group legend {
 }
 
 .risposte-aperte dd {
-    margin: 0.3rem 0 0;
-    padding-left: 0.9rem;
+    margin: var(--spazio-minimo) 0 0;
+    padding-left: var(--spazio-normale);
     border-left: 3px solid var(--color-border);
     color: var(--color-text-muted);
     white-space: pre-wrap;
@@ -4862,14 +4867,14 @@ fieldset.checkbox-group legend {
 .agenda-viste {
     display: flex;
     gap: var(--spazio-piccolo);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .agenda-viste a {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
-    padding: 0 0.9rem;
+    padding: 0 var(--spazio-normale);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
@@ -4884,12 +4889,12 @@ fieldset.checkbox-group legend {
 }
 
 .agenda-gruppo {
-    margin-bottom: 1.4rem;
+    margin-bottom: var(--spazio-grande);
 }
 
 .agenda-gruppo h2 {
     font-size: var(--fs-sottotitolo);
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 .agenda-elenco {
@@ -4907,11 +4912,11 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     gap: var(--spazio-minimo);
     border-bottom: 1px solid var(--color-border);
-    margin: 1.4rem 0 1rem;
+    margin: var(--spazio-grande) 0 var(--spazio-normale);
 }
 
 .schede-pagina a {
-    padding: 0.6rem 1rem;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
     color: var(--color-text-muted);
     font-weight: 600;
     text-decoration: none;
@@ -4941,7 +4946,7 @@ fieldset.checkbox-group legend {
 .report-studente-barra {
     height: 0.45rem;
     max-width: 22rem;
-    margin: 0.35rem 0 0.7rem;
+    margin: var(--spazio-minimo) 0 var(--spazio-medio);
     background: var(--color-border);
     border-radius: 999px;
     overflow: hidden;
@@ -4958,12 +4963,12 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spazio-minimo) var(--spazio-normale);
-    padding: 0.6rem 0.8rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border: 1px solid var(--color-border);
     border-left-width: 4px;
     border-radius: var(--radius-md);
     background: var(--color-surface);
-    margin-bottom: 0.45rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .agenda-voce.agenda-incontro {
@@ -5046,7 +5051,7 @@ fieldset.checkbox-group legend {
 /* «Si entra da 15 minuti prima» sotto il titolo; a destra solo i comandi. */
 /* «Scarica» e «Griglia del corso» sulla stessa linea. */
 .report-comandi {
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -5060,13 +5065,13 @@ fieldset.checkbox-group legend {
 /* ---------- Questionari H5P ----------
    L'esercizio vive nell'iframe del riproduttore: qui solo il contorno. */
 .quiz-tipo {
-    margin: 0 0 1.2rem;
+    margin: 0 0 var(--spazio-largo);
     padding: 0;
     border: 0;
 }
 
 .quiz-tipo legend {
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
     font-weight: 500;
 }
 
@@ -5074,7 +5079,7 @@ fieldset.checkbox-group legend {
     display: flex;
     align-items: baseline;
     gap: var(--spazio-piccolo);
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-weight: 400;
 }
 
@@ -5084,7 +5089,7 @@ fieldset.checkbox-group legend {
 }
 
 .quiz-tipo-file {
-    margin: 0.6rem 0 0 1.6rem;
+    margin: var(--spazio-piccolo) 0 0 var(--spazio-grande);
 }
 
 /* Il file si vede solo scegliendo H5P; senza :has resta visibile (il server
@@ -5094,7 +5099,7 @@ fieldset.checkbox-group legend {
 }
 
 .quiz-h5p-titolo {
-    margin: 1.4rem 0 0.4rem;
+    margin: var(--spazio-grande) 0 var(--spazio-piccolo);
     font-size: var(--fs-testo);
 }
 
@@ -5103,7 +5108,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spazio-minimo) var(--spazio-medio);
-    margin: 0 0 0.9rem;
+    margin: 0 0 var(--spazio-normale);
 }
 
 .quiz-h5p-attuale .form-hint {
@@ -5116,11 +5121,11 @@ fieldset.checkbox-group legend {
 }
 
 .h5p-questionario {
-    margin: 0 0 1.5rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 .h5p-contenitore {
-    padding: 1rem;
+    padding: var(--spazio-normale);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: #fff;
@@ -5156,7 +5161,7 @@ fieldset.checkbox-group legend {
 
 .h5p-esito {
     min-height: 1.5em;
-    margin: 0.8rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     color: var(--color-text-muted);
 }
 
@@ -5174,7 +5179,7 @@ fieldset.checkbox-group legend {
    L'esercizio nel suo riquadro bianco, con una riga sotto; l'altezza la
    decide il riproduttore. */
 .lesson-content .lezione-h5p {
-    margin: 1.4rem 0;
+    margin: var(--spazio-grande) 0;
 }
 
 .lesson-content .lezione-h5p iframe {
@@ -5183,7 +5188,7 @@ fieldset.checkbox-group legend {
 }
 
 .lesson-content .lezione-h5p-nota {
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .lesson-content .lezione-h5p-errore {
@@ -5199,8 +5204,8 @@ fieldset.checkbox-group legend {
 /* Nell'editor: il segnaposto, un blocco tratteggiato. */
 .mce-content-body .h5p-segnaposto {
     display: block;
-    margin: 1rem 0;
-    padding: 0.9rem 1rem;
+    margin: var(--spazio-normale) 0;
+    padding: var(--spazio-normale) var(--spazio-normale);
     border: 2px dashed var(--color-primary);
     border-radius: var(--radius-md);
     background: var(--color-primary-soft);
@@ -5233,7 +5238,7 @@ fieldset.checkbox-group legend {
 /* In Modifica lezione: l'elenco dei contenuti caricati. */
 .h5p-lezione-elenco {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
     padding: 0;
 }
 
@@ -5244,7 +5249,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spazio-minimo) var(--spazio-normale);
-    padding: 0.6rem 0;
+    padding: var(--spazio-piccolo) 0;
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -5293,16 +5298,16 @@ fieldset.checkbox-group legend {
    Il riquadro dello studente sopra i moduli, con il filo verde; e la pagina
    in cui le leggono tutor e amministrazione. */
 .tre-parole {
-    margin: 0 0 1.2rem;
+    margin: 0 0 var(--spazio-largo);
 }
 
 .tre-parole h2 {
-    margin: 0 0 0.35rem;
+    margin: 0 0 var(--spazio-minimo);
     font-size: var(--fs-sottotitolo);
 }
 
 .tre-parole p {
-    margin: 0 0 0.8rem;
+    margin: 0 0 var(--spazio-medio);
     color: var(--color-text-muted);
 }
 
@@ -5338,7 +5343,7 @@ fieldset.checkbox-group legend {
 }
 
 .tre-parole .tre-parole-nota {
-    margin: 0.7rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     font-size: var(--fs-secondario);
 }
 
@@ -5351,7 +5356,7 @@ fieldset.checkbox-group legend {
 }
 
 .tp-quanti {
-    margin: 0.2rem 0 1.1rem;
+    margin: 0.2rem 0 var(--spazio-normale);
     color: var(--color-text-muted);
 }
 
@@ -5361,7 +5366,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-piccolo) var(--spazio-grande);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .tp-filtri .griglia-filtri {
@@ -5417,7 +5422,7 @@ fieldset.checkbox-group legend {
     align-items: center;
     gap: var(--spazio-medio) var(--spazio-grande);
     margin: 0;
-    padding: 1.8rem 1rem;
+    padding: var(--spazio-ampio) var(--spazio-normale);
     list-style: none;
     background: radial-gradient(ellipse at center, var(--color-primary-soft) 0%, transparent 70%);
 }
@@ -5434,10 +5439,10 @@ fieldset.checkbox-group legend {
 .tp-n5 { font-size: 2.9rem; color: #b0452b; font-weight: 600; }
 .tp-n6 { font-size: 3.4rem; color: #1c1c1a; font-weight: 600; }
 
-.tp-nuvola .tp-su { padding-bottom: 0.9rem; }
-.tp-nuvola .tp-giu { padding-top: 0.9rem; }
-.tp-nuvola .tp-poco-su { padding-bottom: 0.4rem; }
-.tp-nuvola .tp-poco-giu { padding-top: 0.4rem; }
+.tp-nuvola .tp-su { padding-bottom: var(--spazio-normale); }
+.tp-nuvola .tp-giu { padding-top: var(--spazio-normale); }
+.tp-nuvola .tp-poco-su { padding-bottom: var(--spazio-piccolo); }
+.tp-nuvola .tp-poco-giu { padding-top: var(--spazio-piccolo); }
 
 .tp-nuvola .tp-volte {
     margin-left: 0.12rem;
@@ -5452,7 +5457,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    margin: 0.8rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
 }
@@ -5465,7 +5470,7 @@ fieldset.checkbox-group legend {
 @media (max-width: 40rem) {
     .tp-nuvola {
         gap: var(--spazio-piccolo) var(--spazio-normale);
-        padding: 1.2rem 0.4rem;
+        padding: var(--spazio-largo) var(--spazio-piccolo);
     }
 
     .tp-nuvola .tp-n2 { font-size: 1.25rem; }
@@ -5473,10 +5478,10 @@ fieldset.checkbox-group legend {
     .tp-nuvola .tp-n4 { font-size: 1.9rem; }
     .tp-nuvola .tp-n5 { font-size: 2.3rem; }
     .tp-nuvola .tp-n6 { font-size: 2.6rem; }
-    .tp-nuvola .tp-su { padding-bottom: 0.5rem; }
-    .tp-nuvola .tp-giu { padding-top: 0.5rem; }
-    .tp-nuvola .tp-poco-su { padding-bottom: 0.25rem; }
-    .tp-nuvola .tp-poco-giu { padding-top: 0.25rem; }
+    .tp-nuvola .tp-su { padding-bottom: var(--spazio-piccolo); }
+    .tp-nuvola .tp-giu { padding-top: var(--spazio-piccolo); }
+    .tp-nuvola .tp-poco-su { padding-bottom: var(--spazio-minimo); }
+    .tp-nuvola .tp-poco-giu { padding-top: var(--spazio-minimo); }
 }
 
 .tp-volte {
@@ -5499,19 +5504,19 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-piccolo) var(--spazio-medio);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .griglia-filtri .agenda-viste {
     flex-wrap: wrap;
-    margin: 0 0.8rem 0 0;
+    margin: 0 var(--spazio-medio) 0 0;
 }
 
 .griglia-filtri .agenda-viste a {
     min-height: 2.2rem;
     min-width: 2.4rem;
     justify-content: center;
-    padding: 0 0.7rem;
+    padding: 0 var(--spazio-medio);
 }
 
 /* position: relative per i testi .sr-only assoluti delle caselle. */
@@ -5529,7 +5534,7 @@ fieldset.checkbox-group legend {
 
 .griglia th,
 .griglia td {
-    padding: 0.55rem 0.45rem;
+    padding: var(--spazio-piccolo) var(--spazio-piccolo);
     border-bottom: 1px solid var(--color-border);
     text-align: center;
     font-size: var(--fs-secondario);
@@ -5642,7 +5647,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-minimo) var(--spazio-grande);
-    margin: 1rem 0 0;
+    margin: var(--spazio-normale) 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
 }
@@ -5686,7 +5691,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-direction: column;
     gap: var(--spazio-piccolo);
-    margin: 1.1rem 0 0;
+    margin: var(--spazio-normale) 0 0;
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
 }
@@ -5724,7 +5729,7 @@ fieldset.checkbox-group legend {
 }
 
 .agenda-passati {
-    margin-top: 1.4rem;
+    margin-top: var(--spazio-grande);
 }
 
 .agenda-passati > summary {
@@ -5744,7 +5749,7 @@ fieldset.checkbox-group legend {
 /* Aperto, lo Storico stacca le voci dal titolo come i gruppi sopra; solo da
    aperto (accessibilita.js). */
 .agenda-passati[open] > summary h2 {
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 /* Le voci passate si spengono. */
@@ -5760,7 +5765,7 @@ fieldset.checkbox-group legend {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-piccolo);
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 .agenda-mesi h2 {
@@ -5780,7 +5785,7 @@ fieldset.checkbox-group legend {
 }
 
 .agenda-griglia th {
-    padding: 0.3rem;
+    padding: var(--spazio-minimo);
     font-size: var(--fs-piccolo);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -5791,7 +5796,7 @@ fieldset.checkbox-group legend {
 .agenda-griglia td {
     vertical-align: top;
     height: 5.5rem;
-    padding: 0.25rem;
+    padding: var(--spazio-minimo);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
 }
@@ -5816,7 +5821,7 @@ fieldset.checkbox-group legend {
 .agenda-griglia td.oggi .agenda-numero {
     display: inline-block;
     min-width: 1.5rem;
-    padding: 0.1rem 0.25rem;
+    padding: 0.1rem var(--spazio-minimo);
     border-radius: 999px;
     background: var(--color-primary);
     color: #fff;
@@ -5833,7 +5838,7 @@ fieldset.checkbox-group legend {
 .agenda-pillola {
     display: block;
     min-height: var(--tap-target);
-    padding: 0.15rem 0.35rem;
+    padding: 0.15rem var(--spazio-minimo);
     margin-bottom: 0.15rem;
     border-radius: var(--radius-sm);
     font-size: var(--fs-piccolo);
@@ -5889,7 +5894,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     gap: var(--spazio-piccolo) var(--spazio-normale);
     list-style: none;
-    margin: 0.7rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     padding: 0;
     font-size: var(--fs-secondario);
 }
@@ -5942,7 +5947,7 @@ fieldset.checkbox-group legend {
     .agenda-freccia {
         min-width: 44px;
         min-height: 44px;
-        padding: 0 0.9rem;
+        padding: 0 var(--spazio-normale);
         justify-content: center;
     }
 
@@ -5961,14 +5966,14 @@ fieldset.checkbox-group legend {
         table-layout: fixed;
         border-collapse: separate;
         border-spacing: 0;
-        margin-bottom: 1rem;
+        margin-bottom: var(--spazio-normale);
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
     }
 
     .agenda-mini th {
-        padding: 0.3rem 0 0.1rem;
+        padding: var(--spazio-minimo) 0 0.1rem;
         font-size: var(--fs-piccolo);
         font-weight: 600;
         color: var(--color-text-muted);
@@ -6067,14 +6072,14 @@ fieldset.checkbox-group legend {
 
     .agenda-giorni {
         display: block;
-        margin-bottom: 0.4rem;
+        margin-bottom: var(--spazio-piccolo);
     }
 
     .agenda-giorno {
         display: grid;
         gap: var(--spazio-minimo);
-        margin-bottom: 0.6rem;
-        padding: 0.7rem 0.8rem;
+        margin-bottom: var(--spazio-piccolo);
+        padding: var(--spazio-medio) var(--spazio-medio);
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
@@ -6109,19 +6114,19 @@ fieldset.checkbox-group legend {
     }
 
     .agenda-giorni-aiuto {
-        margin: 0.2rem 0 0.6rem;
+        margin: 0.2rem 0 var(--spazio-piccolo);
     }
 }
 
 /* ---------- Agenda: il calendario esterno ---------- */
 
 .agenda-calendario {
-    margin-top: 1.8rem;
+    margin-top: var(--spazio-ampio);
 }
 
 /* Staccato dal paragrafo che lo spiega. */
 .agenda-crea {
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* Le due date: in riga se c'e' spazio, impilate se no. */
@@ -6129,7 +6134,7 @@ fieldset.checkbox-group legend {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-minimo) var(--spazio-grande);
-    margin: 0.8rem 0;
+    margin: var(--spazio-medio) 0;
 }
 
 .agenda-dati > div {
@@ -6150,7 +6155,7 @@ fieldset.checkbox-group legend {
 /* L'indirizzo va a capo dove serve e si seleziona con un gesto. */
 .agenda-indirizzo {
     display: inline-block;
-    padding: 0.35rem 0.5rem;
+    padding: var(--spazio-minimo) var(--spazio-piccolo);
     border-radius: var(--radius-sm);
     background: var(--color-primary-soft);
     overflow-wrap: anywhere;
@@ -6415,7 +6420,7 @@ fieldset.checkbox-group legend {
         position: relative;
         width: var(--anelli-larghezza);
         height: var(--anelli-altezza);
-        margin: 1rem auto 0;
+        margin: var(--spazio-normale) auto 0;
     }
 
     .anelli-2 .persona {
@@ -6467,7 +6472,7 @@ fieldset.checkbox-group legend {
         position: relative;
         width: var(--anelli-larghezza);
         height: var(--anelli-altezza);
-        margin: 1rem auto 0;
+        margin: var(--spazio-normale) auto 0;
     }
 
     .anelli-3 .persona {
@@ -6517,19 +6522,19 @@ fieldset.checkbox-group legend {
    in pagina dopo i partecipanti, come un elenco. */
 
 .presentazioni {
-    margin-top: 2rem;
+    margin-top: var(--spazio-ampio);
 }
 
 .presentazione {
     color: var(--color-text);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .presentazione-testa {
     display: flex;
     align-items: center;
     gap: var(--spazio-medio);
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 .presentazione-testa .persona-foto {
@@ -6551,7 +6556,7 @@ fieldset.checkbox-group legend {
     position: relative;
     margin: 0;
     /* Lo spazio per le due virgolette, che il testo non tocca mai. */
-    padding: 0.2rem 3.4rem 0.3rem 3.6rem;
+    padding: 0.2rem 3.4rem var(--spazio-minimo) 3.6rem;
     overflow-wrap: anywhere;
     /* In corsivo: la persona parla di se'. */
     font-style: italic;
@@ -6672,13 +6677,13 @@ fieldset.checkbox-group legend {
    del cerchio»: la domanda del tutor e le risposte, una sotto l'altra. */
 
 .gruppo-etichetta {
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
 }
 
 /* I titoli dei riquadri sono h2; sotto, titolo dell'incontro e domanda sono
    h3. Con .card davanti per battere .card h2. */
 .card .gruppo-riquadro-titolo {
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-size: var(--fs-testo);
     font-weight: 600;
     letter-spacing: normal;
@@ -6691,7 +6696,7 @@ fieldset.checkbox-group legend {
     align-items: center;
     gap: var(--spazio-medio) var(--spazio-normale);
     /* La distanza fra i riquadri della pagina. */
-    margin: 1.2rem 0 1.25rem;
+    margin: var(--spazio-largo) 0 var(--spazio-largo);
 }
 
 .gruppo-incontro-testo {
@@ -6757,7 +6762,7 @@ fieldset.checkbox-group legend {
 }
 
 .giro {
-    margin: 1.25rem 0 1.5rem;
+    margin: var(--spazio-largo) 0 var(--spazio-grande);
 }
 
 .giro-testa {
@@ -6785,7 +6790,7 @@ fieldset.checkbox-group legend {
 }
 
 .giro .giro-domanda {
-    margin: 0.7rem 0 0.2rem;
+    margin: var(--spazio-medio) 0 0.2rem;
     font-size: var(--fs-riquadro);
     overflow-wrap: anywhere;
 }
@@ -6796,16 +6801,16 @@ fieldset.checkbox-group legend {
 }
 
 .giro-spiega {
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .giro-modulo {
-    margin-top: 0.9rem;
+    margin-top: var(--spazio-normale);
 }
 
 .giro-cambia,
 .giro-nuova {
-    margin-top: 0.8rem;
+    margin-top: var(--spazio-medio);
 }
 
 .giro-cambia-comando {
@@ -6821,7 +6826,7 @@ fieldset.checkbox-group legend {
 
 .giro-risposte {
     list-style: none;
-    margin: 1rem 0 0;
+    margin: var(--spazio-normale) 0 0;
     padding: 0;
     border-top: 1px solid var(--color-border);
 }
@@ -6829,7 +6834,7 @@ fieldset.checkbox-group legend {
 .giro-risposta {
     display: flex;
     gap: var(--spazio-medio);
-    padding: 0.75rem 0;
+    padding: var(--spazio-medio) 0;
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -6872,7 +6877,7 @@ fieldset.checkbox-group legend {
 }
 
 .giro-passate {
-    margin: 1rem 0 0;
+    margin: var(--spazio-normale) 0 0;
 }
 
 .giro-passate-comando {
@@ -6893,7 +6898,7 @@ fieldset.checkbox-group legend {
     flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--spazio-normale) var(--spazio-grande);
-    margin: 0 0 1.6rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 .tutor-benvenuto-media {
@@ -6924,7 +6929,7 @@ fieldset.checkbox-group legend {
 }
 
 .tutor-benvenuto-testo h2 {
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
     font-size: var(--fs-riquadro);
 }
 
@@ -6932,7 +6937,7 @@ fieldset.checkbox-group legend {
    logo di WhatsApp). */
 .tutor-benvenuto-contatti {
     list-style: none;
-    margin: 0.2rem 0 1rem;
+    margin: 0.2rem 0 var(--spazio-normale);
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -6991,7 +6996,7 @@ fieldset.checkbox-group legend {
 }
 
 .tutor-benvenuto-trascrizione p {
-    margin: 0.5rem 0 0;
+    margin: var(--spazio-piccolo) 0 0;
     font-style: italic;
     overflow-wrap: anywhere;
 }
@@ -7001,7 +7006,7 @@ fieldset.checkbox-group legend {
    .riquadro con il riempimento basso. */
 
 .riga-ridotta {
-    margin: 0 0 1.6rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 .riga-ridotta > summary {
@@ -7010,7 +7015,7 @@ fieldset.checkbox-group legend {
     gap: var(--spazio-medio);
     list-style: none;
     cursor: pointer;
-    padding: 0.5rem 1.25rem;
+    padding: var(--spazio-piccolo) var(--spazio-largo);
     font-size: var(--fs-secondario);
 }
 
@@ -7026,7 +7031,7 @@ fieldset.checkbox-group legend {
 }
 
 .riga-ridotta[open] > summary {
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spazio-medio);
 }
 
 .riga-ridotta-nome {
@@ -7066,7 +7071,7 @@ fieldset.checkbox-group legend {
    sotto il titolo, con un filetto; completo nel modulo in corso. Lo staff
    li vede sempre completi. La regola sta in App\Core\Obiettivo. */
 .obiettivo-corso {
-    margin: 0 0 1.6rem;
+    margin: 0 0 var(--spazio-grande);
 }
 
 .obiettivo-corso-testa {
@@ -7074,7 +7079,7 @@ fieldset.checkbox-group legend {
     align-items: center;
     /* 0,8 rem come le altre righe ridotte. */
     gap: var(--spazio-medio);
-    margin-bottom: 0.55rem;
+    margin-bottom: var(--spazio-piccolo);
 }
 
 .obiettivo-corso-testa h2 {
@@ -7111,7 +7116,7 @@ fieldset.checkbox-group legend {
    senza :has) 1,6. Nell'obiettivo riaperto lo stacco lo da' il details. */
 .obiettivo-corso:has(+ .tutor-benvenuto, + .tutor-benvenuto-ridotto),
 .obiettivo-ridotto:has(+ .tutor-benvenuto, + .tutor-benvenuto-ridotto) {
-    margin-bottom: 1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .obiettivo-ridotto > .obiettivo-corso {
@@ -7124,8 +7129,8 @@ fieldset.checkbox-group legend {
 }
 
 .obiettivo-modulo {
-    margin: 0.35rem 0 0.9rem;
-    padding: 0.55rem 0.8rem;
+    margin: var(--spazio-minimo) 0 var(--spazio-normale);
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border-left: 3px solid var(--color-primary);
     background: var(--color-bg);
     font-size: var(--fs-secondario);
@@ -7136,7 +7141,7 @@ fieldset.checkbox-group legend {
 }
 
 .obiettivo-modulo-ridotto {
-    margin: 0.2rem 0 0.7rem;
+    margin: 0.2rem 0 var(--spazio-medio);
 }
 
 .obiettivo-modulo-ridotto > summary {
@@ -7148,7 +7153,7 @@ fieldset.checkbox-group legend {
 }
 
 .obiettivo-modulo-ridotto[open] > summary {
-    margin-bottom: 0.3rem;
+    margin-bottom: var(--spazio-minimo);
 }
 
 /* «Mostra» e «Nascondi» nella stessa cella, larga quanto la parola piu'
@@ -7186,7 +7191,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     gap: var(--spazio-minimo) var(--spazio-normale);
     min-height: var(--tap-target);
-    margin: 1.75rem 0 0.6rem;
+    margin: var(--spazio-grande) 0 var(--spazio-piccolo);
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
 }
@@ -7207,7 +7212,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* Lo stato accanto al titolo e' un'etichetta: qui solo la distanza. */
 .etichetta-modulo {
-    margin-left: 0.4rem;
+    margin-left: var(--spazio-piccolo);
 }
 
 /* Le etichette accanto al titolo sulla stessa linea, senza il margine di
@@ -7219,11 +7224,11 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .lezioni-fatte {
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .lezioni-fatte + .lesson-list {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 .lesson-list-item.da-qui,
@@ -7288,7 +7293,7 @@ details[open] > summary .obiettivo-se-aperto {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: 0.5rem 1.25rem;
+    padding: var(--spazio-piccolo) var(--spazio-largo);
 }
 
 .modulo-riga > summary::-webkit-details-marker {
@@ -7306,13 +7311,13 @@ details[open] > summary .obiettivo-se-aperto {
 
 .modulo-riga-titolo {
     grid-area: titolo;
-    margin: 0 0.8rem 0 0;
+    margin: 0 var(--spazio-medio) 0 0;
     font-size: var(--fs-sottotitolo);
 }
 
 .modulo-riga > summary .obiettivo-comando {
     grid-area: comando;
-    margin-left: 0.8rem;
+    margin-left: var(--spazio-medio);
 }
 
 /* «Mostra» e «Nascondi» attaccati al bordo destro. */
@@ -7349,14 +7354,14 @@ details[open] > summary .obiettivo-se-aperto {
     border: 1px solid var(--color-border);
     border-top: 0;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
-    padding: 0.4rem 1.25rem 1rem;
+    padding: var(--spazio-piccolo) var(--spazio-largo) var(--spazio-normale);
 }
 
 /* Nella pagina di modifica del corso, un blocco per tutor. */
 .tutor-benvenuto-admin {
     border-top: 1px solid var(--color-border);
-    padding-top: 1rem;
-    margin-top: 1rem;
+    padding-top: var(--spazio-normale);
+    margin-top: var(--spazio-normale);
 }
 
 .tutor-benvenuto-admin h3 {
@@ -7369,7 +7374,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-medio);
-    margin: 0.4rem 0 0.8rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-medio);
 }
 
 .tutor-benvenuto-anteprima-foto {
@@ -7415,7 +7420,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 .qa {
     /* 1,5 rem, piu' dello stacco fra due moduli: non e' un modulo. */
-    margin-top: 1.5rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* Ripiegata in una riga: titolo, numero e «Mostra»/«Nascondi». Il titolo
@@ -7436,7 +7441,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     gap: var(--spazio-medio);
     min-height: var(--tap-target);
-    padding: 0.55rem 1.25rem;
+    padding: var(--spazio-piccolo) var(--spazio-largo);
     list-style: none;
     cursor: pointer;
     border-radius: var(--radius-md);
@@ -7492,18 +7497,18 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .qa-contenuto {
-    padding: 0 1.25rem 1.25rem;
+    padding: 0 var(--spazio-largo) var(--spazio-largo);
 }
 
 /* In cima, prima del primo modulo. */
 .qa-cerca {
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--spazio-piccolo);
 }
 
 /* «Non hai trovato quello che cercavi?»: una frase con due rimandi. */
 .qa-non-trovato {
-    margin: 1.25rem 0 0;
-    padding-top: 1rem;
+    margin: var(--spazio-largo) 0 0;
+    padding-top: var(--spazio-normale);
     border-top: 1px solid var(--color-border);
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
@@ -7516,7 +7521,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 .qa-modulo {
     font-size: var(--fs-secondario);
-    margin: 1rem 0 0.5rem;
+    margin: var(--spazio-normale) 0 var(--spazio-piccolo);
 }
 
 .qa-elenco {
@@ -7539,7 +7544,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: baseline;
     gap: var(--spazio-piccolo);
     min-height: var(--tap-target);
-    padding: 0.65rem 0.9rem;
+    padding: var(--spazio-medio) var(--spazio-normale);
     /* Alla misura delle lezioni; quella aperta in grassetto. */
     font-size: var(--fs-secondario);
     font-weight: 400;
@@ -7575,16 +7580,16 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .qa-corpo {
-    padding: 0 1rem 1rem 2.6rem;
+    padding: 0 var(--spazio-normale) var(--spazio-normale) 2.6rem;
 }
 
 .qa-risposta {
     border-left: 3px solid var(--color-primary);
-    padding: 0.2rem 0 0.2rem 0.9rem;
+    padding: 0.2rem 0 0.2rem var(--spazio-normale);
 }
 
 .qa-risposta p {
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-size: var(--fs-secondario);
     overflow-wrap: anywhere;
 }
@@ -7596,7 +7601,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* Il collegamento all'archivio, sotto il modulo per chiedere. */
 .qa-vai-archivio {
-    margin: 1.25rem 0 0;
+    margin: var(--spazio-largo) 0 0;
     font-size: var(--fs-secondario);
 }
 
@@ -7604,12 +7609,12 @@ details[open] > summary .obiettivo-se-aperto {
    misure dei moduli. */
 .qa-archivio h2 {
     font-size: var(--fs-sottotitolo);
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
 }
 
 .qa-mie-titolo {
     font-size: var(--fs-secondario);
-    margin: 1.5rem 0 0.4rem;
+    margin: var(--spazio-grande) 0 var(--spazio-piccolo);
 }
 
 .qa-mie {
@@ -7623,7 +7628,7 @@ details[open] > summary .obiettivo-se-aperto {
     justify-content: space-between;
     align-items: center;
     gap: var(--spazio-normale);
-    padding: 0.55rem 0;
+    padding: var(--spazio-piccolo) 0;
     border-top: 1px solid var(--color-border);
     font-size: var(--fs-secondario);
 }
@@ -7663,19 +7668,19 @@ details[open] > summary .obiettivo-se-aperto {
 
 .qa-pubblicate > h2 {
     font-size: var(--fs-riquadro);
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
 }
 
 .qa-pubblicate .qa-corpo .form {
-    margin-top: 0.4rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 /* Il numero di domande in attesa accanto alla voce del menu. */
 .nav-conteggio {
     display: inline-block;
     min-width: 1.4rem;
-    margin-left: 0.4rem;
-    padding: 0 0.4rem;
+    margin-left: var(--spazio-piccolo);
+    padding: 0 var(--spazio-piccolo);
     border-radius: 999px;
     background: var(--color-primary);
     color: #fff;
@@ -7702,7 +7707,7 @@ details[open] > summary .obiettivo-se-aperto {
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100vw - 2rem);
-    padding: 0.85rem 1.4rem;
+    padding: var(--spazio-medio) var(--spazio-grande);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -7839,13 +7844,13 @@ details[open] > summary .obiettivo-se-aperto {
 .primo-accesso-scelta {
     border: 0;
     padding: 0;
-    margin: 0.9rem 0 0;
+    margin: var(--spazio-normale) 0 0;
     min-width: 0;
 }
 
 .primo-accesso-scelta legend {
     padding: 0;
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-weight: 600;
 }
 
@@ -7918,7 +7923,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     justify-content: flex-end;
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--spazio-largo);
 }
 
 .bacheca-comando {
@@ -7932,8 +7937,8 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    margin: 0 0 1rem;
-    padding: 0.8rem 1.25rem;
+    margin: 0 0 var(--spazio-normale);
+    padding: var(--spazio-medio) var(--spazio-largo);
     background: var(--color-primary-soft);
     border-radius: var(--radius-md);
     font-size: var(--fs-secondario);
@@ -7955,7 +7960,7 @@ details[open] > summary .obiettivo-se-aperto {
     gap: var(--spazio-medio);
     height: 100%;
     min-height: 12rem;
-    padding: 1.1rem 1.25rem;
+    padding: var(--spazio-normale) var(--spazio-largo);
     background: var(--cat-soft);
     border-top: 4px solid var(--cat);
     border-radius: var(--radius-md);
@@ -7996,8 +8001,8 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* La testata di una categoria, come il riquadro da cui si arriva. */
 .bacheca-cat-testa {
-    margin: 0.3rem 0 1.25rem;
-    padding: 1.1rem 1.25rem;
+    margin: var(--spazio-minimo) 0 var(--spazio-largo);
+    padding: var(--spazio-normale) var(--spazio-largo);
     background: var(--cat-soft);
     border-top: 4px solid var(--cat);
     border-radius: var(--radius-md);
@@ -8005,7 +8010,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-cat-testa h1 {
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
     color: var(--cat-titolo, var(--cat));
 }
 
@@ -8020,7 +8025,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--spazio-largo);
 }
 
 .bacheca-filtri {
@@ -8049,7 +8054,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-risorsa {
-    padding: 1rem 0;
+    padding: var(--spazio-normale) 0;
     border-top: 1px solid var(--color-border);
     overflow-wrap: anywhere;
 }
@@ -8081,12 +8086,12 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-descrizione {
-    margin: 0.4rem 0 0.3rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-minimo);
     max-width: 68ch;
 }
 
 .bacheca-link {
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
     font-size: var(--fs-secondario);
 }
 
@@ -8112,11 +8117,11 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-usi {
-    margin-top: 0.5rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .bacheca-uso p {
-    margin: 0.2rem 0 0.3rem;
+    margin: 0.2rem 0 var(--spazio-minimo);
     font-size: var(--fs-secondario);
 }
 
@@ -8129,7 +8134,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--spazio-medio);
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--spazio-piccolo);
     font-size: var(--fs-secondario);
 }
 
@@ -8138,7 +8143,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-racconta {
-    margin-top: 0.3rem;
+    margin-top: var(--spazio-minimo);
 }
 
 .bacheca-racconta > summary {
@@ -8155,7 +8160,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-racconta .form-hint.bacheca-avvertenza {
-    margin: 0.3rem 0 0;
+    margin: var(--spazio-minimo) 0 0;
     color: var(--color-text);
 }
 
@@ -8190,7 +8195,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .bacheca-proposta .bacheca-chi {
-    margin-bottom: 0.3rem;
+    margin-bottom: var(--spazio-minimo);
 }
 
 .bacheca-decidi {
@@ -8198,7 +8203,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spazio-piccolo) var(--spazio-normale);
-    margin-top: 0.6rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .bacheca-decidi .form-inline {
@@ -8215,7 +8220,7 @@ details[open] > summary .obiettivo-se-aperto {
 /* Le categorie in «Modifica corso». */
 .bacheca-cat-admin {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -8242,7 +8247,7 @@ details[open] > summary .obiettivo-se-aperto {
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--spazio-normale);
-    margin-top: 0.6rem;
+    margin-top: var(--spazio-piccolo);
 }
 
 .bacheca-cat-admin-azioni form {
@@ -8250,7 +8255,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .card .bacheca-cat-admin-nuova {
-    margin: 1.25rem 0 0;
+    margin: var(--spazio-largo) 0 0;
     font-size: var(--fs-testo);
 }
 
@@ -8264,7 +8269,7 @@ details[open] > summary .obiettivo-se-aperto {
    basso, largo quanto lo schermo. */
 .form fieldset.bacheca-colore-campo {
     min-width: 0;
-    margin: 0.9rem 0 0;
+    margin: var(--spazio-normale) 0 0;
     padding: 0;
     border: 0;
 }
@@ -8285,7 +8290,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     gap: var(--spazio-piccolo);
     min-height: 2.5rem;
-    padding: 0.45rem 0.75rem;
+    padding: var(--spazio-piccolo) var(--spazio-medio);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
@@ -8315,7 +8320,7 @@ details[open] > summary .obiettivo-se-aperto {
 .bacheca-colore-freccia {
     width: 0;
     height: 0;
-    margin-left: 0.3rem;
+    margin-left: var(--spazio-minimo);
     border-left: 0.32rem solid transparent;
     border-right: 0.32rem solid transparent;
     border-top: 0.4rem solid currentColor;
@@ -8333,7 +8338,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     gap: var(--spazio-normale);
     align-items: flex-start;
-    padding: 0.9rem;
+    padding: var(--spazio-normale);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -8384,7 +8389,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     justify-content: space-between;
     gap: var(--spazio-piccolo);
-    margin: 0.35rem 0 0;
+    margin: var(--spazio-minimo) 0 0;
     color: var(--color-text-muted);
     font-size: var(--fs-piccolo);
 }
@@ -8394,7 +8399,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     align-items: center;
     gap: var(--spazio-piccolo);
-    margin: 0.7rem 0 0;
+    margin: var(--spazio-medio) 0 0;
     font-size: var(--fs-secondario);
     font-weight: 600;
 }
@@ -8424,7 +8429,7 @@ details[open] > summary .obiettivo-se-aperto {
     display: flex;
     flex-direction: column;
     gap: var(--spazio-minimo);
-    padding: 0.9rem 1rem;
+    padding: var(--spazio-normale) var(--spazio-normale);
     background: var(--cat-soft);
     border-top: 4px solid var(--cat);
     border-radius: var(--radius-md);
@@ -8465,8 +8470,8 @@ details[open] > summary .obiettivo-se-aperto {
 .nav-corso {
     display: flex;
     flex-direction: column;
-    margin: 0 0 0.2rem 0.9rem;
-    padding-left: 0.6rem;
+    margin: 0 0 0.2rem var(--spazio-normale);
+    padding-left: var(--spazio-piccolo);
     border-left: 2px solid var(--color-border);
 }
 
@@ -8475,7 +8480,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .nav-corso .nav-corso-nome {
-    padding-top: 0.45rem;
+    padding-top: var(--spazio-piccolo);
     padding-bottom: 0.2rem;
     font-weight: 600;
 }
@@ -8484,8 +8489,8 @@ details[open] > summary .obiettivo-se-aperto {
    attesa. */
 .course-card-valutare {
     display: inline-block;
-    margin-top: 0.6rem;
-    padding: 0.2rem 0.55rem;
+    margin-top: var(--spazio-piccolo);
+    padding: 0.2rem var(--spazio-piccolo);
     /* Non una pillola: su due righe diventava un ovale. */
     border-radius: var(--radius-sm);
     background: var(--color-primary-soft);
@@ -8496,7 +8501,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* L'avviso sotto il campo file della bacheca: vuoto non occupa spazio. */
 .bacheca-file-errore {
-    margin: 0.4rem 0 0;
+    margin: var(--spazio-piccolo) 0 0;
     color: var(--color-danger);
     font-size: var(--fs-secondario);
 }
@@ -8533,22 +8538,22 @@ details[open] > summary .obiettivo-se-aperto {
     flex-direction: column;
     align-items: center;
     margin: auto 0;
-    padding: 1rem 0;
+    padding: var(--spazio-normale) 0;
     text-align: center;
 }
 
 .informazioni-logo {
     width: 169px;
     height: auto;
-    margin-bottom: 1.1rem;
+    margin-bottom: var(--spazio-normale);
 }
 
 .informazioni-blocco h1 {
-    margin: 0 0 0.35rem;
+    margin: 0 0 var(--spazio-minimo);
 }
 
 .informazioni-versione {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--spazio-normale);
 }
 
 .informazioni-versione strong {
@@ -8564,7 +8569,7 @@ details[open] > summary .obiettivo-se-aperto {
    verticale. */
 .informazioni-dati {
     display: flex;
-    margin: 1.6rem 0 0;
+    margin: var(--spazio-grande) 0 0;
     background: #fff;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -8575,7 +8580,7 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: baseline;
     gap: var(--spazio-minimo);
     /* 1,1 rem ai lati: con 1,2 la fila usciva dal telefono tenuto di lato. */
-    padding: 0.65rem 1.1rem;
+    padding: var(--spazio-medio) var(--spazio-normale);
     font-size: var(--fs-secondario);
 }
 
@@ -8604,7 +8609,7 @@ details[open] > summary .obiettivo-se-aperto {
         flex-direction: column;
         align-items: center;
         gap: var(--spazio-minimo);
-        padding: 0.8rem 1.4rem;
+        padding: var(--spazio-medio) var(--spazio-grande);
     }
 
     .informazioni-dato + .informazioni-dato {
@@ -8727,7 +8732,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .card .coda-email-gruppo {
-    margin-top: 1.4rem;
+    margin-top: var(--spazio-grande);
 }
 
 /* Senza il margine sotto di tabella-larga. */
@@ -8737,7 +8742,7 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* Sotto, lo spazio di un paragrafo. */
 .coda-email-tutte {
-    margin: 1rem 0;
+    margin: var(--spazio-normale) 0;
 }
 
 /* «Nuovo modulo» e «Verifica finale» nella pagina del corso. */
@@ -8759,7 +8764,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .option-preview .icona-fatta {
-    margin-left: 0.3rem;
+    margin-left: var(--spazio-minimo);
 }
 
 /* «Questa me la tengo» e «Te la tieni»: il segnalibro, vuoto e pieno. */
@@ -8833,13 +8838,13 @@ details[open] > summary .obiettivo-comando::after,
 }
 
 .elenco-scaricati-quando {
-    margin-left: 0.4rem;
+    margin-left: var(--spazio-piccolo);
     white-space: nowrap;
 }
 
 /* Nel riquadro del corso del report dello studente. */
 .report-studente-materiali {
-    margin-top: 1.25rem;
+    margin-top: var(--spazio-largo);
 }
 
 /* Il punto esclamativo su «Comandi pianificati»: un comando fermo o mai
@@ -8907,7 +8912,7 @@ input[type="file"] {
 .privacy-barra-dentro {
     max-width: 46rem;
     margin: 0 auto;
-    padding: 0.7rem 1.25rem;
+    padding: var(--spazio-medio) var(--spazio-largo);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -8916,7 +8921,7 @@ input[type="file"] {
 
 .privacy-barra .btn {
     font-size: var(--fs-testo);
-    padding-inline: 1.1rem;
+    padding-inline: var(--spazio-normale);
 }
 
 .privacy-marchio {
@@ -8938,12 +8943,12 @@ input[type="file"] {
 .privacy-testo {
     max-width: 46rem;
     margin: 0 auto;
-    padding: 1.75rem 1.25rem 4rem;
+    padding: var(--spazio-grande) var(--spazio-largo) 4rem;
 }
 
 .privacy-testo h1 {
     font-size: var(--fs-pagina);
-    margin: 0 0 0.3rem;
+    margin: 0 0 var(--spazio-minimo);
 }
 
 .privacy-versione {
@@ -8960,13 +8965,13 @@ input[type="file"] {
    sottolineatura. */
 .nota-privacy {
     text-align: center;
-    margin-top: 0.75rem;
+    margin-top: var(--spazio-medio);
 }
 
 .auth-privacy {
     text-align: center;
     font-size: var(--fs-piccolo);
-    margin: 1.75rem 0 0;
+    margin: var(--spazio-grande) 0 0;
 }
 
 .auth-privacy-link {
@@ -8985,7 +8990,7 @@ input[type="file"] {
     align-items: center;
     justify-content: space-between;
     gap: var(--spazio-normale);
-    padding-right: 0.4rem;
+    padding-right: var(--spazio-piccolo);
 }
 
 .avviso-privacy form {
@@ -9011,15 +9016,15 @@ input[type="file"] {
 }
 
 .privacy-elenco {
-    margin: 0.5rem 0 1.25rem;
-    padding-left: 1.2rem;
+    margin: var(--spazio-piccolo) 0 var(--spazio-largo);
+    padding-left: var(--spazio-largo);
 }
 
 .privacy-azioni {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spazio-piccolo);
-    margin-top: 1rem;
+    margin-top: var(--spazio-normale);
 }
 
 /* Il pulsante che chiude l'accesso: rosso. */
