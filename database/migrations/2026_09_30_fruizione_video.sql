@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS lesson_video_progress (
     INDEX idx_lezione (lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lesson_video_intervals (
     id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -60,4 +60,4 @@ CREATE TABLE IF NOT EXISTS lesson_video_intervals (
     INDEX idx_lezione (lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

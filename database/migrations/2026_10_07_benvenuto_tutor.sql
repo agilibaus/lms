@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS course_tutor_welcomes (
     UNIQUE KEY uq_course_tutor (course_id, tutor_id),
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Quante volte uno studente ha aperto la pagina di un corso con un
 -- benvenuto, e se l'ha ascoltato fino in fondo. Serve solo a decidere se
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS course_welcome_views (
     PRIMARY KEY (user_id, course_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Solo l'admin carica i benvenuti. Il permesso si puo' spostare dalla
 -- matrice dei permessi, come ogni altro.

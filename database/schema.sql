@@ -79,7 +79,7 @@ CREATE TABLE users (
     -- un database installato da qui e uno aggiornato a migrazioni sono uguali.
     UNIQUE KEY uq_users_calendar_token (calendar_token),
     KEY idx_invite_pending (invite_pending)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- I permessi dei ruoli stanno nel codice (`app/Auth/Ruoli.php`) dal 26/10:
 -- la tabella `role_permissions`, che non si leggeva piu', e' stata tolta il
@@ -99,7 +99,7 @@ CREATE TABLE settings (
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     updated_by      INT UNSIGNED NULL,
     FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Assistenti e tutor che affiancano: un assistente puo' affiancare piu' tutor.
 -- Li assegna solo l'admin.
@@ -111,7 +111,7 @@ CREATE TABLE assistant_tutors (
     INDEX idx_assistant_tutors_tutor (tutor_id),
     FOREIGN KEY (assistant_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `groups` (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -124,7 +124,7 @@ CREATE TABLE `groups` (
     tutor_id        INT UNSIGNED NULL,          -- tutor responsabile del gruppo/coorte
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE group_members (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -134,7 +134,7 @@ CREATE TABLE group_members (
     UNIQUE KEY uq_group_user (group_id, user_id),
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Corsi assegnati a un intero gruppo (in aggiunta alle iscrizioni individuali in 'enrollments')
 CREATE TABLE group_course_access (
@@ -145,7 +145,7 @@ CREATE TABLE group_course_access (
     UNIQUE KEY uq_group_course (group_id, course_id),
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Il giro del cerchio» nella pagina del gruppo (2026_10_12): la domanda del
 -- tutor o dell'admin, l'ultima e' quella aperta, e le risposte dei partecipanti.
@@ -158,7 +158,7 @@ CREATE TABLE group_questions (
     INDEX idx_group_created (group_id, created_at),
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE group_answers (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -173,7 +173,7 @@ CREATE TABLE group_answers (
     FOREIGN KEY (question_id) REFERENCES group_questions(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (hidden_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Corsi
@@ -220,7 +220,7 @@ CREATE TABLE courses (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Moduli (raggruppano le lezioni all'interno di un corso)
@@ -244,7 +244,7 @@ CREATE TABLE modules (
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     INDEX idx_course_position (course_id, position),
     INDEX idx_modules_available_from (available_from)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- La data di apertura di un modulo per un gruppo (26/10): vale per gli
 -- studenti del gruppo al posto di quella del modulo (`ModuleModel::dataPer`).
@@ -257,7 +257,7 @@ CREATE TABLE group_module_dates (
     KEY idx_group_module_dates_module (module_id),
     CONSTRAINT fk_group_module_dates_group FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     CONSTRAINT fk_group_module_dates_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Un'email di sblocco gia' mandata. La riga si scrive PRIMA dell'invio:
 -- la chiave unica e' cio' che impedisce i doppioni.
@@ -269,7 +269,7 @@ CREATE TABLE module_unlock_notifications (
     UNIQUE KEY uq_module_user (module_id, user_id),
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Lezioni (video + materiali scaricabili)
@@ -286,7 +286,7 @@ CREATE TABLE lessons (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     INDEX idx_module_position (module_id, position)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Materiali scaricabili collegati a una lezione (PDF, audio, ecc.)
 CREATE TABLE lesson_materials (
@@ -300,7 +300,7 @@ CREATE TABLE lesson_materials (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
     INDEX idx_lesson_materials_order (lesson_id, position)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Chi ha scaricato un materiale, e quando la prima volta
 -- (2026_11_17_materiali_scaricati.sql): solo gli studenti.
@@ -312,7 +312,7 @@ CREATE TABLE material_downloads (
     FOREIGN KEY (material_id) REFERENCES lesson_materials(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_material_downloads_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Le versioni dell'informativa privacy (2026_11_18_privacy.sql): la piu'
 -- recente e' in vigore; una correzione la cambia senza crearne una nuova.
@@ -321,7 +321,7 @@ CREATE TABLE privacy_versions (
     content_html    MEDIUMTEXT NOT NULL,
     published_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     corrected_at    DATETIME NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Contenuti H5P di una lezione (2026_10_23_h5p_lezioni.sql): messi nel testo
 -- con un segnaposto <div data-h5p="id">, o dopo il testo. Nessun punteggio.
@@ -336,7 +336,7 @@ CREATE TABLE lesson_h5p (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_lesson_h5p_order (lesson_id, position),
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Iscrizioni
@@ -354,7 +354,7 @@ CREATE TABLE enrollments (
     INDEX idx_confirmation_pending (confirmation_pending),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tracciamento completamento singola lezione
 CREATE TABLE lesson_progress (
@@ -365,7 +365,7 @@ CREATE TABLE lesson_progress (
     UNIQUE KEY uq_user_lesson (user_id, lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Da dove riprende lo studente. Una riga per studente e lezione, sovrascritta:
 -- sta in tabella e non nel browser perche' la ripresa deve funzionare anche
@@ -381,7 +381,7 @@ CREATE TABLE lesson_video_progress (
     INDEX idx_lezione (lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Quali parti del video ha guardato. Gli intervalli arrivano gia' uniti:
 -- chi guarda una lezione intera lascia una riga, non una al minuto. Da qui
@@ -399,7 +399,7 @@ CREATE TABLE lesson_video_intervals (
     INDEX idx_lezione (lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Quiz
@@ -418,7 +418,7 @@ CREATE TABLE quizzes (
     h5p_file        VARCHAR(255) NULL DEFAULT NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE quiz_questions (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -429,7 +429,7 @@ CREATE TABLE quiz_questions (
     question_type   ENUM('single_choice','true_false','multiple_choice','open') NOT NULL DEFAULT 'single_choice',
     position        INT UNSIGNED NOT NULL DEFAULT 0,
     FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE quiz_options (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -438,7 +438,7 @@ CREATE TABLE quiz_options (
     is_correct      TINYINT(1) NOT NULL DEFAULT 0,
     position        INT UNSIGNED NOT NULL DEFAULT 0,
     FOREIGN KEY (question_id) REFERENCES quiz_questions(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE quiz_attempts (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -453,7 +453,7 @@ CREATE TABLE quiz_attempts (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE,
     INDEX idx_user_quiz (user_id, quiz_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Una riga per opzione scelta: la domanda a risposta multipla ne produce
 -- piu' d'una per la stessa domanda. La risposta aperta non punta a nessuna
@@ -473,7 +473,7 @@ CREATE TABLE quiz_attempt_answers (
     -- Il nome e' quello di 2026_10_01_quiz_tipi_domanda.sql.
     CONSTRAINT fk_risposta_opzione
         FOREIGN KEY (selected_option_id) REFERENCES quiz_options(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Certificati
@@ -492,7 +492,7 @@ CREATE TABLE certificates (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     FOREIGN KEY (issued_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Token monouso: verifica indirizzo email e reset password
@@ -509,7 +509,7 @@ CREATE TABLE user_tokens (
     UNIQUE KEY uq_token_hash (token_hash),
     INDEX idx_user_purpose (user_id, purpose),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- Richieste di iscrizione (corsi con enrollment_mode = 'request')
@@ -528,7 +528,7 @@ CREATE TABLE enrollment_requests (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- ---------------------------------------------------
@@ -550,7 +550,7 @@ CREATE TABLE live_sessions (
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A chi e' gia' partito il promemoria di un incontro (bin/avvisi, 2026_10_12):
 -- la riga si scrive prima dell'invio, la chiave unica impedisce i doppioni.
@@ -562,7 +562,7 @@ CREATE TABLE live_session_reminders (
     UNIQUE KEY uq_session_user (session_id, user_id),
     FOREIGN KEY (session_id) REFERENCES live_sessions(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Ci sarò» per un incontro dal vivo, dalla pagina del gruppo (2026_10_12)
 CREATE TABLE live_session_rsvps (
@@ -573,7 +573,7 @@ CREATE TABLE live_session_rsvps (
     UNIQUE KEY uq_session_user (session_id, user_id),
     FOREIGN KEY (session_id) REFERENCES live_sessions(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Presenze alle sessioni live (per il report)
 CREATE TABLE live_session_attendance (
@@ -586,7 +586,7 @@ CREATE TABLE live_session_attendance (
     UNIQUE KEY uq_session_user (session_id, user_id),
     FOREIGN KEY (session_id) REFERENCES live_sessions(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Il benvenuto del tutor all'inizio di un corso, e le visite che decidono se
 -- mostrarlo completo o ridotto (migrazione 2026_10_07_benvenuto_tutor.sql).
@@ -604,7 +604,7 @@ CREATE TABLE course_tutor_welcomes (
     UNIQUE KEY uq_course_tutor (course_id, tutor_id),
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Quante volte uno studente ha aperto la pagina di un corso con un
 -- benvenuto, e se l'ha ascoltato fino in fondo. Serve solo a decidere se
@@ -620,7 +620,7 @@ CREATE TABLE course_objective_views (
     PRIMARY KEY (user_id, course_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE course_welcome_views (
     user_id         INT UNSIGNED NOT NULL,
@@ -630,7 +630,7 @@ CREATE TABLE course_welcome_views (
     PRIMARY KEY (user_id, course_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Le domande degli studenti e l'archivio delle risposte (migrazione
 -- 2026_10_07_domande.sql).
@@ -660,7 +660,7 @@ CREATE TABLE course_questions (
     FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (answered_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Le password sbagliate degli ultimi tentativi di accesso (2026_10_13): il
 -- limite ai tentativi, in App\Core\TentativiAccesso.
@@ -671,7 +671,7 @@ CREATE TABLE login_failures (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_email_created (email, created_at),
     KEY idx_ip_created (ip, created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- La Bacheca (2026_10_17): le risorse condivise di un corso, divise in
 -- categorie. Le regole in App\Core\Bacheca e App\Auth\BachecaScope.
@@ -686,7 +686,7 @@ CREATE TABLE board_categories (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_course_position (course_id, position),
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Una categoria con delle risorse non si elimina (lo rifiuta il pannello):
 -- la cascata sulla categoria serve solo quando si elimina il corso intero.
@@ -719,7 +719,7 @@ CREATE TABLE board_resources (
     CONSTRAINT fk_board_resources_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Questa me la tengo»: privato, nessuno vede chi o quanti.
 CREATE TABLE board_saves (
@@ -730,7 +730,7 @@ CREATE TABLE board_saves (
     KEY idx_resource (resource_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (resource_id) REFERENCES board_resources(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Come l'ho utilizzata»: uno per persona e risorsa, modificabile.
 CREATE TABLE board_uses (
@@ -746,7 +746,7 @@ CREATE TABLE board_uses (
     FOREIGN KEY (resource_id) REFERENCES board_resources(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (hidden_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Tre parole» alla fine di un modulo (2026_10_21): una riga per studente e
 -- modulo, non modificabile; il gruppo decide quale tutor le legge. Le regole
@@ -767,7 +767,7 @@ CREATE TABLE module_words (
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- La coda delle email (30/10): vedi 2026_10_30_coda_email.sql.
@@ -791,7 +791,7 @@ CREATE TABLE email_queue (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_email_queue_retry (retry_until),
     KEY idx_email_queue_dedupe (dedupe_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
 -- I pagamenti ricevuti da Stripe (2026_11_06_pagamenti_stripe.sql): una riga
@@ -816,6 +816,6 @@ CREATE TABLE payments (
     KEY idx_payments_course (course_id, received_at),
     CONSTRAINT fk_payments_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL,
     CONSTRAINT fk_payments_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

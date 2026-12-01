@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS board_categories (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_course_position (course_id, position),
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Una categoria con delle risorse non si elimina (lo rifiuta il pannello):
 -- la cascata sulla categoria serve solo quando si elimina il corso intero.
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS board_resources (
     FOREIGN KEY (category_id) REFERENCES board_categories(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Questa me la tengo»: privato, nessuno vede chi o quanti.
 CREATE TABLE IF NOT EXISTS board_saves (
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS board_saves (
     KEY idx_resource (resource_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (resource_id) REFERENCES board_resources(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- «Come l'ho utilizzata»: uno per persona e risorsa, modificabile.
 CREATE TABLE IF NOT EXISTS board_uses (
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS board_uses (
     FOREIGN KEY (resource_id) REFERENCES board_resources(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (hidden_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Due permessi nuovi, spostabili dalla matrice come gli altri: l'admin
 -- gestisce le categorie e tutte le bacheche, il tutor pubblica nei corsi

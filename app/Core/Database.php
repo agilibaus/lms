@@ -40,6 +40,13 @@ class Database
                 // (+01:00, +02:00 con l'ora legale) e non il nome del fuso, che
                 // MySQL conosce solo se il fornitore ha caricato le sue tabelle.
                 self::$instance->exec("SET time_zone = '" . date('P') . "'");
+
+                // La modalita' di MySQL fissata qui, non lasciata al server
+                // (01/12): un valore troppo lungo per la sua colonna e' un
+                // errore, mai un taglio silenzioso. Le lunghezze le controlla
+                // il codice prima di scrivere, cosi' chi compila vede un
+                // messaggio.
+                self::$instance->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
             } catch (PDOException $e) {
                 error_log('[DB] Connessione fallita: ' . $e->getMessage());
                 http_response_code(500);

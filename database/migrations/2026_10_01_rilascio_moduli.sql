@@ -32,7 +32,7 @@ CREATE TABLE module_unlock_notifications (
     UNIQUE KEY uq_module_user (module_id, user_id),
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- La traccia dell'ultima esecuzione del lavoro periodico non ha bisogno di una
 -- tabella: la scrive il comando stesso in `settings`, sotto la chiave

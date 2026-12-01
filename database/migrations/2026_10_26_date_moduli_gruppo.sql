@@ -18,4 +18,4 @@ CREATE TABLE IF NOT EXISTS group_module_dates (
     KEY idx_group_module_dates_module (module_id),
     CONSTRAINT fk_group_module_dates_group FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     CONSTRAINT fk_group_module_dates_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

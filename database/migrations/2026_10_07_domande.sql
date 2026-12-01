@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS course_questions (
     FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (answered_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Come per il benvenuto: l'admin risponde a tutte, il tutor a quelle che gli
 -- sono assegnate. Spostabili dalla matrice dei permessi.

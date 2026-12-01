@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS privacy_versions (
     content_html    MEDIUMTEXT NOT NULL,
     published_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     corrected_at    DATETIME NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET @manca := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'privacy_version_id');

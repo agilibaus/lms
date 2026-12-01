@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS assistant_tutors (
     INDEX idx_assistant_tutors_tutor (tutor_id),
     FOREIGN KEY (assistant_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (tutor_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- I legami esistenti non si perdono: ogni assistente continua ad affiancare il
 -- tutor che aveva. La colonna users.supervising_tutor_id resta nelle

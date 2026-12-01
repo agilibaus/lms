@@ -17,4 +17,4 @@ CREATE TABLE IF NOT EXISTS material_downloads (
     FOREIGN KEY (material_id) REFERENCES lesson_materials(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_material_downloads_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

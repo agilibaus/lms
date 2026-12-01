@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS login_failures (
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_email_created (email, created_at),
     KEY idx_ip_created (ip, created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
