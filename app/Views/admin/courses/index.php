@@ -51,6 +51,8 @@ $courses = $ordine->applica($courses);
     <h1>Gestione corsi</h1>
     <?php if ($tutor): ?>
         <p class="page-subtitle">I corsi dei tuoi gruppi: il tuo benvenuto e i tuoi studenti. I contenuti li modifica l’Amministratore.</p>
+    <?php elseif (App\Auth\Auth::hasRole('supervisore')): ?>
+        <p class="page-subtitle">Creazione dei corsi, che pubblica l’Amministratore. I contenuti (moduli, lezioni, questionari) si gestiscono dalla scheda del corso.</p>
     <?php else: ?>
         <p class="page-subtitle">Creazione, pubblicazione e iscrizioni. I contenuti (moduli, lezioni, questionari) si gestiscono dalla scheda del corso.</p>
     <?php endif; ?>

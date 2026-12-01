@@ -30,7 +30,7 @@ $bloccato = $tentativi > 0;
     <p class="page-subtitle">
         Modulo: <?= htmlspecialchars($module['title']) ?> ·
         soglia di superamento <?= (int) $quiz['passing_score_pct'] ?>% ·
-        <?= count($questions) ?> domande
+        <?= count($questions) ?> <?= count($questions) === 1 ? 'domanda' : 'domande' ?>
     </p>
 </div>
 
@@ -48,7 +48,7 @@ $bloccato = $tentativi > 0;
     <div class="alert alert-warning">Il questionario non ha ancora domande: non è somministrabile agli studenti.</div>
 <?php elseif ($incompleteQuestions > 0): ?>
     <div class="alert alert-warning">
-        <?= (int) $incompleteQuestions ?> domande non hanno una risposta corretta impostata.
+        <?= (int) $incompleteQuestions ?> <?= (int) $incompleteQuestions === 1 ? 'domanda non ha' : 'domande non hanno' ?> una risposta corretta impostata.
     </div>
 <?php endif; ?>
 
