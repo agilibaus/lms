@@ -42,7 +42,7 @@ final class ComandiPianificati
             'nome' => 'Avvisi',
             'file' => 'bin/avvisi',
             'cosa' => 'Le conferme delle iscrizioni, i promemoria degli incontri e la coda delle email',
-            'frequenza' => 'ogni 5 minuti',
+            'frequenza' => 'ogni 15 minuti',
             'soglia' => 30 * 60,
         ],
         [

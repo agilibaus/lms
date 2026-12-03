@@ -9,7 +9,8 @@ declare(strict_types=1);
  *   loro registro, e senza la cartella il cron fallisce prima di partire.
  *   Fino al 03/12 andava creata a mano, e il README non lo diceva.
  * - `bin/avvisi` gira ogni quarto d'ora, ovunque se ne parli: il manuale
- *   diceva ogni cinque minuti, il README e il codice ogni quarto d'ora.
+ *   diceva ogni cinque minuti, il README e il codice ogni quarto d'ora, e
+ *   Impostazioni › «Comandi pianificati» ogni 5 minuti (fino alla 0546).
  *   Decide Alessandro (03/12): quarto d'ora, venti conferme per giro.
  *
  * Esecuzione:  php tests/comandi_periodici_test.php
@@ -56,6 +57,14 @@ foreach ($file as $nome) {
 }
 
 check('bin/avvisi: ogni quarto d\'ora in tutti i testi', $diverse === [], implode(', ', $diverse));
+
+// 3. La tabella di Impostazioni › «Comandi pianificati» dice lo stesso.
+require_once $radice . '/app/Core/ComandiPianificati.php';
+$avvisi = array_values(array_filter(
+    \App\Core\ComandiPianificati::COMANDI,
+    static fn (array $c): bool => $c['file'] === 'bin/avvisi'
+))[0] ?? [];
+check('Comandi pianificati: Avvisi «ogni 15 minuti»', ($avvisi['frequenza'] ?? '') === 'ogni 15 minuti', 'dice: ' . ($avvisi['frequenza'] ?? 'niente'));
 
 echo PHP_EOL . "Totale: {$ok} superati, {$fail} falliti" . PHP_EOL;
 exit($fail > 0 ? 1 : 0);

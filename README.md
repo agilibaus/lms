@@ -105,6 +105,8 @@ L'installazione si completa dal browser, con una procedura guidata.
    ```
    `bin/avvisi` manda anche le email in coda: senza, molte email non partono. Su Windows con
    Laragon vedi [I lavori periodici su Windows](manuale.md#i-lavori-periodici-su-windows-laragon).
+   Su cPanel, se il registro dice «Questo comando si esegue dal terminale», al posto di `php`
+   va scritto il percorso completo, per esempio `/opt/alt/php83/usr/bin/php`.
    Con la sorveglianza esterna (Impostazioni › «Comandi pianificati») si aggiunge anche:
    ```cron
    */5 * * * *   cd /percorso/lms && php bin/sorveglia >> storage/logs/sorveglia.log 2>&1
