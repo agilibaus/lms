@@ -37,6 +37,9 @@ $currentIndex = array_search($view, array_keys($steps), true);
         .install-brand { color: var(--color-primary); font-size: 0.75rem; letter-spacing: 0.12em;
                          text-transform: uppercase; margin: 0; }
         .install-page h1 { font-size: 1.6rem; margin: 0.3rem 0 1.5rem; }
+        /* I titoli dei gruppi del passo «Impostazioni» (03/12): il foglio dà ai
+           titoli solo il margine sotto, e qui restavano attaccati al campo sopra. */
+        .install-page .form h2 { margin-top: var(--spazio-ampio); }
         .install-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none;
                          margin: 0 0 1.75rem; padding: 0; font-size: 0.78rem; }
         .install-steps li { padding: 0.3rem 0.7rem; border-radius: 999px;

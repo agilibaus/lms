@@ -2424,6 +2424,7 @@ node tests/materiali_scaricati.js   # chi ha scaricato i materiali
 node tests/comandi_pianificati.js   # la pagina dei comandi pianificati
 node tests/ritorni.js               # gli «indietro» che tornano alla partenza
 node tests/chiave_google.js         # la chiave di Google con il solo nome del file
+node tests/installer_spazi.js       # il passo «Impostazioni» dell'installazione: spazio sopra i titoli dei gruppi, la frase in cima
 ```
 
 **Dal 13/11 si lanciano le suite che riguardano la patch, non tutte ogni volta.** `rotte.js`,

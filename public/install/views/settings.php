@@ -12,8 +12,8 @@ defined('LMS_INSTALLER') || exit('Accesso diretto non consentito.');
 $timezones = ['Europe/Rome', 'Europe/London', 'Europe/Madrid', 'Europe/Berlin', 'UTC'];
 $current = $data['APP_TIMEZONE'] ?? 'Europe/Rome';
 ?>
-<p>Ultimo passo. Sono tutte impostazioni facoltative: quelle lasciate vuote si compilano
-   in seguito modificando il file <code>.env</code>.</p>
+<p>Ultimo passo. Sono tutte impostazioni facoltative: Bunny Stream, la posta e Google Meet
+   possono essere configurati anche dopo, dalla sezione Impostazioni; le altre nel file <code>.env</code>.</p>
 
 <?php if ($error !== null): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
