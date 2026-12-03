@@ -104,7 +104,6 @@ In sviluppo iniziale.
 - ✅ Date uguali in tutta la piattaforma, «16/09/2026 18:00»; nei file scaricati date per Excel (0346, 0347)
 - ✅ Dopo l'accesso si torna alla pagina chiesta, per esempio dal collegamento di un'email (0353)
 - ✅ Supervisore «subito sotto l'admin»: report, gruppi e Bacheca di tutti i corsi (0354–0356), e i corsi pubblicati in sola lettura (0358)
-- ✅ Strumenti per il test di carico: `bin/carico` e lo script k6 (0339)
 - ✅ Tutor e assistente: il corso è dell'admin, il tutor lavora sulla sua classe
 - ✅ Ruoli: un nucleo fisso e cinque interruttori che fanno quello che dicono
 - ✅ Il questionario come test d'uscita del modulo, e la verifica finale del corso
@@ -320,7 +319,6 @@ torna indietro, se non svuotando la casella a mano.
   rilascio-moduli      → comando da cron: avvisa gli studenti dei moduli che si aprono
   invita-utenti        → comando da cron: gli inviti agli utenti importati, a scaglioni
   avvisi               → comando da cron, ogni 5 minuti: le email che non partono dalla pagina (conferme di iscrizione, promemoria degli incontri, pagamenti da controllare)
-  carico               → il test di carico: crea e toglie gli studenti di prova (vedi **Test di carico**)
 /config
   config.php           → bootstrap (env, error reporting, timezone)
 /storage
@@ -2222,35 +2220,9 @@ l'assistenza**: la versione di PHP, il database («MySQL 8.0.30», «MariaDB 10.
 d'installazione, presa da `storage/installed.lock` o, senza, dal `.env` (`App\Core\Ambiente`), e dal
 06/11 (0337) **OPcache**: «attivo», «non attivo» o «non installato» (`Ambiente::opcache()`, che lo
 chiede a OPcache o, se il server non lo permette, guarda `opcache.enable`). In produzione deve
-essere attivo, ed è la condizione del test di carico.
+essere attivo.
 La vede solo chi apre le impostazioni: la versione esatta, mostrata a tutti, aiuterebbe chi cerca
 un'installazione con un difetto noto.
-
-## Test di carico
-
-Per la prova sul Semidedicato 1 di SupportHost prima dell'apertura (35 processi PHP dedicati,
-500 studenti registrati, 150 collegati insieme). Il conto: 150 persone che cambiano pagina in
-media ogni 10 secondi fanno 15 pagine al secondo, 30 nei momenti di punta; con 35 processi ogni
-pagina deve rispondere entro **1,15 secondi** (limite), **390 ms** con un margine di tre volte
-(obiettivo), nel 95% dei casi.
-
-- **`bin/carico`**, sul server: `semina --corso=ID --password=...` crea
-  `carico-001@carico.invalid` … `carico-500@carico.invalid`, già oltre il primo accesso, e li
-  iscrive ai corsi dati (pubblicati), senza email in coda; `togli` li cancella con tutto quello
-  che hanno; `conta` dice quanti sono.
-- **`tests/carico/studente.js`**, lo script k6, dal PC: lo studente entra, apre i suoi corsi,
-  il corso, due lezioni, il questionario, Agenda ed «Esplora corsi», ed esce, con pause da 5 a 15
-  secondi; nella prima lezione con un video di Bunny manda la fruizione ogni 60 secondi, come il
-  lettore vero. Salita a 150 in 5 minuti, 20 minuti a 150, discesa in 2. `-e PICCOLO=1`: 5
-  utenti per 3 minuti.
-- **`tests/carico/LEGGIMI.md`**: i passi, dalla copia del database (da rimettere dopo la prova)
-  alla pulizia. k6 dal PC è gratuito e manda il carico da un solo indirizzo IP, quello da
-  comunicare a SupportHost un'ora prima (data e orario qualche giorno prima), perché Imunify360
-  non lo blocchi. I grafici: il pannello web di k6 (`K6_WEB_DASHBOARD`) o, facoltativo, Grafana
-  Cloud, che consuma ore-utente del piano.
-
-Il blocco dei tentativi d'accesso conta solo le password sbagliate: gli accessi giusti dei 150
-studenti di prova non lo fanno scattare.
 
 ## Le novità dal 13 al 19/11 (0360–0393)
 

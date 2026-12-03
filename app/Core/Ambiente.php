@@ -76,7 +76,7 @@ final class Ambiente
 
     /**
      * Se OPcache e' attivo per le pagine (06/11, Alessandro): in produzione
-     * deve esserlo, ed e' la condizione del test di carico. Si chiede a
+     * deve esserlo. Si chiede a
      * OPcache stesso; se il server non lo permette (`opcache.restrict_api`),
      * si guarda l'impostazione.
      */
