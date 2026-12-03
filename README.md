@@ -21,16 +21,19 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
   esercizio H5P; tentativi illimitati, conta il punteggio migliore. Con dei tentativi già svolti
   le domande si correggono, e se cambiano i voti si ricalcolano dopo un riepilogo.
 - **Certificati** in PDF, emessi a corso completato, con un codice di verifica pubblico.
-- **Gruppi** di studenti con il loro tutor, i loro incontri e le loro date.
+- **Gruppi** di studenti con il loro tutor, i loro incontri e le loro date, e una pagina dove i
+  partecipanti si vedono in cerchio attorno al tutor, su più anelli fino a 50 persone.
 - **Incontri dal vivo** su Google Meet, con inviti, promemoria e presenze; si possono usare anche
   con un link Meet inserito a mano.
-- **Agenda** a elenco e a mese, e un calendario da aggiungere a Google, Apple o Outlook.
+- **Agenda** a elenco e a mese, con gli incontri dal vivo e le aperture dei moduli (per
+  l'Amministratore, i tutor e gli assistenti anche per quali gruppi), e un calendario da aggiungere a Google, Apple o Outlook.
 - **Bacheca** delle risorse di ogni corso, **L'esperto risponde** per le domande degli studenti e
   **Tre parole** alla fine di ogni modulo, che il tutor rilegge per gruppo in una nuvola di parole.
 - **Report** per corso, gruppo, studente, incontro e video, «Studenti fermi» e «Griglia del
   corso», con chi ha scaricato i materiali, scaricabili in CSV e XLSX.
 - **Utenti** creati dal pannello o importati da un file CSV, con gli inviti mandati a
-  scaglioni; l'elenco mostra i gruppi di ciascuno, si filtra per gruppo e per tutor e si scarica.
+  scaglioni; l'elenco mostra i gruppi di ciascuno, si filtra per gruppo e per tutor e si scarica,
+  e la scheda di ogni utente dice quando ha fatto l'ultimo accesso.
 - **Cinque ruoli**: l'Amministratore (uno solo), il supervisore che costruisce i corsi in bozza
   e li passa all'Amministratore, legge i pubblicati, gestisce gli studenti e report, gruppi e
   Bacheca di tutti i corsi, il tutor, l'assistente e lo studente. Ai corsi e ai gruppi
@@ -54,7 +57,7 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
   controlli automatici. Ogni pagina è controllata a tre larghezze, per contrasto, etichette, uso
   da tastiera e permessi di ogni ruolo; nelle pagine di accesso e registrazione gli errori sono
   collegati ai loro campi; i testi seguono una sola scala di sette misure e un'interlinea sola
-  (1,5 per il testo che si legge); nessun collegamento porta a una pagina che chi lo vede non
+  (1,5 per il testo che si legge), e gli spazi una scala di sette valori; nessun collegamento porta a una pagina che chi lo vede non
   può aprire, e gli errori (pagina inesistente, accesso negato…) hanno una pagina vera, con la
   strada per tornare.
 
@@ -81,12 +84,24 @@ L'installazione si completa dal browser, con una procedura guidata.
    composer install --no-dev
    chmod -R 775 storage/
    ```
+   Se sul server Composer non c'è, lo si scarica nella cartella del progetto e lo si usa da lì:
+   ```bash
+   curl -sS https://getcomposer.org/installer | php
+   php composer.phar install --no-dev
+   ```
 
 2. **Imposta la cartella `public/` come radice del sito**, così il resto del codice non è
    raggiungibile dal browser. Con Apache servono `mod_rewrite` e `AllowOverride All`.
    Per una prova in locale basta:
    ```bash
    php -S localhost:8000 -t public
+   ```
+   Su cPanel la radice del dominio principale spesso non si può cambiare: in quel caso
+   `public_html` diventa un collegamento a `public/`, e le righe che cPanel aveva scritto nel
+   `.htaccess` di `public_html` (la versione di PHP) vanno in cima a `public/.htaccess`.
+   ```bash
+   mv ~/public_html ~/public_html_vecchia
+   ln -s /percorso/lms/public ~/public_html
    ```
 
 3. **Apri il sito nel browser.** Finché manca il file `.env` si apre la procedura guidata, in
@@ -133,3 +148,6 @@ mysql -u utente -p lms < database/migrations/AAAA_MM_GG_nome.sql
 Il [manuale](manuale.md) descrive ogni parte della piattaforma: la struttura del progetto, i
 ruoli e i permessi, la sicurezza, i report, l'agenda, la Bacheca, gli esercizi H5P, i corsi a
 pagamento, i colori e i caratteri, i test automatici e molto altro.
+
+Chi modifica il foglio di stile lavora su `public/assets/css/style.css` e poi rigenera la copia
+compatta che le pagine servono ai browser, `style.min.css`, con `php bin/foglio-compatto`.
