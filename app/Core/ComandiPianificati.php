@@ -21,7 +21,7 @@ namespace App\Core;
  * - «mai partito»: non c'e' nessuna esecuzione registrata.
  *
  * LE SOGLIE (decise da Alessandro): 30 minuti per avvisi e inviti, che
- * girano ogni 5 e ogni 15 minuti; 2 giorni per il rilascio dei moduli, che
+ * girano ogni quarto d'ora; 2 giorni per il rilascio dei moduli, che
  * gira una volta al giorno. Un giro saltato ogni tanto non accende niente.
  *
  * Qui solo i conti, senza database ne' orologio: la data di adesso la passa

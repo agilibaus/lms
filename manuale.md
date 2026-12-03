@@ -318,7 +318,7 @@ torna indietro, se non svuotando la casella a mano.
 /bin
   rilascio-moduli      → comando da cron: avvisa gli studenti dei moduli che si aprono
   invita-utenti        → comando da cron: gli inviti agli utenti importati, a scaglioni
-  avvisi               → comando da cron, ogni 5 minuti: le email che non partono dalla pagina (conferme di iscrizione, promemoria degli incontri, pagamenti da controllare)
+  avvisi               → comando da cron, ogni quarto d'ora: le email che non partono dalla pagina (conferme di iscrizione, promemoria degli incontri, pagamenti da controllare)
 /config
   config.php           → bootstrap (env, error reporting, timezone)
 /storage
@@ -1478,13 +1478,12 @@ ogni quarto d'ora):
 schtasks /create /tn "Pistacchio - inviti" /sc minute /mo 15 /ru "%USERNAME%" /tr "cmd /c cd /d C:\laragon\www\lms && \"C:\laragon\bin\php\php-8.4.3-Win32-vs17-x64\php.exe\" bin\invita-utenti >> storage\logs\inviti.log 2>&1"
 ```
 
-Per `bin/avvisi` è identica, ma **ogni cinque minuti** (`/mo 5`, 06/11: con i pagamenti,
-l'«Iscrizione confermata» arriva al massimo cinque minuti dopo), con il suo nome e il suo log.
+Per `bin/avvisi` è identica, con il suo nome e il suo log.
 Attenzione alle virgolette con la barra rovesciata intorno al percorso del PHP (`\"…php.exe\"`):
 senza quella dopo `php.exe`, `schtasks` risponde «Opzione o argomento non valido - 'bin\avvisi'».
 
 ```
-schtasks /create /tn "Pistacchio - avvisi" /sc minute /mo 5 /ru "%USERNAME%" /tr "cmd /c cd /d C:\laragon\www\lms && \"C:\laragon\bin\php\php-8.4.3-Win32-vs17-x64\php.exe\" bin\avvisi >> storage\logs\avvisi.log 2>&1"
+schtasks /create /tn "Pistacchio - avvisi" /sc minute /mo 15 /ru "%USERNAME%" /tr "cmd /c cd /d C:\laragon\www\lms && \"C:\laragon\bin\php\php-8.4.3-Win32-vs17-x64\php.exe\" bin\avvisi >> storage\logs\avvisi.log 2>&1"
 ```
 
 Per il rilascio dei moduli è identica, con `/sc daily /st 07:30` al posto di `/sc minute /mo 15`.
@@ -2367,6 +2366,7 @@ php tests/router_test.php           # rotte: il testo fisso vale solo per se ste
 php tests/filestream_test.php       # file a pezzi: richieste a suffisso, file mancante o illeggibile
 php tests/env_test.php              # .env con il BOM e con le virgolette spaiate
 php tests/installer_test.php        # installer aperto o chiuso
+php tests/comandi_periodici_test.php # storage/logs arriva con il clone, bin/avvisi ogni quarto d'ora in tutti i testi
 php tests/svg_test.php              # nessun campo di caricamento accetta un SVG
 php tests/bacheca_test.php          # bacheca: campi, link, tipi e limite dei file, colori e titolo leggibile
 php tests/corso_corrente_test.php   # di quale corso è una pagina (il ramo della barra laterale)
@@ -3447,7 +3447,7 @@ iscritti: la conferma dei membri dei gruppi parte dalla pubblicazione. Anche l'i
 pagamento di Stripe la mette in coda (la ricevuta del pagamento la manda Stripe).
 
 ```
-*/5 * * * * cd /percorso/del/sito && php bin/avvisi >> storage/logs/avvisi.log 2>&1
+*/15 * * * * cd /percorso/del/sito && php bin/avvisi >> storage/logs/avvisi.log 2>&1
 ```
 
 `php bin/avvisi --prova` elenca che cosa manderebbe senza mandare niente.
@@ -3699,7 +3699,7 @@ persona e incontro: ripremendo, non si raddoppiano.
 
 **Impostazioni › Posta › Email in coda e non partite** mostra le due tabelle, con «Riprova» (altre
 24 ore), «Riprova tutte» e «Rimuovi», con conferma (`App\Core\Mail\CodaEmail`). Per questo
-**`bin/avvisi` va pianificato**, ogni cinque minuti (06/11): senza, le email in coda non
+**`bin/avvisi` va pianificato**, ogni quarto d'ora: senza, le email in coda non
 partono, e restano in coda finché qualcuno non lancia il comando a mano.
 
 ## Configurazione dell'invio email
