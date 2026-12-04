@@ -47,6 +47,10 @@
     --scene-text-size: 1rem;
     --color-danger: #b91c1c;
     --color-danger-soft: #fef2f2;
+    /* L'esito positivo: verde in ogni tavolozza, come il rosso del pericolo.
+       Aspetto non lo cambia. */
+    --color-success: #47694f;
+    --color-success-soft: #eaf1ec;
     --radius-sm: 6px;
     --radius-md: 10px;
     --sidebar-width: 236px;
@@ -3431,8 +3435,8 @@ body.has-focus-video {
 /* ---------- Alert e badge aggiuntivi ---------- */
 
 .alert-success {
-    background: var(--color-primary-soft);
-    color: var(--color-primary-hover);
+    background: var(--color-success-soft);
+    color: var(--color-success);
 }
 
 .alert-warning {
@@ -3455,8 +3459,8 @@ body.has-focus-video {
 }
 
 .badge-success {
-    background: var(--color-primary-soft);
-    color: var(--color-primary-hover);
+    background: var(--color-success-soft);
+    color: var(--color-success);
 }
 
 .badge-danger {
