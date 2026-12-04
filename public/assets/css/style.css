@@ -5693,7 +5693,10 @@ fieldset.checkbox-group legend {
     overflow-wrap: normal;
 }
 
-.fermi-legenda {
+/* La legenda degli stati, in Studenti fermi e in Utenti (04/12): termine
+   (pallino o etichetta) e spiegazione, uno per riga. */
+.fermi-legenda,
+.utenti-legenda {
     display: flex;
     flex-direction: column;
     gap: var(--spazio-piccolo);
@@ -5702,14 +5705,16 @@ fieldset.checkbox-group legend {
     color: var(--color-text-muted);
 }
 
-.fermi-legenda > div {
+.fermi-legenda > div,
+.utenti-legenda > div {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 var(--spazio-minimo);
 }
 
-.fermi-legenda dt {
+.fermi-legenda dt,
+.utenti-legenda dt {
     display: inline-flex;
     align-items: center;
     gap: var(--spazio-piccolo);
@@ -5717,8 +5722,18 @@ fieldset.checkbox-group legend {
     font-weight: 600;
 }
 
-.fermi-legenda dd {
+.fermi-legenda dd,
+.utenti-legenda dd {
     margin: 0;
+}
+
+/* In Utenti la frase lunga va a capo accanto alla sua etichetta, non sotto. */
+.utenti-legenda > div {
+    flex-wrap: nowrap;
+}
+
+.utenti-legenda dt {
+    flex: none;
 }
 
 .agenda-azioni {
@@ -7274,7 +7289,8 @@ details[open] > summary .obiettivo-se-aperto {
 
 /* Le etichette centrate sulla riga, senza il margine di .badge. */
 .lesson-list-item .badge,
-.module-quiz-row .badge {
+.module-quiz-row .badge,
+.utenti-legenda .badge {
     margin-top: 0;
 }
 

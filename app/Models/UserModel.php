@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Core\Database;
 use App\Core\PersonName;
+use App\Core\StatoAccount;
 
 /**
  * Accesso dati per la tabella `users`.
@@ -208,18 +209,28 @@ class UserModel
 
     /**
      * Elenco utenti, ordinato per nome (per pannello admin/gestione utenti),
-     * con i gruppi e il tutor di riferimento di ciascuno.
+     * con i gruppi e il tutor di riferimento di ciascuno, e lo stato
+     * dell'account (`StatoAccount`, 04/12) con il suo posto per ordinare.
      */
     public static function all(): array
     {
-        return Database::connection()->query(
+        $righe = Database::connection()->query(
             'SELECT u.id, u.email, u.full_name, u.role, u.is_active, u.created_at,
+                    u.email_verified_at, u.must_change_password, u.invite_pending,
                     ' . self::GRUPPI . ' AS gruppi,
                     ' . self::GRUPPI_E_TUTOR . ' AS gruppi_tutor,
                     ' . self::TUTOR_DI_RIFERIMENTO . ' AS tutor_riferimento
              FROM users u
              ORDER BY u.full_name, u.email'
         )->fetchAll();
+
+        foreach ($righe as &$riga) {
+            $riga['stato'] = StatoAccount::di($riga);
+            $riga['stato_ordine'] = StatoAccount::ordine($riga['stato']);
+        }
+        unset($riga);
+
+        return $righe;
     }
 
     /**
@@ -234,7 +245,7 @@ class UserModel
     {
         return Database::connection()->query(
             'SELECT u.id, u.full_name, u.email, u.role, u.is_active, u.email_verified_at,
-                    u.phone, u.city, u.avatar_path, u.created_at, u.updated_at,
+                    u.must_change_password, u.invite_pending, u.phone, u.city, u.avatar_path, u.created_at, u.updated_at,
                     ' . self::GRUPPI_E_TUTOR . ' AS gruppi_tutor,
                     ' . self::TUTOR_DI_RIFERIMENTO . ' AS tutor_riferimento
              FROM users u

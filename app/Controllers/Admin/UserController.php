@@ -17,6 +17,7 @@ use App\Core\Upload;
 use App\Core\Url;
 use App\Core\Invites;
 use App\Core\Settings;
+use App\Core\StatoAccount;
 use App\Core\TentativiAccesso;
 use App\Core\View;
 use App\Core\Xlsx;
@@ -752,7 +753,8 @@ class UserController extends AdminController
                 (string) $utente['full_name'],
                 (string) $utente['email'],
                 Auth::roleLabel($utente['role'] ?? null),
-                (int) $utente['is_active'] === 1 ? 'attivo' : 'disattivato',
+                // Lo stesso stato dell'elenco (04/12), in minuscolo come prima.
+                mb_strtolower(StatoAccount::etichetta(StatoAccount::di($utente))),
                 $utente['email_verified_at'],
                 implode('; ', array_column($coppie, 'gruppo')),
                 $tutor,

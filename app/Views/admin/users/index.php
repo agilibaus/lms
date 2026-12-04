@@ -7,6 +7,7 @@ use App\Core\Csrf;
 use App\Core\FiltroUtenti;
 use App\Core\Invites;
 use App\Core\Ordinamento;
+use App\Core\StatoAccount;
 use App\Core\Icona;
 use App\Models\UserModel;
 
@@ -25,9 +26,9 @@ $ordine = Ordinamento::daRichiesta([
     'ruolo' => ['role', Ordinamento::TESTO],
     'gruppi' => ['gruppi', Ordinamento::TESTO],
     'tutor' => ['tutor_riferimento', Ordinamento::TESTO],
-    // Lo stato e' 0 o 1: ordinando per numero, un clic raggruppa i
-    // disattivati in fondo e il clic opposto li porta in cima.
-    'stato' => ['is_active', Ordinamento::NUMERO],
+    // Tre stati (04/12): attivo, in attesa, disattivato, in quest'ordine;
+    // a parita' di stato, per nome.
+    'stato' => ['stato_ordine', Ordinamento::NUMERO, 'full_name'],
 ]);
 $users = $ordine->applica($users);
 
@@ -204,16 +205,24 @@ $quantiScaricati = count($users) === 1 ? '1 utente' : count($users) . ' utenti';
                         </td>
                     <?php endif; ?>
                     <td role="cell" data-label="Stato">
-                        <?php if ((int) $user['is_active'] === 1): ?>
-                            <span class="badge badge-success">Attivo</span>
-                        <?php else: ?>
-                            <span class="badge badge-danger">Disattivato</span>
-                        <?php endif; ?>
+                        <span class="<?= StatoAccount::classe((string) $user['stato']) ?>"><?= htmlspecialchars(StatoAccount::etichetta((string) $user['stato'])) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+
+        <?php /* Che cosa vuol dire ogni stato (04/12, Alessandro): un elenco
+                 di definizioni, l'etichetta e' il termine. Dentro il
+                 riquadro, allineata a sinistra con la tabella. */ ?>
+        <dl class="utenti-legenda">
+            <?php foreach (StatoAccount::ORDINE as $stato): ?>
+                <div>
+                    <dt><span class="<?= StatoAccount::classe($stato) ?>"><?= htmlspecialchars(StatoAccount::etichetta($stato)) ?></span></dt>
+                    <dd><?= htmlspecialchars(StatoAccount::LEGENDA[$stato]) ?></dd>
+                </div>
+            <?php endforeach; ?>
+        </dl>
     </div>
 
     <div class="barra-selezione" role="region" aria-label="Utenti selezionati" data-barra>
