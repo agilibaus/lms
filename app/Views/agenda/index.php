@@ -10,9 +10,9 @@ use App\Core\Icona;
 use App\Auth\Auth;
 
 /**
- * L'agenda: elenco e mese.
+ * L'agenda: mese ed elenco.
  *
- * Due viste sulla stessa pagina e lo stesso indirizzo (`?vista=mese`), non
+ * Due viste sulla stessa pagina e lo stesso indirizzo (`?vista=elenco`), non
  * due pagine: si passa dall'una all'altra senza perdere il posto, e il
  * collegamento che si manda a qualcuno porta la vista che si stava
  * guardando.
@@ -157,14 +157,17 @@ $titoliGruppi = [
 <?php /* Le due viste sono un gruppo di collegamenti, non una tendina:
          sono due, si vedono tutte e due, e quella attiva si riconosce
          anche da `aria-current` e non solo dal colore. */ ?>
+<?php /* «Mese» per primo: e' la vista d'ingresso (05/12, Alessandro). */ ?>
 <nav class="agenda-viste" aria-label="Come vedere l'agenda">
-    <a href="<?= $esc($link('elenco')) ?>" class="<?= $vista === 'elenco' ? 'attiva' : '' ?>"
-       <?= $vista === 'elenco' ? 'aria-current="page"' : '' ?>>Elenco</a>
     <a href="<?= $esc($link('mese')) ?>" class="<?= $vista === 'mese' ? 'attiva' : '' ?>"
        <?= $vista === 'mese' ? 'aria-current="page"' : '' ?>>Mese</a>
+    <a href="<?= $esc($link('elenco')) ?>" class="<?= $vista === 'elenco' ? 'attiva' : '' ?>"
+       <?= $vista === 'elenco' ? 'aria-current="page"' : '' ?>>Elenco</a>
 </nav>
 
-<?php if ($eventi === []): ?>
+<?php /* Senza niente in agenda, l'elenco dice che cosa comparira'; il mese
+         mostra la sua griglia vuota, senza la frase (05/12, Alessandro, A). */ ?>
+<?php if ($eventi === [] && $vista === 'elenco'): ?>
     <p class="empty-state">
         Non c'è ancora niente in agenda. Qui compariranno gli incontri dal vivo dei tuoi
         corsi e dei tuoi gruppi, e i moduli che si aprono a una data.
@@ -383,6 +386,8 @@ $titoliGruppi = [
         }
     }
     ?>
+    <?php /* Senza niente in agenda non c'e' niente da spiegare: niente legenda. */ ?>
+    <?php if ($eventi !== []): ?>
     <ul class="agenda-legenda">
         <?php foreach ([Agenda::INCONTRO, Agenda::APERTURA] as $tipo): ?>
             <li>
@@ -401,6 +406,7 @@ $titoliGruppi = [
             </li>
         <?php endif; ?>
     </ul>
+    <?php endif; ?>
 <?php endif; ?>
 
 <?php /* Il calendario esterno sta in fondo: si configura una volta sola,

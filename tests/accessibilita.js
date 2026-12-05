@@ -516,7 +516,8 @@ const PAGINE_INTERNE = [
     ['/profilo/password', 'Cambia password'],
     // L'agenda in tutte e due le viste: la griglia del mese e' la cosa
     // piu' difficile da far stare in 320 px di tutta la piattaforma.
-    ['/agenda', 'Agenda'],
+    // L'elenco va chiesto: dal 05/12 /agenda si apre sul mese.
+    ['/agenda?vista=elenco', 'Agenda'],
     ['/agenda?vista=mese', 'Agenda del mese'],
     ['/reports', 'Report'],
     ['/reports/fermi', 'Studenti fermi'],

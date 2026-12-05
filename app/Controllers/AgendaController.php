@@ -22,9 +22,10 @@ use App\Core\Errore;
  * 320 px. Se un giorno gli incontri saranno molti, si aggiungono: la forma
  * degli eventi in `App\Core\Agenda` e' gia' quella giusta.
  *
- * L'elenco e' la vista d'ingresso perche' risponde alla domanda con cui si
- * apre un'agenda — «che cosa mi aspetta adesso» — e perche' funziona
- * identica sul telefono. Il mese serve al colpo d'occhio.
+ * Il mese e' la vista d'ingresso, per tutti i ruoli (05/12, Alessandro):
+ * prima lo era l'elenco. Si apre sul mese di oggi, con la griglia anche
+ * quando non c'e' niente in agenda; l'elenco resta a un clic
+ * (`?vista=elenco`).
  *
  * NON E' SOLO PER GLI STUDENTI. Lo staff ha la propria agenda con le
  * proprie cose: un tutor vede gli incontri dei suoi corsi e gruppi, come
@@ -42,7 +43,7 @@ class AgendaController
         $userId = (int) Auth::id();
         $eventi = Agenda::eventiDi($userId);
 
-        $vista = ($_GET['vista'] ?? '') === 'mese' ? 'mese' : 'elenco';
+        $vista = ($_GET['vista'] ?? '') === 'elenco' ? 'elenco' : 'mese';
         $mese = Agenda::meseChiesto(isset($_GET['mese']) && is_string($_GET['mese']) ? $_GET['mese'] : null);
 
         View::render('agenda/index', [

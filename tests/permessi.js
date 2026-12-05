@@ -3047,7 +3047,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             const incontroB = String(B.incontro);
             const { ctx, page } = await entra(browser, 'stud@test.it');
 
-            for (const [url, dove] of [['/agenda', 'nell\'elenco'], ['/agenda?vista=mese', 'nel mese']]) {
+            for (const [url, dove] of [['/agenda?vista=elenco', 'nell\'elenco'], ['/agenda?vista=mese', 'nel mese']]) {
                 await page.goto(BASE + url);
                 const html = await page.content();
 
@@ -3061,7 +3061,8 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
 
             // Controprova: l'incontro del SUO mondo c'e'. Senza, le due
             // prove qui sopra passerebbero anche con l'agenda rotta.
-            await page.goto(BASE + '/agenda');
+            // L'elenco: dal 05/12 /agenda si apre sul mese.
+            await page.goto(BASE + '/agenda?vista=elenco');
             const ilSuo = (await page.content()).includes('/live/' + String(A.incontro));
             check(
                 'controprova: il suo incontro c\'è',
@@ -3126,7 +3127,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                 );
             };
 
-            for (const [url, dove] of [['/agenda', 'in agenda'], ['/live', 'in Sessioni live']]) {
+            for (const [url, dove] of [['/agenda?vista=elenco', 'in agenda'], ['/live', 'in Sessioni live']]) {
                 const lontano = await comandoEntra(url, A.incontro);
                 check(
                     'studente A → «Entra» non c\'è su un incontro fra tre giorni ' + dove,
@@ -4762,7 +4763,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
         }
         {
             // «Incontri e aperture moduli» acceso (27/11): l'Agenda nel menu, con le aperture dei gruppi del suo tutor.
-            const r = await vede('assist@test.it', '/agenda');
+            const r = await vede('assist@test.it', '/agenda?vista=elenco');
             check('controprova: riacceso, l\'Agenda dell\'assistente nel menu e con le aperture del mondo A',
                 r.esito === 'consentito' && r.html.includes('href="/agenda"') && r.html.includes('agenda-voce agenda-apertura')
                     && r.html.includes('/courses/' + A.corso + '?'), [r.esito]);

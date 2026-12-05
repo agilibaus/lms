@@ -87,7 +87,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
         const admin = await entra('admin@test.it', { viewport: { width: 1280, height: 900 } });
 
         console.log('--- l\'Amministratore, nell\'elenco');
-        await admin.goto(BASE + '/agenda');
+        await admin.goto(BASE + '/agenda?vista=elenco');
         check('il sottotitolo dell\'Amministratore', await sottotitolo(admin) === SOTTOTITOLO_ADMIN, [await sottotitolo(admin)]);
         let v = await voci(admin);
         const pubblicate = v.filter((x) => x.titolo === '[agenda-bozze] modulo pubblicato');
@@ -168,7 +168,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
 
         console.log('--- il tutor');
         const tutor = await entra('tutor1@test.it');
-        await tutor.goto(BASE + '/agenda');
+        await tutor.goto(BASE + '/agenda?vista=elenco');
         check('il sottotitolo del tutor', await sottotitolo(tutor) === SOTTOTITOLO_TUTOR, [await sottotitolo(tutor)]);
         v = await voci(tutor);
         check('il tutor: le aperture e gli incontri del suo gruppo, le bozze segnate; niente degli altri gruppi, niente passato delle bozze',
@@ -177,7 +177,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
         console.log('--- l\'assistente');
         const menuAgenda = async (page) => (await page.$$eval('.sidebar-nav a.nav-link', (a) => a.map((x) => x.getAttribute('href')))).includes('/agenda');
         const assistente = await entra('assist@test.it');
-        await assistente.goto(BASE + '/agenda');
+        await assistente.goto(BASE + '/agenda?vista=elenco');
         check('il sottotitolo dell\'assistente', await sottotitolo(assistente) === SOTTOTITOLO_ASSISTENTE, [await sottotitolo(assistente)]);
         v = await voci(assistente);
         check('l\'assistente, con «Incontri e aperture moduli» acceso: le voci dei gruppi del suo tutor, come il tutor', delGruppoAlfa(v), [JSON.stringify(v)]);
@@ -203,7 +203,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
 
         console.log('--- lo studente');
         const studente = await entra('agenda-bozze-studente@test.it');
-        await studente.goto(BASE + '/agenda');
+        await studente.goto(BASE + '/agenda?vista=elenco');
         check('il sottotitolo dello studente resta quello di prima', await sottotitolo(studente) === SOTTOTITOLO_ALTRI, [await sottotitolo(studente)]);
         v = await voci(studente);
         check('lo studente: la sua apertura, come prima, e niente delle bozze',
@@ -214,7 +214,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
 
         console.log('--- pubblicato il corso');
         semina('pubblica');
-        await admin.goto(BASE + '/agenda');
+        await admin.goto(BASE + '/agenda?vista=elenco');
         v = await voci(admin);
         check('tutto torna come le altre voci: nessuna bozza, nessuna etichetta', v.length > 0 && v.every((x) => !x.bozza && x.etichetta === null), [JSON.stringify(v)]);
         check('e le cose passate compaiono, nello storico', v.some((x) => x.titolo === '[agenda-bozze] modulo in bozza passato')
