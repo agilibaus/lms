@@ -54,7 +54,7 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
     <a href="/admin/settings" class="back-link"><span class="back-link-testo">Impostazioni</span></a>
     <h1>Messaggi email</h1>
     <p class="page-subtitle">
-        Un campo lasciato vuoto usa il testo predefinito in grigio. Come partono le email si imposta in
+        Ogni email parte dal testo predefinito: se vuoi modificalo e salva. L’invio delle email si imposta in
         <a href="/admin/settings/posta">Server di posta elettronica</a>.
     </p>
 </div>
@@ -209,6 +209,16 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
                 </table>
             <?php endif; ?>
 
+            <?php
+            // Il testo predefinito sta gia' nei campi (05/12, Alessandro): in
+            // grigio chiaro finche' e' quello, scuro quando ci si clicca o lo
+            // si cambia (`email-predefinito.js`). Salvato com'e', o svuotato,
+            // vale il predefinito: il server non ne salva una copia.
+            [$oggettoPredefinito, $testoPredefinito] = $voce['predefinito'];
+            $oggettoSalvato = $testi[$chiave]['oggetto'];
+            $testoSalvato = $testi[$chiave]['testo'];
+            $personalizzata = $oggettoSalvato !== '' || $testoSalvato !== '';
+            ?>
             <form action="/admin/settings/email/testo" method="post" class="form">
                 <?= Csrf::field() ?>
                 <input type="hidden" name="chiave" value="<?= $e($chiave) ?>">
@@ -216,13 +226,15 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
 
                 <label for="oggetto-<?= $e($chiave) ?>">Oggetto</label>
                 <input type="text" id="oggetto-<?= $e($chiave) ?>" name="oggetto" maxlength="200"
-                       value="<?= $e($testi[$chiave]['oggetto']) ?>"
-                       placeholder="<?= $e($voce['predefinito'][0]) ?>">
+                       value="<?= $e($oggettoSalvato !== '' ? $oggettoSalvato : $oggettoPredefinito) ?>"
+                       data-predefinito="<?= $e($oggettoPredefinito) ?>"
+                       class="<?= $oggettoSalvato === '' ? 'campo-predefinito' : '' ?>">
 
                 <?= CampoContato::html('testo-' . $chiave, 'Testo', 'testo', Modelli::MAX_TESTO,
-                    $testi[$chiave]['testo'], 12, false, $voce['predefinito'][1]) ?>
+                    $testoSalvato !== '' ? $testoSalvato : $testoPredefinito, 12, false, '',
+                    ['class' => $testoSalvato === '' ? 'campo-predefinito' : '', 'data-predefinito' => $testoPredefinito]) ?>
                 <p class="form-hint">
-                    Lasciando vuoto vale il testo che vedi in grigio. La chiusura si aggiunge da sola.
+                    Svuotando il campo torna il testo predefinito. La chiusura viene aggiunta automaticamente.
                 </p>
 
                 <div class="form-actions">
@@ -231,6 +243,13 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
                     <button type="submit" class="btn btn-secondary" formaction="/admin/settings/email/prova">
                         Manda una prova a me
                     </button>
+                    <?php if ($personalizzata): ?>
+                        <?php /* Fa perdere il testo scritto: rosso e con la conferma. */ ?>
+                        <button type="submit" name="azione" value="predefinito" class="link-btn link-btn-danger"
+                                onclick="return confirm('Tornare al testo predefinito? Il testo personalizzato di questa email si perde.');">
+                            Torna al testo predefinito
+                        </button>
+                    <?php endif; ?>
                 </div>
             </form>
         </section>
@@ -247,6 +266,7 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
 
 <script src="/assets/js/quiz-open-count.js"></script>
 <script src="/assets/js/email-elenco.js"></script>
+<script src="/assets/js/email-predefinito.js"></script>
 
 <?php if ($lastUpdate !== null): ?>
     <p class="form-hint">

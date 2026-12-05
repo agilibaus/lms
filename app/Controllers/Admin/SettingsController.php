@@ -431,9 +431,9 @@ class SettingsController extends AdminController
             return;
         }
 
-        // Nei campi si mette quello che e' stato scritto qui, non il
-        // predefinito: cosi' un campo vuoto si legge come «vale il testo in
-        // grigio», che e' esattamente quello che significa.
+        // Qui solo quello che e' stato salvato: vuoto vuol dire «vale il
+        // predefinito». La vista mette nel campo il predefinito, in grigio
+        // chiaro, quando il salvato e' vuoto (05/12).
         $testi = [];
 
         foreach (Modelli::elenco() as $chiave => $voce) {
@@ -512,6 +512,15 @@ class SettingsController extends AdminController
 
         [$chiave, $voce, $oggetto, $testo] = $this->modelloDalModulo();
         $ancora = $this->ritornoEmail(self::EMAIL_PAGE . '#email-' . $chiave);
+        $userId = Auth::id();
+
+        // «Torna al testo predefinito» (05/12): oggetto e testo tornano
+        // vuoti, cioe' al predefinito.
+        if (($_POST['azione'] ?? '') === 'predefinito') {
+            Settings::set($voce['oggetto'], '', $userId);
+            Settings::set($voce['testo'], '', $userId);
+            $this->success('«' . $voce['titolo'] . '»: torna il testo predefinito.', $ancora);
+        }
 
         $controllo = Modelli::controlla($oggetto . "\n" . $testo, Modelli::ammessi($chiave), []);
         $mancanti = Modelli::controlla($testo, Modelli::ammessi($chiave), $voce['obbligatori'])['mancanti'];
@@ -526,7 +535,6 @@ class SettingsController extends AdminController
             );
         }
 
-        $userId = Auth::id();
         Settings::set($voce['oggetto'], $oggetto, $userId);
         Settings::set($voce['testo'], $testo, $userId);
 
@@ -599,6 +607,19 @@ class SettingsController extends AdminController
         // gli a capo diventano spazi.
         $oggetto = mb_substr(trim(str_replace(["\r", "\n"], ' ', (string) ($_POST['oggetto'] ?? ''))), 0, 200);
         $testo = CampoContato::taglia((string) ($_POST['testo'] ?? ''), Modelli::MAX_TESTO);
+
+        // Il predefinito arriva scritto nel campo (05/12): se e' rimasto
+        // com'era, vale come campo vuoto. Cosi' non se ne salva una copia, e
+        // un predefinito migliorato da una patch arriva da solo.
+        [$oggettoPredefinito, $testoPredefinito] = $elenco[$chiave]['predefinito'];
+
+        if ($oggetto === $oggettoPredefinito) {
+            $oggetto = '';
+        }
+
+        if ($testo === CampoContato::taglia($testoPredefinito, Modelli::MAX_TESTO)) {
+            $testo = '';
+        }
 
         return [$chiave, $elenco[$chiave], $oggetto, $testo];
     }

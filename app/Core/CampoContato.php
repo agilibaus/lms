@@ -29,6 +29,12 @@ final class CampoContato
      * Il campo con il contatore. Il numero di partenza lo scrive il server
      * contando il testo gia' scritto: senza JavaScript resta fermo, ma non
      * dice una cosa falsa.
+     *
+     * `$attributi` aggiunge attributi all'area di testo (una `class` si
+     * somma a quella del campo): li usa «Messaggi email» per il testo
+     * predefinito (05/12).
+     *
+     * @param array<string, string> $attributi
      */
     public static function html(
         string $id,
@@ -38,9 +44,17 @@ final class CampoContato
         string $valore,
         int $righe,
         bool $obbligatorio = false,
-        string $segnaposto = ''
+        string $segnaposto = '',
+        array $attributi = []
     ): string {
         $restano = max(0, $massimo - mb_strlen(self::aCapo($valore)));
+        $classe = trim('quiz-open-answer ' . ($attributi['class'] ?? ''));
+        unset($attributi['class']);
+        $altri = '';
+
+        foreach ($attributi as $nomeAttributo => $valoreAttributo) {
+            $altri .= ' ' . self::e($nomeAttributo) . '="' . self::e($valoreAttributo) . '"';
+        }
 
         return '<div class="quiz-open-wrap campo-contato">'
             . '<div class="campo-contato-testa">'
@@ -50,8 +64,9 @@ final class CampoContato
             . '</div>'
             . '<textarea id="' . self::e($id) . '" name="' . self::e($nome) . '" rows="' . $righe . '"'
             . ($obbligatorio ? ' required' : '')
-            . ' maxlength="' . $massimo . '" class="quiz-open-answer" aria-describedby="' . self::e($id) . '-resta"'
+            . ' maxlength="' . $massimo . '" class="' . self::e($classe) . '" aria-describedby="' . self::e($id) . '-resta"'
             . ($segnaposto !== '' ? ' placeholder="' . self::e($segnaposto) . '"' : '')
+            . $altri
             . '>' . self::e($valore) . '</textarea>'
             . '</div>';
     }

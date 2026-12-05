@@ -16,7 +16,7 @@ const PASSWORD = process.env.LMS_PASS || 'Password1!';
 
 const ATTESI = [
     ['/admin/settings/posta', 'Quello che salvi qui ha la precedenza sul file .env; se lasci un campo vuoto torna a valere il valore scritto nel file.'],
-    ['/admin/settings/email', 'Un campo lasciato vuoto usa il testo predefinito in grigio. Come partono le email si imposta in Server di posta elettronica.'],
+    ['/admin/settings/email', 'Ogni email parte dal testo predefinito: se vuoi modificalo e salva. L’invio delle email si imposta in Server di posta elettronica.'],
     ['/admin/settings/meet', 'Serve a creare il link Meet e il corrispondente evento di calendario quando programmi una sessione live. Le sessioni restano comunque gestibili incollando a mano un link. Ha la precedenza sul file .env.'],
     ['/admin/settings/bunny', 'Dove stanno i video dei corsi. La firma impedisce che un indirizzo copiato dagli strumenti per sviluppatori funzioni anche per chi non è iscritto.'],
 ];

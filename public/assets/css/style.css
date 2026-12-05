@@ -2896,6 +2896,13 @@ body.has-focus-video {
     text-decoration: none;
 }
 
+/* «Messaggi email» (05/12): il testo predefinito scritto nel campo e' grigio
+   chiaro finche' non ci si clicca; cambiato, o con il fuoco, e' scuro come
+   ogni testo. */
+.form .campo-predefinito:not(:focus) {
+    color: var(--color-text-muted);
+}
+
 /* Un campo readonly: sfondo della pagina, per non sembrare da compilare. */
 .form input[readonly] {
     background: var(--color-bg);
