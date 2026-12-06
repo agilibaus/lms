@@ -6,6 +6,7 @@ use App\Core\AuthLayout;
 use App\Core\CampoContato;
 use App\Core\Csrf;
 use App\Core\FontLibrary;
+use App\Core\Marchio;
 use App\Core\Settings;
 use App\Core\Theme;
 use App\Core\Icona;
@@ -50,6 +51,109 @@ use App\Core\Icona;
 </div>
 
 <?php require __DIR__ . '/../_flash.php'; ?>
+
+<?php
+// «Logo, favicon e nome» (06/12, Alessandro): quelli dell'organizzazione
+// che eroga i corsi. Tre blocchi separati, ciascuno con i suoi comandi
+// vicini; un modulo per blocco, perche' logo e favicon sono file e il resto
+// di Aspetto si salva in fondo. «Rimuovi» e' un modulo a se', nascosto,
+// collegato al pulsante con l'attributo `form`.
+$haLogo = Marchio::haLogo();
+$haFavicon = Marchio::haFavicon();
+$nomeSalvato = Marchio::nomePersonalizzato();
+?>
+<section class="card marchio" id="marchio">
+    <h2>Logo, favicon e nome</h2>
+    <p class="riquadro-intro">Quelli dell’organizzazione che eroga i corsi. Dove si parla del programma resta «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».</p>
+
+    <div class="marchio-blocco">
+        <div class="marchio-anteprima">
+            <img src="<?= htmlspecialchars(Marchio::logoUrl()) ?>" alt="Il logo attuale" width="52" height="52">
+        </div>
+        <div class="marchio-corpo">
+            <h3 id="marchio-logo-titolo">Logo</h3>
+            <form action="/admin/settings/aspetto/logo" method="post" enctype="multipart/form-data" class="form">
+                <?= Csrf::field() ?>
+                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="marchio-logo-titolo" aria-describedby="marchio-logo-aiuto">
+                <p class="form-hint" id="marchio-logo-aiuto">
+                    Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di
+                    accesso e nel certificato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.
+                </p>
+                <div class="marchio-comandi">
+                    <button type="submit" class="btn btn-primary">Salva il logo</button>
+                    <button type="reset" class="btn btn-secondary">Annulla</button>
+                    <?php if ($haLogo): ?>
+                        <button type="submit" form="marchio-logo-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi il logo</button>
+                    <?php endif; ?>
+                </div>
+            </form>
+            <?php if ($haLogo): ?>
+                <form id="marchio-logo-elimina" action="/admin/settings/aspetto/logo/elimina" method="post" hidden
+                      onsubmit="return confirm('Rimuovere il logo? Torna il fiore di Pistacchio.');">
+                    <?= Csrf::field() ?>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="marchio-blocco">
+        <div class="marchio-anteprima">
+            <img src="<?= htmlspecialchars(Marchio::faviconUrl()) ?>" alt="La favicon attuale" width="32" height="32">
+        </div>
+        <div class="marchio-corpo">
+            <h3 id="marchio-favicon-titolo">Favicon</h3>
+            <form action="/admin/settings/aspetto/favicon" method="post" enctype="multipart/form-data" class="form">
+                <?= Csrf::field() ?>
+                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="marchio-favicon-titolo" aria-describedby="marchio-favicon-aiuto">
+                <p class="form-hint" id="marchio-favicon-aiuto">
+                    L’icona nella scheda del browser. Quadrata: PNG, JPG o WebP, fino a 1 MB; le misure più diffuse
+                    sono 32 × 32 e 48 × 48 pixel, e 180 × 180 per l’icona sul telefono. Se manca, o la rimuovi senza
+                    caricarne un’altra, si usa il logo; senza logo, il fiore di Pistacchio.
+                </p>
+                <div class="marchio-comandi">
+                    <button type="submit" class="btn btn-primary">Salva la favicon</button>
+                    <button type="reset" class="btn btn-secondary">Annulla</button>
+                    <?php if ($haFavicon): ?>
+                        <button type="submit" form="marchio-favicon-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi la favicon</button>
+                    <?php endif; ?>
+                </div>
+            </form>
+            <?php if ($haFavicon): ?>
+                <form id="marchio-favicon-elimina" action="/admin/settings/aspetto/favicon/elimina" method="post" hidden
+                      onsubmit="return confirm('Rimuovere la favicon? Nella scheda del browser comparirà il logo, o il fiore di Pistacchio se non c’è un logo.');">
+                    <?= Csrf::field() ?>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="marchio-blocco">
+        <div class="marchio-anteprima"></div>
+        <div class="marchio-corpo">
+            <h3 id="marchio-nome-titolo">Nome</h3>
+            <?php /* Come in Messaggi email (0552): il predefinito scritto nel
+                     campo, in grigio chiaro finche' e' quello. */ ?>
+            <form action="/admin/settings/aspetto/nome" method="post" class="form">
+                <?= Csrf::field() ?>
+                <input type="text" name="nome" maxlength="<?= Marchio::MAX_NOME ?>"
+                       value="<?= htmlspecialchars(Marchio::nome()) ?>"
+                       data-predefinito="<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>"
+                       class="<?= $nomeSalvato ? '' : 'campo-predefinito' ?>"
+                       aria-labelledby="marchio-nome-titolo" aria-describedby="marchio-nome-aiuto">
+                <p class="form-hint" id="marchio-nome-aiuto">
+                    Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nel certificato.
+                    Svuotando il campo torna «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».
+                </p>
+                <div class="marchio-comandi">
+                    <button type="submit" class="btn btn-primary">Salva il nome</button>
+                    <button type="reset" class="btn btn-secondary">Annulla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
 
 <?php /* Al telefono (30/10, Alessandro, A) ogni sezione si apre e si chiude,
          e la pagina parte chiusa (aspetto.js); «Salva» resta in fondo allo
@@ -414,6 +518,7 @@ use App\Core\Icona;
 </form>
 <script src="/assets/js/aspetto.js"></script>
 <script src="/assets/js/caratteri-scelta.js"></script>
+<script src="/assets/js/email-predefinito.js"></script>
 
 <?php if ($lastUpdate !== null): ?>
     <p class="form-hint">

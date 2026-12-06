@@ -13,6 +13,7 @@ use App\Core\BunnyToken;
 use App\Core\CorsiAPagamento;
 use App\Core\ElementStyle;
 use App\Core\FontLibrary;
+use App\Core\Marchio;
 use App\Core\Google\ChiaveGoogle;
 use App\Core\Google\GoogleException;
 use App\Core\Google\MeetCalendar;
@@ -701,6 +702,76 @@ class SettingsController extends AdminController
      * server non raggiunge Google risponde 502, e la pagina dice che
      * l'anteprima non e' disponibile.
      */
+    /** «Logo, favicon e nome» in Aspetto (06/12): ogni cosa ha il suo modulo. */
+    private const MARCHIO_PAGE = self::APPEARANCE_PAGE . '#marchio';
+
+    public function marchioLogo(array $params = []): void
+    {
+        $this->salvaImmagineMarchio(Marchio::KEY_LOGO, 'Logo salvato.');
+    }
+
+    public function marchioFavicon(array $params = []): void
+    {
+        $this->salvaImmagineMarchio(Marchio::KEY_FAVICON, 'Favicon salvata.');
+    }
+
+    public function rimuoviMarchioLogo(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+        Marchio::rimuovi(Marchio::KEY_LOGO);
+        $this->success('Logo rimosso: torna il fiore di Pistacchio.', self::MARCHIO_PAGE);
+    }
+
+    public function rimuoviMarchioFavicon(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+        Marchio::rimuovi(Marchio::KEY_FAVICON);
+        $this->success(
+            Marchio::haLogo()
+                ? 'Favicon rimossa: nella scheda del browser compare il logo.'
+                : 'Favicon rimossa: nella scheda del browser compare il fiore di Pistacchio.',
+            self::MARCHIO_PAGE
+        );
+    }
+
+    /**
+     * Il nome mostrato. Il campo arriva con «Pistacchio LMS» scritto quando
+     * non c'e' un nome: rimasto com'e', o svuotato, non si salva niente.
+     */
+    public function marchioNome(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        $nome = trim(preg_replace('/\s+/u', ' ', (string) ($_POST['nome'] ?? '')) ?? '');
+        $nome = mb_substr($nome, 0, Marchio::MAX_NOME);
+
+        if ($nome === Marchio::NOME_PREDEFINITO) {
+            $nome = '';
+        }
+
+        Settings::set(Marchio::KEY_NOME, $nome, Auth::id());
+        $this->success($nome === '' ? 'Nome: torna «' . Marchio::NOME_PREDEFINITO . '».' : 'Nome salvato.', self::MARCHIO_PAGE);
+    }
+
+    private function salvaImmagineMarchio(string $chiave, string $fatto): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        $file = $_FILES['immagine'] ?? null;
+
+        if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            $this->fail('Scegli un’immagine prima di salvare.', self::MARCHIO_PAGE);
+        }
+
+        try {
+            Marchio::salva($file, $chiave);
+        } catch (\RuntimeException $e) {
+            $this->fail($e->getMessage(), self::MARCHIO_PAGE);
+        }
+
+        $this->success($fatto, self::MARCHIO_PAGE);
+    }
+
     public function fontPreview(array $params = []): void
     {
         Auth::requirePermission('settings.manage');

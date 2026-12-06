@@ -65,8 +65,8 @@ class ElementStyle
             'solo' => AuthLayout::AFFIANCATO,
         ],
         'marchio' => [
-            'nome' => 'Nome della piattaforma',
-            'descrizione' => '«Pistacchio LMS» accanto al simbolo, in alto a sinistra.',
+            'nome' => 'Logo e nome',
+            'descrizione' => 'Il nome accanto al logo, in alto a sinistra.',
             'selettore' => '.scene-brand',
             'solo' => AuthLayout::AFFIANCATO,
         ],

@@ -184,8 +184,9 @@ if (!$database) {
         str_contains($accesso->body, 'Prova2345678') && str_contains($accesso->body, 'https://x.invalid/login'));
     check('e non parla di una password precedente', !str_contains($accesso->body, 'precedente'));
     check('il nome dell\'organizzazione viene dal pannello', str_contains($accesso->body, 'Associazione di prova ha creato'));
-    check('{piattaforma} e\' «Pistacchio LMS» anche con un altro nome del mittente',
-        str_contains($accesso->subject, 'Pistacchio LMS') && !str_contains($accesso->body, 'Un altro nome'));
+    // Dal 06/12 «Il tuo accesso» nomina l'organizzazione, non la piattaforma.
+    check('l\'oggetto nomina l\'organizzazione, e il nome del mittente non entra nel testo',
+        $accesso->subject === 'Il tuo accesso ai corsi online di Associazione di prova' && !str_contains($accesso->body, 'Un altro nome'));
     check('senza account, {nome} e\' il nome passato', str_starts_with($accesso->body, "Ciao Giulia Verdi,\n"));
     check('non restano segnaposto', preg_match('/\{[a-z_]+\}/', $accesso->body . $accesso->subject) === 0, $accesso->body);
     check('in fondo c\'e\' la chiusura predefinita', str_contains($accesso->body, "A presto,\nAssociazione di prova\n"));

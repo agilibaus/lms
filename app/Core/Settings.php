@@ -143,6 +143,7 @@ class Settings
             || in_array($key, self::WELCOME_KEYS, true)
             || in_array($key, self::ROLE_KEYS, true)
             || in_array($key, self::PAYMENT_KEYS, true)
+            || in_array($key, Marchio::KEYS, true)
             || in_array($key, Mail\Modelli::chiaviSettings(), true);
     }
 

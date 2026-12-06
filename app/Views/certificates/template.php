@@ -31,6 +31,9 @@ declare(strict_types=1);
             height: 470px;
             text-align: center;
         }
+        .brand-logo {
+            margin-bottom: 10px;
+        }
         .brand {
             font-size: 13px;
             letter-spacing: 3px;
@@ -76,7 +79,13 @@ declare(strict_types=1);
 </head>
 <body>
 <div class="sheet">
-    <div class="brand">Pistacchio LMS</div>
+    <?php /* Logo e nome dell'organizzazione, se impostati in Aspetto (06/12):
+             l'attestato lo rilascia lei. Senza logo, solo il nome. */ ?>
+    <?php $logoCertificato = App\Core\Marchio::logoDataUri(); ?>
+    <?php if ($logoCertificato !== null): ?>
+        <div class="brand-logo"><img src="<?= $logoCertificato ?>" alt="" width="56" height="56"></div>
+    <?php endif; ?>
+    <div class="brand"><?= htmlspecialchars(App\Core\Marchio::nome()) ?></div>
 
     <div class="title">Attestato di completamento</div>
 

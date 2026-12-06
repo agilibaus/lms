@@ -2896,6 +2896,55 @@ body.has-focus-video {
     text-decoration: none;
 }
 
+/* Aspetto › «Logo, favicon e nome» (06/12): tre blocchi, l'anteprima a
+   sinistra e accanto i campi con i loro comandi; una linea fra un blocco e
+   l'altro. */
+.marchio-blocco {
+    display: flex;
+    gap: var(--spazio-normale);
+    align-items: flex-start;
+}
+
+.marchio-blocco + .marchio-blocco {
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--spazio-normale);
+    padding-top: var(--spazio-normale);
+}
+
+.marchio-anteprima {
+    flex: none;
+    width: 4rem;
+    display: flex;
+    justify-content: center;
+}
+
+.marchio-anteprima img {
+    border: 1px solid var(--color-border);
+    border-radius: var(--spazio-minimo);
+    object-fit: contain;
+}
+
+.marchio-corpo {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.marchio-corpo h3 {
+    font-size: var(--fs-sottotitolo);
+    margin: 0 0 var(--spazio-piccolo);
+}
+
+.marchio-corpo input[type="file"] {
+    max-width: 100%;
+}
+
+.marchio-comandi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
+}
+
 /* «Messaggi email» (05/12): il testo predefinito scritto nel campo e' grigio
    chiaro finche' non ci si clicca; cambiato, o con il fuoco, e' scuro come
    ogni testo. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Mail;
 
 use App\Core\Database;
+use App\Core\Marchio;
 use App\Core\Privacy;
 use App\Core\Settings;
 
@@ -23,9 +24,10 @@ use App\Core\Settings;
  *     restano quelle di prima, con i testi gia' salvati).
  *   - **Segnaposto comuni** a tutte: `{nome}` (il solo nome di chi riceve),
  *     `{organizzazione}`, `{piattaforma}`, `{contatto}`.
- *   - **«Pistacchio LMS» e' il nome della piattaforma, fisso**: `{piattaforma}`
- *     vale sempre quello, e non si cambia da nessuna parte. Il nome
- *     dell'organizzazione invece si imposta dal pannello: nel codice non c'e'
+ *   - **`{piattaforma}` e' il nome mostrato** in Impostazioni › Aspetto
+ *     (`Marchio::nome()`, «Pistacchio LMS» finche' e' vuoto, 06/12). Resta
+ *     disponibile, ma i testi predefiniti non lo usano piu': nominano
+ *     l'organizzazione, che si imposta dal pannello e nel codice non c'e'
  *     (un test lo controlla).
  *   - In fondo a ogni email si aggiunge la **chiusura**, una per tutte.
  *   - Un segnaposto sconosciuto resta scritto com'e': un errore di battitura
@@ -37,7 +39,7 @@ use App\Core\Settings;
  */
 final class Modelli
 {
-    /** Il nome della piattaforma: fisso, non modificabile (Alessandro, 12/10). */
+    /** Il nome del programma, dove si parla del programma (la prova di invio). */
     public const PIATTAFORMA = 'Pistacchio LMS';
 
     /** Quanto puo' essere lungo il testo di un'email, segnaposto compresi. */
@@ -52,7 +54,7 @@ final class Modelli
     public const CHIUSURA = 'EMAIL_CHIUSURA';
 
     public const CHIUSURA_PREDEFINITA = "A presto,\n{organizzazione}\n\n"
-        . "Messaggio automatico di {piattaforma}: per qualsiasi domanda scrivi a {contatto}.";
+        . "Messaggio automatico: per qualsiasi domanda scrivi a {contatto}.";
 
     /** I gruppi della pagina, nell'ordine in cui compaiono. */
     public const GRUPPI = [
@@ -75,7 +77,7 @@ final class Modelli
         return [
             '{nome}' => 'il nome di chi riceve l’email (solo il nome, non il cognome)',
             '{organizzazione}' => 'il nome dell’organizzazione, impostato qui sopra',
-            '{piattaforma}' => 'Pistacchio LMS',
+            '{piattaforma}' => 'il nome impostato in Impostazioni › Aspetto, «' . Marchio::nome() . '»',
             '{contatto}' => 'l’indirizzo «Rispondi a» impostato qui sopra',
         ];
     }
@@ -116,7 +118,7 @@ final class Modelli
                 'predefinito' => [
                     'Conferma il tuo indirizzo email',
                     "Ciao {nome},\n\n"
-                    . "per completare la registrazione a {piattaforma} di {organizzazione} conferma il tuo "
+                    . "per completare la registrazione ai corsi online di {organizzazione} conferma il tuo "
                     . "indirizzo email aprendo questo link:\n\n"
                     . "{link}\n\n"
                     . "Il link resta valido 24 ore. Se la registrazione non l'hai chiesta tu, ignora questo "
@@ -135,7 +137,8 @@ final class Modelli
                 'predefinito' => [
                     'Reimposta la password',
                     "Ciao {nome},\n\n"
-                    . "è arrivata una richiesta di reimpostare la password del tuo account su {piattaforma}.\n"
+                    . "è arrivata una richiesta di reimpostare la password del tuo account per i corsi online "
+                    . "di {organizzazione}.\n"
                     . "Puoi farlo da qui:\n\n"
                     . "{link}\n\n"
                     . "Il link vale un'ora e si può usare una volta sola. Se la richiesta non l'hai fatta tu, "
@@ -154,7 +157,7 @@ final class Modelli
                 'predefinito' => [
                     'Una password temporanea per il tuo account',
                     "Ciao {nome},\n\n"
-                    . "chi amministra {piattaforma} per {organizzazione} ha generato una password temporanea per "
+                    . "chi amministra i corsi online di {organizzazione} ha generato una password temporanea per "
                     . "il tuo account. La password precedente non funziona più, e le sessioni aperte sono state "
                     . "chiuse.\n\n"
                     . "Password temporanea: {password}\n\n"
@@ -174,10 +177,9 @@ final class Modelli
                 'oggetto' => 'EMAIL_ACCESSO_OGGETTO',
                 'testo' => 'EMAIL_ACCESSO_TESTO',
                 'predefinito' => [
-                    'Il tuo accesso a {piattaforma}',
+                    'Il tuo accesso ai corsi online di {organizzazione}',
                     "Ciao {nome},\n\n"
-                    . "{organizzazione} ha creato per te un account su {piattaforma}, la piattaforma dei suoi "
-                    . "corsi online.\n\n"
+                    . "{organizzazione} ha creato per te un account sulla piattaforma dei suoi corsi online.\n\n"
                     . "Email con cui entrare: {email}\n"
                     . "Password provvisoria: {password}\n\n"
                     . "Entra da qui:\n"
@@ -201,8 +203,8 @@ final class Modelli
                 'predefinito' => [
                     'La password del tuo account è stata cambiata',
                     "Ciao {nome},\n\n"
-                    . "la password del tuo account su {piattaforma} è appena stata cambiata, e le altre sessioni "
-                    . "aperte sono state chiuse.\n\n"
+                    . "la password del tuo account per i corsi online di {organizzazione} è appena stata cambiata, "
+                    . "e le altre sessioni aperte sono state chiuse.\n\n"
                     . "Se il cambio l'hai fatto tu, non serve fare niente.\n\n"
                     . "Altrimenti qualcuno conosce la tua password: reimpostala subito da «Password dimenticata» "
                     . "nella pagina di accesso, e scrivi a {contatto}.\n\n"
@@ -493,7 +495,7 @@ final class Modelli
                     . "oggi c'è l'incontro dal vivo «{titolo}», dalle {ora_inizio} alle {ora_fine}.\n\n"
                     . "Per partecipare:\n"
                     . "{link_meet}\n\n"
-                    . "La pagina dell'incontro su {piattaforma}:\n"
+                    . "La pagina dell'incontro:\n"
                     . "{link_sessione}",
                 ],
                 'segnaposto' => $incontriSenzaCambio,
@@ -735,7 +737,7 @@ final class Modelli
         return [
             '{nome}' => $nome,
             '{organizzazione}' => self::organizzazione(),
-            '{piattaforma}' => self::PIATTAFORMA,
+            '{piattaforma}' => Marchio::nome(),
             '{contatto}' => self::contatto(),
         ];
     }

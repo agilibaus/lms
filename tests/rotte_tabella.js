@@ -68,6 +68,9 @@ const RIGHE = [
     ['GET',  '/profilo/password',                                           '/profilo/password',                                                'L', 'S', 'S', 'S', 'S', 'S'],
     ['POST', '/profilo/password',                                           '/profilo/password',                                                'L', '-', '-', '-', '-', '-'],
     ['GET',  '/privacy',                                                    '/privacy',                                                         'S', 'S', 'S', 'S', 'S', 'S'],
+    // Logo e favicon dell'organizzazione (06/12): pubblici; senza un'immagine caricata, 404.
+    ['GET',  '/marchio/logo',                                               '/marchio/logo',                                                    '404', '404', '404', '404', '404', '404'],
+    ['GET',  '/marchio/favicon',                                            '/marchio/favicon',                                                 '404', '404', '404', '404', '404', '404'],
     // Pistacchio risponde? Pubblica, per bin/sorveglia (23/11).
     ['GET',  '/salute',                                                     '/salute',                                                          'S', 'S', 'S', 'S', 'S', 'S'],
     ['POST', '/privacy/avviso',                                             '/privacy/avviso',                                                  'L', '-', '-', '-', '-', '-'],
@@ -247,6 +250,11 @@ const RIGHE = [
     // L'anteprima di un carattere (21/11): all'admin si chiede una famiglia
     // fuori catalogo, che risponde 404 senza chiedere niente a Google.
     ['GET',  '/admin/settings/aspetto/anteprima-carattere',                 '/admin/settings/aspetto/anteprima-carattere?famiglia=Inventato',   'L', '403', '403', '403', '403', '404'],
+    ['POST', '/admin/settings/aspetto/logo',                                '/admin/settings/aspetto/logo',                                     'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/logo/elimina',                        '/admin/settings/aspetto/logo/elimina',                             'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/favicon',                             '/admin/settings/aspetto/favicon',                                  'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/favicon/elimina',                     '/admin/settings/aspetto/favicon/elimina',                          'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/nome',                                '/admin/settings/aspetto/nome',                                     'L', '403', '403', '403', '403', '-'],
     ['GET',  '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', 'S', 'S'],
     ['POST', '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', '-', '-'],
     ['GET',  '/admin/settings/bunny',                                       '/admin/settings/bunny',                                            'L', '403', '403', '403', '403', 'S'],

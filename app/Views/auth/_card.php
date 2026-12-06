@@ -28,10 +28,8 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle) ?> · Pistacchio LMS</title>
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" href="/assets/img/pistacchio-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/assets/img/pistacchio-180.png">
+    <title><?= htmlspecialchars($pageTitle) ?> · <?= htmlspecialchars(App\Core\Marchio::nome()) ?></title>
+    <?= App\Core\Marchio::faviconHtml() ?>
     <?php /* Il font viene chiesto subito, in parallelo al foglio di stile,
              invece di aspettare che il CSS sia letto e analizzato: senza
              questa riga il testo compare prima nel carattere di sistema e
@@ -63,8 +61,8 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
         <div class="scene-brand">
             <?php /* alt vuoto: il nome sta gia' scritto accanto, e un lettore
                      di schermo lo direbbe due volte. */ ?>
-            <img src="/assets/img/pistacchio.png" alt="" width="34" height="34" class="scene-mark">
-            Pistacchio LMS
+            <img src="<?= htmlspecialchars(App\Core\Marchio::logoUrl()) ?>" alt="" width="34" height="34" class="scene-mark">
+            <?= htmlspecialchars(App\Core\Marchio::nome()) ?>
         </div>
 
         <div class="scene-claim">
@@ -91,7 +89,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
 <?php else: ?>
 <body class="auth-body">
 <main class="auth-card">
-    <h1 class="auth-title">Pistacchio LMS</h1>
+    <h1 class="auth-title"><?= htmlspecialchars(App\Core\Marchio::nome()) ?></h1>
     <?= $cardContent ?>
 </main>
 </body>

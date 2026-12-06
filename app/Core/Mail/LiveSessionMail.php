@@ -15,7 +15,7 @@ use App\Core\Url;
  * si modificano da Impostazioni › Messaggi email, con le chiavi `LIVE_*` di prima (i
  * testi gia' salvati restano), e un campo vuoto vale il predefinito qui
  * sotto. Da `Modelli` arrivano anche i segnaposto comuni (`{nome}`, solo il
- * nome di battesimo; `{piattaforma}`, sempre «Pistacchio LMS») e la chiusura.
+ * nome di battesimo; `{piattaforma}`, il nome mostrato in Aspetto) e la chiusura.
  * Qui restano i segnaposto propri degli incontri e il file per il calendario.
  *
  * I segnaposto sconosciuti restano scritti come sono: un {tiotlo} sbagliato si
@@ -36,7 +36,7 @@ class LiveSessionMail
 
             {descrizione}
 
-            La pagina dell'incontro su {piattaforma}:
+            La pagina dell'incontro:
             {link_sessione}
 
             In allegato trovi il file per aggiungere l'incontro al tuo calendario.
@@ -54,7 +54,7 @@ class LiveSessionMail
             Il collegamento per partecipare non cambia:
             {link_meet}
 
-            La pagina dell'incontro su {piattaforma}:
+            La pagina dell'incontro:
             {link_sessione}
 
             In allegato il file aggiornato per il calendario.

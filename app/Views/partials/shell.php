@@ -14,10 +14,8 @@ use App\Core\Csrf;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php /* Lo stesso nome delle pagine pubbliche (23/11, Alessandro). */ ?>
-    <title><?= isset($pageTitle) && $pageTitle !== '' ? htmlspecialchars((string) $pageTitle) . ' · ' : '' ?>Pistacchio LMS</title>
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" href="/assets/img/pistacchio-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/assets/img/pistacchio-180.png">
+    <title><?= isset($pageTitle) && $pageTitle !== '' ? htmlspecialchars((string) $pageTitle) . ' · ' : '' ?><?= htmlspecialchars(App\Core\Marchio::nome()) ?></title>
+    <?= App\Core\Marchio::faviconHtml() ?>
     <link rel="stylesheet" href="<?= App\Core\FoglioDiStile::href() ?>">
 <?php /* I colori scelti dal pannello, DOPO il foglio di stile: l'ultima
          dichiarazione vince, e cosi' `style.css` non viene mai riscritto —
@@ -90,9 +88,10 @@ use App\Core\Csrf;
     <aside class="sidebar">
         <div class="sidebar-brand">
             <?php /* alt vuoto: il nome sta gia' scritto accanto, e un lettore
-                     di schermo lo direbbe due volte. */ ?>
-            <img src="/assets/img/pistacchio.png" alt="" width="26" height="26" class="brand-icon">
-            LMS
+                     di schermo lo direbbe due volte. Logo e nome
+                     dell'organizzazione, se impostati in Aspetto (06/12). */ ?>
+            <img src="<?= htmlspecialchars(App\Core\Marchio::logoUrl()) ?>" alt="" width="26" height="26" class="brand-icon">
+            <?= htmlspecialchars(App\Core\Marchio::nomeBarra()) ?>
         </div>
 
         <?php

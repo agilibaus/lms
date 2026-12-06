@@ -1,5 +1,6 @@
 /**
  * «Messaggi email»: il testo predefinito nei campi (05/12, Alessandro).
+ * Lo stesso per il nome in Aspetto › «Logo, favicon e nome» (06/12).
  *
  * Oggetto e testo di un'email arrivano con il predefinito gia' scritto,
  * quando non ce n'e' uno salvato. Finche' il campo contiene esattamente il

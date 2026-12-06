@@ -26,10 +26,8 @@ use App\Core\Quando;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle) ?> · Pistacchio LMS</title>
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" href="/assets/img/pistacchio-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/assets/img/pistacchio-180.png">
+    <title><?= htmlspecialchars($pageTitle) ?> · <?= htmlspecialchars(App\Core\Marchio::nome()) ?></title>
+    <?= App\Core\Marchio::faviconHtml() ?>
     <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= App\Core\FoglioDiStile::href() ?>">
 <?php /* I colori e il carattere scelti dal pannello, come nelle altre pagine. */ ?>
@@ -43,8 +41,8 @@ use App\Core\Quando;
     <div class="privacy-barra-dentro">
         <a href="<?= htmlspecialchars($tornaA) ?>" class="btn btn-primary privacy-torna"><?php if ($indietro): ?><span class="freccia-triangolo" aria-hidden="true"></span><?php endif; ?><span><?= htmlspecialchars($tornaTesto) ?></span></a>
         <span class="privacy-marchio">
-            <img src="/assets/img/pistacchio.png" alt="" width="26" height="26">
-            <span>Pistacchio LMS</span>
+            <img src="<?= htmlspecialchars(App\Core\Marchio::logoUrl()) ?>" alt="" width="26" height="26">
+            <span><?= htmlspecialchars(App\Core\Marchio::nome()) ?></span>
         </span>
     </div>
 </header>

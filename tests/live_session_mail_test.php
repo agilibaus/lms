@@ -337,11 +337,13 @@ if (!$database) {
     check('svuotandolo torna quello predefinito', str_contains($tornato->subject, 'Invito:'));
 
     // Dal 12/10 gli incontri sono email come le altre: il solo nome di
-    // battesimo, la piattaforma col suo nome fisso, la chiusura in fondo.
+    // battesimo e la chiusura in fondo. Dal 06/12 i testi predefiniti non
+    // usano piu' {piattaforma}: la pagina dell'incontro e' detta e basta.
     $conNome = LiveSessionMail::invite($sessione, $destinatario + ['first_name' => 'Anna']);
     check('{nome} e\' il solo nome di battesimo', str_starts_with($conNome->body, "Ciao Anna,\n"));
-    check('{piattaforma} e\' «Pistacchio LMS»', str_contains($conNome->body, 'su Pistacchio LMS:'));
-    check('in fondo c\'e\' la chiusura comune', str_contains($conNome->body, 'Messaggio automatico di Pistacchio LMS'));
+    check('il testo predefinito non nomina la piattaforma', str_contains($conNome->body, "La pagina dell'incontro:\n")
+        && !str_contains($conNome->body, 'Pistacchio LMS'));
+    check('in fondo c\'e\' la chiusura comune', str_contains($conNome->body, 'Messaggio automatico: per qualsiasi domanda scrivi a'));
     check('l\'allegato resta dopo il passaggio da Modelli', count($conNome->attachments) === 1);
 
     $ripristina();

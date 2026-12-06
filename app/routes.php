@@ -24,6 +24,7 @@ use App\Controllers\LessonController;
 use App\Controllers\LiveSessionController;
 use App\Controllers\ModuleController;
 use App\Controllers\PasswordResetController;
+use App\Controllers\MarchioController;
 use App\Controllers\PrivacyController;
 use App\Controllers\SaluteController;
 use App\Controllers\ProfileController;
@@ -60,6 +61,10 @@ $router->post('/password/reimposta/{token}', [PasswordResetController::class, 'r
 // --- Catalogo e auto-iscrizione ---------------------------------------
 // Privacy (18/11): l'informativa si legge senza accedere.
 $router->get('/privacy', [PrivacyController::class, 'show']);
+// Logo e favicon dell'organizzazione (06/12): senza accesso, li mostrano
+// anche le pagine di accesso.
+$router->get('/marchio/logo', [MarchioController::class, 'logo']);
+$router->get('/marchio/favicon', [MarchioController::class, 'favicon']);
 // Pistacchio risponde? Per `bin/sorveglia` (23/11): «ok» o 503.
 $router->get('/salute', [SaluteController::class, 'show']);
 $router->post('/privacy/avviso', [PrivacyController::class, 'chiudiAvviso']);
@@ -334,6 +339,11 @@ $router->get('/admin/settings/inviti', [SettingsController::class, 'liveMail']);
 $router->get('/admin/settings/aspetto', [SettingsController::class, 'appearance']);
 $router->post('/admin/settings/aspetto', [SettingsController::class, 'updateAppearance']);
 $router->get('/admin/settings/aspetto/anteprima-carattere', [SettingsController::class, 'fontPreview']);
+$router->post('/admin/settings/aspetto/logo', [SettingsController::class, 'marchioLogo']);
+$router->post('/admin/settings/aspetto/logo/elimina', [SettingsController::class, 'rimuoviMarchioLogo']);
+$router->post('/admin/settings/aspetto/favicon', [SettingsController::class, 'marchioFavicon']);
+$router->post('/admin/settings/aspetto/favicon/elimina', [SettingsController::class, 'rimuoviMarchioFavicon']);
+$router->post('/admin/settings/aspetto/nome', [SettingsController::class, 'marchioNome']);
 $router->get('/admin/settings/benvenuto', [SettingsController::class, 'welcome']);
 $router->post('/admin/settings/benvenuto', [SettingsController::class, 'updateWelcome']);
 $router->get('/admin/settings/bunny', [SettingsController::class, 'bunny']);
