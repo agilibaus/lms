@@ -228,7 +228,7 @@ $apribile = (bool) ($session['joinable'] ?? false);
              «Elimina gruppo» (30/11, Alessandro). */ ?>
     <div class="card">
         <form action="/live/<?= $id ?>/delete" method="post" class="elimina-riga"
-              onsubmit="return confirm('Eliminare questa sessione e le presenze registrate?');">
+              onsubmit="return confirm('<?= htmlspecialchars(App\Core\Mail\LiveSessionNotifier::confermaElimina($isPast), ENT_QUOTES) ?>');">
             <?= Csrf::field() ?>
             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina sessione</button>
             <p class="form-hint">Viene rimosso anche l’evento su Google Calendar, se collegato.</p>

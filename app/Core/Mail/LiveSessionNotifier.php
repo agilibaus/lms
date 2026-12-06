@@ -52,6 +52,19 @@ class LiveSessionNotifier
     }
 
     /**
+     * La domanda prima di eliminare un incontro (06/12, Alessandro), uguale
+     * nella pagina dell'incontro e in «Sessioni live». L'avviso parte solo
+     * per un incontro non ancora concluso, e solo li' la domanda lo dice.
+     */
+    public static function confermaElimina(bool $concluso): string
+    {
+        return 'Eliminare questa sessione e le presenze registrate?'
+            // L'apostrofo tipografico: quello dritto chiuderebbe la stringa
+            // JavaScript di `confirm()` nell'attributo.
+            . ($concluso ? '' : ' Gli invitati riceveranno l’avviso di annullamento.');
+    }
+
+    /**
      * Frase pronta per il messaggio di conferma nel pannello.
      *
      * @param array{recipients: int, queued: int, already: int, failed: int} $outcome

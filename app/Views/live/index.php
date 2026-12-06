@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Csrf;
 use App\Core\Ordinamento;
 use App\Core\Icona;
 
@@ -32,6 +33,22 @@ $ordine = Ordinamento::daRichiesta([
     'gruppo' => ['group_name', Ordinamento::TESTO],
 ]);
 $sessions = $ordine->applica($sessions);
+
+/*
+ * «Elimina» accanto a «Modifica» (06/12, Alessandro), nella tabella e nelle
+ * schede: lo stesso comando, con la stessa conferma, della pagina
+ * dell'incontro. Di un incontro concluso non parte nessun avviso, e la
+ * conferma non lo promette.
+ */
+$elimina = static function (array $session) use ($now): string {
+    $concluso = new DateTimeImmutable((string) $session['ends_at']) < $now;
+
+    return '<form action="/live/' . (int) $session['id'] . '/delete" method="post"'
+        . ' onsubmit="return confirm(\'' . htmlspecialchars(App\Core\Mail\LiveSessionNotifier::confermaElimina($concluso), ENT_QUOTES) . '\');">'
+        . Csrf::field()
+        . '<button type="submit" class="link-btn link-btn-danger comando-con-icona">' . Icona::svg('trash3') . 'Elimina</button>'
+        . '</form>';
+};
 ?>
 <div class="page-header">
     <h1>Sessioni live</h1>
@@ -157,6 +174,7 @@ $sessions = $ordine->applica($sessions);
                 <td role="cell" class="row-actions">
                     <?php if ($canManage && \App\Core\LiveScope::gestibile($session)): ?>
                         <a href="/live/<?= (int) $session['id'] ?>/edit" class="comando-con-icona"><?= Icona::svg('pencil') ?>Modifica</a>
+                        <?= $elimina($session) ?>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -183,7 +201,7 @@ $sessions = $ordine->applica($sessions);
 
     // Una scheda: «Stato» sotto «Quando», «Link Meet» per intero, e
     // «Accesso» solo finche' la sessione non e' conclusa.
-    $scheda = static function (array $session) use ($now, $canManage): string {
+    $scheda = static function (array $session) use ($now, $canManage, $elimina): string {
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES);
         $startsAt = new DateTimeImmutable((string) $session['starts_at']);
         $endsAt = new DateTimeImmutable((string) $session['ends_at']);
@@ -223,7 +241,8 @@ $sessions = $ordine->applica($sessions);
 
         $html .= '<td role="cell" class="row-actions">';
         if ($canManage && \App\Core\LiveScope::gestibile($session)) {
-            $html .= '<a href="/live/' . $id . '/edit" class="comando-con-icona">' . Icona::svg('pencil') . 'Modifica</a>';
+            $html .= '<a href="/live/' . $id . '/edit" class="comando-con-icona">' . Icona::svg('pencil') . 'Modifica</a>'
+                . $elimina($session);
         }
 
         return $html . '</td></tr>';
