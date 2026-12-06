@@ -7,33 +7,16 @@ namespace App\Core\Mail;
 use App\Models\LiveSessionModel;
 
 /**
- * Mette in coda per i partecipanti attesi i messaggi di una sessione live.
+ * Mette in coda i messaggi di una sessione live che parte dalla pagina: il
+ * cambio di orario e l'annullamento.
  *
  * Dal 30/10 (strada C) non si manda niente dalla pagina: le email vanno nella
  * coda (`CodaEmail`) e partono al giro della posta, cosi' la pagina non resta
- * ferma con un gruppo grande o un server di posta lento. Gli inviti hanno una
- * chiave per persona e incontro: ripremendo «Invia inviti» quelli ancora in
- * coda non si rimettono, e nessuno li riceve due volte. Il conteggio torna a
- * chi ha premuto il pulsante.
+ * ferma con un gruppo grande o un server di posta lento. Il conteggio torna a
+ * chi ha salvato. Gli inviti partono da soli dal 06/12: `Avvisi::inviti()`.
  */
 class LiveSessionNotifier
 {
-    /**
-     * Invito iniziale, e ogni volta che si ripreme "Invia inviti".
-     *
-     * @param array<string, mixed> $session
-     * @param array<int, array{email: string, full_name?: string}>|null $recipients
-     * @return array{recipients: int, queued: int, already: int, failed: int}
-     */
-    public static function invite(array $session, ?array $recipients = null): array
-    {
-        return self::dispatch(
-            $recipients ?? self::participants($session),
-            static fn (array $person): Message => LiveSessionMail::invite($session, $person),
-            static fn (string $email): string => 'incontro-invito:' . (int) $session['id'] . ':' . strtolower($email)
-        );
-    }
-
     /**
      * Avviso di cambio di orario.
      *
@@ -155,7 +138,8 @@ class LiveSessionNotifier
      */
     private static function participants(array $session): array
     {
-        return LiveSessionModel::participants((int) $session['id']);
+        // A chi ha ricevuto l'invito (06/12).
+        return LiveSessionModel::invitati((int) $session['id']);
     }
 
     private static function people(int $count): string

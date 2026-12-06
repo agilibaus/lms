@@ -40,8 +40,8 @@ class LiveSessionModel
      *     prima che il corso sia pubblicato. Il tutor lo prepara e lo vede
      *     lo stesso (`LiveScope`, che per lui non passa di qui).
      *
-     * E' un'espressione SQL su `ls` (un incontro, anche non ancora salvato:
-     * `attesiPer()`) e sull'utente dato, un id numerico o una colonna.
+     * E' un'espressione SQL su `ls` (un incontro) e sull'utente dato, un id
+     * numerico o una colonna.
      */
     public static function atteso(string $utente): string
     {
@@ -306,6 +306,72 @@ class LiveSessionModel
     }
 
     /**
+     * Chi deve ancora ricevere l'invito (06/12, Alessandro): per ogni
+     * incontro non ancora concluso, gli attesi attivi senza la riga in
+     * `live_session_invites`. Gli inviti partono da soli: quando l'incontro
+     * viene creato, e a ogni giro di `bin/avvisi` per chi e' diventato
+     * atteso dopo — entrato nel gruppo o nel corso, corso pubblicato.
+     * Con `$sessionId` solo quell'incontro.
+     *
+     * @return list<array<string, mixed>> session_id, id, full_name, email
+     */
+    public static function daInvitare(?int $sessionId = null): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT ls.id AS session_id, u.id, u.full_name, u.email
+             FROM live_sessions ls
+             INNER JOIN users u ON ' . self::atteso('u.id') . '
+             WHERE ls.ends_at > NOW() AND u.is_active = 1
+               AND (:s1 IS NULL OR ls.id = :s2)
+               AND NOT EXISTS (SELECT 1 FROM live_session_invites i WHERE i.session_id = ls.id AND i.user_id = u.id)
+             ORDER BY ls.starts_at, ls.id, u.full_name, u.email'
+        );
+        $stmt->execute(['s1' => $sessionId, 's2' => $sessionId]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Prende in carico l'invito di una persona, come il promemoria: prima la
+     * riga, poi l'email; la chiave unica impedisce i doppioni anche con due
+     * giri sovrapposti.
+     */
+    public static function prendiInvito(int $sessionId, int $userId): bool
+    {
+        try {
+            Database::connection()->prepare(
+                'INSERT INTO live_session_invites (session_id, user_id) VALUES (:s, :u)'
+            )->execute(['s' => $sessionId, 'u' => $userId]);
+
+            return true;
+        } catch (\PDOException) {
+            return false;
+        }
+    }
+
+    /**
+     * Gli attesi di un incontro che hanno gia' ricevuto l'invito: a loro
+     * vanno il promemoria, il cambio di orario e l'annullamento (06/12). Chi
+     * non l'ha ancora ricevuto ricevera' l'invito con l'orario giusto.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function invitati(int $sessionId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT u.id, u.full_name, u.email
+             FROM live_sessions ls
+             INNER JOIN users u ON ' . self::atteso('u.id') . '
+             INNER JOIN live_session_invites i ON i.session_id = ls.id AND i.user_id = u.id
+             WHERE ls.id = :session_id AND u.is_active = 1
+             ORDER BY u.full_name, u.email'
+        );
+        $stmt->execute(['session_id' => $sessionId]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Prende in carico il promemoria di una persona: scrive la riga e dice
      * se e' riuscito. Prima la riga, poi l'email; la chiave unica impedisce
      * i doppioni anche con due giri sovrapposti.
@@ -398,27 +464,6 @@ class LiveSessionModel
              ORDER BY u.full_name, u.email'
         );
         $stmt->execute(['session_id' => $sessionId]);
-
-        return $stmt->fetchAll();
-    }
-
-    /**
-     * Gli attesi di un incontro che non e' ancora salvato (l'evento di Google
-     * si crea prima della riga): la stessa regola, su un incontro nato adesso.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public static function attesiPer(?int $moduleId, ?int $groupId, string $endsAt): array
-    {
-        $stmt = Database::connection()->prepare(
-            'SELECT u.id, u.full_name, u.email
-             FROM (SELECT CAST(:m AS UNSIGNED) AS module_id, CAST(:g AS UNSIGNED) AS group_id,
-                          NOW() AS created_at, CAST(:fine AS DATETIME) AS ends_at) ls
-             INNER JOIN users u ON ' . self::atteso('u.id') . '
-             WHERE u.is_active = 1
-             ORDER BY u.full_name, u.email'
-        );
-        $stmt->execute(['m' => $moduleId, 'g' => $groupId, 'fine' => $endsAt]);
 
         return $stmt->fetchAll();
     }

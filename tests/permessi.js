@@ -3985,39 +3985,42 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
         }
 
         // --- la coda delle email (30/10, strada C) -------------------------
-        // Gli inviti degli incontri vanno in coda, uno per partecipante, e
-        // ripremendo non si rimettono; la coda si vede in «Posta → Email in
-        // coda e non partite», con «Rimuovi» (che chiede conferma) e
-        // «Riprova».
+        // Gli inviti degli incontri partono da soli (06/12): creato
+        // l'incontro vanno in coda, uno per partecipante, e la pagina lo
+        // dice; il giro di bin/avvisi non li rimette. La coda si vede in
+        // «Posta → Email in coda e non partite», con «Rimuovi» (che chiede
+        // conferma) e «Riprova».
         {
             const radice = path.join(__dirname, '..');
             const php = (codice, ...argomenti) => execFileSync('php', ['-r',
                 'require "vendor/autoload.php"; require "config/config.php";' + codice,
                 '--', ...argomenti.map(String)], { cwd: radice, encoding: 'utf8' });
-            const conta = (dove) => Number(php('$s = App\\Core\\Database::connection()->prepare("SELECT COUNT(*) FROM email_queue WHERE " . $argv[1]); $s->execute(); echo (int) $s->fetchColumn();', dove).trim());
-            const inviti = () => conta('dedupe_key LIKE \'incontro-invito:' + A.incontro + ':%\' AND retry_until > NOW()');
+            const conta = (dove, ...valori) => Number(php('$s = App\\Core\\Database::connection()->prepare("SELECT COUNT(*) FROM email_queue WHERE " . $argv[1]); $s->execute(array_slice($argv, 2)); echo (int) $s->fetchColumn();', dove, ...valori).trim());
+            const TITOLO = '[prova-permessi] coda degli inviti';
+            const inviti = () => conta('subject LIKE ? AND retry_until > NOW()', 'Invito: ' + TITOLO + '%');
             const PROVA = 'coda@prova-permessi.invalid';
             const { ctx, page } = await entra(browser, 'admin@test.it');
-            const avvisoOk = async () => (await page.evaluate(() => [...document.querySelectorAll('.alert')].map((a) => a.textContent).join(' | '))).replace(/\s+/g, ' ').trim();
-            const live = '/live/' + A.incontro;
+            const avvisoOk = async () => (await page.evaluate(() => [...document.querySelectorAll('.alert-success')].map((a) => a.textContent).join(' | '))).replace(/\s+/g, ' ').trim();
+            const quando = (giorni, ore) => {
+                const d = new Date(Date.now() + giorni * 86400000 + ore * 3600000);
+                const due = (n) => String(n).padStart(2, '0');
+                return d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()) + 'T' + due(d.getHours()) + ':' + due(d.getMinutes());
+            };
 
             try {
-                await esitoPost(page, live + '/inviti', [], live);
-                await page.goto(BASE + live);
+                await esitoPost(page, '/live', [['title', TITOLO], ['starts_at', quando(2, 0)], ['ends_at', quando(2, 1)],
+                    ['group_id', String(A.gruppo)], ['module_id', '']], '/live/create');
+                const nuovo = Number(php('$s = App\\Core\\Database::connection()->prepare("SELECT MAX(id) FROM live_sessions WHERE title = ?"); $s->execute([$argv[1]]); echo (int) $s->fetchColumn();', TITOLO).trim());
+                await page.goto(BASE + '/live/' + nuovo);
                 const primo = await avvisoOk();
                 const dopoPrimo = inviti();
-                await esitoPost(page, live + '/inviti', [], live);
-                await page.goto(BASE + live);
-                const secondo = await avvisoOk();
-                check('«Invia inviti»: vanno in coda, uno per partecipante, e la pagina lo dice',
-                    dopoPrimo > 0 && primo.includes('Inviti in coda per ' + dopoPrimo + ' ') && primo.includes('entro 15 minuti'), [primo, 'in coda: ' + dopoPrimo]);
-                check('ripremuto con gli inviti in coda: non si rimettono, e la pagina lo dice',
-                    inviti() === dopoPrimo && secondo.includes('Gli inviti per questo incontro sono già in coda') && secondo.includes('Non li ho rimessi'),
-                    [secondo, 'in coda: ' + inviti()]);
+                check('creato l\'incontro, gli inviti vanno in coda da soli, uno per partecipante, e la pagina lo dice',
+                    nuovo > 0 && dopoPrimo > 0 && primo.includes('Inviti in coda per ' + dopoPrimo + ' ') && primo.includes('entro 15 minuti'), [primo, 'in coda: ' + dopoPrimo]);
                 const giro = giroDellaPosta();
                 check('al giro della posta partono, e la coda si svuota', inviti() === 0 && giro.mandate >= dopoPrimo, [JSON.stringify(giro), 'in coda: ' + inviti()]);
-                await esitoPost(page, live + '/inviti', [], live);
-                check('controprova: partiti, ripremendo tornano in coda', inviti() === dopoPrimo, ['in coda: ' + inviti()]);
+                const ancora = JSON.parse(php('echo json_encode(App\\Core\\Avvisi::inviti(false, (int) $argv[1]));', nuovo));
+                check('controprova: il giro di bin/avvisi non li rimette in coda', ancora.mandate === 0 && inviti() === 0, [JSON.stringify(ancora)]);
+                await esitoPost(page, '/live/' + nuovo + '/delete', [], '/live/' + nuovo);
                 giroDellaPosta();
 
                 // La pagina della coda, dal collegamento in fondo a «Posta».

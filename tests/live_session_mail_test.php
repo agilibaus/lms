@@ -205,7 +205,10 @@ check('e nemmeno nell\'elenco del pannello', !array_key_exists('{nome}', LiveSes
 check('la data è in formato italiano', $variabili['{data}'] === '02/10/2026');
 check('l’ora di inizio è quella locale', $variabili['{ora_inizio}'] === '18:30');
 check('l’ora di fine pure', $variabili['{ora_fine}'] === '20:00');
-check('il link Meet è quello della sessione', $variabili['{link_meet}'] === 'https://meet.google.com/abc-defg-hij');
+// Dal 06/12 il link Meet non esce da Pistacchio: {link_meet}, nei testi
+// personalizzati che lo hanno ancora, vale la pagina dell'incontro.
+check('{link_meet} vale la pagina dell\'incontro, non il link Meet', str_ends_with($variabili['{link_meet}'], '/live/7')
+    && !array_key_exists('{link_meet}', LiveSessionMail::placeholders()));
 check('il corso compare', $variabili['{corso}'] === 'Mindfulness, primo livello');
 check('il gruppo compare', $variabili['{gruppo}'] === 'Gruppo del martedì');
 check('senza orari precedenti non ci sono i segnaposto del cambio', !isset($variabili['{data_precedente}']));
@@ -304,7 +307,8 @@ if (!$database) {
     check('l’invito va all’indirizzo del partecipante', $invito->toEmail === 'anna.rossi@example.org');
     check('l’oggetto è su una riga sola', !str_contains($invito->subject, "\n"));
     check('l’oggetto contiene il titolo', str_contains($invito->subject, 'Incontro di metà corso'));
-    check('il corpo contiene il link Meet', str_contains($invito->body, 'https://meet.google.com/abc-defg-hij'));
+    check('il corpo non contiene il link Meet, né il file del calendario', !str_contains($invito->body, 'meet.google.com')
+        && !str_contains($invito->attachments[0]['content'] ?? '', 'meet.google.com'));
     check('il corpo contiene il link alla pagina della sessione', str_contains($invito->body, '/live/7'));
     check('non restano segnaposto non sostituiti', preg_match('/\{[a-z_]+\}/', $invito->body) === 0);
     check('porta un allegato solo', count($invito->attachments) === 1);
@@ -341,7 +345,7 @@ if (!$database) {
     // usano piu' {piattaforma}: la pagina dell'incontro e' detta e basta.
     $conNome = LiveSessionMail::invite($sessione, $destinatario + ['first_name' => 'Anna']);
     check('{nome} e\' il solo nome di battesimo', str_starts_with($conNome->body, "Ciao Anna,\n"));
-    check('il testo predefinito non nomina la piattaforma', str_contains($conNome->body, "La pagina dell'incontro:\n")
+    check('il testo predefinito non nomina la piattaforma', str_contains($conNome->body, "Si entra dalla pagina dell'incontro, da 15 minuti prima dell'inizio:\n")
         && !str_contains($conNome->body, 'Pistacchio LMS'));
     check('in fondo c\'e\' la chiusura comune', str_contains($conNome->body, 'Messaggio automatico: per qualsiasi domanda scrivi a'));
     check('l\'allegato resta dopo il passaggio da Modelli', count($conNome->attachments) === 1);

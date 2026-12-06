@@ -391,7 +391,6 @@ $router->get('/live/{id}', [LiveSessionController::class, 'show']);
 $router->post('/live/{id}', [LiveSessionController::class, 'update']);
 $router->post('/live/{id}/delete', [LiveSessionController::class, 'destroy']);
 $router->post('/live/{id}/sync', [LiveSessionController::class, 'syncGoogle']);
-$router->post('/live/{id}/inviti', [LiveSessionController::class, 'invite']);
 $router->post('/live/{id}/attendance/{userId}', [LiveSessionController::class, 'setAttendance']);
 
 // La Bacheca (17/10): le risorse condivise di un corso, per categorie. Le

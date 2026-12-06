@@ -286,7 +286,6 @@ const RIGHE = [
     ['POST', '/live/{id}',                                                  '/live/{B.incontro}',                                               'L', '403', '403', '403', '403', '-'],
     ['POST', '/live/{id}/delete',                                           '/live/{B.incontro}/delete',                                        'L', '403', '403', '403', '403', '-'],
     ['POST', '/live/{id}/sync',                                             '/live/{B.incontro}/sync',                                          'L', '403', '403', '403', '403', '-'],
-    ['POST', '/live/{id}/inviti',                                           '/live/{B.incontro}/inviti',                                        'L', '403', '403', '403', '403', '-'],
     ['POST', '/live/{id}/attendance/{userId}',                              '/live/{B.incontro}/attendance/{B.studente}',                       'L', '403', '403', '403', '403', '-'],
     ['GET',  '/bacheca',                                                    '/bacheca',                                                         'L', 'S', 'S', 'S', 'S', 'S'],
     ['GET',  '/bacheca/corsi/{id}/categorie',                               '/bacheca/corsi/{B.corso}/categorie',                               'L', '403', '403', '403', 'S', 'S'],

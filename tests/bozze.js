@@ -219,23 +219,20 @@ async function vedeIlCorso(page, corso, titolo) {
         inc = await vedeIncontro(tutor);
         check('il tutor del gruppo lo vede: Sessioni live, pagina del gruppo, e lo apre', inc.live && inc.gruppo && inc.pagina === 200, [JSON.stringify(inc)]);
 
-        // «Invia inviti» con il corso in bozza (06/11, variante A).
-        const pulsanteInviti = async () => {
+        // Gli inviti con il corso in bozza (06/11; dal 06/12 partono da soli):
+        // la pagina lo dice, e il giro di bin/avvisi non ne manda.
+        const fraseInviti = async () => {
             await tutor.goto(BASE + '/live/' + incontro);
             return tutor.evaluate(() => {
-                const b = document.querySelector('form[action$="/inviti"] button');
-                const h = document.getElementById('inviti-bozza');
-                return b ? { spento: b.disabled, descritto: b.getAttribute('aria-describedby'), frase: h ? h.textContent.trim() : null } : null;
+                const h = [...document.querySelectorAll('section.card')].find((c) => c.querySelector('h2')?.textContent.trim() === 'Inviti');
+                return h ? h.querySelector('.riquadro-intro')?.textContent.replace(/\s+/g, ' ').trim() ?? null : null;
             });
         };
-        let pul = await pulsanteInviti();
-        check('corso in bozza: «Invia inviti» spento, con la frase che lo dice',
-            pul !== null && pul.spento && pul.descritto === 'inviti-bozza' && pul.frase === 'Il corso è in bozza: gli inviti si mandano quando viene pubblicato.', [JSON.stringify(pul)]);
-        await posta(tutor, '/live/' + incontro + '/inviti', [], '/live/' + incontro);
-        testo = await avviso(tutor, '/live/' + incontro);
-        check('… e il server rifiuta: niente segnato come mandato',
-            testo === 'Il corso è in bozza: gli inviti si mandano quando viene pubblicato.'
-            && conta('SELECT COUNT(*) FROM live_sessions WHERE id = ? AND invites_sent_at IS NOT NULL', incontro) === 0, [testo]);
+        const giroInviti = () => JSON.parse(php('echo json_encode(App\\Core\\Avvisi::inviti(false, (int) $argv[1]));', incontro)).mandate;
+        let frase = await fraseInviti();
+        check('corso in bozza: nel riquadro «Inviti» la frase che lo dice, senza pulsante',
+            frase === 'Il corso è in bozza: gli inviti vengono inviati automaticamente quando viene pubblicato.', [String(frase)]);
+        check('… e il giro non ne manda', giroInviti() === 0 && conta('SELECT COUNT(*) FROM live_session_invites WHERE session_id = ?', incontro) === 0);
 
         // --- 3. la pubblicazione iscrive i membri ----------------------------------
         testo = await pubblica(admin, C.bozza, true);
@@ -253,10 +250,12 @@ async function vedeIlCorso(page, corso, titolo) {
         check('controprova: pubblicato, lo studente vede l\'incontro del gruppo ovunque e lo apre',
             inc.live && inc.agenda && inc.gruppo && inc.pagina === 200, [JSON.stringify(inc)]);
         check('… ed e\' fra gli attesi', Number(attesiIncontro()) === membri.length + 1, [attesiIncontro(), String(membri.length + 1)]);
-        pul = await pulsanteInviti();
-        check('controprova: pubblicato, «Invia inviti» e\' acceso, senza la frase', pul !== null && !pul.spento && pul.frase === null, [JSON.stringify(pul)]);
-        await posta(tutor, '/live/' + incontro + '/inviti', [], '/live/' + incontro);
-        check('… e gli inviti partono', conta('SELECT COUNT(*) FROM live_sessions WHERE id = ? AND invites_sent_at IS NOT NULL', incontro) === 1);
+        frase = await fraseInviti();
+        check('controprova: pubblicato, il riquadro «Inviti» dice che vengono inviati automaticamente',
+            frase !== null && frase.startsWith('Gli inviti vengono inviati automaticamente'), [String(frase)]);
+        const partiti = giroInviti();
+        check('… e al giro gli inviti partono, uno per atteso', partiti === membri.length + 1
+            && conta('SELECT COUNT(*) FROM live_sessions WHERE id = ? AND invites_sent_at IS NOT NULL', incontro) === 1, [String(partiti)]);
         sql('DELETE FROM email_queue WHERE subject LIKE ?', '%[prova-bozze]%');
 
         // --- 4. con iscritti non torna in bozza ---------------------------------------

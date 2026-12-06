@@ -6,6 +6,7 @@ use App\Controllers\GroupPageController;
 use App\Models\GroupModel;
 use App\Core\Ritorno;
 use App\Core\Csrf;
+use App\Core\Mail\CodaEmail;
 use App\Core\Ordinamento;
 use App\Core\Icona;
 
@@ -125,30 +126,20 @@ $apribile = (bool) ($session['joinable'] ?? false);
     <?php endif; ?>
 </section>
 
-<?php if ($canManage && !empty($session['meet_link']) && !$isPast): ?>
+<?php /* Gli inviti partono da soli (06/12, Alessandro): niente pulsante, solo
+         quanti l'hanno ricevuto. */ ?>
+<?php if ($canManage && !$isPast): ?>
     <section class="card">
         <h2>Inviti</h2>
-        <p class="riquadro-intro">
-            Manda ai partecipanti attesi<?= $participants !== [] ? ' (' . count($participants) . ')' : '' ?>
-            un’email con data, ora e collegamento, e il file da aggiungere al calendario.
-            Puoi ripetere l’invio più tardi, per esempio dopo nuove iscrizioni:
-            chi l’ha già ricevuto si ritrova la stessa voce aggiornata, non una seconda.
-        </p>
-
-        <form action="/live/<?= $id ?>/inviti" method="post"
-              onsubmit="return confirm('Inviare l’invito a tutti i partecipanti attesi?');">
-            <?= Csrf::field() ?>
-            <?php if ($inBozza ?? false): ?>
-                <?php /* Corso in bozza (06/11, variante A): il pulsante spento e
-                         la ragione sotto; il server rifiuta comunque. */ ?>
-                <button type="submit" class="btn btn-secondary btn-con-icona" disabled
-                        aria-describedby="inviti-bozza"><?= Icona::svg('send') ?>Invia inviti</button>
-            <?php else: ?>
-                <button type="submit" class="btn btn-secondary btn-con-icona"><?= Icona::svg('send') ?>Invia inviti</button>
-            <?php endif; ?>
-        </form>
         <?php if ($inBozza ?? false): ?>
-            <p class="form-hint" id="inviti-bozza">Il corso è in bozza: gli inviti si mandano quando viene pubblicato.</p>
+            <p class="riquadro-intro">Il corso è in bozza: gli inviti vengono inviati automaticamente quando viene pubblicato.</p>
+        <?php else: ?>
+            <p class="riquadro-intro">
+                Gli inviti vengono inviati automaticamente quando l’incontro viene creato e, entro
+                <?= CodaEmail::MINUTI_DEL_GIRO ?> minuti, a chi entra nel gruppo o nel corso dopo.
+                Non contengono il link Meet: lo studente entra da questa pagina, con «Entra».
+            </p>
+            <p>Ricevuto da <?= (int) ($invitati ?? 0) ?> su <?= count($participants) ?> <?= count($participants) === 1 ? 'partecipante' : 'partecipanti' ?>.</p>
         <?php endif; ?>
     </section>
 <?php endif; ?>

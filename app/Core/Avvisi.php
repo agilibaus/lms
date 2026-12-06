@@ -81,6 +81,58 @@ final class Avvisi
     }
 
     /**
+     * Mette in coda gli inviti agli incontri dal vivo (06/12, Alessandro): a
+     * ogni atteso di un incontro non ancora concluso che non l'ha ancora
+     * ricevuto. Lo chiama `bin/avvisi` a ogni giro, per chi e' diventato
+     * atteso dopo, e la pagina che crea o modifica un incontro, con
+     * `$sessionId`, perche' i primi partano subito. Con `$prova` li elenca
+     * soltanto.
+     *
+     * L'invito non ha il link Meet: si entra dalla pagina dell'incontro, che
+     * per lo studente si apre con il suo modulo. Per questo parte anche a chi
+     * ha il modulo ancora chiuso.
+     *
+     * @return array{mandate: int, fallite: list<string>, prova: list<string>}
+     */
+    public static function inviti(bool $prova = false, ?int $sessionId = null): array
+    {
+        $mandate = 0;
+        $fallite = [];
+        $elenco = [];
+        $sessioni = [];
+
+        foreach (LiveSessionModel::daInvitare($sessionId) as $persona) {
+            $id = (int) $persona['session_id'];
+            $sessioni[$id] ??= LiveSessionModel::find($id);
+            $sessione = $sessioni[$id];
+            $email = trim((string) $persona['email']);
+
+            if ($sessione === null || $email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                continue;
+            }
+
+            if ($prova) {
+                $elenco[] = $email . ' ← «' . $sessione['title'] . '»';
+                continue;
+            }
+
+            if (!LiveSessionModel::prendiInvito($id, (int) $persona['id'])) {
+                continue;
+            }
+
+            if (CodaEmail::aggiungi(LiveSessionMail::invite($sessione, $persona)) === CodaEmail::IN_CODA) {
+                $mandate++;
+                // Da qui parte il promemoria del giorno (12/10).
+                LiveSessionModel::segnaInvitiMandati($id);
+            } else {
+                $fallite[] = $email;
+            }
+        }
+
+        return ['mandate' => $mandate, 'fallite' => $fallite, 'prova' => $elenco];
+    }
+
+    /**
      * Manda i promemoria degli incontri di oggi che cominciano entro sette
      * ore. Con `$prova` li elenca soltanto.
      *
@@ -99,7 +151,9 @@ final class Avvisi
                 continue;
             }
 
-            foreach (LiveSessionModel::participants($sessionId) as $persona) {
+            // A chi ha ricevuto l'invito (06/12): un promemoria di un
+            // incontro mai annunciato arriverebbe dal nulla.
+            foreach (LiveSessionModel::invitati($sessionId) as $persona) {
                 $email = trim((string) $persona['email']);
 
                 if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {

@@ -5,9 +5,9 @@ declare(strict_types=1);
 
 /**
  * Le email che non partono dalla pagina che le causa (12/10): l'«Iscrizione
- * confermata» delle iscrizioni fatte dallo staff, a scaglioni, e il
- * promemoria degli incontri dal vivo, sette ore prima. Vedi
- * `App\Core\Avvisi`.
+ * confermata» delle iscrizioni fatte dallo staff, a scaglioni, gli inviti
+ * agli incontri dal vivo per chi e' diventato atteso dopo (06/12) e il
+ * promemoria degli incontri, sette ore prima. Vedi `App\Core\Avvisi`.
  *
  * Esecuzione da cron, ogni quarto d'ora:
  *
@@ -47,6 +47,9 @@ if (trim((string) Env::get('APP_URL', '')) === '') {
 
 $prova = in_array('--prova', $argv, true);
 $conferme = Avvisi::conferme(Avvisi::PER_GIRO, $prova);
+// Gli inviti prima dei promemoria: chi diventa atteso il giorno stesso
+// riceve l'invito e, nello stesso giro, il promemoria.
+$inviti = Avvisi::inviti($prova);
 $promemoria = Avvisi::promemoria($prova);
 
 if ($prova) {
@@ -54,26 +57,32 @@ if ($prova) {
         echo '  [prova] iscrizione confermata: ' . $riga . PHP_EOL;
     }
 
+    foreach ($inviti['prova'] as $riga) {
+        echo '  [prova] invito: ' . $riga . PHP_EOL;
+    }
+
     foreach ($promemoria['prova'] as $riga) {
         echo '  [prova] promemoria: ' . $riga . PHP_EOL;
     }
 
-    echo date('Y-m-d H:i:s') . ' — prova: ' . count($conferme['prova']) . ' conferme e '
+    echo date('Y-m-d H:i:s') . ' — prova: ' . count($conferme['prova']) . ' conferme, '
+        . count($inviti['prova']) . ' inviti e '
         . count($promemoria['prova']) . " promemoria da mandare, niente inviato.\n";
     exit(0);
 }
 
 Settings::recordSystem(Avvisi::ULTIMO_GIRO, date('Y-m-d H:i:s'));
 
-// La coda delle email (30/10): le conferme e i promemoria appena messi, e
+// La coda delle email (30/10): le conferme, gli inviti e i promemoria appena messi, e
 // tutte le altre email in coda, compresi i tentativi delle non partite.
 $giro = CodaEmail::svuota();
 
 echo date('Y-m-d H:i:s') . ' — conferme di iscrizione messe in coda: ' . $conferme['mandate']
+    . ', inviti agli incontri messi in coda: ' . $inviti['mandate']
     . ', promemoria degli incontri messi in coda: ' . $promemoria['mandate']
     . '; dalla coda partite: ' . $giro['mandate'] . PHP_EOL;
 
-$fallite = array_merge($conferme['fallite'], $promemoria['fallite'], $giro['fallite']);
+$fallite = array_merge($conferme['fallite'], $inviti['fallite'], $promemoria['fallite'], $giro['fallite']);
 
 if ($fallite !== []) {
     echo 'non partite: ' . implode(', ', $fallite) . PHP_EOL;

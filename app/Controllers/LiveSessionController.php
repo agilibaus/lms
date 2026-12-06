@@ -19,6 +19,8 @@ use App\Models\LiveSessionAttendanceModel;
 use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
 use App\Core\Agenda;
+use App\Core\Avvisi;
+use App\Core\Mail\CodaEmail;
 use App\Core\Errore;
 
 /**
@@ -92,9 +94,12 @@ class LiveSessionController
             'canManage' => $canManage,
             'vedePresenze' => $vedePresenze,
             'participants' => $vedePresenze ? LiveSessionModel::participants((int) $session['id']) : [],
+            // Gli inviti partono da soli (06/12): quanti l'hanno gia' ricevuto.
+            'invitati' => $canManage ? count(LiveSessionModel::invitati((int) $session['id'])) : 0,
             'attendance' => $vedePresenze ? LiveSessionAttendanceModel::forSession((int) $session['id']) : [],
             'hasJoined' => LiveSessionAttendanceModel::hasJoined((int) $session['id'], (int) Auth::id()),
-            // Il corso dell'incontro e' in bozza: «Invia inviti» spento (06/11).
+            // Il corso dell'incontro e' in bozza: gli inviti partono quando
+            // viene pubblicato (06/11, 06/12).
             'inBozza' => LiveSessionModel::inBozza($session),
         ]);
     }
@@ -150,7 +155,8 @@ class LiveSessionController
             $_SESSION['flash_error'] = $warning;
         }
 
-        $this->success('Sessione creata.', '/live/' . $sessionId);
+        // Gli inviti partono da soli, subito (06/12, Alessandro).
+        $this->success('Sessione creata.' . $this->inviaInviti($sessionId), '/live/' . $sessionId);
     }
 
     public function editForm(array $params): void
@@ -233,7 +239,12 @@ class LiveSessionController
             $messaggio .= ' ' . $this->notifyChange($id, $primaInizio, $primaFine);
         }
 
-        $this->success($messaggio, '/live/' . $id);
+        // Dopo il cambio di orario, che va a chi aveva gia' l'invito: chi
+        // diventa atteso adesso (un altro gruppo) riceve l'invito con
+        // l'orario nuovo, e non anche l'avviso del cambio.
+        $messaggio .= $this->inviaInviti($id);
+
+        $this->success(trim($messaggio), '/live/' . $id);
     }
 
     public function destroy(array $params): void
@@ -264,7 +275,8 @@ class LiveSessionController
         // I destinatari vanno letti prima della cancellazione: dopo, la riga
         // non c'e' piu' e la lista tornerebbe vuota. Di un incontro gia'
         // concluso non si avvisa nessuno: non c'e' piu' niente da disdire.
-        $daAvvisare = $this->isOver($session) ? [] : LiveSessionModel::participants((int) $session['id']);
+        // Solo chi aveva ricevuto l'invito (06/12).
+        $daAvvisare = $this->isOver($session) ? [] : LiveSessionModel::invitati((int) $session['id']);
 
         LiveSessionModel::delete((int) $session['id']);
 
@@ -282,50 +294,6 @@ class LiveSessionController
         }
 
         $this->success($messaggio, '/live');
-    }
-
-    /**
-     * Manda (o rimanda) l'invito ai partecipanti attesi.
-     */
-    public function invite(array $params): void
-    {
-        $this->requireManage();
-
-        $session = LiveSessionModel::find((int) $params['id']);
-        $this->requireInScope($session);
-
-        if ($session === null) {
-            $this->notFound('Sessione non trovata.');
-            return;
-        }
-
-        $id = (int) $session['id'];
-
-        if (empty($session['meet_link'])) {
-            $this->fail('Questa sessione non ha ancora un link Meet: un invito senza collegamento non serve a niente.', '/live/' . $id);
-        }
-
-        if ($this->isOver($session)) {
-            $this->fail('La sessione è già conclusa.', '/live/' . $id);
-        }
-
-        // Su un modulo di un corso in bozza l'incontro non e' ancora di
-        // nessuno studente (06/11): si invita quando il corso e' pubblicato.
-        if (LiveSessionModel::inBozza($session)) {
-            $this->fail('Il corso è in bozza: gli inviti si mandano quando viene pubblicato.', '/live/' . $id);
-        }
-
-        $esito = LiveSessionNotifier::invite($session);
-
-        // Da qui parte il promemoria del giorno (bin/avvisi, 12/10). Dal 30/10
-        // gli inviti vanno in coda: contano quelli messi ora e quelli che
-        // c'erano gia'. Il promemoria entra in coda dopo di loro, quindi
-        // parte dopo.
-        if ($esito['queued'] > 0 || $esito['already'] > 0) {
-            LiveSessionModel::segnaInvitiMandati($id);
-        }
-
-        $this->success(LiveSessionNotifier::summary($esito), '/live/' . $id);
     }
 
     /**
@@ -417,8 +385,7 @@ class LiveSessionController
                 (string) $session['title'],
                 $session['description'] !== null ? (string) $session['description'] : null,
                 new \DateTimeImmutable((string) $session['starts_at']),
-                new \DateTimeImmutable((string) $session['ends_at']),
-                $this->participantEmails($id)
+                new \DateTimeImmutable((string) $session['ends_at'])
             );
         } catch (GoogleException $e) {
             error_log('[Google] ' . $e->getMessage());
@@ -636,8 +603,7 @@ class LiveSessionController
                 $data['title'],
                 $data['description'],
                 new \DateTimeImmutable($data['starts_at']),
-                new \DateTimeImmutable($data['ends_at']),
-                array_column(LiveSessionModel::attesiPer($data['module_id'], $data['group_id'], $data['ends_at']), 'email')
+                new \DateTimeImmutable($data['ends_at'])
             );
         } catch (GoogleException $e) {
             error_log('[Google] ' . $e->getMessage());
@@ -670,8 +636,7 @@ class LiveSessionController
                 $data['title'],
                 $data['description'],
                 new \DateTimeImmutable($data['starts_at']),
-                new \DateTimeImmutable($data['ends_at']),
-                $this->participantEmails((int) $session['id'])
+                new \DateTimeImmutable($data['ends_at'])
             );
         } catch (GoogleException $e) {
             error_log('[Google] ' . $e->getMessage());
@@ -701,16 +666,46 @@ class LiveSessionController
     {
         $session = LiveSessionModel::find($id);
 
-        if ($session === null || empty($session['meet_link']) || $this->isOver($session)) {
+        if ($session === null || $this->isOver($session)) {
+            return '';
+        }
+
+        // A chi aveva ricevuto l'invito (06/12). Nessuno: niente da dire.
+        $invitati = LiveSessionModel::invitati($id);
+
+        if ($invitati === []) {
             return '';
         }
 
         return LiveSessionNotifier::summary(
             LiveSessionNotifier::change(
                 $session,
-                ['starts_at' => $previousStart, 'ends_at' => $previousEnd]
+                ['starts_at' => $previousStart, 'ends_at' => $previousEnd],
+                $invitati
             ),
             'Avvisi del cambio di orario'
+        );
+    }
+
+    /**
+     * Mette subito in coda gli inviti di un incontro appena creato o
+     * modificato (06/12, Alessandro): a chi e' atteso e non l'ha ancora
+     * ricevuto. Gli altri, che diventano attesi dopo, li prende `bin/avvisi`.
+     * Restituisce la frase da aggiungere al messaggio di conferma.
+     */
+    private function inviaInviti(int $id): string
+    {
+        $esito = Avvisi::inviti(false, $id);
+
+        if ($esito['mandate'] === 0) {
+            return '';
+        }
+
+        return sprintf(
+            ' Inviti in coda per %d %s: partono al prossimo giro della posta, entro %d minuti.',
+            $esito['mandate'],
+            $esito['mandate'] === 1 ? 'partecipante' : 'partecipanti',
+            CodaEmail::MINUTI_DEL_GIRO
         );
     }
 
@@ -722,13 +717,6 @@ class LiveSessionController
         return strtotime((string) $session['ends_at']) < time();
     }
 
-    /**
-     * @return string[]
-     */
-    private function participantEmails(int $sessionId): array
-    {
-        return array_column(LiveSessionModel::participants($sessionId), 'email');
-    }
 
     /**
      * Moduli disponibili, etichettati con il corso di appartenenza.

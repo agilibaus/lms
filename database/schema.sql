@@ -565,6 +565,18 @@ CREATE TABLE live_session_reminders (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- A chi e' gia' partito l'invito a un incontro (bin/avvisi, 2026_12_06): gli
+-- inviti partono da soli, la riga si scrive prima dell'invio.
+CREATE TABLE live_session_invites (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    session_id      INT UNSIGNED NOT NULL,
+    user_id         INT UNSIGNED NOT NULL,
+    sent_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_session_user (session_id, user_id),
+    FOREIGN KEY (session_id) REFERENCES live_sessions(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- «Ci sarò» per un incontro dal vivo, dalla pagina del gruppo (2026_10_12)
 CREATE TABLE live_session_rsvps (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

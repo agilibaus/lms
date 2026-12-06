@@ -23,6 +23,13 @@ use App\Core\Url;
  */
 class LiveSessionMail
 {
+    /**
+     * Il segnaposto del link Meet, tolto dall'elenco il 06/12: nei testi
+     * personalizzati che lo hanno ancora vale l'indirizzo della pagina
+     * dell'incontro, e salvarli non da' l'avviso di segnaposto sconosciuto.
+     */
+    public const LINK_MEET = '{link_meet}';
+
     /** @var array<string, string> */
     public const DEFAULTS = [
         'LIVE_INVITE_SUBJECT' => 'Invito: {titolo} — {data} alle {ora_inizio}',
@@ -32,11 +39,10 @@ class LiveSessionMail
             ti aspettiamo all'incontro dal vivo "{titolo}".
 
             Quando: {data}, dalle {ora_inizio} alle {ora_fine}
-            Dove: {link_meet}
 
             {descrizione}
 
-            La pagina dell'incontro:
+            Si entra dalla pagina dell'incontro, da 15 minuti prima dell'inizio:
             {link_sessione}
 
             In allegato trovi il file per aggiungere l'incontro al tuo calendario.
@@ -51,10 +57,7 @@ class LiveSessionMail
             Prima era: {data_precedente}, dalle {ora_inizio_precedente} alle {ora_fine_precedente}
             Adesso è: {data}, dalle {ora_inizio} alle {ora_fine}
 
-            Il collegamento per partecipare non cambia:
-            {link_meet}
-
-            La pagina dell'incontro:
+            Si entra sempre dalla pagina dell'incontro:
             {link_sessione}
 
             In allegato il file aggiornato per il calendario.
@@ -84,7 +87,6 @@ class LiveSessionMail
             '{data}' => 'data dell’incontro (18/09/2026)',
             '{ora_inizio}' => 'ora di inizio (18:30)',
             '{ora_fine}' => 'ora di fine (20:00)',
-            '{link_meet}' => 'indirizzo della riunione su Google Meet',
             '{link_sessione}' => 'indirizzo della pagina dell’incontro sulla piattaforma',
             '{corso}' => 'titolo del corso, se l’incontro è legato a un modulo',
             '{modulo}' => 'titolo del modulo, se c’è',
@@ -133,8 +135,12 @@ class LiveSessionMail
             '{data}' => $starts->format('d/m/Y'),
             '{ora_inizio}' => $starts->format('H:i'),
             '{ora_fine}' => $ends->format('H:i'),
-            '{link_meet}' => (string) ($session['meet_link'] ?? ''),
             '{link_sessione}' => Url::to('/live/' . (int) $session['id']),
+            // Il link Meet non esce piu' da Pistacchio (06/12, Alessandro): si
+            // entra dalla pagina dell'incontro, che segna la presenza e per lo
+            // studente si apre con il suo modulo. Un testo personalizzato che
+            // ha ancora {link_meet} riceve l'indirizzo della pagina.
+            self::LINK_MEET => Url::to('/live/' . (int) $session['id']),
             '{corso}' => (string) ($session['course_title'] ?? ''),
             '{modulo}' => (string) ($session['module_title'] ?? ''),
             '{gruppo}' => (string) ($session['group_name'] ?? ''),
@@ -236,6 +242,8 @@ class LiveSessionMail
         $organizer = (string) Settings::get('MAIL_FROM_ADDRESS', 'no-reply@localhost');
         $organizerName = Modelli::nomeMittente();
         $method = $cancelled ? 'CANCEL' : 'REQUEST';
+        // Nel calendario la pagina dell'incontro, non il link Meet (06/12).
+        $pagina = Url::to('/live/' . (int) $session['id']);
 
         $content = $cancelled
             ? Ics::cancel(
@@ -243,7 +251,7 @@ class LiveSessionMail
                 $sequence,
                 (string) $session['title'],
                 $session['description'] !== null ? (string) $session['description'] : null,
-                $session['meet_link'] !== null ? (string) $session['meet_link'] : null,
+                $pagina,
                 $starts,
                 $ends,
                 $organizer,
@@ -256,7 +264,7 @@ class LiveSessionMail
                 $sequence,
                 (string) $session['title'],
                 $session['description'] !== null ? (string) $session['description'] : null,
-                $session['meet_link'] !== null ? (string) $session['meet_link'] : null,
+                $pagina,
                 $starts,
                 $ends,
                 $organizer,

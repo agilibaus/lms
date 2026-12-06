@@ -103,7 +103,7 @@ final class Modelli
         $esempioIncontro = [
             '{titolo}' => 'Incontro di metà corso', '{descrizione}' => 'Parleremo delle prime settimane.',
             '{data}' => '18/09/2026', '{ora_inizio}' => '18:30', '{ora_fine}' => '20:00',
-            '{link_meet}' => 'https://meet.google.com/abc-defg-hij', '{link_sessione}' => $esempioLink,
+            '{link_sessione}' => $esempioLink, LiveSessionMail::LINK_MEET => $esempioLink,
             '{corso}' => 'Il corso di esempio', '{modulo}' => 'Primo modulo', '{gruppo}' => 'Gruppo del martedì',
             '{data_precedente}' => '11/09/2026', '{ora_inizio_precedente}' => '17:00', '{ora_fine_precedente}' => '18:30',
         ];
@@ -473,7 +473,7 @@ final class Modelli
             'incontro_invito' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Invito all’incontro',
-                'quando' => 'Quando premi «Invia inviti» nella pagina di un incontro; si può ripetere dopo nuove iscrizioni. '
+                'quando' => 'Quando crei l’incontro, e entro ' . CodaEmail::MINUTI_DEL_GIRO . ' minuti a chi entra nel gruppo o nel corso dopo. '
                     . 'Ha allegato il file per il calendario.',
                 'oggetto' => 'LIVE_INVITE_SUBJECT',
                 'testo' => 'LIVE_INVITE_BODY',
@@ -485,17 +485,14 @@ final class Modelli
             'incontro_promemoria' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Promemoria dell’incontro',
-                'quando' => 'Da sola, il giorno dell’incontro, sette ore prima dell’inizio (comando pianificato), '
-                    . 'a chi è atteso, se gli inviti sono già partiti. Senza allegato.',
+                'quando' => 'Il giorno dell’incontro, sette ore prima dell’inizio, a chi ha ricevuto l’invito. Senza allegato.',
                 'oggetto' => 'EMAIL_PROMEMORIA_OGGETTO',
                 'testo' => 'EMAIL_PROMEMORIA_TESTO',
                 'predefinito' => [
                     'Oggi alle {ora_inizio}: {titolo}',
                     "Ciao {nome},\n\n"
                     . "oggi c'è l'incontro dal vivo «{titolo}», dalle {ora_inizio} alle {ora_fine}.\n\n"
-                    . "Per partecipare:\n"
-                    . "{link_meet}\n\n"
-                    . "La pagina dell'incontro:\n"
+                    . "Si entra dalla pagina dell'incontro, da 15 minuti prima dell'inizio:\n"
                     . "{link_sessione}",
                 ],
                 'segnaposto' => $incontriSenzaCambio,
@@ -505,7 +502,8 @@ final class Modelli
             'incontro_cambio' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Cambio di orario',
-                'quando' => 'Da sola, quando salvi un incontro non concluso con data o ora diverse da prima. '
+                'quando' => 'Quando salvi un incontro non concluso con data o ora diverse da prima, '
+                    . 'a chi ha ricevuto l’invito. '
                     . 'Ha allegato il file aggiornato per il calendario.',
                 'oggetto' => 'LIVE_UPDATE_SUBJECT',
                 'testo' => 'LIVE_UPDATE_BODY',
@@ -517,7 +515,7 @@ final class Modelli
             'incontro_annullato' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Incontro annullato',
-                'quando' => 'Da sola, quando elimini un incontro non ancora concluso.',
+                'quando' => 'Quando elimini un incontro non ancora concluso, a chi ha ricevuto l’invito.',
                 'oggetto' => 'LIVE_CANCEL_SUBJECT',
                 'testo' => 'LIVE_CANCEL_BODY',
                 'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_CANCEL_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_CANCEL_BODY']],
@@ -774,6 +772,14 @@ final class Modelli
      */
     public static function ammessi(string $chiave): array
     {
-        return array_merge(array_keys(self::segnapostoComuni()), array_keys(self::voce($chiave)['segnaposto']));
+        $voce = self::voce($chiave);
+
+        // {link_meet} non e' piu' nell'elenco (06/12) ma nei testi degli
+        // incontri vale ancora: la pagina dell'incontro.
+        return array_merge(
+            array_keys(self::segnapostoComuni()),
+            array_keys($voce['segnaposto']),
+            ($voce['gruppo'] ?? '') === 'incontri' ? [LiveSessionMail::LINK_MEET] : []
+        );
     }
 }

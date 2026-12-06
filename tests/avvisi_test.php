@@ -10,8 +10,11 @@ declare(strict_types=1);
  *     `Avvisi::conferme()` (cioe' `bin/avvisi`) a scaglioni;
  *   - **la richiesta di iscrizione** va a chi puo' decidere: gli admin, non
  *     i tutor (dal 26/10 iscrivere e' solo dell'admin);
+ *   - **gli inviti agli incontri** (06/12): partono da soli, una volta per
+ *     persona, a chi diventa atteso dopo anche, senza il link Meet;
  *   - **il promemoria degli incontri**: oggi, entro sette ore, solo con gli
- *     inviti partiti, una volta sola, senza allegato;
+ *     inviti partiti e a chi ha ricevuto l'invito, una volta sola, senza
+ *     allegato e senza il link Meet;
  *   - **«Corso completato»** all'emissione del certificato.
  *
  * Esecuzione:  php tests/avvisi_test.php
@@ -280,6 +283,50 @@ try {
         $troppoPresto = $incontro('fra otto ore', 'DATE_ADD(NOW(), INTERVAL 8 HOUR)', true);
         $senzaMeet = $incontro('senza Meet', 'DATE_ADD(NOW(), INTERVAL 2 MINUTE)', true, '');
 
+        echo PHP_EOL . 'Gli inviti degli incontri' . PHP_EOL;
+
+        // Sul codice di prima del 06/12 non c'e' niente da provare: si dice
+        // rosso invece di fermarsi.
+        $ciSono = method_exists(Avvisi::class, 'inviti') && method_exists(LiveSessionModel::class, 'invitati');
+        check('ci sono gli inviti automatici (Avvisi::inviti, LiveSessionModel::invitati)', $ciSono);
+        if ($ciSono) {
+            // Solo gli incontri creati qui: senza `$sessionId` il giro
+            // inviterebbe anche gli incontri del database di sviluppo.
+            $raccolta->messaggi = [];
+            $provaInviti = Avvisi::inviti(true, $fraPoco);
+            check('in prova elenca l\'invito ad Anna, senza mandare', (bool) array_filter($provaInviti['prova'], static fn ($r) => str_contains($r, 'anna' . DOMINIO))
+                && $raccolta->messaggi === [] && LiveSessionModel::invitati($fraPoco) === []);
+            check('prima dell\'invito Anna non riceve il promemoria', !in_array('anna' . DOMINIO, array_column(LiveSessionModel::invitati($fraPoco), 'email'), true));
+            Avvisi::inviti(false, $fraPoco);
+            $giro();
+            $inviti = array_values(array_filter(
+                $raccolta->messaggi,
+                static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO && str_starts_with($m->subject, 'Invito:')
+            ));
+            check('ad Anna parte l\'invito, con la pagina dell\'incontro e senza il link Meet', count($inviti) === 1
+                && str_contains($inviti[0]->body, '/live/' . $fraPoco) && !str_contains($inviti[0]->body, 'meet.google.com')
+                && !str_contains($inviti[0]->attachments[0]['content'] ?? '', 'meet.google.com'));
+            $raccolta->messaggi = [];
+            Avvisi::inviti(false, $fraPoco);
+            $giro();
+            check('al giro dopo non riparte', !array_filter($raccolta->messaggi, static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
+            $ettore = $utente('ettore', 'studente');
+            $pdo->prepare('INSERT INTO group_members (group_id, user_id) VALUES (:g, :u)')->execute(['g' => $gruppo, 'u' => $ettore]);
+            Avvisi::inviti(false, $fraPoco);
+            $giro();
+            $aChi = array_map(static fn (Message $m) => $m->toEmail, array_filter($raccolta->messaggi, static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
+            check('chi entra nel gruppo dopo lo riceve, gli altri no', array_values($aChi) === ['ettore' . DOMINIO], json_encode(array_values($aChi)));
+
+            // La migrazione (06/12): chi era atteso da un incontro gia' invitato
+            // con il pulsante risulta invitato, e il primo giro non lo rinvita.
+            $conPulsante = $incontro('invitato col pulsante', 'DATE_ADD(NOW(), INTERVAL 3 HOUR)', true);
+            $pdo->exec((string) file_get_contents(__DIR__ . '/../database/migrations/2026_12_06_inviti_incontri.sql'));
+            $segnati = array_column(LiveSessionModel::invitati($conPulsante), 'email');
+            sort($segnati);
+            check('migrazione: gli attesi di un incontro gia\' invitato risultano invitati, e il giro non li rinvita',
+                $segnati === ['anna' . DOMINIO, 'ettore' . DOMINIO] && LiveSessionModel::daInvitare($conPulsante) === [], json_encode($segnati));
+        }
+
         $daRicordare = LiveSessionModel::daRicordare();
         check('un incontro invitato che comincia fra poco, oggi: si ricorda', in_array($fraPoco, $daRicordare, true));
         check('senza inviti partiti no', !in_array($senzaInvito, $daRicordare, true));
@@ -301,7 +348,8 @@ try {
         check('ad Anna parte il promemoria', count($promemoria) === 1);
         check('«Oggi alle…», senza allegato', isset($promemoria[0])
             && str_starts_with($promemoria[0]->subject, 'Oggi alle ') && $promemoria[0]->attachments === []);
-        check('con il collegamento Meet', isset($promemoria[0]) && str_contains($promemoria[0]->body, 'https://meet.google.com/abc-defg-hij'));
+        check('con la pagina dell\'incontro, senza il link Meet', isset($promemoria[0])
+            && str_contains($promemoria[0]->body, '/live/' . $fraPoco) && !str_contains($promemoria[0]->body, 'meet.google.com'));
 
         $raccolta->messaggi = [];
         Avvisi::promemoria();
