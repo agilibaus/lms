@@ -5100,6 +5100,12 @@ fieldset.checkbox-group legend {
     font-weight: 600;
 }
 
+/* Il titolo di un incontro di un modulo ancora chiuso (06/12): non porta da
+   nessuna parte, quindi testo e non collegamento, con lo stesso peso. */
+.agenda-cosa > .agenda-titolo-chiuso {
+    font-weight: 600;
+}
+
 .agenda-tipo {
     font-size: var(--fs-piccolo);
     color: #5A554F;
@@ -5959,6 +5965,20 @@ fieldset.checkbox-group legend {
     color: #6b5530;
 }
 
+/* L'incontro di un modulo ancora chiuso (06/12, Alessandro, B): il colore
+   dell'incontro a righe, con un bordo, e la sua voce nella legenda. Non e'
+   un collegamento. Il testo resta sopra 4,5:1 anche sulle righe colorate. */
+.agenda-pillola.agenda-chiuso,
+.agenda-segno.agenda-chiuso {
+    background: repeating-linear-gradient(135deg, var(--color-primary-soft) 0 5px, #fff 5px 10px);
+    color: #243B2A;
+    border: 1px solid #9fb8a6;
+}
+
+.agenda-pillola.agenda-chiuso {
+    cursor: default;
+}
+
 .agenda-pillola-ora {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -6145,6 +6165,14 @@ fieldset.checkbox-group legend {
 
     .agenda-punto.agenda-apertura.agenda-bozza {
         border-color: #9A6B1F;
+    }
+
+    /* Un incontro di un modulo ancora chiuso (06/12): un cerchietto vuoto,
+       come la bozza, che lo studente non vede mai. */
+    .agenda-punto.agenda-chiuso {
+        background: transparent;
+        border: 1.5px solid var(--color-primary);
+        box-sizing: border-box;
     }
 
     .agenda-giorni {

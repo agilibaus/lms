@@ -30,6 +30,10 @@ use App\Models\UserModel;
  *   apribile   solo gli incontri: si puo' entrare adesso
  *   in_corso   solo gli incontri: e' gia' cominciato e non e' finito
  *   bozza      l'incontro o l'apertura e' di un corso in bozza (27/11)
+ *   chiuso     solo gli incontri dello studente: il suo modulo non e'
+ *              ancora aperto (06/12). Si vede, ma non si apre e non si
+ *              entra; `modulo` e `apertura` (DateTimeImmutable|null, null
+ *              se il modulo e' chiuso per un quiz) dicono quando si apre
  *   per        solo le aperture dello staff (Amministratore, tutor,
  *              assistente): per chi vale la data («Gruppo Giallo»); null
  *              per lo studente
@@ -82,6 +86,8 @@ class Agenda
                 continue;
             }
 
+            $chiuso = (bool) ($incontro['modulo_chiuso'] ?? false);
+
             $eventi[] = [
                 'tipo' => self::INCONTRO,
                 'id' => (int) $incontro['id'],
@@ -92,12 +98,17 @@ class Agenda
                 // e' definita una volta sola in
                 // `LiveSessionModel::FINESTRA_SELECT`, e a calcolarla e'
                 // il database, che e' l'orologio giusto (§5).
-                'apribile' => (bool) ($incontro['joinable'] ?? false),
+                // Con il modulo chiuso non si entra, nemmeno dentro la
+                // finestra: il modulo puo' aprirsi dopo l'inizio.
+                'apribile' => !$chiuso && (bool) ($incontro['joinable'] ?? false),
                 'in_corso' => (bool) ($incontro['started'] ?? false),
                 'contesto' => (string) ($incontro['course_title'] ?? $incontro['group_name'] ?? ''),
                 'url' => '/live/' . (int) $incontro['id'],
                 'bozza' => $bozza,
                 'per' => null,
+                'chiuso' => $chiuso,
+                'modulo' => (string) ($incontro['module_title'] ?? ''),
+                'apertura' => $chiuso ? self::momento((string) ($incontro['modulo_apertura'] ?? '')) : null,
             ];
         }
 
@@ -349,6 +360,27 @@ class Agenda
     public static function etichettaTipo(string $tipo): string
     {
         return $tipo === self::INCONTRO ? 'Incontro dal vivo' : 'Apertura di un modulo';
+    }
+
+    /** La voce della legenda per gli incontri di un modulo chiuso (06/12, Alessandro). */
+    public const ETICHETTA_CHIUSO = 'Si apre con il rispettivo modulo';
+
+    /**
+     * «Si apre con il modulo *Ascolto attivo* il 15/12/2026 alle 9:00», in
+     * HTML (06/12, Alessandro: senza virgola, il nome del modulo in
+     * corsivo). La stessa frase nell'elenco dell'Agenda e in «Sessioni
+     * live». Senza data — il modulo e' chiuso perche' manca un quiz — la
+     * frase si ferma al modulo.
+     */
+    public static function fraseChiuso(string $modulo, ?\DateTimeImmutable $apertura): string
+    {
+        $frase = 'Si apre con il modulo <em>' . htmlspecialchars($modulo) . '</em>';
+
+        if ($apertura !== null) {
+            $frase .= ' il ' . $apertura->format('d/m/Y') . ' alle ' . $apertura->format('G:i');
+        }
+
+        return $frase;
     }
 
     /** Lunedi'…domenica, nell'ordine della griglia. */

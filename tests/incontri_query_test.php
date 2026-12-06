@@ -103,9 +103,12 @@ try {
 
     echo PHP_EOL . 'Risultato' . PHP_EOL;
 
-    $ids = array_map('intval', array_column(LiveScope::elencoDiUtente($studente), 'id'));
-    check('l incontro del modulo aperto c e', in_array($aperto, $ids, true));
-    check('quello del modulo non ancora aperto no', !in_array($chiuso, $ids, true));
+    // Dal 06/12 l'incontro del modulo chiuso e' nell'elenco, segnato: si
+    // vede in Agenda e in «Sessioni live», ma non si apre.
+    $elenco = array_column(LiveScope::elencoDiUtente($studente), null, 'id');
+    check('l incontro del modulo aperto c e, non segnato', isset($elenco[$aperto]) && !$elenco[$aperto]['modulo_chiuso']);
+    check('quello del modulo non ancora aperto c e, segnato con la data', isset($elenco[$chiuso]) && $elenco[$chiuso]['modulo_chiuso']
+        && $elenco[$chiuso]['modulo_apertura'] !== null);
     $visibili = array_map('intval', array_column(LiveScope::soloVisibili($suoi()), 'id'));
     check('nella lezione, lo stesso', in_array($aperto, $visibili, true) && !in_array($chiuso, $visibili, true));
 } finally {

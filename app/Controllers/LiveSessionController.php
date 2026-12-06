@@ -18,6 +18,7 @@ use App\Models\GroupModel;
 use App\Models\LiveSessionAttendanceModel;
 use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
+use App\Core\Agenda;
 use App\Core\Errore;
 
 /**
@@ -74,7 +75,7 @@ class LiveSessionController
         }
 
         if (!$this->canView($session)) {
-            Errore::pagina(403, 'Questa sessione non è fra quelle a cui sei iscritto.');
+            $this->rifiuta($session);
             return;
         }
 
@@ -342,7 +343,7 @@ class LiveSessionController
         }
 
         if (!$this->canView($session)) {
-            Errore::pagina(403, 'Questa sessione non è fra quelle a cui sei iscritto.');
+            $this->rifiuta($session);
             return;
         }
 
@@ -491,6 +492,27 @@ class LiveSessionController
     private function canView(array $session): bool
     {
         return LiveScope::visibile($session);
+    }
+
+    /**
+     * La pagina rifiutata. Se l'incontro e' dello studente ma il suo modulo
+     * e' ancora chiuso (06/12), dice quando si apre: ci si arriva anche dal
+     * calendario sul telefono, dove l'incontro c'e' gia'.
+     *
+     * @param array<string, mixed> $session
+     */
+    private function rifiuta(array $session): void
+    {
+        $chiuso = LiveScope::chiusoConIlModulo($session);
+
+        if ($chiuso !== null) {
+            $apertura = !empty($chiuso['modulo_apertura']) ? new \DateTimeImmutable((string) $chiuso['modulo_apertura']) : null;
+            Errore::pagina(403, 'Questo incontro ' . lcfirst(strip_tags(Agenda::fraseChiuso((string) $chiuso['module_title'], $apertura))) . '.');
+
+            return;
+        }
+
+        Errore::pagina(403, 'Questa sessione non è fra quelle a cui sei iscritto.');
     }
 
     /**

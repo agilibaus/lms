@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Agenda;
 use App\Core\Icona;
 
 /**
@@ -17,6 +18,10 @@ use App\Core\Icona;
  * incontro cominciato. «Aggiungi al calendario» solo finche' l'incontro
  * non e' cominciato: dopo non serve. Niente colonna «Meet»: come e' stato
  * creato il collegamento interessa lo staff.
+ *
+ * Un incontro di un modulo ancora chiuso per lo studente (06/12, Alessandro)
+ * c'e', ma il titolo non e' un collegamento e al posto di «Si entra da 15
+ * minuti prima» dice quando si apre, con la frase dell'Agenda.
  *
  * Delle concluse si vedono le ultime 5 (22/11, Alessandro), con «Mostra
  * tutte» in fondo: un collegamento che ricarica la pagina con tutte e con
@@ -52,7 +57,8 @@ $riquadro = static function (array $s) use ($adesso): string {
     // «in corso» e la finestra d'ingresso arrivano dalla query, come nella
     // tabella dello staff e nell'Agenda (`LiveSessionModel::FINESTRA_SELECT`).
     $inCorso = (bool) ($s['started'] ?? false);
-    $apribile = !empty($s['meet_link']) && (bool) ($s['joinable'] ?? false);
+    $chiuso = (bool) ($s['modulo_chiuso'] ?? false);
+    $apribile = !$chiuso && !empty($s['meet_link']) && (bool) ($s['joinable'] ?? false);
     $id = (int) $s['id'];
 
     $contesto = [];
@@ -66,13 +72,19 @@ $riquadro = static function (array $s) use ($adesso): string {
     $html = '<li class="agenda-voce agenda-incontro' . ($inCorso && !$passata ? ' agenda-in-corso' : '') . '">'
         . '<span class="agenda-quando"><span class="agenda-giorno">' . htmlspecialchars($inizio->format('d/m/Y')) . '</span> '
         . '<span class="agenda-ora">' . htmlspecialchars($inizio->format('H:i') . '–' . $fine->format('H:i')) . '</span></span>'
-        . '<span class="agenda-cosa"><a href="/live/' . $id . '">' . htmlspecialchars((string) $s['title']) . '</a>';
+        . '<span class="agenda-cosa">'
+        . ($chiuso
+            ? '<span class="agenda-titolo-chiuso">' . htmlspecialchars((string) $s['title']) . '</span>'
+            : '<a href="/live/' . $id . '">' . htmlspecialchars((string) $s['title']) . '</a>');
 
     foreach ($contesto as $riga) {
         $html .= '<span class="agenda-contesto">' . htmlspecialchars((string) $riga) . '</span>';
     }
 
-    if (!$passata && !$apribile && !empty($s['meet_link'])) {
+    if (!$passata && $chiuso) {
+        $apertura = !empty($s['modulo_apertura']) ? new DateTimeImmutable((string) $s['modulo_apertura']) : null;
+        $html .= '<span class="nota">' . Agenda::fraseChiuso((string) $s['module_title'], $apertura) . '</span>';
+    } elseif (!$passata && !$apribile && !empty($s['meet_link'])) {
         $html .= '<span class="nota">Si entra da 15 minuti prima</span>';
     }
 

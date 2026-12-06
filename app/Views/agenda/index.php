@@ -63,7 +63,13 @@ $voce = static function (array $e) use ($esc, $adesso, $urlEvento): string {
     // bordo tratteggiato e l'etichetta grigia «Bozza» accanto al titolo,
     // fuori dal collegamento.
     $bozza = (bool) ($e['bozza'] ?? false);
-    $titolo = '<a href="' . $esc($urlEvento($e)) . '">' . $esc((string) $e['titolo']) . '</a>';
+    // Un incontro di un modulo ancora chiuso (06/12, Alessandro): il titolo
+    // senza collegamento, perche' la pagina non si apre, e sotto quando si
+    // apre.
+    $chiuso = (bool) ($e['chiuso'] ?? false);
+    $titolo = $chiuso
+        ? '<span class="agenda-titolo-chiuso">' . $esc((string) $e['titolo']) . '</span>'
+        : '<a href="' . $esc($urlEvento($e)) . '">' . $esc((string) $e['titolo']) . '</a>';
 
     $html = '<li class="agenda-voce agenda-' . $esc($e['tipo']) . ($inCorso ? ' agenda-in-corso' : '') . ($bozza ? ' agenda-bozza' : '') . '">'
         . '<span class="agenda-quando"><span class="agenda-giorno">'
@@ -72,6 +78,7 @@ $voce = static function (array $e) use ($esc, $adesso, $urlEvento): string {
         . ($bozza ? '<span class="agenda-titolo-riga">' . $titolo . '<span class="badge">Bozza</span></span>' : $titolo)
         . '<span class="agenda-tipo">' . $esc(Agenda::etichettaTipo((string) $e['tipo'])) . '</span>'
         . ($e['contesto'] === '' ? '' : '<span class="agenda-contesto">' . $esc((string) $e['contesto']) . '</span>')
+        . ($chiuso && $adesso <= $fine ? '<span class="nota">' . Agenda::fraseChiuso((string) $e['modulo'], $e['apertura']) . '</span>' : '')
         . '</span>'
         . '<span class="agenda-azioni">';
 
@@ -113,8 +120,18 @@ $pillola = static function (array $e) use ($esc): string {
         . $esc((string) $e['titolo'])
         . (($e['per'] ?? null) !== null ? '<span class="agenda-pillola-per">' . $esc((string) $e['per']) . '</span>' : '')
         . '<span class="sr-only"> — ' . $esc(Agenda::etichettaTipo((string) $e['tipo']))
-        . (($e['bozza'] ?? false) ? ', in bozza' : '') . '</span>';
+        . (($e['bozza'] ?? false) ? ', in bozza' : '')
+        . (($e['chiuso'] ?? false) ? ', ' . $esc(mb_strtolower(Agenda::ETICHETTA_CHIUSO)) : '') . '</span>';
 };
+
+/*
+ * La pillola intera: un collegamento, o — per un incontro di un modulo
+ * ancora chiuso (06/12, Alessandro, B) — un riquadro a righe che non porta da
+ * nessuna parte, spiegato dalla legenda.
+ */
+$classiPillola = static fn (array $e): string => 'agenda-pillola agenda-' . $esc((string) $e['tipo'])
+    . (($e['bozza'] ?? false) ? ' agenda-bozza' : '')
+    . (($e['chiuso'] ?? false) ? ' agenda-chiuso' : '');
 
 /** L'indirizzo di questa pagina con una vista o un mese diversi. */
 $link = static function (string $v, ?DateTimeImmutable $m = null) use ($mese): string {
@@ -269,11 +286,18 @@ $titoliGruppi = [
                                              da tastiera ne' col dito: per quelli ci sono la
                                              legenda qui sotto e il testo nascosto nel
                                              collegamento. */ ?>
-                                    <a class="agenda-pillola agenda-<?= $esc((string) $e['tipo']) ?><?= ($e['bozza'] ?? false) ? ' agenda-bozza' : '' ?>"
+                                    <?php if ($e['chiuso'] ?? false): ?>
+                                        <span class="<?= $classiPillola($e) ?>"
+                                              title="<?= $esc(Agenda::etichettaTipo((string) $e['tipo']) . ' · ' . Agenda::ETICHETTA_CHIUSO) ?>">
+                                            <?= $pillola($e) ?>
+                                        </span>
+                                    <?php else: ?>
+                                    <a class="<?= $classiPillola($e) ?>"
                                        title="<?= $esc(Agenda::etichettaTipo((string) $e['tipo']) . (($e['bozza'] ?? false) ? ' · In bozza' : '')) ?>"
                                        href="<?= $esc($urlEvento($e)) ?>">
                                         <?= $pillola($e) ?>
                                     </a>
+                                    <?php endif; ?>
                                 <?php endforeach; ?>
                             </td>
                         <?php endforeach; ?>
@@ -324,7 +348,7 @@ $titoliGruppi = [
                                     <a class="agenda-mini-giorno" href="#giorno-<?= $esc($chiave) ?>">
                                         <span class="agenda-mini-numero" aria-hidden="true"><?= $numero ?></span>
                                         <span class="agenda-punti" aria-hidden="true">
-                                            <?php foreach (array_slice($casella['eventi'], 0, 3) as $e): ?><span class="agenda-punto agenda-<?= $esc((string) $e['tipo']) ?><?= ($e['bozza'] ?? false) ? ' agenda-bozza' : '' ?>"></span><?php endforeach; ?>
+                                            <?php foreach (array_slice($casella['eventi'], 0, 3) as $e): ?><span class="agenda-punto agenda-<?= $esc((string) $e['tipo']) ?><?= ($e['bozza'] ?? false) ? ' agenda-bozza' : '' ?><?= ($e['chiuso'] ?? false) ? ' agenda-chiuso' : '' ?>"></span><?php endforeach; ?>
                                         </span>
                                         <span class="sr-only"><?= $esc(Agenda::dataEstesa($g)) ?><?= $oggi ? ', oggi' : '' ?>: <?= $quanti === 0 ? 'nessun impegno' : ($quanti === 1 ? '1 impegno' : $quanti . ' impegni') ?></span>
                                     </a>
@@ -350,9 +374,13 @@ $titoliGruppi = [
                         <p class="empty-state-small">Nessun impegno.</p>
                     <?php endif; ?>
                     <?php foreach ($casella['eventi'] as $e): ?>
-                        <a class="agenda-pillola agenda-<?= $esc((string) $e['tipo']) ?><?= ($e['bozza'] ?? false) ? ' agenda-bozza' : '' ?>" href="<?= $esc($urlEvento($e)) ?>">
+                        <?php if ($e['chiuso'] ?? false): ?>
+                            <span class="<?= $classiPillola($e) ?>"><?= $pillola($e) ?></span>
+                        <?php else: ?>
+                        <a class="<?= $classiPillola($e) ?>" href="<?= $esc($urlEvento($e)) ?>">
                             <?= $pillola($e) ?>
                         </a>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
@@ -375,12 +403,18 @@ $titoliGruppi = [
     <?php
     // «In bozza» (27/11, Alessandro) solo nei mesi che ne hanno, con il segno
     // di ciascun tipo che compare in bozza.
+    // Allo stesso modo «Si apre con il rispettivo modulo» (06/12) solo nei
+    // mesi con un incontro di un modulo ancora chiuso.
     $tipiInBozza = [];
+    $conChiusi = false;
     foreach ($settimane as $settimana) {
         foreach ($settimana as $casella) {
             foreach ($casella['eventi'] as $e) {
                 if (!$casella['fuori'] && ($e['bozza'] ?? false)) {
                     $tipiInBozza[(string) $e['tipo']] = true;
+                }
+                if (!$casella['fuori'] && ($e['chiuso'] ?? false)) {
+                    $conChiusi = true;
                 }
             }
         }
@@ -403,6 +437,12 @@ $titoliGruppi = [
                     <?php endif; ?>
                 <?php endforeach; ?>
                 In bozza
+            </li>
+        <?php endif; ?>
+        <?php if ($conChiusi): ?>
+            <li class="agenda-legenda-chiuso">
+                <span class="agenda-segno agenda-incontro agenda-chiuso" aria-hidden="true"></span>
+                <?= $esc(Agenda::ETICHETTA_CHIUSO) ?>
             </li>
         <?php endif; ?>
     </ul>

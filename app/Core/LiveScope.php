@@ -35,8 +35,9 @@ use App\Models\UserModel;
  *   - `elencoPer()`  — l'elenco che ne esce per chi sta guardando: l'admin
  *     tutto, il tutor gli incontri dei suoi gruppi (26/10), l'assistente
  *     quelli dei gruppi dei suoi tutor, in sola lettura; gli studenti gli
- *     incontri di cui sono destinatari, meno quelli di un modulo non ancora
- *     aperto (§8.7).
+ *     incontri di cui sono destinatari, e quelli di un modulo non ancora
+ *     aperto segnati `modulo_chiuso`: si vedono ma non si aprono (§8.7,
+ *     06/12).
  */
 class LiveScope
 {
@@ -67,9 +68,9 @@ class LiveScope
      * l'incontro del gruppo di un collega, con il link Meet, scrivendo
      * l'indirizzo a mano.
      *
-     * Per lo studente non cambia niente: il suo elenco e' gia' «destinatario
-     * e modulo aperto». Un incontro legato a un modulo chiuso e' chiuso con
-     * lui: altrimenti il link Meet del modulo di dicembre sarebbe
+     * Per lo studente: destinatario e modulo aperto. Un incontro legato a un
+     * modulo chiuso e' nel suo elenco (06/12) ma resta chiuso con il
+     * modulo: altrimenti il link Meet del modulo di dicembre sarebbe
      * raggiungibile a ottobre scrivendo l'indirizzo a mano.
      */
     public static function visibile(array $session): bool
@@ -89,12 +90,38 @@ class LiveScope
         if ($sessions === []) {
             return [];
         }
-        $miei = array_map('intval', array_column(self::elencoDiUtente((int) Auth::id()), 'id'));
+        // Un incontro di un modulo chiuso e' nell'elenco ma non si apre
+        // (06/12): la pagina e «Entra» porterebbero al link Meet prima del
+        // tempo.
+        $miei = array_map('intval', array_column(array_filter(
+            self::elencoDiUtente((int) Auth::id()),
+            static fn (array $s): bool => !($s['modulo_chiuso'] ?? false)
+        ), 'id'));
 
         return array_values(array_filter(
             $sessions,
             static fn (array $s): bool => in_array((int) $s['id'], $miei, true)
         ));
+    }
+
+    /**
+     * Per chi e' in sessione, l'incontro e' suo ma il suo modulo e' ancora
+     * chiuso (06/12)? Ne restituisce la riga, con `modulo_apertura`, perche'
+     * la pagina rifiutata possa dire quando si apre invece di «non e' fra
+     * le tue». Null in tutti gli altri casi.
+     *
+     * @param array<string, mixed> $session
+     * @return array<string, mixed>|null
+     */
+    public static function chiusoConIlModulo(array $session): ?array
+    {
+        foreach (self::elencoDiUtente((int) Auth::id()) as $s) {
+            if ((int) $s['id'] === (int) $session['id']) {
+                return ($s['modulo_chiuso'] ?? false) ? $s : null;
+            }
+        }
+
+        return null;
     }
 
     public static function gruppoMio(int $groupId): bool
@@ -119,9 +146,8 @@ class LiveScope
      *
      * Due rami perche' sono due domande diverse: lo staff parte da tutti
      * gli incontri e tiene quelli del proprio perimetro; lo studente parte
-     * dai propri e scarta quelli di un modulo non ancora aperto. L'elenco
-     * mostra quello che si puo' aprire davvero — un incontro che al clic
-     * darebbe 403 e' peggio di un elenco piu' corto.
+     * dai propri e segna quelli di un modulo non ancora aperto (06/12): si
+     * mostrano senza collegamento, perche' al clic darebbero 403.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -181,24 +207,43 @@ class LiveScope
             return LiveSessionModel::forGroups($gruppi);
         }
 
-        // Gli studenti: gli incontri di cui sono destinatari, meno
-        // quelli di un modulo non ancora aperto **per loro**. Il blocco si
-        // chiede con l'identificativo esplicito, non con quello in
-        // sessione, per lo stesso motivo di tutto il resto qui dentro.
-        // I moduli chiusi si calcolano una volta per corso, non per incontro.
+        // Gli studenti: gli incontri di cui sono destinatari, compresi
+        // quelli di un modulo non ancora aperto **per loro** (06/12,
+        // Alessandro): si vedono in Agenda e in «Sessioni live», ma segnati
+        // `modulo_chiuso`, senza pagina, senza «Entra» e senza link. Prima
+        // non c'erano affatto, e lo studente scopriva l'incontro solo il
+        // giorno in cui il modulo si apriva. Aprirli resta vietato: lo dice
+        // `soloVisibili()`, che li scarta.
+        //
+        // Il blocco si chiede con l'identificativo esplicito, non con
+        // quello in sessione, per lo stesso motivo di tutto il resto qui
+        // dentro. I moduli chiusi si calcolano una volta per corso, non per
+        // incontro.
         $chiusi = [];
 
-        return array_values(array_filter(
-            LiveSessionModel::forUser($userId),
-            static function (array $s) use ($userId, &$chiusi): bool {
+        return array_map(
+            static function (array $s) use ($userId, &$chiusi): array {
+                $s['modulo_chiuso'] = false;
+                $s['modulo_apertura'] = null;
+
                 if (empty($s['module_id']) || empty($s['course_id'])) {
-                    return true;
+                    return $s;
                 }
+
                 $corso = (int) $s['course_id'];
                 $chiusi[$corso] ??= CourseAccess::locks($userId, $corso);
+                $blocco = $chiusi[$corso][(int) $s['module_id']] ?? null;
 
-                return !isset($chiusi[$corso][(int) $s['module_id']]);
-            }
-        ));
+                if ($blocco !== null) {
+                    $s['modulo_chiuso'] = true;
+                    // La data c'e' solo per i moduli chiusi per data: uno
+                    // chiuso perche' manca un quiz non ha un giorno.
+                    $s['modulo_apertura'] = $blocco['available_from'];
+                }
+
+                return $s;
+            },
+            LiveSessionModel::forUser($userId)
+        );
     }
 }

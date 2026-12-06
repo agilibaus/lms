@@ -30,7 +30,8 @@ class AgendaModel
      * E' **la stessa regola della pagina «Sessioni live»**, e infatti e'
      * la stessa funzione: `LiveScope::elencoPer()`. Lo studente vede gli
      * incontri dei corsi a cui e' iscritto e dei gruppi di cui fa parte,
-     * saltati quelli di un modulo non ancora aperto; lo staff vede quelli
+     * anche quelli di un modulo non ancora aperto, segnati (06/12); lo staff
+     * vede quelli
      * del proprio perimetro. Due definizioni di «quali incontri sono
      * tuoi» sarebbero due occasioni di dire cose diverse, e la seconda
      * occasione se ne accorgerebbe solo chi vede una riga di troppo.
