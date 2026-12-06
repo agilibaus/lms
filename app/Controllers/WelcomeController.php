@@ -38,6 +38,10 @@ class WelcomeController
             // perche' chi sta rivedendo non deve ritrovarsi un «Comincia» che
             // sembra registrare qualcosa.
             'primaVolta' => Auth::welcomePending(),
+            // Al primo accesso senza menu (06/12, Alessandro, A): finche' non
+            // si preme «Vai ai miei corsi» ogni voce riporterebbe qui, con il
+            // video che riparte. Chi lo rivede dal profilo il menu ce l'ha.
+            'senzaMenu' => Auth::welcomePending(),
         ]);
     }
 

@@ -9,6 +9,8 @@ use App\Core\Welcome;
  * @var string $provider
  * @var string $videoRef
  * @var bool $configurato
+ * @var bool $titoloSalvato
+ * @var bool $sottotitoloSalvato
  * @var array<string, string> $sources
  * @var array|null $lastUpdate
  */
@@ -61,6 +63,27 @@ use App\Core\Welcome;
         Su Bunny Stream è il GUID del video, lo stesso che si incolla nelle lezioni.
     </p>
 
+    <?php /* Titolo e riga sotto (06/12, Alessandro): come il nome in Aspetto
+             e i testi di Messaggi email, il predefinito scritto nel campo,
+             in grigio chiaro finche' e' quello. */ ?>
+    <label for="welcome-titolo">Titolo della pagina</label>
+    <input type="text" id="welcome-titolo" name="WELCOME_TITOLO" maxlength="<?= Welcome::MAX_TITOLO ?>"
+           value="<?= htmlspecialchars(Welcome::titolo()) ?>"
+           data-predefinito="<?= htmlspecialchars(Welcome::TITOLO_PREDEFINITO) ?>"
+           class="<?= $titoloSalvato ? '' : 'campo-predefinito' ?>" aria-describedby="welcome-titolo-aiuto">
+    <p class="form-hint" id="welcome-titolo-aiuto">
+        In cima alla pagina di benvenuto, sopra il video. Svuotando il campo torna «<?= htmlspecialchars(Welcome::TITOLO_PREDEFINITO) ?>».
+    </p>
+
+    <label for="welcome-sottotitolo">Sottotitolo della pagina</label>
+    <input type="text" id="welcome-sottotitolo" name="WELCOME_SOTTOTITOLO" maxlength="<?= Welcome::MAX_SOTTOTITOLO ?>"
+           value="<?= htmlspecialchars(Welcome::sottotitolo()) ?>"
+           data-predefinito="<?= htmlspecialchars(Welcome::SOTTOTITOLO_PREDEFINITO) ?>"
+           class="<?= $sottotitoloSalvato ? '' : 'campo-predefinito' ?>" aria-describedby="welcome-sottotitolo-aiuto">
+    <p class="form-hint" id="welcome-sottotitolo-aiuto">
+        Sotto il titolo, al primo accesso. Svuotando il campo torna «<?= htmlspecialchars(Welcome::SOTTOTITOLO_PREDEFINITO) ?>»
+    </p>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Salva</button>
         <a href="/admin/settings" class="btn btn-secondary">Annulla</a>
@@ -76,3 +99,5 @@ use App\Core\Welcome;
                 : '') ?>
     </p>
 <?php endif; ?>
+
+<script src="/assets/js/email-predefinito.js"></script>

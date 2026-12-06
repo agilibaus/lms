@@ -60,6 +60,30 @@ class Welcome
      * parte: il benvenuto si accende mettendo il video, non con un
      * interruttore a parte che si puo' dimenticare acceso a vuoto.
      */
+    /** Il titolo e la riga sotto, se non sono stati cambiati (06/12, Alessandro). */
+    public const TITOLO_PREDEFINITO = 'Benvenuto in Pistacchio';
+    public const SOTTOTITOLO_PREDEFINITO = 'Due minuti per cominciare con il piede giusto.';
+
+    /** Al massimo, per il titolo e per la riga sotto. */
+    public const MAX_TITOLO = 120;
+    public const MAX_SOTTOTITOLO = 200;
+
+    /** Il titolo in cima alla pagina: quello di «Video di benvenuto», o il predefinito. */
+    public static function titolo(): string
+    {
+        $salvato = trim((string) Settings::get('WELCOME_TITOLO', ''));
+
+        return $salvato !== '' ? $salvato : self::TITOLO_PREDEFINITO;
+    }
+
+    /** La riga sotto il titolo, al primo accesso: la stessa regola. */
+    public static function sottotitolo(): string
+    {
+        $salvato = trim((string) Settings::get('WELCOME_SOTTOTITOLO', ''));
+
+        return $salvato !== '' ? $salvato : self::SOTTOTITOLO_PREDEFINITO;
+    }
+
     public static function configurato(): bool
     {
         return self::provider() !== 'none' && self::videoRef() !== '';

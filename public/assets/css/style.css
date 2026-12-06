@@ -2309,6 +2309,38 @@ form.form + form {
     margin: 0 auto;
 }
 
+/* La pagina senza menu (06/12, Alessandro, A): il benvenuto al primo
+   accesso. In cima all'area principale logo e nome a sinistra, «Esci» a
+   destra, larghi quanto il video; sotto la pagina centrata, su computer e
+   telefono. */
+.app-senza-menu .main-content {
+    width: 100%;
+    max-width: none;
+}
+
+.testa-senza-menu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto var(--spazio-ampio);
+}
+
+.testa-senza-menu .sidebar-brand {
+    padding: 0;
+}
+
+.testa-senza-menu .link-btn {
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+    /* Senza la barra del menu non serve lo spazio in alto per lei. */
+    .app-senza-menu .main-content {
+        padding-top: var(--spazio-largo);
+    }
+}
+
 .benvenuto-testa {
     text-align: center;
 }

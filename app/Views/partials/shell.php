@@ -7,6 +7,12 @@ use App\Core\Csrf;
 
 /** @var string $content */
 /** @var string|null $pageTitle */
+/** @var bool|null $senzaMenu  la pagina senza menu (06/12): il benvenuto al primo accesso */
+
+// Una pagina che non lascia andare altrove — il benvenuto, finche' non si
+// preme il suo pulsante — non mostra un menu che non porterebbe da nessuna
+// parte (06/12, Alessandro, A): in alto solo logo, nome ed «Esci».
+$senzaMenu = (bool) ($senzaMenu ?? false);
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -27,7 +33,8 @@ use App\Core\Csrf;
 <?php endif; ?>
 </head>
 <body>
-<div class="app-shell">
+<div class="app-shell<?= $senzaMenu ? ' app-senza-menu' : '' ?>">
+    <?php if (!$senzaMenu): ?>
     <?php /* Due comandi distinti per due comportamenti distinti, non uno solo:
              su telefono "spuntato" vuol dire cassetto aperto, su desktop vuol
              dire menu nascosto. Con una casella sola lo stato si rovescerebbe
@@ -271,6 +278,7 @@ use App\Core\Csrf;
             </form>
         </div>
     </aside>
+    <?php endif; ?>
 
     <?php
     /*
@@ -295,6 +303,20 @@ use App\Core\Csrf;
     <?php endif; ?>
 
     <main class="main-content">
+        <?php if ($senzaMenu): ?>
+            <?php /* Dentro l'area principale: ne prende i margini, cosi' logo ed
+                     «Esci» stanno allineati al video su ogni schermo. */ ?>
+            <header class="testa-senza-menu">
+                <span class="sidebar-brand">
+                    <img src="<?= htmlspecialchars(App\Core\Marchio::logoUrl()) ?>" alt="" width="26" height="26" class="brand-icon">
+                    <?= htmlspecialchars(App\Core\Marchio::nomeBarra()) ?>
+                </span>
+                <form action="/logout" method="post">
+                    <?= Csrf::field() ?>
+                    <button type="submit" class="link-btn">Esci</button>
+                </form>
+            </header>
+        <?php endif; ?>
         <?= $content ?>
     </main>
 </div>

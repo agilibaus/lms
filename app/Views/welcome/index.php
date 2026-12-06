@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Csrf;
+use App\Core\Welcome;
 
 /**
  * Il benvenuto: un video e un pulsante, niente altro.
@@ -13,9 +14,11 @@ use App\Core\Csrf;
 ?>
 <div class="benvenuto">
     <div class="page-header benvenuto-testa">
-        <h1>Benvenuto in Pistacchio</h1>
+        <?php /* Titolo e riga sotto si cambiano in Impostazioni › Video di
+                 benvenuto (06/12, Alessandro). */ ?>
+        <h1><?= htmlspecialchars(Welcome::titolo()) ?></h1>
         <?php if ($primaVolta): ?>
-            <p class="page-subtitle">Due minuti per cominciare con il piede giusto.</p>
+            <p class="page-subtitle"><?= htmlspecialchars(Welcome::sottotitolo()) ?></p>
         <?php else: ?>
             <p class="page-subtitle">Il video che hai visto al primo accesso.</p>
         <?php endif; ?>

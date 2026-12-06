@@ -949,6 +949,8 @@ class SettingsController extends AdminController
             'provider' => Welcome::provider(),
             'videoRef' => Welcome::videoRef(),
             'configurato' => Welcome::configurato(),
+            'titoloSalvato' => trim((string) Settings::get('WELCOME_TITOLO', '')) !== '',
+            'sottotitoloSalvato' => trim((string) Settings::get('WELCOME_SOTTOTITOLO', '')) !== '',
             'sources' => self::sourcesFor(Settings::WELCOME_KEYS),
             'lastUpdate' => Settings::lastUpdate(Settings::WELCOME_KEYS),
         ]);
@@ -981,6 +983,17 @@ class SettingsController extends AdminController
 
         Settings::set('WELCOME_VIDEO_PROVIDER', $provider, $userId);
         Settings::set('WELCOME_VIDEO_REF', $ref, $userId);
+
+        // Titolo e riga sotto (06/12): rimasti il predefinito, o svuotati,
+        // non si salvano, cosi' un predefinito cambiato in una patch arriva
+        // anche qui. Come il nome in Aspetto.
+        foreach ([
+            'WELCOME_TITOLO' => [Welcome::TITOLO_PREDEFINITO, Welcome::MAX_TITOLO],
+            'WELCOME_SOTTOTITOLO' => [Welcome::SOTTOTITOLO_PREDEFINITO, Welcome::MAX_SOTTOTITOLO],
+        ] as $chiave => [$predefinito, $massimo]) {
+            $testo = mb_substr(trim((string) ($_POST[$chiave] ?? '')), 0, $massimo);
+            Settings::set($chiave, $testo === $predefinito ? '' : $testo, $userId);
+        }
 
         $this->success(
             $provider === 'none'

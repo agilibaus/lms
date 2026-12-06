@@ -101,6 +101,9 @@ class Settings
     public const WELCOME_KEYS = [
         'WELCOME_VIDEO_PROVIDER',
         'WELCOME_VIDEO_REF',
+        // Titolo e riga sotto della pagina (06/12): vuoti, i predefiniti.
+        'WELCOME_TITOLO',
+        'WELCOME_SOTTOTITOLO',
     ];
 
     /** Gli interruttori dei ruoli (26/10, `App\Auth\Ruoli`): '1' acceso, '0' spento. */
