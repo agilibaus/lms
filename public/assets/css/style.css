@@ -22,6 +22,10 @@
     --spazio-largo: 1.25rem;
     --spazio-grande: 1.5rem;
     --spazio-ampio: 2rem;
+    /* Fuori dalla scala: misura di impaginazione. Lo spazio sotto l'area
+       principale sul computer, e quindi sotto la riga del programma (07/12):
+       le pagine di accesso e la privacy lo prendono da qui. */
+    --fondo-pagina: 1.75rem;
     --color-bg: #fafaf9;
     /* Sfondo delle pagine pubbliche: crema con tre cerchi traslucidi. */
     --color-auth-bg: #f6f1eb;
@@ -455,6 +459,29 @@ h3,
     /* min-width: 0: senza, una tabella larga allarga tutta l'area principale
        invece di scorrere. */
     min-width: 0;
+    /* Una colonna alta almeno quanto lo schermo (07/12): la riga del
+       programma in fondo, anche con una pagina corta. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+}
+
+/* L'involucro del contenuto: largo quanto l'area, come prima. */
+.contenuto-pagina {
+    flex: 1 0 auto;
+    min-width: 0;
+}
+
+/* «Powered by Pistacchio LMS © anno» (07/12, Alessandro): centrata in fondo
+   alla pagina, alla stessa distanza dal bordo dello schermo nelle pagine
+   interne e in quelle di accesso. L'aspetto e' quello di .nota-piccola. */
+.piede-piattaforma.nota-piccola {
+    /* Due classi: .nota-piccola, piu' sotto, azzera i margini. */
+    margin-top: auto;
+    padding-top: var(--spazio-ampio);
+    text-align: center;
 }
 
 /* I comandi del menu sono nascosti per difetto: ciascuno ricompare alla sua
@@ -1583,11 +1610,26 @@ h3,
             var(--color-auth-orb-sage) 0%, var(--color-auth-orb-sage) 97%, transparent 100%);
     background-repeat: no-repeat;
     background-attachment: fixed;
+    /* Il riquadro al centro, la riga del programma in fondo (07/12), alla
+       stessa distanza dal bordo che nelle pagine interne. */
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: 100vh;
-    padding: var(--spazio-grande);
+    min-height: 100dvh;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--spazio-grande) var(--spazio-grande) var(--fondo-pagina);
+}
+
+.auth-body > .auth-card {
+    margin: auto 0;
+}
+
+/* Sul fondo colorato il grigio dei testi piccoli non arriva a 4,5:1: la riga
+   del programma prende il colore del testo. */
+.auth-body > .piede-piattaforma {
+    color: var(--color-text);
 }
 
 /* ---------- Raccolta delle impostazioni ----------
@@ -1697,11 +1739,16 @@ h3,
 
 .auth-panel {
     flex: 1 1 48%;
+    /* Il modulo al centro, la riga del programma in fondo (07/12). */
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 3rem var(--spazio-ampio);
+    padding: 3rem var(--spazio-ampio) var(--fondo-pagina);
     background: var(--color-surface);
+}
+
+.auth-panel > .auth-panel-inner {
+    margin: auto 0;
 }
 
 .auth-panel-inner {
@@ -1758,8 +1805,21 @@ h3,
 
     .auth-panel {
         flex: 1 1 auto;
-        align-items: flex-start;
-        padding: var(--spazio-ampio) var(--spazio-grande) 2.5rem;
+        padding: var(--spazio-ampio) var(--spazio-grande) var(--fondo-pagina);
+    }
+
+    /* Il modulo in alto, subito sotto la presentazione. */
+    .auth-panel > .auth-panel-inner {
+        margin: 0;
+    }
+}
+
+/* Sul telefono la riga del programma sta dal bordo quanto nelle pagine
+   interne, dove l'area principale ha 2 rem sotto. */
+@media (max-width: 768px) {
+    .auth-body,
+    .auth-panel {
+        padding-bottom: var(--spazio-ampio);
     }
 }
 
@@ -2322,6 +2382,8 @@ form.form + form {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    /* Nell'area in colonna (07/12) resterebbe stretta quanto il contenuto. */
+    width: 100%;
     max-width: 900px;
     margin: 0 auto var(--spazio-ampio);
 }
@@ -8661,12 +8723,18 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 /* «Informazioni su Pistacchio LMS»: il blocco al centro della finestra, anche
-   in verticale; sotto, uno spazio alto quanto il collegamento sopra. */
+   in verticale. Dal 07/12 sotto c'e' la riga del programma: la pagina riempie
+   lo spazio sopra di lei, e il blocco ha sopra, dopo il collegamento, uno
+   spazio alto quanto il collegamento, cosi' sopra e sotto si pareggiano. */
+.contenuto-pagina:has(> .informazioni) {
+    display: flex;
+    flex-direction: column;
+}
+
 .informazioni {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 3.5rem);
-    min-height: calc(100dvh - 3.5rem);
+    flex: 1 0 auto;
 }
 
 /* Al centro dello spazio a destra della barra laterale. */
@@ -8680,7 +8748,12 @@ details[open] > summary .obiettivo-se-aperto {
 
 .informazioni::after {
     content: "";
+    order: -1;
     height: var(--informazioni-sopra, 1.6rem);
+}
+
+.informazioni > .back-link {
+    order: -2;
 }
 
 .informazioni-blocco {
@@ -8776,14 +8849,6 @@ details[open] > summary .obiettivo-se-aperto {
     }
 }
 
-/* Sul telefono l'area principale ha 4 rem sopra e 2 sotto: la pagina non
-   scorre. */
-@media (max-width: 768px) {
-    .informazioni {
-        min-height: calc(100vh - 6rem);
-        min-height: calc(100dvh - 6rem);
-    }
-}
 
 /* ==========================================================
    Le icone: Bootstrap Icons, accanto al testo
@@ -9049,6 +9114,30 @@ input[type="file"] {
    arrivati. */
 .privacy-body {
     margin: 0;
+    /* La riga del programma in fondo (07/12). */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* In colonna il testo resterebbe stretto quanto il contenuto: largo come
+   prima, 46 rem piu' i margini. */
+.privacy-body > .privacy-testo {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: calc(46rem + 2 * var(--spazio-largo));
+    box-sizing: border-box;
+}
+
+.privacy-body > .piede-piattaforma.nota-piccola {
+    margin-bottom: var(--fondo-pagina);
+}
+
+@media (max-width: 768px) {
+    .privacy-body > .piede-piattaforma.nota-piccola {
+        margin-bottom: var(--spazio-ampio);
+    }
 }
 
 .privacy-barra {

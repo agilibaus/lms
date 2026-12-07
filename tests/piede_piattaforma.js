@@ -1,0 +1,126 @@
+/**
+ * «Powered by Pistacchio LMS © anno» in fondo a ogni pagina (07/12,
+ * Alessandro).
+ *
+ * - c'e' una volta sola nelle pagine interne, nelle pagine di accesso nei
+ *   due aspetti (affiancato e guscio) e nella privacy;
+ * - l'anno e' quello di oggi, «Pistacchio LMS» porta al repository;
+ * - in fondo allo schermo quando la pagina e' corta, e alla stessa distanza
+ *   dal bordo dappertutto: 1,75 rem sul computer, 2 rem sul telefono (quelle
+ *   dell'area principale delle pagine interne);
+ * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina.
+ *
+ * Rimette l'aspetto delle pagine di accesso com'era.
+ *
+ * Esecuzione:  node tests/piede_piattaforma.js   (server di sviluppo acceso)
+ */
+'use strict';
+
+const { chromium } = require('/home/claude/.npm-global/lib/node_modules/playwright');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
+const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
+const PASSWORD = process.env.LMS_PASS || 'Password1!';
+const RADICE = path.join(__dirname, '..');
+const ANNO = String(new Date().getFullYear());
+const PC = { width: 1280, height: 800 };
+const TEL = { width: 390, height: 844 };
+
+let ok = 0;
+let fail = 0;
+
+function check(etichetta, condizione, dettagli = []) {
+    condizione ? ok++ : fail++;
+    console.log((condizione ? '  OK   ' : '  FAIL ') + etichetta);
+    if (!condizione) {
+        dettagli.forEach((d) => console.log('         · ' + d));
+    }
+}
+
+function php(codice, ...argomenti) {
+    return execFileSync('php', ['-r', 'require "vendor/autoload.php"; require "config/config.php";'
+        + ' $pdo = App\\Core\\Database::connection();' + codice, '--', ...argomenti.map(String)], { cwd: RADICE, encoding: 'utf8' });
+}
+
+const aspetto = () => php('echo (string) $pdo->query("SELECT setting_value FROM settings WHERE setting_key = \'AUTH_LAYOUT\'")->fetchColumn();').trim();
+const scegli = (valore) => php('$pdo->prepare("DELETE FROM settings WHERE setting_key = \'AUTH_LAYOUT\'")->execute();'
+    + ' if ($argv[1] !== "") { $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (\'AUTH_LAYOUT\', ?)")->execute([$argv[1]]); }', valore);
+
+/** Dov'e' la riga, rispetto allo schermo e alla pagina. */
+const misura = (page) => page.evaluate(() => {
+    const righe = document.querySelectorAll('.piede-piattaforma');
+    const p = righe[0];
+    if (!p) {
+        return { quante: 0 };
+    }
+    const r = p.getBoundingClientRect();
+    const a = p.querySelector('a');
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {
+        quante: righe.length,
+        testo: p.textContent.replace(/\s+/g, ' ').trim(),
+        link: a ? a.getAttribute('href') + ' ' + a.textContent.trim() : null,
+        // Dal fondo della riga al fondo del documento, in rem.
+        dalFondo: (document.documentElement.scrollHeight - (r.bottom + scrollY)) / rem,
+        lunga: document.documentElement.scrollHeight > innerHeight + 1,
+    };
+});
+
+async function apri(browser, viewport, email, url) {
+    const page = await (await browser.newContext({ viewport })).newPage();
+    if (email) {
+        await page.goto(BASE + '/login');
+        await page.fill('input[name="email"]', email);
+        await page.fill('input[name="password"]', PASSWORD);
+        await page.click('form.auth-form button[type="submit"]');
+        await page.waitForLoadState('networkidle');
+    }
+    await page.goto(BASE + url);
+    return page;
+}
+
+async function prova(browser, nome, viewport, email, url) {
+    const page = await apri(browser, viewport, email, url);
+    const m = await misura(page);
+    const attesa = viewport === PC ? 1.75 : 2;
+    check(nome + ': la riga c\'è una volta, con l\'anno di oggi e il collegamento',
+        m.quante === 1 && m.testo === 'Powered by Pistacchio LMS © ' + ANNO
+        && m.link === 'https://github.com/agilibaus/lms Pistacchio LMS', [JSON.stringify(m)]);
+    check(nome + ': in fondo alla pagina, a ' + attesa + ' rem dal bordo',
+        m.quante === 1 && Math.abs(m.dalFondo - attesa) < 0.1, [JSON.stringify(m)]);
+    await page.context().close();
+    return m;
+}
+
+(async () => {
+    const prima = aspetto();
+    const browser = await chromium.launch();
+
+    try {
+        console.log('Pagine interne');
+        await prova(browser, 'I miei corsi, computer', PC, 'stud@test.it', '/');
+        await prova(browser, 'I miei corsi, telefono', TEL, 'stud@test.it', '/');
+        await prova(browser, 'Profilo, computer', PC, 'stud@test.it', '/profilo');
+        const lunga = await prova(browser, 'Aspetto (lunga), computer', PC, 'admin@test.it', '/admin/settings/aspetto');
+        check('… e in una pagina lunga sta dopo il contenuto', lunga.lunga === true, [JSON.stringify(lunga)]);
+
+        for (const [valore, nome] of [['affiancato', 'affiancato'], ['guscio', 'guscio']]) {
+            scegli(valore);
+            console.log('Pagine di accesso, ' + nome);
+            await prova(browser, 'Accedi, computer', PC, null, '/login');
+            await prova(browser, 'Accedi, telefono', TEL, null, '/login');
+            await prova(browser, 'Password dimenticata, computer', PC, null, '/forgot-password');
+        }
+
+        console.log('Privacy');
+        await prova(browser, 'Privacy, computer', PC, null, '/privacy');
+        await prova(browser, 'Privacy, telefono', TEL, null, '/privacy');
+    } finally {
+        await browser.close();
+        scegli(prima);
+    }
+
+    console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
+    process.exit(fail === 0 ? 0 : 1);
+})();

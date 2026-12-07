@@ -180,7 +180,13 @@ async function carica(page, blocco, file) {
         check('nome salvato: in cima alla barra e nel titolo della scheda', s.barraNome === NOME && s.titolo.endsWith(' · ' + NOME), [JSON.stringify(s)]);
         await anonimo.goto(BASE + '/login');
         const b = await stato(anonimo);
-        const testo = await anonimo.evaluate(() => document.body.textContent);
+        // Tranne la riga in fondo (07/12): li' «Pistacchio LMS» e' il
+        // programma, e resta.
+        const testo = await anonimo.evaluate(() => {
+            const copia = document.body.cloneNode(true);
+            copia.querySelectorAll('.piede-piattaforma').forEach((p) => p.remove());
+            return copia.textContent;
+        });
         check('nome salvato: nella pagina di accesso e nel titolo della sua scheda', testo.includes(NOME) && !testo.includes('Pistacchio LMS') && b.titolo.endsWith(' · ' + NOME), [JSON.stringify(b)]);
         const certificato = php('error_reporting(0); $fullName = "Mario Rossi"; $courseTitle = "Corso"; $code = "PST-0000"; $issuedAt = new DateTimeImmutable("2026-12-06 10:00:00"); $verifyUrl = "x";'
             + ' ob_start(); require "app/Views/certificates/template.php"; echo ob_get_clean();');

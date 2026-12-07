@@ -317,7 +317,14 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
                 </form>
             </header>
         <?php endif; ?>
-        <?= $content ?>
+        <?php /* Il contenuto in un involucro, e sotto la riga del programma:
+                 l'area principale e' una colonna alta almeno quanto lo
+                 schermo (07/12). Dentro l'involucro i margini si comportano
+                 come prima. */ ?>
+        <div class="contenuto-pagina">
+            <?= $content ?>
+        </div>
+        <?php require __DIR__ . '/piede.php'; ?>
     </main>
 </div>
 <?php /* «Annulla» che rimette i valori salvati (14/10): contatori, editor e pannelli. */ ?>

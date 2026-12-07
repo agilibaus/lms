@@ -83,6 +83,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
             <h1 class="auth-panel-title"><?= htmlspecialchars($pageTitle) ?></h1>
             <?= $cardContent ?>
         </div>
+        <?php require __DIR__ . '/../partials/piede.php'; ?>
     </section>
 </div>
 </body>
@@ -92,6 +93,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
     <h1 class="auth-title"><?= htmlspecialchars(App\Core\Marchio::nome()) ?></h1>
     <?= $cardContent ?>
 </main>
+<?php require __DIR__ . '/../partials/piede.php'; ?>
 </body>
 <?php endif; ?>
 </html>

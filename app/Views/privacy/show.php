@@ -67,5 +67,6 @@ use App\Core\Quando;
         </div>
     <?php endif; ?>
 </main>
+<?php require __DIR__ . '/../partials/piede.php'; ?>
 </body>
 </html>
