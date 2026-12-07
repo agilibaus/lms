@@ -489,6 +489,16 @@ h3,
     text-align: center;
 }
 
+/* Nelle pagine interne, sul computer, la riga sta a destra (07/12,
+   Alessandro), dal bordo quanto il contenuto da quello sinistro; sul
+   telefono resta centrata. Nelle pagine di accesso e nella privacy resta
+   centrata sempre. */
+@media (min-width: 769px) {
+    .main-content > .piede-piattaforma {
+        text-align: right;
+    }
+}
+
 /* I comandi del menu sono nascosti per difetto: ciascuno ricompare alla sua
    misura di schermo. */
 .nav-toggle-checkbox,

@@ -9,8 +9,9 @@
  *   dal bordo dappertutto: 1,75 rem sul computer, 2 rem sul telefono (quelle
  *   dell'area principale delle pagine interne);
  * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina;
- * - e' centrata nello spazio a destra del menu, anche su uno schermo largo,
- *   dove il contenuto si ferma a 1080 px a sinistra.
+ * - nelle pagine interne, sul computer, sta a destra, a 2 rem dal bordo come
+ *   il contenuto dal menu; sul telefono e nelle pagine di accesso e'
+ *   centrata.
  *
  * Rimette l'aspetto delle pagine di accesso com'era.
  *
@@ -104,20 +105,36 @@ async function prova(browser, nome, viewport, email, url) {
         await prova(browser, 'I miei corsi, computer', PC, 'stud@test.it', '/');
         await prova(browser, 'I miei corsi, telefono', TEL, 'stud@test.it', '/');
         await prova(browser, 'Profilo, computer', PC, 'stud@test.it', '/profilo');
-        // Centrata nello spazio a destra del menu, non nella colonna del
-        // contenuto (07/12): su uno schermo largo le due cose differiscono.
-        for (const largo of [{ width: 1920, height: 900 }, { width: 1440, height: 900 }]) {
+        // Nelle pagine interne, sul computer, a destra (07/12, Alessandro):
+        // dal bordo destro quanto il contenuto dal menu, 2 rem; il
+        // contenuto resta a sinistra.
+        for (const largo of [{ width: 1920, height: 900 }, { width: 1280, height: 800 }]) {
             const page = await apri(browser, largo, 'stud@test.it', '/');
             const c = await page.evaluate(() => {
                 const menu = document.querySelector('.sidebar').getBoundingClientRect();
                 const riga = document.querySelector('.piede-piattaforma span').getBoundingClientRect();
                 const titolo = document.querySelector('.contenuto-pagina h1').getBoundingClientRect();
-                return { scarto: Math.round((riga.left + riga.right) / 2 - (menu.right + innerWidth) / 2), titolo: Math.round(titolo.left - menu.right) };
+                return { daDestra: Math.round(innerWidth - riga.right), titolo: Math.round(titolo.left - menu.right) };
             });
-            check('a ' + largo.width + ' px: centrata nello spazio a destra del menu, e il contenuto resta a sinistra',
-                Math.abs(c.scarto) <= 2 && c.titolo === 32, [JSON.stringify(c)]);
+            check('a ' + largo.width + ' px: a destra, a 2 rem dal bordo come il contenuto dal menu',
+                c.daDestra === 32 && c.titolo === 32, [JSON.stringify(c)]);
             await page.context().close();
         }
+        // Sul telefono e nelle pagine di accesso centrata.
+        const centro = async (viewport, email, url) => {
+            const page = await apri(browser, viewport, email, url);
+            const scarto = await page.evaluate(() => {
+                const r = document.querySelector('.piede-piattaforma span').getBoundingClientRect();
+                const box = document.querySelector('.piede-piattaforma').getBoundingClientRect();
+                return Math.round((r.left + r.right) / 2 - (box.left + box.right) / 2);
+            });
+            await page.context().close();
+            return scarto;
+        };
+        let scarto = await centro(TEL, 'stud@test.it', '/');
+        check('sul telefono, nelle pagine interne, centrata', Math.abs(scarto) <= 1, [String(scarto)]);
+        scarto = await centro(PC, null, '/login');
+        check('nella pagina di accesso, sul computer, centrata', Math.abs(scarto) <= 1, [String(scarto)]);
         const lunga = await prova(browser, 'Aspetto (lunga), computer', PC, 'admin@test.it', '/admin/settings/aspetto');
         check('… e in una pagina lunga sta dopo il contenuto', lunga.lunga === true, [JSON.stringify(lunga)]);
 
