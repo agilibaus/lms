@@ -153,6 +153,10 @@ async function accesso(browser, viewport) {
             'Tutta la piattaforma: Logo, favicon e nome, Colori, Caratteri, Forma e misura',
             'Solo le pagine pubbliche: Struttura, Sfondo, Testi della presentazione, Ritocchi ai singoli elementi',
         ]), struttura);
+        const titoletti = await admin.evaluate(() => [...document.querySelectorAll('#marchio .marchio-corpo h4, #sfondo .marchio-corpo h4')]
+            .map((h) => h.textContent.trim() + ' ' + getComputedStyle(h).fontWeight));
+        check('Logo, Favicon, Nome, Immagine e Colore senza grassetto', JSON.stringify(titoletti)
+            === JSON.stringify(['Logo 400', 'Favicon 400', 'Nome 400', 'Immagine 400', 'Colore 400']), titoletti);
         const salvaTutto = await admin.evaluate(() => ({
             salva: [...document.querySelectorAll('button')].filter((b) => /^Salva/.test(b.textContent.trim())).map((b) => b.textContent.trim()),
             nota: document.querySelector('.aspetto-nota-salva')?.textContent.replace(/\s+/g, ' ').trim() ?? null,

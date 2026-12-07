@@ -3112,6 +3112,9 @@ body.has-focus-video {
 
 .marchio-corpo h4 {
     font-size: var(--fs-sottotitolo);
+    /* Senza grassetto (07/12, Alessandro): in grassetto spiccavano piu'
+       dei titoli delle sezioni e confondevano. */
+    font-weight: 400;
     margin: 0 0 var(--spazio-piccolo);
 }
 
