@@ -490,12 +490,22 @@ h3,
 }
 
 /* Nelle pagine interne, sul computer, la riga sta a destra (07/12,
-   Alessandro), dal bordo quanto il contenuto da quello sinistro; sul
-   telefono resta centrata. Nelle pagine di accesso e nella privacy resta
-   centrata sempre. */
+   Alessandro), sul bordo destro del contenuto: larga quanto lui, cosi' si
+   aggancia alla stessa colonna anche sugli schermi larghi. Sul telefono
+   resta centrata. Nelle pagine di accesso e nella privacy resta centrata
+   sempre. */
 @media (min-width: 769px) {
     .main-content > .piede-piattaforma {
         text-align: right;
+        width: 100%;
+        max-width: 1080px;
+    }
+
+    /* Dove il contenuto non ha misura massima, non ce l'ha neanche lei. */
+    .nav-collapse-checkbox:checked ~ .main-content > .piede-piattaforma,
+    .app-senza-menu .main-content > .piede-piattaforma,
+    .main-content:has(> .contenuto-pagina > .informazioni) > .piede-piattaforma {
+        max-width: none;
     }
 }
 

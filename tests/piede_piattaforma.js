@@ -9,9 +9,9 @@
  *   dal bordo dappertutto: 1,75 rem sul computer, 2 rem sul telefono (quelle
  *   dell'area principale delle pagine interne);
  * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina;
- * - nelle pagine interne, sul computer, sta a destra, a 2 rem dal bordo come
- *   il contenuto dal menu; sul telefono e nelle pagine di accesso e'
- *   centrata.
+ * - nelle pagine interne, sul computer, sta a destra, sul bordo destro del
+ *   contenuto, a menu aperto e chiuso; sul telefono e nelle pagine di
+ *   accesso e' centrata.
  *
  * Rimette l'aspetto delle pagine di accesso com'era.
  *
@@ -106,18 +106,21 @@ async function prova(browser, nome, viewport, email, url) {
         await prova(browser, 'I miei corsi, telefono', TEL, 'stud@test.it', '/');
         await prova(browser, 'Profilo, computer', PC, 'stud@test.it', '/profilo');
         // Nelle pagine interne, sul computer, a destra (07/12, Alessandro):
-        // dal bordo destro quanto il contenuto dal menu, 2 rem; il
-        // contenuto resta a sinistra.
-        for (const largo of [{ width: 1920, height: 900 }, { width: 1280, height: 800 }]) {
+        // sul bordo destro del contenuto, anche sugli schermi larghi e a
+        // menu chiuso.
+        for (const [largo, chiuso] of [[{ width: 1920, height: 900 }, false], [{ width: 1280, height: 800 }, false], [{ width: 1920, height: 900 }, true]]) {
             const page = await apri(browser, largo, 'stud@test.it', '/');
-            const c = await page.evaluate(() => {
-                const menu = document.querySelector('.sidebar').getBoundingClientRect();
+            const c = await page.evaluate((chiuso) => {
+                const casella = document.querySelector('.nav-collapse-checkbox');
+                if (chiuso && casella) {
+                    casella.checked = true;
+                }
                 const riga = document.querySelector('.piede-piattaforma span').getBoundingClientRect();
-                const titolo = document.querySelector('.contenuto-pagina h1').getBoundingClientRect();
-                return { daDestra: Math.round(innerWidth - riga.right), titolo: Math.round(titolo.left - menu.right) };
-            });
-            check('a ' + largo.width + ' px: a destra, a 2 rem dal bordo come il contenuto dal menu',
-                c.daDestra === 32 && c.titolo === 32, [JSON.stringify(c)]);
+                const contenuto = document.querySelector('.contenuto-pagina').getBoundingClientRect();
+                return { riga: Math.round(riga.right), contenuto: Math.round(contenuto.right) };
+            }, chiuso);
+            check('a ' + largo.width + ' px, menu ' + (chiuso ? 'chiuso' : 'aperto') + ': a destra, sul bordo destro del contenuto',
+                c.riga === c.contenuto, [JSON.stringify(c)]);
             await page.context().close();
         }
         // Sul telefono e nelle pagine di accesso centrata.
