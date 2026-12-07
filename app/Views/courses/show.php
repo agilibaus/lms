@@ -8,6 +8,7 @@ use App\Auth\Auth;
 use App\Core\CourseAccess;
 use App\Core\CourseCover;
 use App\Core\Csrf;
+use App\Core\Donazioni;
 use App\Core\Icona;
 use App\Core\Obiettivo;
 use App\Core\Percorso;
@@ -452,6 +453,17 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
             <?php endif; ?>
         <?php endforeach; ?>
     </div>
+<?php endif; ?>
+
+<?php /* «Dona» in fondo al corso (07/12, Alessandro, variante C): dopo
+         l'ultimo modulo, solo allo studente che ha completato il corso. */ ?>
+<?php if (!empty($corsoCompletato) && Donazioni::perChiGuarda()): ?>
+    <section class="card dona-corso" aria-labelledby="dona-corso-titolo">
+        <h2 id="dona-corso-titolo"><?= htmlspecialchars(Donazioni::titolo()) ?></h2>
+        <p class="riquadro-intro"><?= htmlspecialchars(Donazioni::testoMostrato()) ?></p>
+        <a class="btn btn-primary btn-con-icona" href="<?= htmlspecialchars(Donazioni::link()) ?>"
+           target="_blank" rel="noopener noreferrer">Dona<?= Icona::svg('heart-fill', 'icona-cuore') ?><span class="sr-only"> (si apre in una nuova scheda)</span></a>
+    </section>
 <?php endif; ?>
 
 <?php require __DIR__ . '/_questions.php'; ?>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Auth\Auth;
 use App\Core\Csrf;
+use App\Core\Donazioni;
+use App\Core\Icona;
 
 /** @var string $content */
 /** @var string|null $pageTitle */
@@ -260,6 +262,16 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
                 <?php endif; ?>
             <?php endif; ?>
         </nav>
+
+        <?php /* «Dona» (07/12, Alessandro, variante B): solo per gli
+                 studenti, in fondo al menu, sopra il nome. Porta alla pagina
+                 di Stripe, in una nuova scheda (`App\Core\Donazioni`). */ ?>
+        <?php if (Donazioni::perChiGuarda()): ?>
+            <div class="dona-menu">
+                <a class="btn btn-secondary btn-block btn-con-icona" href="<?= htmlspecialchars(Donazioni::link()) ?>"
+                   target="_blank" rel="noopener noreferrer">Dona<?= Icona::svg('heart-fill', 'icona-cuore') ?><span class="sr-only"> (si apre in una nuova scheda)</span></a>
+            </div>
+        <?php endif; ?>
 
         <div class="sidebar-footer">
             <a class="sidebar-user" href="/profilo">

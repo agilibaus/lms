@@ -11,6 +11,7 @@ use App\Core\Ambiente;
 use App\Core\AuthLayout;
 use App\Core\BunnyToken;
 use App\Core\CorsiAPagamento;
+use App\Core\Donazioni;
 use App\Core\ElementStyle;
 use App\Core\FontLibrary;
 use App\Core\Marchio;
@@ -1099,7 +1100,17 @@ class SettingsController extends AdminController
             'haChiave' => (string) Settings::get(CorsiAPagamento::KEY_SEGRETO, '') !== '',
             'indirizzoAvvisi' => Url::to(CorsiAPagamento::INDIRIZZO_AVVISI),
             'indirizzoRitorno' => CorsiAPagamento::indirizzoRitorno(),
-            'lastUpdate' => Settings::lastUpdate(Settings::PAYMENT_KEYS),
+            'lastUpdate' => Settings::lastUpdate(array_merge(Settings::PAYMENT_KEYS, Donazioni::KEYS)),
+            // «Dona» (07/12): i campi vuoti mostrano il predefinito.
+            'donazioni' => [
+                'accese' => Donazioni::accese(),
+                'link' => Donazioni::link(),
+                'titolo' => Donazioni::titolo(),
+                'testo' => Donazioni::testo(),
+                'titoloSalvato' => trim((string) Settings::get(Donazioni::KEY_TITOLO, '')) !== '',
+                'testoSalvato' => trim((string) Settings::get(Donazioni::KEY_TESTO, '')) !== '',
+                'organizzazione' => Modelli::organizzazione(),
+            ],
             'pagamenti' => PaymentModel::elenco($corso > 0 ? $corso : null),
             'corsiPagati' => PaymentModel::corsi(),
             'corsoScelto' => $corso,
@@ -1111,6 +1122,20 @@ class SettingsController extends AdminController
         Auth::requirePermission('settings.manage');
 
         $userId = Auth::id();
+
+        // «Dona» (07/12): acceso serve un link valido. Si controlla per
+        // primo, cosi' un errore non lascia salvata meta' pagina.
+        $donaAccese = ($_POST[Donazioni::KEY_ATTIVE] ?? '0') === '1';
+        $donaLink = trim((string) ($_POST[Donazioni::KEY_LINK] ?? ''));
+
+        if ($donaLink !== '' && !Donazioni::linkValido($donaLink)) {
+            $this->fail('Il link per le donazioni va scritto intero e comincia con «https://»: si copia da Stripe, nella pagina del link di pagamento.', self::PAGAMENTI_PAGE);
+        }
+
+        if ($donaAccese && $donaLink === '') {
+            $this->fail('Per accendere «Dona» serve il link di Stripe per le donazioni.', self::PAGAMENTI_PAGE);
+        }
+
         Settings::set(CorsiAPagamento::KEY, ($_POST[CorsiAPagamento::KEY] ?? '0') === '1' ? '1' : '0', $userId);
         Settings::set(CorsiAPagamento::KEY_PROVA, ($_POST[CorsiAPagamento::KEY_PROVA] ?? '0') === '1' ? '1' : '0', $userId);
 
@@ -1125,6 +1150,19 @@ class SettingsController extends AdminController
             }
 
             Settings::set(CorsiAPagamento::KEY_SEGRETO, $chiave, $userId);
+        }
+
+        Settings::set(Donazioni::KEY_ATTIVE, $donaAccese ? '1' : '0', $userId);
+        Settings::set(Donazioni::KEY_LINK, $donaLink, $userId);
+
+        // Titolo e testo rimasti il predefinito, o svuotati, non si salvano:
+        // come in Video di benvenuto.
+        foreach ([
+            Donazioni::KEY_TITOLO => [Donazioni::TITOLO_PREDEFINITO, Donazioni::MAX_TITOLO],
+            Donazioni::KEY_TESTO => [Donazioni::TESTO_PREDEFINITO, Donazioni::MAX_TESTO],
+        ] as $chiave => [$predefinito, $massimo]) {
+            $testo = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($_POST[$chiave] ?? '')) ?? ''), 0, $massimo);
+            Settings::set($chiave, $testo === $predefinito ? '' : $testo, $userId);
         }
 
         $this->success('Impostazioni dei pagamenti salvate.', self::PAGAMENTI_PAGE);

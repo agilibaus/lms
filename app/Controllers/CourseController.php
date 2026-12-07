@@ -281,6 +281,9 @@ class CourseController
             'questionariChiusi' => $questionariChiusi,
             'moduleLocks' => $isStudent ? CourseAccess::locks($userId, $courseId) : [],
             'certificate' => $isStudent ? CertificateModel::findForUserAndCourse($userId, $courseId) : null,
+            // Il corso completato (07/12), per «Dona» in fondo: lo dice
+            // l'iscrizione, come «I miei corsi».
+            'corsoCompletato' => $isStudent && (EnrollmentModel::find($userId, $courseId)['completed_at'] ?? null) !== null,
         ]);
     }
 

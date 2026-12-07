@@ -208,6 +208,13 @@ h3,
     font-weight: 700;
 }
 
+/* «Dona» per gli studenti (07/12, Alessandro): in fondo al menu, sopra
+   il piede, separato da una riga come lui. */
+.dona-menu {
+    padding: var(--spazio-piccolo);
+    border-top: 1px solid var(--color-border);
+}
+
 .sidebar-footer {
     /* Piede della barra laterale: immagine e nome, sotto «Esci» allineato al
        nome. */
@@ -3247,6 +3254,18 @@ body.has-focus-video {
 /* La nota piccola: il margine. */
 .card-meta {
     margin: 0.2rem 0 var(--spazio-normale);
+}
+
+/* Il cuore di «Dona» (07/12, Alessandro): piccolo, rosso, subito dopo la
+   parola. E' un ornamento, non un comando che fa perdere qualcosa. */
+.icona-cuore {
+    color: var(--color-danger);
+}
+
+/* «Dona» in fondo al corso (07/12): staccato dall'ultimo modulo come
+   il riquadro delle domande che lo segue. */
+.dona-corso {
+    margin-top: var(--spazio-grande);
 }
 
 /* Il testo che apre un riquadro, sotto il titolo. */

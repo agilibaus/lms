@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Core\CampoContato;
 use App\Core\CorsiAPagamento;
 use App\Core\Csrf;
+use App\Core\Donazioni;
 use App\Core\Ordinamento;
 
 /**
  * Impostazioni › Pagamenti (06/11, variante A dei due mockup): l'interruttore
  * generale dei corsi a pagamento, il riquadro «Stripe» (chiave degli avvisi,
  * indirizzo da copiare su Stripe, modalita' di prova) e sotto i pagamenti
- * ricevuti, filtrabili per corso.
+ * ricevuti, filtrabili per corso. In fondo alle impostazioni «Donazioni»
+ * (07/12, Alessandro): il link di Stripe per «Dona» e il testo del
+ * riquadro in fondo al corso.
  *
  * @var bool $attivi
  * @var bool $prova
@@ -21,12 +25,13 @@ use App\Core\Ordinamento;
  * @var list<array<string, mixed>> $pagamenti
  * @var list<array{id: int, title: string}> $corsiPagati
  * @var int $corsoScelto
+ * @var array{accese: bool, link: string, titolo: string, testo: string, titoloSalvato: bool, testoSalvato: bool, organizzazione: string} $donazioni
  */
 ?>
 <div class="page-header">
     <a href="/admin/settings" class="back-link"><span class="back-link-testo">Impostazioni</span></a>
     <h1>Pagamenti</h1>
-    <p class="page-subtitle">I corsi a pagamento: lo studente paga su Stripe e Pistacchio LMS lo iscrive quando il pagamento arriva.</p>
+    <p class="page-subtitle">I corsi a pagamento: lo studente paga su Stripe e Pistacchio LMS lo iscrive quando il pagamento arriva. E le donazioni all’organizzazione, anche queste su Stripe.</p>
 </div>
 
 <?php require __DIR__ . '/../_flash.php'; ?>
@@ -93,6 +98,47 @@ use App\Core\Ordinamento;
                 <span class="ruoli-interruttore-cosa" id="pagamenti-prova-cosa">Accesa, Pistacchio LMS accetta solo i pagamenti di prova di Stripe (link «test_» e carte di prova). Spenta, solo i pagamenti veri.</span>
             </span>
         </label>
+    </section>
+
+    <section class="card" id="donazioni">
+        <h2>Donazioni</h2>
+
+        <input type="hidden" name="<?= Donazioni::KEY_ATTIVE ?>" value="0">
+        <label class="checkbox-label ruoli-interruttore">
+            <input type="checkbox" name="<?= Donazioni::KEY_ATTIVE ?>" value="1" id="donazioni-attive"
+                   aria-describedby="donazioni-attive-cosa" <?= $donazioni['accese'] ? 'checked' : '' ?>>
+            <span>
+                <span class="ruoli-interruttore-nome">«Dona»</span>
+                <span class="ruoli-interruttore-cosa" id="donazioni-attive-cosa">Accesa, gli studenti vedono «Dona» in fondo al menu e, quando completano un corso, il riquadro qui sotto in fondo al corso. Spenta, non vedono né l’uno né l’altro.</span>
+            </span>
+        </label>
+
+        <label for="donazioni-link">Link di Stripe per le donazioni</label>
+        <input type="text" inputmode="url" id="donazioni-link" name="<?= Donazioni::KEY_LINK ?>" maxlength="<?= Donazioni::MAX_LINK ?>"
+               value="<?= htmlspecialchars($donazioni['link']) ?>" aria-describedby="donazioni-link-aiuto">
+        <p class="form-hint" id="donazioni-link-aiuto">
+            Si crea su Stripe come link di pagamento, scegliendo che sia chi dona a decidere l’importo. Comincia
+            con «https://». Si apre in una nuova scheda; non usa la chiave né gli indirizzi qui sopra.
+        </p>
+
+        <?php /* Titolo e testo con il predefinito scritto nel campo, in grigio
+                 chiaro finche' e' quello: come in Video di benvenuto. */ ?>
+        <label for="donazioni-titolo">Titolo del riquadro</label>
+        <input type="text" id="donazioni-titolo" name="<?= Donazioni::KEY_TITOLO ?>" maxlength="<?= Donazioni::MAX_TITOLO ?>"
+               value="<?= htmlspecialchars($donazioni['titolo']) ?>"
+               data-predefinito="<?= htmlspecialchars(Donazioni::TITOLO_PREDEFINITO) ?>"
+               class="<?= $donazioni['titoloSalvato'] ? '' : 'campo-predefinito' ?>" aria-describedby="donazioni-titolo-aiuto">
+        <p class="form-hint" id="donazioni-titolo-aiuto">
+            In fondo al corso completato. Svuotando il campo torna «<?= htmlspecialchars(Donazioni::TITOLO_PREDEFINITO) ?>».
+        </p>
+
+        <?= CampoContato::html('donazioni-testo', 'Testo del riquadro', Donazioni::KEY_TESTO, Donazioni::MAX_TESTO,
+            $donazioni['testo'], 3, false, '',
+            ['class' => $donazioni['testoSalvato'] ? '' : 'campo-predefinito', 'data-predefinito' => Donazioni::TESTO_PREDEFINITO]) ?>
+        <p class="form-hint">
+            <code>{organizzazione}</code> diventa il nome scritto in Messaggi email › Nome dell’organizzazione, ora
+            «<?= htmlspecialchars($donazioni['organizzazione']) ?>». Svuotando il campo torna il testo predefinito.
+        </p>
     </section>
 
     <div class="form-actions">
@@ -203,3 +249,5 @@ $pagamenti = $ordine->applica($pagamenti);
 </section>
 
 <script src="/assets/js/suggerimento.js" defer></script>
+<script src="/assets/js/quiz-open-count.js"></script>
+<script src="/assets/js/email-predefinito.js"></script>
