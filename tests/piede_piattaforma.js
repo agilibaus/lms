@@ -8,7 +8,9 @@
  * - in fondo allo schermo quando la pagina e' corta, e alla stessa distanza
  *   dal bordo dappertutto: 1,75 rem sul computer, 2 rem sul telefono (quelle
  *   dell'area principale delle pagine interne);
- * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina.
+ * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina;
+ * - e' centrata nello spazio a destra del menu, anche su uno schermo largo,
+ *   dove il contenuto si ferma a 1080 px a sinistra.
  *
  * Rimette l'aspetto delle pagine di accesso com'era.
  *
@@ -102,6 +104,20 @@ async function prova(browser, nome, viewport, email, url) {
         await prova(browser, 'I miei corsi, computer', PC, 'stud@test.it', '/');
         await prova(browser, 'I miei corsi, telefono', TEL, 'stud@test.it', '/');
         await prova(browser, 'Profilo, computer', PC, 'stud@test.it', '/profilo');
+        // Centrata nello spazio a destra del menu, non nella colonna del
+        // contenuto (07/12): su uno schermo largo le due cose differiscono.
+        for (const largo of [{ width: 1920, height: 900 }, { width: 1440, height: 900 }]) {
+            const page = await apri(browser, largo, 'stud@test.it', '/');
+            const c = await page.evaluate(() => {
+                const menu = document.querySelector('.sidebar').getBoundingClientRect();
+                const riga = document.querySelector('.piede-piattaforma span').getBoundingClientRect();
+                const titolo = document.querySelector('.contenuto-pagina h1').getBoundingClientRect();
+                return { scarto: Math.round((riga.left + riga.right) / 2 - (menu.right + innerWidth) / 2), titolo: Math.round(titolo.left - menu.right) };
+            });
+            check('a ' + largo.width + ' px: centrata nello spazio a destra del menu, e il contenuto resta a sinistra',
+                Math.abs(c.scarto) <= 2 && c.titolo === 32, [JSON.stringify(c)]);
+            await page.context().close();
+        }
         const lunga = await prova(browser, 'Aspetto (lunga), computer', PC, 'admin@test.it', '/admin/settings/aspetto');
         check('… e in una pagina lunga sta dopo il contenuto', lunga.lunga === true, [JSON.stringify(lunga)]);
 

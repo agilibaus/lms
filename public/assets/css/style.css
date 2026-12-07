@@ -455,7 +455,10 @@ h3,
     flex-grow: 1;
     /* Fuori dalla scala: misura di impaginazione. */
     padding: 1.75rem var(--spazio-ampio);
-    max-width: 1080px;
+    /* La misura massima sta sul contenuto (.contenuto-pagina), non qui
+       (07/12): l'area occupa tutto lo spazio a destra del menu, e la riga
+       del programma si centra in quello. */
+    max-width: none;
     /* min-width: 0: senza, una tabella larga allarga tutta l'area principale
        invece di scorrere. */
     min-width: 0;
@@ -468,10 +471,12 @@ h3,
     box-sizing: border-box;
 }
 
-/* L'involucro del contenuto: largo quanto l'area, come prima. */
+/* L'involucro del contenuto: largo al massimo 1080 px, a sinistra, come
+   prima l'area principale. */
 .contenuto-pagina {
     flex: 1 0 auto;
     min-width: 0;
+    max-width: 1080px;
 }
 
 /* «Powered by Pistacchio LMS © anno» (07/12, Alessandro): centrata in fondo
@@ -2092,10 +2097,16 @@ form.form + form {
     /* A menu chiuso l'area centrale cresce dei 236 px liberati, con un
        rientro a sinistra per il pulsante. */
     .nav-collapse-checkbox:checked ~ .main-content {
-        max-width: 1316px;
+        /* 1316 px di contenuto piu' i due rientri: l'area e' border-box
+           (07/12), per stare nell'altezza dello schermo. */
+        max-width: calc(1316px + 8rem);
         margin: 0 auto;
         padding-left: 4rem;
         padding-right: 4rem;
+    }
+
+    .nav-collapse-checkbox:checked ~ .main-content .contenuto-pagina {
+        max-width: none;
     }
 
     /* Il video si allarga, il testo della lezione resta a 68 caratteri. La
@@ -2400,6 +2411,10 @@ form.form + form {
    telefono. */
 .app-senza-menu .main-content {
     width: 100%;
+    max-width: none;
+}
+
+.app-senza-menu .contenuto-pagina {
     max-width: none;
 }
 
@@ -8790,17 +8805,13 @@ details[open] > summary .obiettivo-se-aperto {
 .contenuto-pagina:has(> .informazioni) {
     display: flex;
     flex-direction: column;
+    max-width: none;
 }
 
 .informazioni {
     display: flex;
     flex-direction: column;
     flex: 1 0 auto;
-}
-
-/* Al centro dello spazio a destra della barra laterale. */
-.main-content:has(.informazioni) {
-    max-width: none;
 }
 
 .informazioni > .back-link {
