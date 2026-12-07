@@ -8,8 +8,8 @@ use App\Auth\Auth;
 
 /**
  * Lo sfondo della pagina di accesso (07/12, Alessandro): si imposta in
- * Impostazioni › Aspetto, «Sfondo della pagina di accesso», sotto «Logo,
- * favicon e nome». Vale per tutte le pagine pubbliche con la stessa cornice
+ * Impostazioni › Aspetto, «Solo le pagine pubbliche» › «Sfondo», e si salva
+ * con il «Salva» della pagina. Vale per tutte le pagine pubbliche con la stessa cornice
  * (accesso, registrazione, password): nel guscio dietro il riquadro,
  * nell'affiancato nella parte di sinistra.
  *
@@ -125,7 +125,7 @@ final class SfondoAccesso
 
             if ($rapporto < self::MINIMO) {
                 return sprintf(
-                    'Su questo colore %s non si legge: %s:1, ne serve almeno 4,5:1. Scegline uno più chiaro.',
+                    'Colore dello sfondo: su questo colore %s non si legge (%s:1, ne serve almeno 4,5:1). Scegline uno più chiaro.',
                     $cosa,
                     number_format(floor($rapporto * 100) / 100, 2, ',', '')
                 );
@@ -136,18 +136,17 @@ final class SfondoAccesso
     }
 
     /**
-     * Salva il colore scelto, o lo toglie con un campo vuoto (o uguale a
-     * quello della tavolozza).
+     * Il colore da salvare, controllato: null per un campo vuoto, o uguale a
+     * quello della tavolozza (vale la tavolozza). Lo salva il «Salva» della
+     * pagina, con tutto il resto.
      *
      * @throws \RuntimeException con il motivo, da mostrare
      */
-    public static function salvaColore(string $scritto): ?string
+    public static function coloreDaSalvare(string $scritto): ?string
     {
         $scritto = trim($scritto);
 
         if ($scritto === '') {
-            Settings::set(self::KEY_COLORE, '', Auth::id());
-
             return null;
         }
 
@@ -158,14 +157,12 @@ final class SfondoAccesso
         $colore = Theme::coloreValido($scritto);
 
         if ($colore === null) {
-            throw new \RuntimeException('Il colore va scritto come #rrggbb, per esempio #E3ECF2.');
+            throw new \RuntimeException('Il colore dello sfondo va scritto come #rrggbb, per esempio #E3ECF2.');
         }
 
         $colore = strtolower($colore);
 
         if ($colore === self::coloreTavolozza()) {
-            Settings::set(self::KEY_COLORE, '', Auth::id());
-
             return null;
         }
 
@@ -175,29 +172,31 @@ final class SfondoAccesso
             throw new \RuntimeException($motivo);
         }
 
-        Settings::set(self::KEY_COLORE, $colore, Auth::id());
-
         return $colore;
     }
 
     /**
-     * Salva l'immagine caricata e cancella quella di prima.
+     * Controlla l'immagine caricata e la ridisegna, senza ancora usarla:
+     * restituisce il percorso del file pronto (vedi Marchio::prepara()).
      *
      * @param array{name:string,type:string,tmp_name:string,error:int,size:int} $file
      * @throws \RuntimeException con il motivo, da mostrare
      */
-    public static function salvaImmagine(array $file): string
+    public static function preparaImmagine(array $file): string
     {
         if ((int) $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
             throw new \RuntimeException(Upload::errorMessage((int) $file['error']));
         }
 
-        $relativo = self::disegna($file['tmp_name'], (int) $file['size']);
+        return self::disegna($file['tmp_name'], (int) $file['size']);
+    }
+
+    /** Usa come sfondo un file preparato e cancella quello di prima. */
+    public static function assegnaImmagine(string $relativo): void
+    {
         $prima = trim((string) Settings::stored(self::KEY_IMMAGINE));
         Settings::set(self::KEY_IMMAGINE, $relativo, Auth::id());
         Marchio::cancella($prima);
-
-        return $relativo;
     }
 
     /** Toglie l'immagine: torna il colore. */
@@ -209,7 +208,7 @@ final class SfondoAccesso
     }
 
     /**
-     * Controlla e ridisegna in JPG. Separata da salvaImmagine() perche'
+     * Controlla e ridisegna in JPG. Separata da preparaImmagine() perche'
      * is_uploaded_file() non si collauda da riga di comando.
      *
      * @throws \RuntimeException

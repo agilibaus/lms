@@ -707,16 +707,6 @@ class SettingsController extends AdminController
     private const MARCHIO_PAGE = self::APPEARANCE_PAGE . '#marchio';
     private const SFONDO_PAGE = self::APPEARANCE_PAGE . '#sfondo';
 
-    public function marchioLogo(array $params = []): void
-    {
-        $this->salvaImmagineMarchio(Marchio::KEY_LOGO, 'Logo salvato.');
-    }
-
-    public function marchioFavicon(array $params = []): void
-    {
-        $this->salvaImmagineMarchio(Marchio::KEY_FAVICON, 'Favicon salvata.');
-    }
-
     public function rimuoviMarchioLogo(array $params = []): void
     {
         Auth::requirePermission('settings.manage');
@@ -736,83 +726,11 @@ class SettingsController extends AdminController
         );
     }
 
-    /**
-     * Il nome mostrato. Il campo arriva con «Pistacchio LMS» scritto quando
-     * non c'e' un nome: rimasto com'e', o svuotato, non si salva niente.
-     */
-    public function marchioNome(array $params = []): void
-    {
-        Auth::requirePermission('settings.manage');
-
-        $nome = trim(preg_replace('/\s+/u', ' ', (string) ($_POST['nome'] ?? '')) ?? '');
-        $nome = mb_substr($nome, 0, Marchio::MAX_NOME);
-
-        if ($nome === Marchio::NOME_PREDEFINITO) {
-            $nome = '';
-        }
-
-        Settings::set(Marchio::KEY_NOME, $nome, Auth::id());
-        $this->success($nome === '' ? 'Nome: torna «' . Marchio::NOME_PREDEFINITO . '».' : 'Nome salvato.', self::MARCHIO_PAGE);
-    }
-
-    /** Lo sfondo della pagina di accesso (07/12): l'immagine. */
-    public function sfondoImmagine(array $params = []): void
-    {
-        Auth::requirePermission('settings.manage');
-
-        $file = $_FILES['immagine'] ?? null;
-
-        if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-            $this->fail('Scegli un’immagine prima di salvare.', self::SFONDO_PAGE);
-        }
-
-        try {
-            SfondoAccesso::salvaImmagine($file);
-        } catch (\RuntimeException $e) {
-            $this->fail($e->getMessage(), self::SFONDO_PAGE);
-        }
-
-        $this->success('Immagine di sfondo salvata.', self::SFONDO_PAGE);
-    }
-
     public function rimuoviSfondoImmagine(array $params = []): void
     {
         Auth::requirePermission('settings.manage');
         SfondoAccesso::rimuoviImmagine();
         $this->success('Immagine di sfondo rimossa: torna il colore.', self::SFONDO_PAGE);
-    }
-
-    /** Il colore: vuoto, o uguale a quello della tavolozza, torna la tavolozza. */
-    public function sfondoColore(array $params = []): void
-    {
-        Auth::requirePermission('settings.manage');
-
-        try {
-            $colore = SfondoAccesso::salvaColore((string) ($_POST['colore'] ?? ''));
-        } catch (\RuntimeException $e) {
-            $this->fail($e->getMessage(), self::SFONDO_PAGE);
-        }
-
-        $this->success($colore === null ? 'Colore di sfondo: torna quello della tavolozza.' : 'Colore di sfondo salvato.', self::SFONDO_PAGE);
-    }
-
-    private function salvaImmagineMarchio(string $chiave, string $fatto): void
-    {
-        Auth::requirePermission('settings.manage');
-
-        $file = $_FILES['immagine'] ?? null;
-
-        if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-            $this->fail('Scegli un’immagine prima di salvare.', self::MARCHIO_PAGE);
-        }
-
-        try {
-            Marchio::salva($file, $chiave);
-        } catch (\RuntimeException $e) {
-            $this->fail($e->getMessage(), self::MARCHIO_PAGE);
-        }
-
-        $this->success($fatto, self::MARCHIO_PAGE);
     }
 
     public function fontPreview(array $params = []): void
@@ -914,14 +832,22 @@ class SettingsController extends AdminController
             $this->fail('Misura della presentazione non valida.', self::APPEARANCE_PAGE);
         }
 
-        Settings::set('AUTH_LAYOUT', $layout, $userId);
-        Settings::set('AUTH_SPLIT_TITLE', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TITLE'] ?? ''), AuthLayout::MAX_TITOLO), $userId);
-        Settings::set('AUTH_SPLIT_TEXT', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TEXT'] ?? ''), AuthLayout::MAX_TESTO), $userId);
-        Settings::set(Theme::KEY_PALETTE, $palette, $userId);
-        Settings::set(Theme::KEY_PRIMARY, $primario, $userId);
-        Settings::set(Theme::KEY_RADIUS, $raggio, $userId);
-        Settings::set(Theme::KEY_TEXT_SIZE, $misura, $userId);
-        Settings::set(Theme::KEY_TEXT_COLOR, $coloreTesto, $userId);
+        // Il colore dello sfondo di accesso (07/12): come gli altri colori,
+        // se non si legge non si salva niente.
+        try {
+            $sfondoColore = SfondoAccesso::coloreDaSalvare((string) ($_POST[SfondoAccesso::KEY_COLORE] ?? ''));
+        } catch (\RuntimeException $e) {
+            $this->fail($e->getMessage(), self::APPEARANCE_PAGE);
+        }
+
+        // Il nome: rimasto «Pistacchio LMS», o svuotato, non si salva.
+        $nome = trim(preg_replace('/\s+/u', ' ', (string) ($_POST['nome'] ?? '')) ?? '');
+        $nome = mb_substr($nome, 0, Marchio::MAX_NOME);
+
+        if ($nome === Marchio::NOME_PREDEFINITO) {
+            $nome = '';
+        }
+
         // I ritocchi sui singoli elementi: arrivano come
         // `elemento[chiave][proprieta]`, si ripuliscono contro gli elenchi
         // chiusi e si controllano i colori prima di salvare.
@@ -932,22 +858,18 @@ class SettingsController extends AdminController
             $this->fail($motivo, self::APPEARANCE_PAGE);
         }
 
-        Settings::set(Theme::KEY_SCENE_SIZE, $scena, $userId);
-        Settings::set(
-            ElementStyle::KEY,
-            $ritocchi === [] ? '' : (string) json_encode($ritocchi, JSON_UNESCAPED_SLASHES),
-            $userId
-        );
+        // **Un solo «Salva», una sola regola (07/12):** se qualcosa non va
+        // non si salva niente. Per questo tutto quello che puo' fallire si
+        // fa prima di scrivere la prima impostazione: i caratteri, che il
+        // server deve poter scaricare, e le immagini, che si controllano e
+        // si ridisegnano senza ancora usarle.
+        $caratteri = [];
 
-        // I caratteri per ultimi, perche' sono gli unici che possono
-        // fallire per una ragione fuori dal nostro controllo: se il server
-        // non riesce a scaricarli, tutto il resto e' gia' salvato e si
-        // perde solo quella scelta, invece di perdere l'intero modulo.
         foreach ([Theme::KEY_FONT_AUTH => 'font_pubbliche', Theme::KEY_FONT_APP => 'font_interno'] as $chiave => $campo) {
             $famiglia = trim((string) ($_POST[$campo] ?? ''));
+            $caratteri[$chiave] = $famiglia;
 
             if ($famiglia === '') {
-                Settings::set($chiave, '', $userId);
                 continue;
             }
 
@@ -955,19 +877,79 @@ class SettingsController extends AdminController
                 $this->fail('Il carattere "' . $famiglia . '" non è nel catalogo.', self::APPEARANCE_PAGE);
             }
 
-            // Gia' sul nostro server: niente da scaricare, si salva e basta.
+            // Gia' sul nostro server: niente da scaricare. Il nome di un
+            // carattere il cui file non esiste vorrebbe dire pagine che
+            // chiedono un file inesistente a ogni caricamento.
             if (!FontLibrary::presente($famiglia)) {
                 try {
                     FontLibrary::scarica($famiglia);
                 } catch (\RuntimeException $e) {
-                    // **L'impostazione non si salva.** Il nome di un
-                    // carattere il cui file non esiste vorrebbe dire pagine
-                    // che chiedono un file inesistente a ogni caricamento.
                     $this->fail($e->getMessage(), self::APPEARANCE_PAGE);
                 }
             }
+        }
 
+        $pronte = [];
+        $motivi = [];
+
+        foreach ([
+            'logo' => ['Il logo non va bene.', static fn (array $f) => Marchio::prepara($f)],
+            'favicon' => ['La favicon non va bene.', static fn (array $f) => Marchio::prepara($f)],
+            'sfondo' => ['L’immagine di sfondo non va bene.', static fn (array $f) => SfondoAccesso::preparaImmagine($f)],
+        ] as $campo => [$frase, $prepara]) {
+            $file = $_FILES[$campo] ?? null;
+
+            if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            try {
+                $pronte[$campo] = $prepara($file);
+            } catch (\RuntimeException $e) {
+                $motivi[] = $frase . ' ' . rtrim($e->getMessage(), '.') . '.';
+            }
+        }
+
+        if ($motivi !== []) {
+            // Le immagini gia' ridisegnate non servono piu'.
+            foreach ($pronte as $relativo) {
+                Marchio::cancella($relativo);
+            }
+
+            $this->fail(implode(' ', $motivi), self::APPEARANCE_PAGE);
+        }
+
+        Settings::set('AUTH_LAYOUT', $layout, $userId);
+        Settings::set('AUTH_SPLIT_TITLE', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TITLE'] ?? ''), AuthLayout::MAX_TITOLO), $userId);
+        Settings::set('AUTH_SPLIT_TEXT', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TEXT'] ?? ''), AuthLayout::MAX_TESTO), $userId);
+        Settings::set(Theme::KEY_PALETTE, $palette, $userId);
+        Settings::set(Theme::KEY_PRIMARY, $primario, $userId);
+        Settings::set(Theme::KEY_RADIUS, $raggio, $userId);
+        Settings::set(Theme::KEY_TEXT_SIZE, $misura, $userId);
+        Settings::set(Theme::KEY_TEXT_COLOR, $coloreTesto, $userId);
+        Settings::set(Theme::KEY_SCENE_SIZE, $scena, $userId);
+        Settings::set(Marchio::KEY_NOME, $nome, $userId);
+        Settings::set(SfondoAccesso::KEY_COLORE, (string) $sfondoColore, $userId);
+        Settings::set(
+            ElementStyle::KEY,
+            $ritocchi === [] ? '' : (string) json_encode($ritocchi, JSON_UNESCAPED_SLASHES),
+            $userId
+        );
+
+        foreach ($caratteri as $chiave => $famiglia) {
             Settings::set($chiave, $famiglia, $userId);
+        }
+
+        if (isset($pronte['logo'])) {
+            Marchio::assegna(Marchio::KEY_LOGO, $pronte['logo']);
+        }
+
+        if (isset($pronte['favicon'])) {
+            Marchio::assegna(Marchio::KEY_FAVICON, $pronte['favicon']);
+        }
+
+        if (isset($pronte['sfondo'])) {
+            SfondoAccesso::assegnaImmagine($pronte['sfondo']);
         }
 
         $this->success('Aspetto salvato.', self::APPEARANCE_PAGE);

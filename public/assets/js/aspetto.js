@@ -10,7 +10,11 @@
         return;
     }
 
+    // Chiuse tutte tranne quella dell'indirizzo (#marchio, #sfondo): dopo
+    // «Rimuovi il logo» si torna li', e si vede il risultato (07/12).
+    var aperta = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+
     document.querySelectorAll('details.aspetto-sezione').forEach(function (d) {
-        d.open = false;
+        d.open = d === aperta;
     });
 })();

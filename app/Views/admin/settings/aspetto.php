@@ -54,90 +54,98 @@ use App\Core\Icona;
 <?php require __DIR__ . '/../_flash.php'; ?>
 
 <?php
-// «Logo, favicon e nome» (06/12, Alessandro): quelli dell'organizzazione
-// che eroga i corsi. Tre blocchi separati, ciascuno con i suoi comandi
-// vicini; un modulo per blocco, perche' logo e favicon sono file e il resto
-// di Aspetto si salva in fondo. «Rimuovi» e' un modulo a se', nascosto,
-// collegato al pulsante con l'attributo `form`.
+// «Logo, favicon e nome» (06/12) e «Sfondo» (07/12) stanno nel modulo con
+// tutto il resto (07/12, Alessandro): un solo «Salva». Le rimozioni restano
+// immediate, con la conferma: sono moduli a parte, qui fuori, che i pulsanti
+// dentro il modulo grande richiamano con l'attributo `form`.
 $haLogo = Marchio::haLogo();
 $haFavicon = Marchio::haFavicon();
 $nomeSalvato = Marchio::nomePersonalizzato();
+$sfondoUrl = SfondoAccesso::immagineUrl();
+$sfondoColore = SfondoAccesso::colore();
 ?>
-<section class="card marchio" id="marchio">
-    <h2>Logo, favicon e nome</h2>
-    <p class="riquadro-intro">Quelli dell’organizzazione che eroga i corsi. Dove si parla del programma resta «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».</p>
+<?php if ($haLogo): ?>
+    <form id="marchio-logo-elimina" action="/admin/settings/aspetto/logo/elimina" method="post" hidden
+          onsubmit="return confirm('Rimuovere il logo? Torna il fiore di Pistacchio.');">
+        <?= Csrf::field() ?>
+    </form>
+<?php endif; ?>
+<?php if ($haFavicon): ?>
+    <form id="marchio-favicon-elimina" action="/admin/settings/aspetto/favicon/elimina" method="post" hidden
+          onsubmit="return confirm('Rimuovere la favicon? Nella scheda del browser comparirà il logo, o il fiore di Pistacchio se non c’è un logo.');">
+        <?= Csrf::field() ?>
+    </form>
+<?php endif; ?>
+<?php if ($sfondoUrl !== null): ?>
+    <form id="sfondo-immagine-elimina" action="/admin/settings/aspetto/sfondo/elimina" method="post" hidden
+          onsubmit="return confirm('Rimuovere l’immagine di sfondo? Torna il colore.');">
+        <?= Csrf::field() ?>
+    </form>
+<?php endif; ?>
 
-    <div class="marchio-blocco">
-        <div class="marchio-anteprima">
-            <img src="<?= htmlspecialchars(Marchio::logoUrl()) ?>" alt="Il logo attuale" width="52" height="52">
-        </div>
-        <div class="marchio-corpo">
-            <h3 id="marchio-logo-titolo">Logo</h3>
-            <form action="/admin/settings/aspetto/logo" method="post" enctype="multipart/form-data" class="form">
-                <?= Csrf::field() ?>
-                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
+
+<?php /* Al telefono (30/10, Alessandro, A) ogni sezione si apre e si chiude,
+         e la pagina parte chiusa (aspetto.js); «Salva» resta in fondo allo
+         schermo. Al computer tutto aperto, come prima, e i titoli non
+         chiudono niente. */ ?>
+<form action="/admin/settings/aspetto" method="post" enctype="multipart/form-data" class="form aspetto-modulo">
+    <?= Csrf::field() ?>
+
+    <div class="gruppo-impostazioni">
+        <h2 class="gruppo-titolo">Tutta la piattaforma</h2>
+        <p class="riquadro-intro">Valgono ovunque: pagine pubbliche, corsi, report, pannello.</p>
+
+    <details class="card aspetto-sezione marchio" id="marchio" open>
+        <summary class="aspetto-sommario"><h3>Logo, favicon e nome</h3></summary>
+        <p class="form-hint" style="margin-top: 0;">Quelli dell’organizzazione che eroga i corsi. Dove si parla del programma resta «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».</p>
+
+        <div class="marchio-blocco">
+            <div class="marchio-anteprima">
+                <img src="<?= htmlspecialchars(Marchio::logoUrl()) ?>" alt="Il logo attuale" width="52" height="52">
+            </div>
+            <div class="marchio-corpo">
+                <h4 id="marchio-logo-titolo">Logo</h4>
+                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"
                        aria-labelledby="marchio-logo-titolo" aria-describedby="marchio-logo-aiuto">
                 <p class="form-hint" id="marchio-logo-aiuto">
                     Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di
                     accesso e nel certificato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.
                 </p>
-                <div class="marchio-comandi">
-                    <button type="submit" class="btn btn-primary">Salva il logo</button>
-                    <button type="reset" class="btn btn-secondary">Annulla</button>
-                    <?php if ($haLogo): ?>
+                <?php if ($haLogo): ?>
+                    <div class="marchio-comandi">
                         <button type="submit" form="marchio-logo-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi il logo</button>
-                    <?php endif; ?>
-                </div>
-            </form>
-            <?php if ($haLogo): ?>
-                <form id="marchio-logo-elimina" action="/admin/settings/aspetto/logo/elimina" method="post" hidden
-                      onsubmit="return confirm('Rimuovere il logo? Torna il fiore di Pistacchio.');">
-                    <?= Csrf::field() ?>
-                </form>
-            <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
-    </div>
 
-    <div class="marchio-blocco">
-        <div class="marchio-anteprima">
-            <img src="<?= htmlspecialchars(Marchio::faviconUrl()) ?>" alt="La favicon attuale" width="32" height="32">
-        </div>
-        <div class="marchio-corpo">
-            <h3 id="marchio-favicon-titolo">Favicon</h3>
-            <form action="/admin/settings/aspetto/favicon" method="post" enctype="multipart/form-data" class="form">
-                <?= Csrf::field() ?>
-                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
+        <div class="marchio-blocco">
+            <div class="marchio-anteprima">
+                <img src="<?= htmlspecialchars(Marchio::faviconUrl()) ?>" alt="La favicon attuale" width="32" height="32">
+            </div>
+            <div class="marchio-corpo">
+                <h4 id="marchio-favicon-titolo">Favicon</h4>
+                <input type="file" name="favicon" accept="image/png,image/jpeg,image/webp"
                        aria-labelledby="marchio-favicon-titolo" aria-describedby="marchio-favicon-aiuto">
                 <p class="form-hint" id="marchio-favicon-aiuto">
                     L’icona nella scheda del browser. Quadrata: PNG, JPG o WebP, fino a 1 MB; le misure più diffuse
                     sono 32 × 32 e 48 × 48 pixel, e 180 × 180 per l’icona sul telefono. Se manca, o la rimuovi senza
                     caricarne un’altra, si usa il logo; senza logo, il fiore di Pistacchio.
                 </p>
-                <div class="marchio-comandi">
-                    <button type="submit" class="btn btn-primary">Salva la favicon</button>
-                    <button type="reset" class="btn btn-secondary">Annulla</button>
-                    <?php if ($haFavicon): ?>
+                <?php if ($haFavicon): ?>
+                    <div class="marchio-comandi">
                         <button type="submit" form="marchio-favicon-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi la favicon</button>
-                    <?php endif; ?>
-                </div>
-            </form>
-            <?php if ($haFavicon): ?>
-                <form id="marchio-favicon-elimina" action="/admin/settings/aspetto/favicon/elimina" method="post" hidden
-                      onsubmit="return confirm('Rimuovere la favicon? Nella scheda del browser comparirà il logo, o il fiore di Pistacchio se non c’è un logo.');">
-                    <?= Csrf::field() ?>
-                </form>
-            <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
-    </div>
 
-    <div class="marchio-blocco">
-        <div class="marchio-anteprima"></div>
-        <div class="marchio-corpo">
-            <h3 id="marchio-nome-titolo">Nome</h3>
-            <?php /* Come in Messaggi email (0552): il predefinito scritto nel
-                     campo, in grigio chiaro finche' e' quello. */ ?>
-            <form action="/admin/settings/aspetto/nome" method="post" class="form">
-                <?= Csrf::field() ?>
+        <div class="marchio-blocco">
+            <div class="marchio-anteprima"></div>
+            <div class="marchio-corpo">
+                <h4 id="marchio-nome-titolo">Nome</h4>
+                <?php /* Come in Messaggi email (0552): il predefinito scritto nel
+                         campo, in grigio chiaro finche' e' quello. */ ?>
                 <input type="text" name="nome" maxlength="<?= Marchio::MAX_NOME ?>"
                        value="<?= htmlspecialchars(Marchio::nome()) ?>"
                        data-predefinito="<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>"
@@ -147,105 +155,9 @@ $nomeSalvato = Marchio::nomePersonalizzato();
                     Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nel certificato.
                     Svuotando il campo torna «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».
                 </p>
-                <div class="marchio-comandi">
-                    <button type="submit" class="btn btn-primary">Salva il nome</button>
-                    <button type="reset" class="btn btn-secondary">Annulla</button>
-                </div>
-            </form>
+            </div>
         </div>
-    </div>
-</section>
-
-<?php /* Lo sfondo della pagina di accesso (07/12, Alessandro), costruito come
-         «Logo, favicon e nome». Il colore si scrive nel campo di testo, che
-         e' quello che si salva; il quadratino accanto lo sceglie a vista e
-         lo copia nel campo (sfondo-colore.js). */ ?>
-<?php
-$sfondoUrl = SfondoAccesso::immagineUrl();
-$sfondoColore = SfondoAccesso::colore();
-?>
-<section class="card marchio" id="sfondo">
-    <h2>Sfondo della pagina di accesso</h2>
-    <p class="riquadro-intro">Dietro il modulo di accesso; nell’aspetto affiancato, la parte di sinistra. Senza immagine né colore resta quello della tavolozza scelta, con i tre cerchi.</p>
-
-    <div class="marchio-blocco">
-        <div class="marchio-anteprima sfondo-anteprima">
-            <?php if ($sfondoUrl !== null): ?>
-                <img src="<?= htmlspecialchars($sfondoUrl) ?>" alt="L’immagine di sfondo attuale" width="96" height="60">
-            <?php else: ?>
-                <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
-            <?php endif; ?>
-        </div>
-        <div class="marchio-corpo">
-            <h3 id="sfondo-immagine-titolo">Immagine</h3>
-            <form action="/admin/settings/aspetto/sfondo" method="post" enctype="multipart/form-data" class="form">
-                <?= Csrf::field() ?>
-                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
-                       aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto">
-                <p class="form-hint" id="sfondo-immagine-aiuto">
-                    PNG, JPG o WebP, fino a 2 MB; almeno <?= SfondoAccesso::MIN_LARGHEZZA ?> pixel di larghezza. Copre tutto lo
-                    sfondo e prende il posto del colore. Sotto il titolo e il testo di presentazione compare un velo
-                    chiaro, perché restino leggibili. Se la rimuovi, torna il colore.
-                </p>
-                <div class="marchio-comandi">
-                    <button type="submit" class="btn btn-primary">Salva l’immagine</button>
-                    <button type="reset" class="btn btn-secondary">Annulla</button>
-                    <?php if ($sfondoUrl !== null): ?>
-                        <button type="submit" form="sfondo-immagine-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi l’immagine</button>
-                    <?php endif; ?>
-                </div>
-            </form>
-            <?php if ($sfondoUrl !== null): ?>
-                <form id="sfondo-immagine-elimina" action="/admin/settings/aspetto/sfondo/elimina" method="post" hidden
-                      onsubmit="return confirm('Rimuovere l’immagine di sfondo? Torna il colore.');">
-                    <?= Csrf::field() ?>
-                </form>
-            <?php endif; ?>
-        </div>
-    </div>
-
-    <div class="marchio-blocco">
-        <div class="marchio-anteprima sfondo-anteprima">
-            <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
-        </div>
-        <div class="marchio-corpo">
-            <h3 id="sfondo-colore-titolo">Colore</h3>
-            <form action="/admin/settings/aspetto/sfondo/colore" method="post" class="form">
-                <?= Csrf::field() ?>
-                <div class="sfondo-colore-campi">
-                    <input type="color" class="sfondo-colore-scelta" value="<?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"
-                           data-tavolozza="<?= htmlspecialchars(SfondoAccesso::coloreTavolozza()) ?>"
-                           aria-label="Scegli il colore a vista">
-                    <input type="text" name="colore" class="sfondo-colore-codice" maxlength="7" spellcheck="false"
-                           value="<?= htmlspecialchars(strtoupper($sfondoColore ?? '')) ?>"
-                           placeholder="<?= htmlspecialchars(strtoupper(SfondoAccesso::coloreTavolozza())) ?>"
-                           aria-labelledby="sfondo-colore-titolo" aria-describedby="sfondo-colore-aiuto">
-                    <button type="button" class="link-btn comando-con-icona sfondo-colore-svuota"><?= Icona::svg('x-lg') ?>Svuota campo</button>
-                </div>
-                <p class="form-hint" id="sfondo-colore-aiuto">
-                    Si vede quando non c’è un’immagine, al posto del colore della tavolozza; i tre cerchi restano.
-                    Svuotando il campo torna quello della tavolozza.
-                </p>
-                <div class="marchio-comandi">
-                    <button type="submit" class="btn btn-primary">Salva il colore</button>
-                    <button type="reset" class="btn btn-secondary">Annulla</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</section>
-<script src="/assets/js/sfondo-colore.js"></script>
-
-<?php /* Al telefono (30/10, Alessandro, A) ogni sezione si apre e si chiude,
-         e la pagina parte chiusa (aspetto.js); «Salva» resta in fondo allo
-         schermo. Al computer tutto aperto, come prima, e i titoli non
-         chiudono niente. */ ?>
-<form action="/admin/settings/aspetto" method="post" class="form aspetto-modulo">
-    <?= Csrf::field() ?>
-
-    <div class="gruppo-impostazioni">
-        <h2 class="gruppo-titolo">Tutta la piattaforma</h2>
-        <p class="riquadro-intro">Valgono ovunque: pagine pubbliche, corsi, report, pannello.</p>
+    </details>
 
     <details class="card aspetto-sezione" open>
         <summary class="aspetto-sommario"><h3>Colori</h3></summary>
@@ -497,6 +409,97 @@ $sfondoColore = SfondoAccesso::colore();
         <?php endforeach; ?>
     </details>
 
+    <details class="card aspetto-sezione marchio" id="sfondo" open>
+        <summary class="aspetto-sommario"><h3>Sfondo</h3></summary>
+        <p class="form-hint" style="margin-top: 0;">Dietro il modulo di accesso; nell’aspetto affiancato, la parte di sinistra. Senza immagine né colore resta quello della tavolozza scelta, con i tre cerchi.</p>
+
+        <div class="marchio-blocco">
+            <div class="marchio-anteprima sfondo-anteprima">
+                <?php if ($sfondoUrl !== null): ?>
+                    <img src="<?= htmlspecialchars($sfondoUrl) ?>" alt="L’immagine di sfondo attuale" width="96" height="60">
+                <?php else: ?>
+                    <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
+                <?php endif; ?>
+            </div>
+            <div class="marchio-corpo">
+                <h4 id="sfondo-immagine-titolo">Immagine</h4>
+                <input type="file" name="sfondo" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto">
+                <p class="form-hint" id="sfondo-immagine-aiuto">
+                    PNG, JPG o WebP, fino a 2 MB; almeno <?= SfondoAccesso::MIN_LARGHEZZA ?> pixel di larghezza. Copre tutto lo
+                    sfondo e prende il posto del colore. Sotto il titolo e il testo di presentazione compare un velo
+                    chiaro, perché restino leggibili. Se la rimuovi, torna il colore.
+                </p>
+                <?php if ($sfondoUrl !== null): ?>
+                    <div class="marchio-comandi">
+                        <button type="submit" form="sfondo-immagine-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi l’immagine</button>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="marchio-blocco">
+            <div class="marchio-anteprima sfondo-anteprima">
+                <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
+            </div>
+            <div class="marchio-corpo">
+                <h4 id="sfondo-colore-titolo">Colore</h4>
+                <?php /* Il campo di testo e' quello che si salva; il quadratino
+                         accanto sceglie a vista e lo copia nel campo
+                         (sfondo-colore.js). */ ?>
+                <div class="sfondo-colore-campi">
+                    <input type="color" class="sfondo-colore-scelta" value="<?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"
+                           data-tavolozza="<?= htmlspecialchars(SfondoAccesso::coloreTavolozza()) ?>"
+                           aria-label="Scegli il colore a vista">
+                    <input type="text" name="<?= SfondoAccesso::KEY_COLORE ?>" class="sfondo-colore-codice" maxlength="7" spellcheck="false"
+                           value="<?= htmlspecialchars(strtoupper($sfondoColore ?? '')) ?>"
+                           placeholder="<?= htmlspecialchars(strtoupper(SfondoAccesso::coloreTavolozza())) ?>"
+                           aria-labelledby="sfondo-colore-titolo" aria-describedby="sfondo-colore-aiuto">
+                    <button type="button" class="link-btn comando-con-icona sfondo-colore-svuota"><?= Icona::svg('x-circle') ?>Svuota campo</button>
+                </div>
+                <p class="form-hint" id="sfondo-colore-aiuto">
+                    Si vede quando non c’è un’immagine, al posto del colore della tavolozza; i tre cerchi restano.
+                    Svuotando il campo torna quello della tavolozza.
+                </p>
+            </div>
+        </div>
+    </details>
+
+    <details class="card aspetto-sezione" open>
+        <summary class="aspetto-sommario"><h3>Testi della presentazione</h3></summary>
+        <p class="form-hint" style="margin-top: 0;">
+            Si vedono solo con l'aspetto affiancato, nella sezione di sinistra.
+            Un campo lasciato vuoto usa il testo predefinito, quello che si legge in grigio.
+        </p>
+
+        <label for="<?= Theme::KEY_SCENE_SIZE ?>">Misura del titolo e del testo</label>
+        <select id="<?= Theme::KEY_SCENE_SIZE ?>" name="<?= Theme::KEY_SCENE_SIZE ?>"
+                aria-describedby="scena_aiuto">
+            <?php foreach ($misureScena as $chiave => $m): ?>
+                <option value="<?= htmlspecialchars($chiave) ?>"
+                        <?= $misuraScena === $chiave ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($m['nome']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <p class="form-hint" id="scena_aiuto">
+            Riguarda solo queste due righe, non il resto della piattaforma.
+            Titolo e testo crescono insieme, per non rompere il rapporto fra i due.
+            Su schermo stretto si riducono in proporzione alla misura scelta.
+        </p>
+
+        <?= CampoContato::html('AUTH_SPLIT_TITLE', 'Titolo', 'AUTH_SPLIT_TITLE', AuthLayout::MAX_TITOLO,
+            (string) $values['AUTH_SPLIT_TITLE'], 2, false, (string) $defaults['AUTH_SPLIT_TITLE']) ?>
+        <p class="form-hint">
+            Gli a capo scritti qui valgono anche nella pagina: decidono dove si spezza il
+            titolo, invece di lasciarlo alla larghezza della finestra.
+        </p>
+
+        <?= CampoContato::html('AUTH_SPLIT_TEXT', 'Testo sotto il titolo', 'AUTH_SPLIT_TEXT', AuthLayout::MAX_TESTO,
+            (string) $values['AUTH_SPLIT_TEXT'], 3, false, (string) $defaults['AUTH_SPLIT_TEXT']) ?>
+        <script src="/assets/js/quiz-open-count.js"></script>
+    </details>
+
     <details class="card aspetto-sezione" open>
         <summary class="aspetto-sommario"><h3>Ritocchi ai singoli elementi</h3></summary>
         <p class="form-hint" style="margin-top: 0;">
@@ -554,41 +557,6 @@ $sfondoColore = SfondoAccesso::colore();
         <?php endforeach; ?>
     </details>
 
-    <details class="card aspetto-sezione" open>
-        <summary class="aspetto-sommario"><h3>Testi della presentazione</h3></summary>
-        <p class="form-hint" style="margin-top: 0;">
-            Si vedono solo con l'aspetto affiancato, nella sezione di sinistra.
-            Un campo lasciato vuoto usa il testo predefinito, quello che si legge in grigio.
-        </p>
-
-        <label for="<?= Theme::KEY_SCENE_SIZE ?>">Misura del titolo e del testo</label>
-        <select id="<?= Theme::KEY_SCENE_SIZE ?>" name="<?= Theme::KEY_SCENE_SIZE ?>"
-                aria-describedby="scena_aiuto">
-            <?php foreach ($misureScena as $chiave => $m): ?>
-                <option value="<?= htmlspecialchars($chiave) ?>"
-                        <?= $misuraScena === $chiave ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($m['nome']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <p class="form-hint" id="scena_aiuto">
-            Riguarda solo queste due righe, non il resto della piattaforma.
-            Titolo e testo crescono insieme, per non rompere il rapporto fra i due.
-            Su schermo stretto si riducono in proporzione alla misura scelta.
-        </p>
-
-        <?= CampoContato::html('AUTH_SPLIT_TITLE', 'Titolo', 'AUTH_SPLIT_TITLE', AuthLayout::MAX_TITOLO,
-            (string) $values['AUTH_SPLIT_TITLE'], 2, false, (string) $defaults['AUTH_SPLIT_TITLE']) ?>
-        <p class="form-hint">
-            Gli a capo scritti qui valgono anche nella pagina: decidono dove si spezza il
-            titolo, invece di lasciarlo alla larghezza della finestra.
-        </p>
-
-        <?= CampoContato::html('AUTH_SPLIT_TEXT', 'Testo sotto il titolo', 'AUTH_SPLIT_TEXT', AuthLayout::MAX_TESTO,
-            (string) $values['AUTH_SPLIT_TEXT'], 3, false, (string) $defaults['AUTH_SPLIT_TEXT']) ?>
-        <script src="/assets/js/quiz-open-count.js"></script>
-    </details>
-
     </div>
 
     <div class="form-actions">
@@ -596,7 +564,13 @@ $sfondoColore = SfondoAccesso::colore();
         <a href="/admin/settings" class="btn btn-secondary">Annulla</a>
         <a href="/login" class="btn btn-secondary btn-con-icona" target="_blank" rel="noopener"><?= Icona::svg('box-arrow-up-right') ?>Vedi la pagina di accesso</a>
     </div>
+    <?php /* Il costo del «Salva» unico (07/12, Alessandro). */ ?>
+    <p class="form-hint aspetto-nota-salva">
+        «Salva» salva tutta la pagina. Se qualcosa non va non si salva niente: compare il motivo, e le
+        modifiche vanno rifatte.
+    </p>
 </form>
+<script src="/assets/js/sfondo-colore.js"></script>
 <script src="/assets/js/aspetto.js"></script>
 <script src="/assets/js/caratteri-scelta.js"></script>
 <script src="/assets/js/email-predefinito.js"></script>

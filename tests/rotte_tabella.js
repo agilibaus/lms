@@ -251,14 +251,9 @@ const RIGHE = [
     // L'anteprima di un carattere (21/11): all'admin si chiede una famiglia
     // fuori catalogo, che risponde 404 senza chiedere niente a Google.
     ['GET',  '/admin/settings/aspetto/anteprima-carattere',                 '/admin/settings/aspetto/anteprima-carattere?famiglia=Inventato',   'L', '403', '403', '403', '403', '404'],
-    ['POST', '/admin/settings/aspetto/logo',                                '/admin/settings/aspetto/logo',                                     'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/aspetto/logo/elimina',                        '/admin/settings/aspetto/logo/elimina',                             'L', '403', '403', '403', '403', '-'],
-    ['POST', '/admin/settings/aspetto/favicon',                             '/admin/settings/aspetto/favicon',                                  'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/aspetto/favicon/elimina',                     '/admin/settings/aspetto/favicon/elimina',                          'L', '403', '403', '403', '403', '-'],
-    ['POST', '/admin/settings/aspetto/nome',                                '/admin/settings/aspetto/nome',                                     'L', '403', '403', '403', '403', '-'],
-    ['POST', '/admin/settings/aspetto/sfondo',                              '/admin/settings/aspetto/sfondo',                                   'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/aspetto/sfondo/elimina',                      '/admin/settings/aspetto/sfondo/elimina',                           'L', '403', '403', '403', '403', '-'],
-    ['POST', '/admin/settings/aspetto/sfondo/colore',                       '/admin/settings/aspetto/sfondo/colore',                            'L', '403', '403', '403', '403', '-'],
     ['GET',  '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', 'S', 'S'],
     ['POST', '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', '-', '-'],
     ['GET',  '/admin/settings/bunny',                                       '/admin/settings/bunny',                                            'L', '403', '403', '403', '403', 'S'],

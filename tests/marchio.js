@@ -6,8 +6,10 @@
  *   - senza niente impostato tutto resta com'era: il fiore, «LMS» in cima
  *     alla barra, «Pistacchio LMS» nel titolo della scheda, le icone di
  *     Pistacchio;
- *   - il riquadro: i tre blocchi, le frasi decise, il nome predefinito
- *     scritto nel campo in grigio chiaro, nessun «Rimuovi» senza immagini;
+ *   - la sezione: la prima di «Tutta la piattaforma», nel modulo del
+ *     «Salva» unico (07/12); i tre blocchi, le frasi decise, il nome
+ *     predefinito scritto nel campo in grigio chiaro, nessun «Rimuovi»
+ *     senza immagini;
  *   - i rifiuti: un'immagine non quadrata, un SVG, un file oltre 1 MB;
  *   - il logo caricato: nella barra, nelle pagine di accesso (anche senza
  *     accesso), come favicon finche' non c'e' una favicon;
@@ -85,18 +87,22 @@ const stato = (page) => page.evaluate(() => {
         barraNome: t('.sidebar-brand'),
         sceneImg: document.querySelector('.scene-mark')?.getAttribute('src') ?? null,
         sceneNome: t('.scene-brand'),
-        avviso: t('.alert'),
+        // Tutti gli avvisi, uniti: il motivo di un rifiuto puo' stare in
+        // uno qualsiasi.
+        avviso: [...document.querySelectorAll('.alert')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).join(' ') || null,
     };
 });
 
-// Senza il riquadro (il codice di prima) le prove dicono FAIL e vanno avanti.
-async function carica(page, blocco, file) {
+// Dal 07/12 logo, favicon e nome si salvano con il «Salva» della pagina,
+// nel modulo grande. Senza i campi le prove dicono FAIL e vanno avanti.
+async function carica(page, campo, file) {
     await page.goto(BASE + '/admin/settings/aspetto');
-    if (await page.$(`form[action="/admin/settings/aspetto/${blocco}"]`) === null) {
+    const input = `form.aspetto-modulo input[type="file"][name="${campo}"]`;
+    if (await page.$(input) === null) {
         return stato(page);
     }
-    await page.setInputFiles(`form[action="/admin/settings/aspetto/${blocco}"] input[type="file"]`, file);
-    await page.click(`form[action="/admin/settings/aspetto/${blocco}"] button.btn-primary`);
+    await page.setInputFiles(input, file);
+    await page.click('form.aspetto-modulo .form-actions button.btn-primary');
     await page.waitForLoadState('networkidle');
     return stato(page);
 }
@@ -130,16 +136,20 @@ async function carica(page, blocco, file) {
                 return null;
             }
             const nome = sez.querySelector('input[name="nome"]');
+            const gruppo = sez.closest('.gruppo-impostazioni');
             return {
-                titolo: sez.querySelector('h2').textContent.trim(),
-                blocchi: [...sez.querySelectorAll('h3')].map((h) => h.textContent.trim()),
-                aiuti: [...sez.querySelectorAll('.form-hint')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
+                titolo: sez.querySelector('summary h3')?.textContent.trim() ?? null,
+                gruppo: gruppo?.querySelector('.gruppo-titolo')?.textContent.trim() ?? null,
+                primaDeiColori: sez.nextElementSibling?.querySelector('summary h3')?.textContent.trim() === 'Colori',
+                nelModulo: !!sez.closest('form.aspetto-modulo'),
+                blocchi: [...sez.querySelectorAll('h4')].map((h) => h.textContent.trim()),
+                aiuti: [...sez.querySelectorAll('.marchio-corpo .form-hint')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
                 rimuovi: [...sez.querySelectorAll('button')].filter((b) => b.textContent.includes('Rimuovi')).length,
                 nome: nome ? { valore: nome.value, grigio: nome.classList.contains('campo-predefinito') } : null,
-                primo: sez.compareDocumentPosition(document.querySelector('form.aspetto-modulo')) & Node.DOCUMENT_POSITION_FOLLOWING,
             };
         });
-        check('in Aspetto c\'è il riquadro «Logo, favicon e nome», prima del resto', r !== null && r.titolo === 'Logo, favicon e nome' && r.primo !== 0, [JSON.stringify(r)]);
+        check('in Aspetto «Logo, favicon e nome» è la prima sezione di «Tutta la piattaforma», prima di «Colori», dentro il modulo del «Salva»',
+            r !== null && r.titolo === 'Logo, favicon e nome' && r.gruppo === 'Tutta la piattaforma' && r.primaDeiColori && r.nelModulo, [JSON.stringify(r)]);
         if (r !== null) {
             check('tre blocchi: Logo, Favicon, Nome', JSON.stringify(r.blocchi) === '["Logo","Favicon","Nome"]', [r.blocchi.join(', ')]);
             check('le frasi decise sotto logo, favicon e nome', JSON.stringify(r.aiuti) === JSON.stringify([AIUTO_LOGO, AIUTO_FAVICON, AIUTO_NOME]), r.aiuti);
@@ -169,9 +179,9 @@ async function carica(page, blocco, file) {
 
         const salvaNome = async (valore) => {
             await page.goto(BASE + '/admin/settings/aspetto');
-            if (await page.$('form[action="/admin/settings/aspetto/nome"]') !== null) {
-                await page.fill('input[name="nome"]', valore);
-                await page.click('form[action="/admin/settings/aspetto/nome"] button.btn-primary');
+            if (await page.$('form.aspetto-modulo input[name="nome"]') !== null) {
+                await page.fill('form.aspetto-modulo input[name="nome"]', valore);
+                await page.click('form.aspetto-modulo .form-actions button.btn-primary');
                 await page.waitForLoadState('networkidle');
             }
         };

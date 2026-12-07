@@ -117,14 +117,14 @@ async function accesso(browser, viewport) {
         scrivi({ AUTH_LAYOUT: 'affiancato' });
         const admin = await entra(browser, { width: 1280, height: 900 });
         await admin.goto(BASE + '/admin/settings/aspetto');
-        const caricata = admin.locator('#sfondo form[action="/admin/settings/aspetto/sfondo"] input[type="file"]');
+        const caricata = admin.locator('#sfondo input[type="file"][name="sfondo"]');
         if (await caricata.count() === 1) {
             await caricata.setInputFiles(immagine('pannello.png', 1700, 900));
-            await Promise.all([admin.waitForNavigation(), admin.click('#sfondo form[action="/admin/settings/aspetto/sfondo"] button[type="submit"]')]);
+            await Promise.all([admin.waitForNavigation(), admin.click('form.aspetto-modulo .form-actions button.btn-primary')]);
         }
         const salvata = (leggi().AUTH_BG_IMAGE || '');
-        check('salvata, con il messaggio', salvata.startsWith('marchio/sfondo-')
-            && (await admin.locator('.alert-success').allTextContents()).join(' ').includes('Immagine di sfondo salvata.'), [salvata]);
+        check('salvata con il «Salva» della pagina', salvata.startsWith('marchio/sfondo-')
+            && (await admin.locator('.alert-success').allTextContents()).join(' ').includes('Aspetto salvato.'), [salvata]);
         const servita = await (await browser.newContext()).request.get(BASE + '/marchio/sfondo');
         check('si apre senza accesso, come JPG', servita.status() === 200 && servita.headers()['content-type'] === 'image/jpeg', [String(servita.status())]);
 
@@ -145,10 +145,49 @@ async function accesso(browser, viewport) {
         check('rimossa: niente immagine, e il file non c\'è più', !m.classe && !m.immagine.includes('/marchio/sfondo')
             && !fs.existsSync(path.join(RADICE, 'storage', salvata)), [JSON.stringify(m)]);
 
+        console.log('La pagina e il «Salva» unico');
+        await admin.goto(BASE + '/admin/settings/aspetto');
+        const struttura = await admin.evaluate(() => [...document.querySelectorAll('.gruppo-impostazioni')].map((g) =>
+            g.querySelector('.gruppo-titolo').textContent.trim() + ': ' + [...g.querySelectorAll(':scope > details.aspetto-sezione > summary h3')].map((h) => h.textContent.trim()).join(', ')));
+        check('le sezioni nei due gruppi, nell\'ordine deciso', JSON.stringify(struttura) === JSON.stringify([
+            'Tutta la piattaforma: Logo, favicon e nome, Colori, Caratteri, Forma e misura',
+            'Solo le pagine pubbliche: Struttura, Sfondo, Testi della presentazione, Ritocchi ai singoli elementi',
+        ]), struttura);
+        const salvaTutto = await admin.evaluate(() => ({
+            salva: [...document.querySelectorAll('button')].filter((b) => /^Salva/.test(b.textContent.trim())).map((b) => b.textContent.trim()),
+            nota: document.querySelector('.aspetto-nota-salva')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+        }));
+        check('un solo «Salva», e sotto la nota su cosa succede se qualcosa non va', JSON.stringify(salvaTutto.salva) === '["Salva"]'
+            && salvaTutto.nota === '«Salva» salva tutta la pagina. Se qualcosa non va non si salva niente: compare il motivo, e le modifiche vanno rifatte.',
+            [JSON.stringify(salvaTutto)]);
+        // Un'immagine che non va bene: non si salva niente, né il colore né
+        // il logo giusto scelto insieme, e il logo già ridisegnato non resta
+        // nella cartella.
+        const logoSalvato = () => php('echo (string) App\\Core\\Settings::stored("BRAND_LOGO");');
+        const fileMarchio = () => fs.readdirSync(path.join(RADICE, 'storage', 'marchio')).sort().join(',');
+        const primaColore = leggi().AUTH_BG_COLOR ?? '';
+        const primaLogo = logoSalvato();
+        const primaFile = fileMarchio();
+        if (await admin.locator('#sfondo input[type="file"][name="sfondo"]').count() === 1) {
+            await admin.setInputFiles('#sfondo input[type="file"][name="sfondo"]', immagine('piccola.png', 800, 600));
+            if (await admin.locator('form.aspetto-modulo input[type="file"][name="logo"]').count() === 1) {
+                await admin.setInputFiles('form.aspetto-modulo input[type="file"][name="logo"]', immagine('quadrato.png', 300, 300));
+            }
+            await admin.fill('#sfondo input[name="AUTH_BG_COLOR"]', '#E3ECF2');
+            await Promise.all([admin.waitForNavigation(), admin.click('form.aspetto-modulo .form-actions button.btn-primary')]);
+        }
+        const avvisi = (await admin.locator('.alert').allTextContents()).join(' ').replace(/\s+/g, ' ');
+        check('immagine di sfondo troppo piccola: non si salva niente, e si dice perché',
+            (leggi().AUTH_BG_COLOR ?? '') === primaColore && !leggi().AUTH_BG_IMAGE && logoSalvato() === primaLogo
+            && !avvisi.includes('Aspetto salvato') && avvisi.includes('L’immagine di sfondo non va bene. L’immagine deve essere larga almeno 1600 pixel'),
+            [avvisi, String(leggi().AUTH_BG_COLOR), logoSalvato()]);
+        check('il logo già ridisegnato non resta nella cartella', fileMarchio() === primaFile, [primaFile, fileMarchio()]);
+        scrivi({ AUTH_LAYOUT: 'affiancato' });
+
         console.log('Il colore');
         const colore = async (valore, svuota = false) => {
             await admin.goto(BASE + '/admin/settings/aspetto');
-            const campo = admin.locator('#sfondo input[name="colore"]');
+            const campo = admin.locator('#sfondo input[name="AUTH_BG_COLOR"]');
             if (await campo.count() === 0) {
                 return '';
             }
@@ -156,20 +195,20 @@ async function accesso(browser, viewport) {
             if (svuota) {
                 await admin.click('#sfondo .sfondo-colore-svuota');
             }
-            await Promise.all([admin.waitForNavigation(), admin.click('#sfondo form[action="/admin/settings/aspetto/sfondo/colore"] button[type="submit"]')]);
+            await Promise.all([admin.waitForNavigation(), admin.click('form.aspetto-modulo .form-actions button.btn-primary')]);
             return (await admin.locator('.alert-success, .alert-error').allTextContents()).join(' ').replace(/\s+/g, ' ').trim();
         };
         let messaggio = await colore('#E3ECF2');
         m = await accesso(browser, { width: 1280, height: 900 });
         check('#E3ECF2: salvato, e la pagina di accesso lo usa', leggi().AUTH_BG_COLOR === '#e3ecf2' && m.colore === '#e3ecf2'
-            && messaggio.includes('Colore di sfondo salvato.'), [messaggio, JSON.stringify(m)]);
+            && messaggio.includes('Aspetto salvato.'), [messaggio, JSON.stringify(m)]);
         messaggio = await colore('#333333');
         check('uno scuro: rifiutato, con il motivo, e resta quello di prima',
             messaggio.includes('non si legge') && messaggio.includes('4,5:1') && leggi().AUTH_BG_COLOR === '#e3ecf2', [messaggio]);
         messaggio = await colore('#E3ECF2', true);
         m = await accesso(browser, { width: 1280, height: 900 });
         check('«Svuota campo» e salva: torna quello della tavolozza', !leggi().AUTH_BG_COLOR && m.colore !== '#e3ecf2'
-            && messaggio.includes('torna quello della tavolozza'), [messaggio, JSON.stringify(m)]);
+            && messaggio.includes('Aspetto salvato.'), [messaggio, JSON.stringify(m)]);
     } finally {
         await browser.close();
         const ora = leggi();

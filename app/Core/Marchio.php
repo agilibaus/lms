@@ -158,24 +158,28 @@ final class Marchio
     }
 
     /**
-     * Salva l'immagine caricata come logo o favicon e cancella quella di
-     * prima. Restituisce il percorso relativo a `storage`.
+     * Controlla l'immagine caricata e la ridisegna, senza ancora usarla:
+     * restituisce il percorso relativo a `storage` del file pronto. Se poi
+     * qualcos'altro va storto, il file si butta con cancella().
      *
      * @param array{name:string,type:string,tmp_name:string,error:int,size:int} $file
      * @throws \RuntimeException con il motivo, da mostrare
      */
-    public static function salva(array $file, string $chiave): string
+    public static function prepara(array $file): string
     {
         if ((int) $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
             throw new \RuntimeException(Upload::errorMessage((int) $file['error']));
         }
 
-        $relativo = self::disegna($file['tmp_name'], (int) $file['size']);
+        return self::disegna($file['tmp_name'], (int) $file['size']);
+    }
+
+    /** Usa come logo o favicon un file preparato e cancella quello di prima. */
+    public static function assegna(string $chiave, string $relativo): void
+    {
         $prima = trim((string) Settings::stored($chiave));
         Settings::set($chiave, $relativo, Auth::id());
         self::cancella($prima);
-
-        return $relativo;
     }
 
     /** Toglie logo o favicon: torna la ricaduta (il logo, il fiore). */
@@ -187,7 +191,7 @@ final class Marchio
     }
 
     /**
-     * Controlla e ridisegna in PNG. Separata da salva() perche'
+     * Controlla e ridisegna in PNG. Separata da prepara() perche'
      * is_uploaded_file() non si collauda da riga di comando.
      *
      * @throws \RuntimeException

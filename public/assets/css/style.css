@@ -3040,9 +3040,10 @@ body.has-focus-video {
     text-decoration: none;
 }
 
-/* Aspetto › «Logo, favicon e nome» (06/12): tre blocchi, l'anteprima a
-   sinistra e accanto i campi con i loro comandi; una linea fra un blocco e
-   l'altro. */
+/* Aspetto › «Logo, favicon e nome» (06/12) e «Sfondo» (07/12): blocchi con
+   l'anteprima a sinistra e accanto il campo, con la rimozione se c'e'
+   qualcosa da rimuovere; una linea fra un blocco e l'altro. Dal 07/12 si
+   salvano con il «Salva» della pagina. */
 .marchio-blocco {
     display: flex;
     gap: var(--spazio-normale);
@@ -3109,7 +3110,7 @@ body.has-focus-video {
     max-width: 8rem;
 }
 
-.marchio-corpo h3 {
+.marchio-corpo h4 {
     font-size: var(--fs-sottotitolo);
     margin: 0 0 var(--spazio-piccolo);
 }
