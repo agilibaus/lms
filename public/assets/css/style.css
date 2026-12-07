@@ -1632,6 +1632,31 @@ h3,
     color: var(--color-text);
 }
 
+/* Con un'immagine di sfondo (07/12, Alessandro): i cerchi spariscono (li
+   copre l'immagine) e sotto marchio, titolo e testo della presentazione, e
+   sotto la riga in fondo, un velo chiaro perche' restino leggibili. */
+.auth-con-immagine .scene-brand,
+.auth-con-immagine .scene-claim,
+.auth-body.auth-con-immagine > .piede-piattaforma > span {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.auth-con-immagine .scene-brand {
+    width: fit-content;
+    padding: var(--spazio-piccolo) var(--spazio-normale);
+    border-radius: 999px;
+}
+
+.auth-con-immagine .scene-claim {
+    padding: var(--spazio-grande) var(--spazio-ampio);
+    border-radius: var(--radius-md);
+}
+
+.auth-body.auth-con-immagine > .piede-piattaforma > span {
+    padding: var(--spazio-minimo) var(--spazio-medio);
+    border-radius: 999px;
+}
+
 /* ---------- Raccolta delle impostazioni ----------
    Schede con una riga che dice a cosa serve ciascuna sezione. */
 
@@ -3021,6 +3046,42 @@ body.has-focus-video {
 .marchio-corpo {
     flex: 1 1 auto;
     min-width: 0;
+}
+
+/* Lo sfondo della pagina di accesso (07/12): anteprime piu' larghe, in
+   proporzione con uno schermo. */
+.sfondo-anteprima {
+    width: 6rem;
+}
+
+.sfondo-anteprima img,
+.sfondo-tinta {
+    display: block;
+    width: 6rem;
+    height: 3.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    box-sizing: border-box;
+}
+
+.sfondo-colore-campi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spazio-piccolo);
+}
+
+.form .sfondo-colore-campi .sfondo-colore-scelta {
+    width: 3rem;
+    height: 2.5rem;
+    padding: 2px;
+    flex: none;
+}
+
+.form .sfondo-colore-campi .sfondo-colore-codice {
+    width: 8rem;
+    max-width: 8rem;
 }
 
 .marchio-corpo h3 {

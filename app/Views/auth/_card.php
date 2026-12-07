@@ -48,14 +48,18 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
          sono regole piu' specifiche e devono poter vincere su quelle del
          foglio di stile. Valgono solo qui, per questo il guscio
          dell'applicazione non li stampa. */ ?>
+<?php /* Lo sfondo scelto in Aspetto (07/12): un colore al posto di quello
+         della tavolozza, o un'immagine. Dopo i ritocchi: vince su tutto. */ ?>
 <?php $coloriTema = App\Core\Theme::bloccoFont() . App\Core\Theme::blocco()
-    . App\Core\ElementStyle::blocco(); ?>
+    . App\Core\ElementStyle::blocco() . App\Core\SfondoAccesso::blocco(); ?>
+<?php /* Con un'immagine i testi che ci stanno sopra hanno un velo chiaro. */ ?>
+<?php $conImmagine = App\Core\SfondoAccesso::haImmagine() ? ' auth-con-immagine' : ''; ?>
 <?php if ($coloriTema !== ''): ?>
     <style><?= $coloriTema ?></style>
 <?php endif; ?>
 </head>
 <?php if ($aspetto === AuthLayout::AFFIANCATO): ?>
-<body class="auth-body-split">
+<body class="auth-body-split<?= $conImmagine ?>">
 <div class="auth-split">
     <section class="auth-scene">
         <div class="scene-brand">
@@ -88,7 +92,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
 </div>
 </body>
 <?php else: ?>
-<body class="auth-body">
+<body class="auth-body<?= $conImmagine ?>">
 <main class="auth-card">
     <h1 class="auth-title"><?= htmlspecialchars(App\Core\Marchio::nome()) ?></h1>
     <?= $cardContent ?>

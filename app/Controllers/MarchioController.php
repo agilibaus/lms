@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Errore;
 use App\Core\Marchio;
+use App\Core\SfondoAccesso;
 
 /**
  * Il logo e la favicon dell'organizzazione (06/12), caricati in
@@ -28,7 +29,13 @@ class MarchioController
         $this->servi(Marchio::KEY_FAVICON);
     }
 
-    private function servi(string $chiave): void
+    /** Lo sfondo della pagina di accesso (07/12): un JPG ridisegnato dal server. */
+    public function sfondo(array $params = []): void
+    {
+        $this->servi(SfondoAccesso::KEY_IMMAGINE, 'image/jpeg');
+    }
+
+    private function servi(string $chiave, string $tipo = 'image/png'): void
     {
         $file = Marchio::file($chiave);
 
@@ -37,7 +44,7 @@ class MarchioController
             return;
         }
 
-        header('Content-Type: image/png');
+        header('Content-Type: ' . $tipo);
         header('Content-Length: ' . filesize($file));
         header('X-Content-Type-Options: nosniff');
         // L'indirizzo porta la data del file (?v=): cambiando l'immagine

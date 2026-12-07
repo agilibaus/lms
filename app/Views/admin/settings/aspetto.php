@@ -8,6 +8,7 @@ use App\Core\Csrf;
 use App\Core\FontLibrary;
 use App\Core\Marchio;
 use App\Core\Settings;
+use App\Core\SfondoAccesso;
 use App\Core\Theme;
 use App\Core\Icona;
 
@@ -154,6 +155,86 @@ $nomeSalvato = Marchio::nomePersonalizzato();
         </div>
     </div>
 </section>
+
+<?php /* Lo sfondo della pagina di accesso (07/12, Alessandro), costruito come
+         «Logo, favicon e nome». Il colore si scrive nel campo di testo, che
+         e' quello che si salva; il quadratino accanto lo sceglie a vista e
+         lo copia nel campo (sfondo-colore.js). */ ?>
+<?php
+$sfondoUrl = SfondoAccesso::immagineUrl();
+$sfondoColore = SfondoAccesso::colore();
+?>
+<section class="card marchio" id="sfondo">
+    <h2>Sfondo della pagina di accesso</h2>
+    <p class="riquadro-intro">Dietro il modulo di accesso; nell’aspetto affiancato, la parte di sinistra. Senza immagine né colore resta quello della tavolozza scelta, con i tre cerchi.</p>
+
+    <div class="marchio-blocco">
+        <div class="marchio-anteprima sfondo-anteprima">
+            <?php if ($sfondoUrl !== null): ?>
+                <img src="<?= htmlspecialchars($sfondoUrl) ?>" alt="L’immagine di sfondo attuale" width="96" height="60">
+            <?php else: ?>
+                <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
+            <?php endif; ?>
+        </div>
+        <div class="marchio-corpo">
+            <h3 id="sfondo-immagine-titolo">Immagine</h3>
+            <form action="/admin/settings/aspetto/sfondo" method="post" enctype="multipart/form-data" class="form">
+                <?= Csrf::field() ?>
+                <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto">
+                <p class="form-hint" id="sfondo-immagine-aiuto">
+                    PNG, JPG o WebP, fino a 2 MB; almeno <?= SfondoAccesso::MIN_LARGHEZZA ?> pixel di larghezza. Copre tutto lo
+                    sfondo e prende il posto del colore. Sotto il titolo e il testo di presentazione compare un velo
+                    chiaro, perché restino leggibili. Se la rimuovi, torna il colore.
+                </p>
+                <div class="marchio-comandi">
+                    <button type="submit" class="btn btn-primary">Salva l’immagine</button>
+                    <button type="reset" class="btn btn-secondary">Annulla</button>
+                    <?php if ($sfondoUrl !== null): ?>
+                        <button type="submit" form="sfondo-immagine-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi l’immagine</button>
+                    <?php endif; ?>
+                </div>
+            </form>
+            <?php if ($sfondoUrl !== null): ?>
+                <form id="sfondo-immagine-elimina" action="/admin/settings/aspetto/sfondo/elimina" method="post" hidden
+                      onsubmit="return confirm('Rimuovere l’immagine di sfondo? Torna il colore.');">
+                    <?= Csrf::field() ?>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="marchio-blocco">
+        <div class="marchio-anteprima sfondo-anteprima">
+            <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
+        </div>
+        <div class="marchio-corpo">
+            <h3 id="sfondo-colore-titolo">Colore</h3>
+            <form action="/admin/settings/aspetto/sfondo/colore" method="post" class="form">
+                <?= Csrf::field() ?>
+                <div class="sfondo-colore-campi">
+                    <input type="color" class="sfondo-colore-scelta" value="<?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"
+                           data-tavolozza="<?= htmlspecialchars(SfondoAccesso::coloreTavolozza()) ?>"
+                           aria-label="Scegli il colore a vista">
+                    <input type="text" name="colore" class="sfondo-colore-codice" maxlength="7" spellcheck="false"
+                           value="<?= htmlspecialchars(strtoupper($sfondoColore ?? '')) ?>"
+                           placeholder="<?= htmlspecialchars(strtoupper(SfondoAccesso::coloreTavolozza())) ?>"
+                           aria-labelledby="sfondo-colore-titolo" aria-describedby="sfondo-colore-aiuto">
+                    <button type="button" class="link-btn comando-con-icona sfondo-colore-svuota"><?= Icona::svg('x-lg') ?>Svuota campo</button>
+                </div>
+                <p class="form-hint" id="sfondo-colore-aiuto">
+                    Si vede quando non c’è un’immagine, al posto del colore della tavolozza; i tre cerchi restano.
+                    Svuotando il campo torna quello della tavolozza.
+                </p>
+                <div class="marchio-comandi">
+                    <button type="submit" class="btn btn-primary">Salva il colore</button>
+                    <button type="reset" class="btn btn-secondary">Annulla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+<script src="/assets/js/sfondo-colore.js"></script>
 
 <?php /* Al telefono (30/10, Alessandro, A) ogni sezione si apre e si chiude,
          e la pagina parte chiusa (aspetto.js); «Salva» resta in fondo allo

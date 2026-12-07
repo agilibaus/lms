@@ -65,6 +65,7 @@ $router->get('/privacy', [PrivacyController::class, 'show']);
 // anche le pagine di accesso.
 $router->get('/marchio/logo', [MarchioController::class, 'logo']);
 $router->get('/marchio/favicon', [MarchioController::class, 'favicon']);
+$router->get('/marchio/sfondo', [MarchioController::class, 'sfondo']);
 // Pistacchio risponde? Per `bin/sorveglia` (23/11): «ok» o 503.
 $router->get('/salute', [SaluteController::class, 'show']);
 $router->post('/privacy/avviso', [PrivacyController::class, 'chiudiAvviso']);
@@ -344,6 +345,9 @@ $router->post('/admin/settings/aspetto/logo/elimina', [SettingsController::class
 $router->post('/admin/settings/aspetto/favicon', [SettingsController::class, 'marchioFavicon']);
 $router->post('/admin/settings/aspetto/favicon/elimina', [SettingsController::class, 'rimuoviMarchioFavicon']);
 $router->post('/admin/settings/aspetto/nome', [SettingsController::class, 'marchioNome']);
+$router->post('/admin/settings/aspetto/sfondo', [SettingsController::class, 'sfondoImmagine']);
+$router->post('/admin/settings/aspetto/sfondo/elimina', [SettingsController::class, 'rimuoviSfondoImmagine']);
+$router->post('/admin/settings/aspetto/sfondo/colore', [SettingsController::class, 'sfondoColore']);
 $router->get('/admin/settings/benvenuto', [SettingsController::class, 'welcome']);
 $router->post('/admin/settings/benvenuto', [SettingsController::class, 'updateWelcome']);
 $router->get('/admin/settings/bunny', [SettingsController::class, 'bunny']);

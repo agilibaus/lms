@@ -12,6 +12,6 @@ declare(strict_types=1);
  * e' lunga: lo decide il contenitore, con `margin-top: auto`.
  */
 ?>
-<p class="piede-piattaforma nota-piccola">
-    Powered by <a href="https://github.com/agilibaus/lms">Pistacchio LMS</a> © <?= date('Y') ?>
-</p>
+<?php /* Lo <span>: sopra un'immagine di sfondo il velo chiaro sta sotto il
+         testo, non sotto tutta la riga. */ ?>
+<p class="piede-piattaforma nota-piccola"><span>Powered by <a href="https://github.com/agilibaus/lms">Pistacchio LMS</a> © <?= date('Y') ?></span></p>

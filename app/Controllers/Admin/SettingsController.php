@@ -24,6 +24,7 @@ use App\Core\Mail\Mailer;
 use App\Core\Mail\Message;
 use App\Core\Mail\Modelli;
 use App\Core\Settings;
+use App\Core\SfondoAccesso;
 use App\Core\Sorveglianza;
 use App\Core\Welcome;
 use App\Core\Theme;
@@ -704,6 +705,7 @@ class SettingsController extends AdminController
      */
     /** «Logo, favicon e nome» in Aspetto (06/12): ogni cosa ha il suo modulo. */
     private const MARCHIO_PAGE = self::APPEARANCE_PAGE . '#marchio';
+    private const SFONDO_PAGE = self::APPEARANCE_PAGE . '#sfondo';
 
     public function marchioLogo(array $params = []): void
     {
@@ -751,6 +753,47 @@ class SettingsController extends AdminController
 
         Settings::set(Marchio::KEY_NOME, $nome, Auth::id());
         $this->success($nome === '' ? 'Nome: torna «' . Marchio::NOME_PREDEFINITO . '».' : 'Nome salvato.', self::MARCHIO_PAGE);
+    }
+
+    /** Lo sfondo della pagina di accesso (07/12): l'immagine. */
+    public function sfondoImmagine(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        $file = $_FILES['immagine'] ?? null;
+
+        if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            $this->fail('Scegli un’immagine prima di salvare.', self::SFONDO_PAGE);
+        }
+
+        try {
+            SfondoAccesso::salvaImmagine($file);
+        } catch (\RuntimeException $e) {
+            $this->fail($e->getMessage(), self::SFONDO_PAGE);
+        }
+
+        $this->success('Immagine di sfondo salvata.', self::SFONDO_PAGE);
+    }
+
+    public function rimuoviSfondoImmagine(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+        SfondoAccesso::rimuoviImmagine();
+        $this->success('Immagine di sfondo rimossa: torna il colore.', self::SFONDO_PAGE);
+    }
+
+    /** Il colore: vuoto, o uguale a quello della tavolozza, torna la tavolozza. */
+    public function sfondoColore(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        try {
+            $colore = SfondoAccesso::salvaColore((string) ($_POST['colore'] ?? ''));
+        } catch (\RuntimeException $e) {
+            $this->fail($e->getMessage(), self::SFONDO_PAGE);
+        }
+
+        $this->success($colore === null ? 'Colore di sfondo: torna quello della tavolozza.' : 'Colore di sfondo salvato.', self::SFONDO_PAGE);
     }
 
     private function salvaImmagineMarchio(string $chiave, string $fatto): void

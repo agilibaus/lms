@@ -256,7 +256,8 @@ final class Marchio
         return $relativo;
     }
 
-    private static function cancella(string $relativo): void
+    /** Cancella un file di `storage/marchio` (anche lo sfondo di accesso). */
+    public static function cancella(string $relativo): void
     {
         if ($relativo === '' || !str_starts_with($relativo, self::CARTELLA . '/')) {
             return;

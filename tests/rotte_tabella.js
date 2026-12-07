@@ -71,6 +71,7 @@ const RIGHE = [
     // Logo e favicon dell'organizzazione (06/12): pubblici; senza un'immagine caricata, 404.
     ['GET',  '/marchio/logo',                                               '/marchio/logo',                                                    '404', '404', '404', '404', '404', '404'],
     ['GET',  '/marchio/favicon',                                            '/marchio/favicon',                                                 '404', '404', '404', '404', '404', '404'],
+    ['GET',  '/marchio/sfondo',                                             '/marchio/sfondo',                                                  '404', '404', '404', '404', '404', '404'],
     // Pistacchio risponde? Pubblica, per bin/sorveglia (23/11).
     ['GET',  '/salute',                                                     '/salute',                                                          'S', 'S', 'S', 'S', 'S', 'S'],
     ['POST', '/privacy/avviso',                                             '/privacy/avviso',                                                  'L', '-', '-', '-', '-', '-'],
@@ -255,6 +256,9 @@ const RIGHE = [
     ['POST', '/admin/settings/aspetto/favicon',                             '/admin/settings/aspetto/favicon',                                  'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/aspetto/favicon/elimina',                     '/admin/settings/aspetto/favicon/elimina',                          'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/aspetto/nome',                                '/admin/settings/aspetto/nome',                                     'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/sfondo',                              '/admin/settings/aspetto/sfondo',                                   'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/sfondo/elimina',                      '/admin/settings/aspetto/sfondo/elimina',                           'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/aspetto/sfondo/colore',                       '/admin/settings/aspetto/sfondo/colore',                            'L', '403', '403', '403', '403', '-'],
     ['GET',  '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', 'S', 'S'],
     ['POST', '/admin/settings/benvenuto',                                   '/admin/settings/benvenuto',                                        'L', '403', '403', '403', '-', '-'],
     ['GET',  '/admin/settings/bunny',                                       '/admin/settings/bunny',                                            'L', '403', '403', '403', '403', 'S'],
