@@ -427,14 +427,22 @@ $sfondoColore = SfondoAccesso::colore();
                        aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto">
                 <p class="form-hint" id="sfondo-immagine-aiuto">
                     PNG, JPG o WebP, fino a 2 MB; almeno <?= SfondoAccesso::MIN_LARGHEZZA ?> pixel di larghezza. Copre tutto lo
-                    sfondo e prende il posto del colore. Sotto il titolo e il testo di presentazione compare un velo
-                    chiaro, perché restino leggibili. Se la rimuovi, torna il colore.
+                    sfondo e prende il posto del colore. Se la rimuovi, torna il colore.
                 </p>
                 <?php if ($sfondoUrl !== null): ?>
                     <div class="marchio-comandi">
                         <button type="submit" form="sfondo-immagine-elimina" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi l’immagine</button>
                     </div>
                 <?php endif; ?>
+                <input type="hidden" name="<?= SfondoAccesso::KEY_VELO ?>" value="0">
+                <label class="checkbox-label ruoli-interruttore">
+                    <input type="checkbox" name="<?= SfondoAccesso::KEY_VELO ?>" value="1" id="sfondo-velo"
+                           aria-describedby="sfondo-velo-cosa" <?= SfondoAccesso::velo() ? 'checked' : '' ?>>
+                    <span>
+                        <span class="ruoli-interruttore-nome">Velo dietro i testi</span>
+                        <span class="ruoli-interruttore-cosa" id="sfondo-velo-cosa">Acceso, mostra uno sfondo bianco semitrasparente sotto il marchio, il titolo e il testo della presentazione e la riga in fondo, perché si leggano su qualunque immagine.</span>
+                    </span>
+                </label>
             </div>
         </div>
 

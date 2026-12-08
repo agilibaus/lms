@@ -21,7 +21,8 @@ use App\Auth\Auth;
  *     riga in fondo, non arriverebbero a 4,5:1.
  *   - **L'immagine** copre tutto lo sfondo e vince sul colore; i cerchi
  *     spariscono, e sotto marchio, titolo, testo e riga in fondo compare un
- *     velo chiaro (`.auth-con-immagine`). PNG, JPG o WebP, fino a 2 MB, larga
+ *     velo chiaro (`.auth-con-immagine`), che si puo' spegnere (08/12,
+ *     Alessandro): spento, i testi stanno direttamente sull'immagine. PNG, JPG o WebP, fino a 2 MB, larga
  *     almeno 1600 pixel; si salva ridisegnata in JPG, larga al massimo 2400
  *     pixel, senza metadati, in `storage/marchio` come il logo, e si apre
  *     senza accesso (`/marchio/sfondo`). Rimossa, torna il colore.
@@ -30,9 +31,10 @@ final class SfondoAccesso
 {
     public const KEY_IMMAGINE = 'AUTH_BG_IMAGE';
     public const KEY_COLORE = 'AUTH_BG_COLOR';
+    public const KEY_VELO = 'AUTH_BG_VELO';
 
     /** Le chiavi in `settings`, scritte dal pannello. */
-    public const KEYS = [self::KEY_IMMAGINE, self::KEY_COLORE];
+    public const KEYS = [self::KEY_IMMAGINE, self::KEY_COLORE, self::KEY_VELO];
 
     public const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -53,6 +55,12 @@ final class SfondoAccesso
     public static function haImmagine(): bool
     {
         return Marchio::file(self::KEY_IMMAGINE) !== null;
+    }
+
+    /** Il velo dietro i testi sull'immagine: acceso finche' non lo si spegne. */
+    public static function velo(): bool
+    {
+        return Settings::get(self::KEY_VELO, '1') !== '0';
     }
 
     /** L'indirizzo dell'immagine, con la data del file per la cache, o null. */

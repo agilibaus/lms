@@ -931,6 +931,7 @@ class SettingsController extends AdminController
         Settings::set(Theme::KEY_SCENE_SIZE, $scena, $userId);
         Settings::set(Marchio::KEY_NOME, $nome, $userId);
         Settings::set(SfondoAccesso::KEY_COLORE, (string) $sfondoColore, $userId);
+        Settings::set(SfondoAccesso::KEY_VELO, ($_POST[SfondoAccesso::KEY_VELO] ?? '1') === '0' ? '0' : '1', $userId);
         Settings::set(
             ElementStyle::KEY,
             $ritocchi === [] ? '' : (string) json_encode($ritocchi, JSON_UNESCAPED_SLASHES),

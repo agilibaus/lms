@@ -52,8 +52,9 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
          della tavolozza, o un'immagine. Dopo i ritocchi: vince su tutto. */ ?>
 <?php $coloriTema = App\Core\Theme::bloccoFont() . App\Core\Theme::blocco()
     . App\Core\ElementStyle::blocco() . App\Core\SfondoAccesso::blocco(); ?>
-<?php /* Con un'immagine i testi che ci stanno sopra hanno un velo chiaro. */ ?>
-<?php $conImmagine = App\Core\SfondoAccesso::haImmagine() ? ' auth-con-immagine' : ''; ?>
+<?php /* Con un'immagine i testi che ci stanno sopra hanno un velo chiaro,
+         se non e' stato spento in Aspetto (08/12). */ ?>
+<?php $conImmagine = App\Core\SfondoAccesso::haImmagine() && App\Core\SfondoAccesso::velo() ? ' auth-con-immagine' : ''; ?>
 <?php if ($coloriTema !== ''): ?>
     <style><?= $coloriTema ?></style>
 <?php endif; ?>

@@ -26,7 +26,7 @@ const path = require('node:path');
 const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const PASSWORD = process.env.LMS_PASS || 'Password1!';
 const RADICE = path.join(__dirname, '..');
-const CHIAVI = ['AUTH_BG_IMAGE', 'AUTH_BG_COLOR', 'AUTH_LAYOUT'];
+const CHIAVI = ['AUTH_BG_IMAGE', 'AUTH_BG_COLOR', 'AUTH_LAYOUT', 'AUTH_BG_VELO'];
 const CARTELLA = fs.mkdtempSync(path.join(os.tmpdir(), 'sfondo-'));
 
 let ok = 0;
@@ -45,10 +45,11 @@ function php(codice, ...argomenti) {
         + ' $pdo = App\\Core\\Database::connection();' + codice, '--', ...argomenti.map(String)], { cwd: RADICE, encoding: 'utf8' });
 }
 
-const leggi = () => JSON.parse(php('$s = $pdo->prepare("SELECT setting_key, setting_value FROM settings WHERE setting_key IN (?, ?, ?)");'
+const SEGNI = CHIAVI.map(() => '?').join(', ');
+const leggi = () => JSON.parse(php(`$s = $pdo->prepare("SELECT setting_key, setting_value FROM settings WHERE setting_key IN (${SEGNI})");`
     + ' $s->execute(array_slice($argv, 1)); echo json_encode($s->fetchAll(PDO::FETCH_KEY_PAIR) ?: new stdClass());', ...CHIAVI));
 const scrivi = (valori) => php('$v = json_decode($argv[1], true); $k = json_decode($argv[2], true);'
-    + ' $pdo->prepare("DELETE FROM settings WHERE setting_key IN (?, ?, ?)")->execute($k);'
+    + ` $pdo->prepare("DELETE FROM settings WHERE setting_key IN (${SEGNI})")->execute($k);`
     + ' foreach ($v as $c => $x) { $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)")->execute([$c, $x]); }',
     JSON.stringify(valori), JSON.stringify(CHIAVI));
 
@@ -135,6 +136,47 @@ async function accesso(browser, viewport) {
         m = await accesso(browser, { width: 390, height: 844 });
         check('guscio, telefono: l\'immagine dietro tutta la pagina, con il velo sotto la riga in fondo',
             m.classe && m.immagine.includes('/marchio/sfondo?v=') && m.veloPiede === 'rgba(255, 255, 255, 0.85)', [JSON.stringify(m)]);
+
+        // Il velo si spegne (08/12, Alessandro): tutti e tre insieme.
+        console.log('Il velo spento');
+        const velo = async (acceso) => {
+            await admin.goto(BASE + '/admin/settings/aspetto');
+            if (await admin.locator('#sfondo-velo').count() === 1) {
+                await admin.setChecked('#sfondo-velo', acceso);
+                await Promise.all([admin.waitForNavigation(), admin.click('form.aspetto-modulo .form-actions button.btn-primary')]);
+            }
+        };
+        const interruttore = await admin.evaluate(() => {
+            const c = document.querySelector('#sfondo-velo');
+            const l = c?.closest('label');
+            return l ? { acceso: c.checked, nome: l.querySelector('.ruoli-interruttore-nome').textContent.trim(),
+                cosa: l.querySelector('.ruoli-interruttore-cosa').textContent.trim(),
+                sottoImmagine: !!c.closest('.marchio-corpo')?.querySelector('input[name="sfondo"]'),
+                dopoRimuovi: !!(c.closest('.marchio-corpo')?.querySelector('.marchio-comandi')?.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) } : null;
+        });
+        check('«Velo dietro i testi» sotto «Rimuovi l’immagine», acceso finché non lo si spegne', JSON.stringify(interruttore) === JSON.stringify({
+            acceso: true, nome: 'Velo dietro i testi',
+            cosa: 'Acceso, mostra uno sfondo bianco semitrasparente sotto il marchio, il titolo e il testo della presentazione e la riga in fondo, perché si leggano su qualunque immagine.',
+            sottoImmagine: true, dopoRimuovi: true }), [JSON.stringify(interruttore)]);
+        await velo(false);
+        m = await accesso(browser, { width: 390, height: 844 });
+        const marchio = await (async () => {
+            const p = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+            await p.goto(BASE + '/login');
+            const c = await p.evaluate(() => { const b = document.querySelector('.scene-brand'); return b ? getComputedStyle(b).backgroundColor : null; });
+            await p.context().close();
+            return c;
+        })();
+        check('spento, guscio: l\'immagine resta, il velo sparisce dalla riga in fondo e dal marchio', leggi().AUTH_BG_VELO === '0'
+            && !m.classe && m.immagine.includes('/marchio/sfondo?v=') && m.veloPiede === 'rgba(0, 0, 0, 0)'
+            && (marchio === null || marchio === 'rgba(0, 0, 0, 0)'), [JSON.stringify(m), String(marchio)]);
+        scrivi({ AUTH_LAYOUT: 'affiancato', AUTH_BG_IMAGE: salvata, AUTH_BG_VELO: '0' });
+        m = await accesso(browser, { width: 1280, height: 900 });
+        check('spento, affiancato: niente velo sotto titolo e testo', !m.classe && m.immagine.includes('/marchio/sfondo?v=')
+            && m.veloTesto === 'rgba(0, 0, 0, 0)', [JSON.stringify(m)]);
+        await velo(true);
+        m = await accesso(browser, { width: 1280, height: 900 });
+        check('riacceso: il velo torna', leggi().AUTH_BG_VELO === '1' && m.classe && m.veloTesto === 'rgba(255, 255, 255, 0.85)', [JSON.stringify(m)]);
 
         await admin.goto(BASE + '/admin/settings/aspetto');
         if (await admin.locator('#sfondo button[form="sfondo-immagine-elimina"]').count() === 1) {
