@@ -95,7 +95,7 @@ $attributi = static function (string $campo, array $descrizioni = []) use ($erro
     Hai già un account? <a href="/login">Accedi</a>
 </p>
 <?php if (Privacy::inVigore() !== null): ?>
-    <script src="/assets/js/registrazione-privacy.js" defer></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/registrazione-privacy.js') ?>" defer></script>
 <?php endif; ?>
 <?php
 $cardContent = ob_get_clean();

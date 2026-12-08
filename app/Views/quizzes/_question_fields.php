@@ -67,7 +67,7 @@ $ricalcolo = static fn (bool $piu): string => '<strong>Se cambi ' . ($piu ? 'le 
     (string) ($question['question_text'] ?? ''), 2, true) ?>
 <?php /* Lo script collega ogni campo una volta sola: la pagina del
          questionario include questi campi una volta per domanda. */ ?>
-<script src="/assets/js/quiz-open-count.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
 <?php if ($bloccata): ?>
     <?php /* Scritto e non scelto: con dei tentativi il tipo non cambia, e un

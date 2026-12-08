@@ -30,11 +30,12 @@ final class FoglioDiStile
         $pubblica = dirname(__DIR__, 2) . '/public';
         $sorgente = $pubblica . self::SORGENTE;
         $compatto = $pubblica . self::COMPATTO;
+        // Con la data nell'indirizzo (08/12): vedi Risorsa.
         if (is_file($compatto) && (!is_file($sorgente) || filemtime($compatto) >= filemtime($sorgente))) {
-            return self::COMPATTO;
+            return Risorsa::url(self::COMPATTO);
         }
 
-        return self::SORGENTE;
+        return Risorsa::url(self::SORGENTE);
     }
 
     public static function comprimi(string $css): string

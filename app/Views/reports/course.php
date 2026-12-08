@@ -205,4 +205,4 @@ $materiali = $ordineMateriali->applica(array_map(
     </section>
 <?php endif; ?>
 
-<script src="/assets/js/dropdown.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>"></script>

@@ -120,4 +120,4 @@ $stati = [
     </div>
     </details>
 </section>
-<script src="/assets/js/quiz-open-count.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>

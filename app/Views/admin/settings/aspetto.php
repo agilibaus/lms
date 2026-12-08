@@ -506,7 +506,7 @@ $sfondoColore = SfondoAccesso::colore();
 
         <?= CampoContato::html('AUTH_SPLIT_TEXT', 'Testo sotto il titolo', 'AUTH_SPLIT_TEXT', AuthLayout::MAX_TESTO,
             (string) $values['AUTH_SPLIT_TEXT'], 3, false, (string) $defaults['AUTH_SPLIT_TEXT']) ?>
-        <script src="/assets/js/quiz-open-count.js"></script>
+        <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
     </details>
 
     <details class="card aspetto-sezione" open>
@@ -579,10 +579,10 @@ $sfondoColore = SfondoAccesso::colore();
         modifiche vanno rifatte.
     </p>
 </form>
-<script src="/assets/js/sfondo-colore.js"></script>
-<script src="/assets/js/aspetto.js"></script>
-<script src="/assets/js/caratteri-scelta.js"></script>
-<script src="/assets/js/email-predefinito.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/sfondo-colore.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/aspetto.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/caratteri-scelta.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/email-predefinito.js') ?>"></script>
 
 <?php if ($lastUpdate !== null): ?>
     <p class="form-hint">

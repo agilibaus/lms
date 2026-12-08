@@ -117,7 +117,7 @@ use App\Core\Quando;
     </section>
 <?php endif; ?>
 
-<script src="/assets/vendor/tinymce/tinymce.min.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/vendor/tinymce/tinymce.min.js') ?>"></script>
 <script>
     // Lo stesso editor delle lezioni, senza immagini, video ed esercizi H5P:
     // l'informativa e' testo, titoli, elenchi, tabelle e collegamenti. Il

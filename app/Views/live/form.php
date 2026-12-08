@@ -46,7 +46,7 @@ $toInput = static function (?string $value): string {
 
     <?= CampoContato::html('description', 'Descrizione', 'description', LiveSessionController::MAX_DESCRIPTION_CHARS,
         (string) ($session['description'] ?? ''), 3) ?>
-    <script src="/assets/js/quiz-open-count.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
     <label for="starts_at">Inizio</label>
     <input type="datetime-local" id="starts_at" name="starts_at" required

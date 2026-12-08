@@ -25,4 +25,4 @@ declare(strict_types=1);
     ?>
 </fieldset>
 <?php require __DIR__ . '/_question_script.php'; ?>
-<script src="/assets/js/prima-domanda.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/prima-domanda.js') ?>"></script>

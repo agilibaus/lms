@@ -148,5 +148,5 @@ $campiCategoria = static function (string $p, array $c) use ($temi): string {
          del corso, piu' su, gira prima che questo riquadro esista e non lo
          vedeva. Come il benvenuto, il riquadro lo porta con se'; caricato
          due volte, ogni campo si collega una volta sola. */ ?>
-<script src="/assets/js/quiz-open-count.js"></script>
-<script src="/assets/js/bacheca-colore.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/bacheca-colore.js') ?>"></script>

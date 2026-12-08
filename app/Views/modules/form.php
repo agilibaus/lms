@@ -98,8 +98,8 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
         <?= TestoBreve::campo('objective', 'Obiettivo del modulo', 'objective', ModuleController::MAX_OBJECTIVE_CHARS,
             (string) ($valori['objective'] ?? ''), 3) ?>
     <?php endif; ?>
-    <script src="/assets/js/quiz-open-count.js"></script>
-    <script src="/assets/js/modulo-verifica.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/modulo-verifica.js') ?>"></script>
 
     <?php /* Il valore in tabella e' "2026-11-15 09:00:00", il campo del
              browser vuole "2026-11-15T09:00": la T al posto dello spazio e

@@ -106,5 +106,5 @@ $id = (int) $quiz['id'];
     </section>
 <?php endif; ?>
 
-<script src="/assets/h5p/main.bundle.js"></script>
-<script src="/assets/js/h5p-questionario.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/h5p/main.bundle.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/h5p-questionario.js') ?>"></script>

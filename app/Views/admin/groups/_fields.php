@@ -33,7 +33,7 @@ use App\Core\GroupLogo;
 
 <?= CampoContato::html('description', 'Descrizione', 'description', GroupController::MAX_DESCRIPTION_CHARS,
     (string) ($group['description'] ?? ''), 3) ?>
-<script src="/assets/js/quiz-open-count.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
 <?php /* Il link compare agli studenti del gruppo nel benvenuto del tutor, in
          cima ai corsi (07/10). E' una chiave d'accesso al gruppo WhatsApp:

@@ -110,7 +110,7 @@ $attivo = !empty($corso['three_words_since']);
         </nav>
     </div>
     </div>
-    <script src="/assets/js/tre-parole.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/tre-parole.js') ?>"></script>
 
     <section class="card tre-parole-lettura" aria-labelledby="tp-titolo">
         <h2 id="tp-titolo">

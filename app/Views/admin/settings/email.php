@@ -264,9 +264,9 @@ $attuale = static fn (string $voce): string => $voce === $corrente ? ' aria-curr
 </p>
 <?php endif; ?>
 
-<script src="/assets/js/quiz-open-count.js"></script>
-<script src="/assets/js/email-elenco.js"></script>
-<script src="/assets/js/email-predefinito.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/email-elenco.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/email-predefinito.js') ?>"></script>
 
 <?php if ($lastUpdate !== null): ?>
     <p class="form-hint">

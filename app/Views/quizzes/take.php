@@ -174,7 +174,7 @@ use App\Core\QuizScoring;
     <?php /* In fondo e non in testa: lo script cerca i campi, quindi deve
              trovarli gia' nel documento. Caricato solo se il quiz ha delle
              domande, cioe' dove c'e' il modulo. */ ?>
-    <script src="/assets/js/quiz-open-count.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 <?php endif; ?>
 
 <?php if ($attempts !== []): ?>

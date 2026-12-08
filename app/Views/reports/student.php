@@ -366,4 +366,4 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
     </section>
 <?php endif; ?>
 
-<script src="/assets/js/dropdown.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>"></script>

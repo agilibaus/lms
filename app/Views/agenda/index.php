@@ -387,7 +387,7 @@ $titoliGruppi = [
             <p class="riquadro-intro agenda-giorni-aiuto">Tocca un altro giorno con i puntini per vederne gli impegni.</p>
         </div>
     </div>
-    <script src="/assets/js/agenda-mese.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/agenda-mese.js') ?>"></script>
 
     <?php /* La legenda sta **sotto** alla griglia e non sopra: si guarda
              la prima volta, o quando un colore non torna, non a ogni

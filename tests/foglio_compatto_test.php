@@ -50,7 +50,10 @@ $viste = ['partials/shell.php', 'auth/_card.php', 'privacy/show.php', 'lessons/f
 $fisse = array_filter($viste, static fn (string $v): bool => str_contains((string) file_get_contents(__DIR__ . '/../app/Views/' . $v), '/assets/css/style.css'));
 check('nessuna vista scrive /assets/css/style.css a mano', $fisse === [], implode(', ', $fisse));
 
-check('href(): la copia compatta se aggiornata', FoglioDiStile::href() === (filemtime($css . '/style.min.css') >= filemtime($css . '/style.css') ? '/assets/css/style.min.css' : '/assets/css/style.css'));
+// Con la data di modifica nell'indirizzo (08/12), come gli script.
+$scelto = filemtime($css . '/style.min.css') >= filemtime($css . '/style.css') ? 'style.min.css' : 'style.css';
+check('href(): la copia compatta se aggiornata, con la data nell\'indirizzo',
+    FoglioDiStile::href() === '/assets/css/' . $scelto . '?v=' . filemtime($css . '/' . $scelto), FoglioDiStile::href());
 
 echo PHP_EOL . "Totale: {$ok} superati, {$fail} falliti" . PHP_EOL;
 exit($fail > 0 ? 1 : 0);

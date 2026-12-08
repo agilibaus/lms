@@ -167,5 +167,5 @@ $groups = $ordine->applica($groups);
         </ul>
     </div>
     </div>
-    <script src="/assets/js/dropdown.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>"></script>
 <?php endif; ?>

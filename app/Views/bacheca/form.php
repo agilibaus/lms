@@ -189,7 +189,7 @@ $stati = [
         <?php endif; ?>
     </section>
 <?php endif; ?>
-<script src="/assets/js/quiz-open-count.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 <?php if ($staff): ?>
-    <script src="/assets/js/bacheca-file.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/bacheca-file.js') ?>"></script>
 <?php endif; ?>

@@ -91,4 +91,4 @@ $scheda = '<section class="tutor-benvenuto riquadro" aria-labelledby="tutor-benv
         <?= $scheda ?>
     </details>
 <?php endif; ?>
-<script src="/assets/js/benvenuto.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/benvenuto.js') ?>"></script>

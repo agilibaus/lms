@@ -144,4 +144,4 @@ $rows = $ordine->applica($rows);
     <?php endif; ?>
 </section>
 
-<script src="/assets/js/dropdown.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>"></script>

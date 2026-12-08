@@ -256,23 +256,23 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
 <?php endif; ?>
 
 <?php if ($embed !== '' || $h5p !== []): ?>
-    <script src="/assets/js/lesson-completa.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/lesson-completa.js') ?>"></script>
 <?php endif; ?>
 
 <?php if ($embed !== ''): ?>
     <?php /* Prima quello del video: e' lui a sapere se davanti c'e' la
              copertina, e il secondo se ne serve per decidere quando mostrare
              il pulsante della modalita' senza distrazioni. */ ?>
-    <script src="/assets/js/lesson-video.js"></script>
-    <script src="/assets/js/lesson-focus.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/lesson-video.js') ?>"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/lesson-focus.js') ?>"></script>
 
     <?php /* La tracciatura riguarda solo chi sta seguendo il corso: lo staff
              guarda i video per lavoro, e quel tempo non e' didattica di
              nessuno. Il controller lo rifiuterebbe comunque, ma non c'e'
              ragione di far partire lo script e le sue richieste. */ ?>
     <?php if (Auth::hasRole('studente')): ?>
-        <script src="/assets/vendor/playerjs/player.min.js"></script>
-        <script src="/assets/js/lesson-tracking.js"
+        <script src="<?= App\Core\Risorsa::url('/assets/vendor/playerjs/player.min.js') ?>"></script>
+        <script src="<?= App\Core\Risorsa::url('/assets/js/lesson-tracking.js') ?>"
                 data-lezione="<?= (int) $lesson['id'] ?>"
                 data-token="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES) ?>"
                 data-durata="<?= (int) ($lesson['duration_seconds'] ?? 0) ?>"></script>
@@ -280,6 +280,6 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
 <?php endif; ?>
 
 <?php if ($h5p !== []): ?>
-    <script src="/assets/h5p/main.bundle.js"></script>
-    <script src="/assets/js/h5p-lezione.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/h5p/main.bundle.js') ?>"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/h5p-lezione.js') ?>"></script>
 <?php endif; ?>

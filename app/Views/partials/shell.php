@@ -340,12 +340,12 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
     </main>
 </div>
 <?php /* «Annulla» che rimette i valori salvati (14/10): contatori, editor e pannelli. */ ?>
-<script src="/assets/js/annulla.js" defer></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/annulla.js') ?>" defer></script>
 <?php /* Le tendine (Esc e un tocco fuori le chiudono) e «Ordina per» nelle
          schede delle tabelle al telefono (30/10), su ogni pagina. */ ?>
-<script src="/assets/js/dropdown.js" defer></script>
-<script src="/assets/js/schede-ordina.js" defer></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>" defer></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/schede-ordina.js') ?>" defer></script>
 <?php /* Nome ed «Esci» in basso a sinistra: su una riga se ci stanno (19/11). */ ?>
-<script src="/assets/js/piede-barra.js" defer></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/piede-barra.js') ?>" defer></script>
 </body>
 </html>

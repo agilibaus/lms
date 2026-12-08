@@ -34,7 +34,7 @@ use App\Core\TestoBreve;
 <?php /* Solo qui, fra i tag consentiti, anche il capolettera (25/11). */ ?>
 <?= TestoBreve::campo('description', 'Descrizione', 'description', CourseController::MAX_DESCRIPTION_CHARS,
     (string) ($course['description'] ?? ''), 4, capolettera: true) ?>
-<script src="/assets/js/quiz-open-count.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
 <?php /* Il supervisore non pubblica (30/10): la casella c'e', spenta, con la
          frase; il server la ignora comunque. */ ?>
@@ -128,6 +128,6 @@ $conPagamento = CorsiAPagamento::nelModulo($admin, $mode);
                    value="<?= htmlspecialchars((string) ($course['payment_link_id'] ?? '')) ?>" aria-describedby="payment-link-id-hint">
             <p class="form-hint" id="payment-link-id-hint">Comincia con «plink_»: si legge nella pagina del link su Stripe. Serve a riconoscere il corso quando arriva il pagamento.</p>
         </div>
-        <script src="/assets/js/modalita-iscrizione.js"></script>
+        <script src="<?= App\Core\Risorsa::url('/assets/js/modalita-iscrizione.js') ?>"></script>
     <?php endif; ?>
 <?php endif; ?>

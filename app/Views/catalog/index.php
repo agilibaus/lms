@@ -142,5 +142,5 @@ use App\Models\EnrollmentRequestModel;
             </section>
         <?php endforeach; ?>
     </div>
-    <script src="/assets/js/quiz-open-count.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 <?php endif; ?>

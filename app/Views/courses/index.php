@@ -116,5 +116,5 @@ use App\Models\CourseModel;
 <?php endif; ?>
 
 <?php if ($riordinabile ?? false): ?>
-    <script src="/assets/js/course-order.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/course-order.js') ?>"></script>
 <?php endif; ?>

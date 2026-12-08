@@ -234,9 +234,9 @@ $quantiScaricati = count($users) === 1 ? '1 utente' : count($users) . ' utenti';
         <button type="reset" class="btn btn-secondary">Annulla</button>
     </div>
     </form>
-    <script src="/assets/js/utenti-selezione.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/utenti-selezione.js') ?>"></script>
 <?php endif; ?>
 
 <?php if ($canManageAll): ?>
-    <script src="/assets/js/dropdown.js"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>"></script>
 <?php endif; ?>

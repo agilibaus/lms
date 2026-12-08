@@ -323,8 +323,8 @@ $provider = $valori['video_provider'] ?? 'none';
     </form>
 <?php endif; ?>
 
-<script src="/assets/vendor/tinymce/tinymce.min.js"></script>
-<script src="/assets/js/h5p-editor.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/vendor/tinymce/tinymce.min.js') ?>"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/h5p-editor.js') ?>"></script>
 <script>
     // L'editor sta in casa: nessuna chiamata al cloud di TinyMCE e nessuna
     // chiave API. Il salvataggio ripassa comunque dal sanificatore lato server.

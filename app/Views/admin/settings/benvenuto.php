@@ -100,4 +100,4 @@ use App\Core\Welcome;
     </p>
 <?php endif; ?>
 
-<script src="/assets/js/email-predefinito.js"></script>
+<script src="<?= App\Core\Risorsa::url('/assets/js/email-predefinito.js') ?>"></script>
