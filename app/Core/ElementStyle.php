@@ -78,7 +78,7 @@ class ElementStyle
         ],
         'sottotitolo_riquadro' => [
             'nome' => 'Riga sotto al titolo',
-            'descrizione' => '«Accedi alla piattaforma corsi».',
+            'descrizione' => '«Inserisci le tue credenziali per continuare».',
             'selettore' => '.auth-subtitle',
             'solo' => null,
         ],

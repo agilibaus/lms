@@ -13,7 +13,7 @@ use App\Core\Privacy;
 
 ob_start();
 ?>
-<p class="auth-subtitle">Accedi alla piattaforma corsi</p>
+<p class="auth-subtitle">Inserisci le tue credenziali per continuare</p>
 
 <?php if (!empty($notice)): ?>
     <div class="alert alert-success"><?= htmlspecialchars($notice) ?></div>
