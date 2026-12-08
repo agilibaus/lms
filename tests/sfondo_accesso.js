@@ -187,6 +187,15 @@ async function accesso(browser, viewport) {
         check('rimossa: niente immagine, e il file non c\'è più', !m.classe && !m.immagine.includes('/marchio/sfondo')
             && !fs.existsSync(path.join(RADICE, 'storage', salvata)), [JSON.stringify(m)]);
 
+        // Senza immagine la casella del velo non c'e' (08/12), e salvare la
+        // pagina non cambia il velo com'era.
+        php('$pdo->prepare("REPLACE INTO settings (setting_key, setting_value) VALUES (\'AUTH_BG_VELO\', \'0\')")->execute();');
+        await admin.goto(BASE + '/admin/settings/aspetto');
+        const senza = await admin.locator('#sfondo-velo, #sfondo input[name="AUTH_BG_VELO"]').count();
+        await Promise.all([admin.waitForNavigation(), admin.click('form.aspetto-modulo .form-actions button.btn-primary')]);
+        check('senza immagine: niente casella del velo, e salvare non lo cambia', senza === 0 && leggi().AUTH_BG_VELO === '0',
+            [String(senza), String(leggi().AUTH_BG_VELO)]);
+
         console.log('La pagina e il «Salva» unico');
         await admin.goto(BASE + '/admin/settings/aspetto');
         const struttura = await admin.evaluate(() => [...document.querySelectorAll('.gruppo-impostazioni')].map((g) =>
