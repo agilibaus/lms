@@ -18,6 +18,10 @@ CREATE TABLE users (
     -- tiene una copia presa all'accesso: se le due non combaciano piu', la
     -- sessione e' stata aperta con la password vecchia e viene chiusa.
     password_changed_at DATETIME NULL,
+    -- Il segno dell'ultimo accesso di uno studente (09/12): la sessione ne
+    -- porta la copia, e quando non combaciano piu' l'account e' entrato da
+    -- un altro dispositivo e quella sessione viene chiusa. Solo studenti.
+    session_token   CHAR(32) NULL DEFAULT NULL,
     -- 1 quando la password l'ha generata un admin: finche' resta 1 l'utente
     -- vede solo la pagina di cambio password.
     must_change_password TINYINT(1) NOT NULL DEFAULT 0,

@@ -427,6 +427,20 @@ class UserModel
      *
      * @return array{password_changed_at: ?string, must_change_password: int}|null
      */
+    /**
+     * Il segno dell'ultimo accesso dello studente (09/12): un nuovo accesso
+     * chiude quello gia' aperto (`Auth::guardSession()`).
+     */
+    public static function nuovoSegnoSessione(int $id): string
+    {
+        $segno = bin2hex(random_bytes(16));
+        Database::connection()
+            ->prepare('UPDATE users SET session_token = :t WHERE id = :id')
+            ->execute(['t' => $segno, 'id' => $id]);
+
+        return $segno;
+    }
+
     public static function passwordState(int $id): ?array
     {
         // `welcome_seen_at` viaggia con le altre due: `guardSession()` le
@@ -439,7 +453,7 @@ class UserModel
         // stato cambiato, senza aspettare che esca da solo.
         $stmt = Database::connection()->prepare(
             'SELECT password_changed_at, must_change_password, welcome_seen_at, name_display,
-                    is_active, role, deletion_requested_at
+                    is_active, role, deletion_requested_at, session_token
                FROM users WHERE id = :id LIMIT 1'
         );
         $stmt->execute(['id' => $id]);

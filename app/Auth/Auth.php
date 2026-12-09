@@ -23,6 +23,8 @@ class Auth
 
     /** Chiave di sessione con la copia di `users.password_changed_at`. */
     private const SESSION_PASSWORD_STAMP = 'password_changed_at';
+    /** La copia del segno dell'ultimo accesso dello studente (09/12). */
+    private const SESSION_SEGNO = 'session_token';
 
     /** L'unica pagina interna raggiungibile con una password temporanea. */
     public const PASSWORD_PAGE = '/profilo/password';
@@ -117,6 +119,15 @@ class Auth
         // con cui `guardSession()` riconosce una sessione aperta con una
         // password che nel frattempo e' stata cambiata.
         $_SESSION[self::SESSION_PASSWORD_STAMP] = $user['password_changed_at'] ?? null;
+
+        // Lo studente e' collegato da un solo dispositivo alla volta (09/12,
+        // Alessandro, alla maniera di Moodle): questo accesso prende un segno
+        // nuovo, e la sessione aperta altrove, che ha quello vecchio, alla
+        // sua prossima pagina si chiude. Lo staff no: entra da computer e
+        // telefono insieme, e non paga corsi.
+        if ($user['role'] === 'studente') {
+            $_SESSION[self::SESSION_SEGNO] = UserModel::nuovoSegnoSessione((int) $user['id']);
+        }
 
         return true;
     }
@@ -282,6 +293,14 @@ class Auth
         }
 
         self::allineaRuolo($stato);
+
+        // Lo studente entrato da un altro dispositivo (09/12): questa
+        // sessione esce, con il motivo.
+        if (self::apertaAltrove($stato)) {
+            self::logout();
+            header('Location: /login?motivo=altrove');
+            exit;
+        }
 
         if (array_key_exists(self::SESSION_PASSWORD_STAMP, $_SESSION)) {
             if ($_SESSION[self::SESSION_PASSWORD_STAMP] !== $stato['password_changed_at']) {
@@ -455,6 +474,10 @@ class Auth
 
         self::allineaRuolo($stato);
 
+        if (self::apertaAltrove($stato)) {
+            return false;
+        }
+
         if (
             array_key_exists(self::SESSION_PASSWORD_STAMP, $_SESSION)
             && $_SESSION[self::SESSION_PASSWORD_STAMP] !== $stato['password_changed_at']
@@ -474,6 +497,20 @@ class Auth
      *
      * @param array{role: string} $stato
      */
+    /**
+     * Lo studente e' entrato da un altro dispositivo dopo questa sessione
+     * (09/12): il segno nel database non e' piu' quello della sessione.
+     * Finche' il segno e' NULL (nessun accesso dopo l'aggiornamento) non si
+     * chiude niente; una sessione aperta prima dell'aggiornamento, senza
+     * segno, si chiude al primo accesso nuovo, come le altre.
+     */
+    private static function apertaAltrove(array $stato): bool
+    {
+        return $stato['role'] === 'studente'
+            && ($stato['session_token'] ?? null) !== null
+            && ($_SESSION[self::SESSION_SEGNO] ?? null) !== $stato['session_token'];
+    }
+
     private static function allineaRuolo(array $stato): void
     {
         if (($_SESSION['user_role'] ?? null) !== $stato['role']) {

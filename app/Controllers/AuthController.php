@@ -34,6 +34,8 @@ class AuthController
         $notice ??= match ($_GET['motivo'] ?? null) {
             'password' => 'La password di questo account è stata cambiata. Entra con quella nuova.',
             'sessione' => 'La sessione non è più valida. Entra di nuovo.',
+            // Lo stesso account studente e' entrato da un altro dispositivo (09/12).
+            'altrove' => 'Sei uscito perché il tuo account è entrato da un altro dispositivo. Se non sei stato tu, dopo l’accesso cambia la password.',
             'disattivato' => 'Questo account è stato disattivato: contatta chi gestisce la piattaforma.',
             // Dopo «Chiedi la cancellazione dei tuoi dati» (18/11).
             'cancellazione' => 'Abbiamo ricevuto la tua richiesta. L’accesso è chiuso e cancelleremo il tuo account entro un mese.',
