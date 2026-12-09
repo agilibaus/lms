@@ -11,6 +11,7 @@
 /storage/bacheca/*
 /storage/h5p/*
 /storage/marchio/*
+/storage/sessions/*
 /storage/installed.lock
 # Il conto dei controlli falliti di bin/sorveglia (23/11).
 /storage/sorveglia.json
@@ -28,6 +29,7 @@
 !/storage/bacheca/.gitkeep
 !/storage/h5p/.gitkeep
 !/storage/marchio/.gitkeep
+!/storage/sessions/.gitkeep
 .env
 .env.local
 *.log
