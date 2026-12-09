@@ -9,7 +9,16 @@
 -- entrato da un'altra parte. NULL finche' lo studente non entra dopo questo
 -- aggiornamento: fino ad allora nessuna sessione viene chiusa.
 --
--- Si puo' rieseguire.
+-- Si puo' rieseguire: la colonna si aggiunge solo se manca. Scritta cosi', e
+-- non con `ADD COLUMN IF NOT EXISTS`, perche' quella forma la conosce
+-- MariaDB ma non MySQL 8 (Laragon).
 
-ALTER TABLE users
-    ADD COLUMN IF NOT EXISTS session_token CHAR(32) NULL DEFAULT NULL AFTER password_changed_at;
+SET @manca := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
+                 AND COLUMN_NAME = 'session_token');
+SET @sql := IF(@manca,
+    'ALTER TABLE users ADD COLUMN session_token CHAR(32) NULL DEFAULT NULL AFTER password_changed_at',
+    'DO 0');
+PREPARE passo FROM @sql;
+EXECUTE passo;
+DEALLOCATE PREPARE passo;
