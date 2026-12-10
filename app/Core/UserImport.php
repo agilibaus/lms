@@ -47,7 +47,14 @@ class UserImport
         'nome' => ['nome'],
         'cognome' => ['cognome'],
         'gruppo' => ['gruppo', 'classe'],
+        // Telefono e citta' (10/12, Alessandro): facoltativi, come nel profilo.
+        'telefono' => ['telefono', 'tel', 'cellulare', 'cell', 'numero di telefono'],
+        'citta' => ['città', 'citta', 'comune'],
     ];
+
+    /** Le misure dei campi, come nel profilo e nella scheda. */
+    private const MAX_TELEFONO = 40;
+    private const MAX_CITTA = 120;
 
     /**
      * Interpreta il contenuto di un file.
@@ -57,7 +64,7 @@ class UserImport
      * @return array{
      *     colonne: array<string, int>,
      *     righe: list<array{numero: int, email: string, nome: string, first_name: string, last_name: string,
-     *                       gruppo: string, errore: ?string}>,
+     *                       gruppo: string, telefono: string, citta: string, errore: ?string}>,
      *     errore: ?string
      * }
      */
@@ -115,6 +122,8 @@ class UserImport
             [$primo, $cognome] = self::nome($campi, $colonne);
             $nome = trim($primo . ' ' . $cognome);
             $gruppo = trim(self::campo($campi, $colonne, 'gruppo'));
+            $telefono = self::contatto($campi, $colonne, 'telefono', self::MAX_TELEFONO);
+            $citta = self::contatto($campi, $colonne, 'citta', self::MAX_CITTA);
             $errore = null;
 
             if ($email === '') {
@@ -153,11 +162,83 @@ class UserImport
                 'first_name' => $primo,
                 'last_name' => $cognome,
                 'gruppo' => $gruppo === '' ? '' : ($gruppi[self::normalizza($gruppo)] ?? $gruppo),
+                'telefono' => $telefono,
+                'citta' => $citta,
                 'errore' => $errore,
             ];
         }
 
         return ['colonne' => $colonne, 'righe' => $righe, 'errore' => null];
+    }
+
+    /**
+     * Le righe di chi esiste gia' su Pistacchio (10/12, Alessandro).
+     *
+     * Chi esiste non si crea: si aggiungono il telefono e la citta' che gli
+     * mancano, **senza mai sovrascrivere** quelli che ha. Nome, cognome e
+     * gruppo non si toccano. Si salta, con il motivo, chi e' dello staff
+     * (il file crea e aggiorna solo studenti) e chi ha chiesto la
+     * cancellazione dei dati. Le righe nuove prendono `azione` «crea».
+     *
+     * @param list<array<string, mixed>> $righe
+     * @param array<string, array{role: string, phone: ?string, city: ?string, deletion_requested_at: ?string}> $esistenti
+     *        per email (minuscola)
+     * @return list<array<string, mixed>>
+     */
+    public static function confronta(array $righe, array $esistenti): array
+    {
+        foreach ($righe as $i => $riga) {
+            if ($riga['errore'] !== null) {
+                continue;
+            }
+
+            $utente = $esistenti[$riga['email']] ?? null;
+
+            if ($utente === null) {
+                $righe[$i]['azione'] = 'crea';
+                continue;
+            }
+
+            if ($utente['role'] !== 'studente') {
+                $righe[$i]['errore'] = 'esiste già ed è dello staff: la salto';
+                continue;
+            }
+
+            if ($utente['deletion_requested_at'] !== null) {
+                $righe[$i]['errore'] = 'esiste già e ha chiesto la cancellazione dei dati: la salto';
+                continue;
+            }
+
+            $haTelefono = trim((string) $utente['phone']) !== '';
+            $haCitta = trim((string) $utente['city']) !== '';
+            $telefono = (string) ($riga['telefono'] ?? '') !== '' && !$haTelefono ? (string) $riga['telefono'] : '';
+            $citta = (string) ($riga['citta'] ?? '') !== '' && !$haCitta ? (string) $riga['citta'] : '';
+
+            if ($telefono === '' && $citta === '') {
+                $righe[$i]['errore'] = 'esiste già: niente da aggiungere';
+                continue;
+            }
+
+            $aggiungo = $telefono !== '' && $citta !== ''
+                ? 'telefono e città'
+                : ($telefono !== '' ? 'il telefono' : 'la città');
+            $nota = 'Esiste già: aggiungo ' . $aggiungo . '.';
+
+            if ($telefono === '' && (string) ($riga['telefono'] ?? '') !== '') {
+                $nota .= ' Il telefono c\'è già e non lo cambio.';
+            }
+
+            if ($citta === '' && (string) ($riga['citta'] ?? '') !== '') {
+                $nota .= ' La città c\'è già e non la cambio.';
+            }
+
+            $righe[$i]['azione'] = 'aggiorna';
+            $righe[$i]['telefono'] = $telefono;
+            $righe[$i]['citta'] = $citta;
+            $righe[$i]['nota'] = $nota;
+        }
+
+        return $righe;
     }
 
     /**
@@ -261,6 +342,17 @@ class UserImport
             trim((string) preg_replace('/\s+/u', ' ', self::campo($campi, $colonne, 'nome'))),
             trim((string) preg_replace('/\s+/u', ' ', self::campo($campi, $colonne, 'cognome'))),
         ];
+    }
+
+    /**
+     * Telefono o citta': gli spazi in piu' tolti e la misura del campo.
+     *
+     * @param list<string> $campi
+     * @param array<string, int> $colonne
+     */
+    private static function contatto(array $campi, array $colonne, string $nome, int $massimo): string
+    {
+        return mb_substr(trim((string) preg_replace('/\s+/u', ' ', self::campo($campi, $colonne, $nome))), 0, $massimo);
     }
 
     private static function normalizza(string $s): string

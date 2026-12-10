@@ -244,5 +244,61 @@ check(
     'errore: ' . (string) $esito['errore']
 );
 
+// ---------------------------------------------------------------
+// Telefono e citta' (10/12)
+// ---------------------------------------------------------------
+
+echo PHP_EOL . 'Telefono e città' . PHP_EOL;
+
+$contatti = UserImport::leggi("Email;Nome;Cognome;Cellulare;Città\nn@x.it;Nuovo;Utente;  333   1234567 ;Bergamo\n", $GRUPPI);
+check(
+    'le colonne «cellulare» e «città» si leggono, con gli spazi in più tolti',
+    ($contatti['righe'][0]['telefono'] ?? null) === '333 1234567' && ($contatti['righe'][0]['citta'] ?? null) === 'Bergamo',
+    json_encode($contatti['righe'][0] ?? null)
+);
+
+$senza = UserImport::leggi("email;nome;cognome\nn@x.it;Nuovo;Utente\n", $GRUPPI);
+check('senza quelle colonne il file si legge come prima', ($senza['righe'][0]['telefono'] ?? null) === '' && $senza['errore'] === null);
+
+$file = "email;nome;cognome;telefono;città\n"
+    . "nuovo@x.it;Nuovo;Utente;111;Lecco\n"
+    . "vuoto@x.it;Stud;Vuoto;222;Como\n"
+    . "meta@x.it;Stud;Meta;333;Pavia\n"
+    . "pieno@x.it;Stud;Pieno;444;Lodi\n"
+    . "staff@x.it;Tutor;Uno;555;Monza\n"
+    . "via@x.it;Stud;Via;666;Varese\n";
+$esistenti = [
+    'vuoto@x.it' => ['role' => 'studente', 'phone' => null, 'city' => '', 'deletion_requested_at' => null],
+    'meta@x.it' => ['role' => 'studente', 'phone' => '999', 'city' => null, 'deletion_requested_at' => null],
+    'pieno@x.it' => ['role' => 'studente', 'phone' => '999', 'city' => 'Roma', 'deletion_requested_at' => null],
+    'staff@x.it' => ['role' => 'tutor', 'phone' => null, 'city' => null, 'deletion_requested_at' => null],
+    'via@x.it' => ['role' => 'studente', 'phone' => null, 'city' => null, 'deletion_requested_at' => '2026-12-01 10:00:00'],
+];
+$r = method_exists(UserImport::class, 'confronta')
+    ? UserImport::confronta(UserImport::leggi($file, $GRUPPI)['righe'], $esistenti)
+    : [];
+$per = [];
+foreach ($r as $riga) {
+    $per[$riga['email']] = $riga;
+}
+
+check('chi non esiste si crea', ($per['nuovo@x.it']['azione'] ?? null) === 'crea' && $per['nuovo@x.it']['errore'] === null);
+check(
+    'chi esiste senza telefono né città li riceve tutti e due',
+    ($per['vuoto@x.it']['azione'] ?? null) === 'aggiorna' && $per['vuoto@x.it']['telefono'] === '222'
+        && $per['vuoto@x.it']['citta'] === 'Como' && $per['vuoto@x.it']['nota'] === 'Esiste già: aggiungo telefono e città.',
+    json_encode($per['vuoto@x.it'] ?? null)
+);
+check(
+    'chi ha già il telefono riceve solo la città, e l\'anteprima lo dice',
+    ($per['meta@x.it']['azione'] ?? null) === 'aggiorna' && $per['meta@x.it']['telefono'] === ''
+        && $per['meta@x.it']['citta'] === 'Pavia'
+        && $per['meta@x.it']['nota'] === 'Esiste già: aggiungo la città. Il telefono c\'è già e non lo cambio.',
+    json_encode($per['meta@x.it'] ?? null)
+);
+check('chi ha già tutti e due si salta: niente da aggiungere', ($per['pieno@x.it']['errore'] ?? null) === 'esiste già: niente da aggiungere');
+check('lo staff si salta', ($per['staff@x.it']['errore'] ?? null) === 'esiste già ed è dello staff: la salto');
+check('chi ha chiesto la cancellazione si salta', ($per['via@x.it']['errore'] ?? null) === 'esiste già e ha chiesto la cancellazione dei dati: la salto');
+
 echo PHP_EOL . 'Totale: ' . $ok . ' superati, ' . $fail . ' falliti' . PHP_EOL;
 exit($fail > 0 ? 1 : 0);

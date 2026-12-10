@@ -657,16 +657,14 @@ class UserModel
     }
 
     /**
-     * Quali di queste email esistono gia'.
-     *
-     * Una query sola con un `IN`, non una per riga: con duecento righe
-     * sarebbero duecento query per **mostrare un'anteprima**, cioe' prima
-     * ancora di scrivere qualcosa.
+     * Chi esiste gia', per l'importazione (10/12): ruolo, telefono, citta' e
+     * richiesta di cancellazione, per email minuscola. Una query sola con un
+     * `IN`, non una per riga.
      *
      * @param list<string> $emails
-     * @return list<string>
+     * @return array<string, array{id: int, role: string, phone: ?string, city: ?string, deletion_requested_at: ?string}>
      */
-    public static function existingEmails(array $emails): array
+    public static function perImportazione(array $emails): array
     {
         $emails = array_values(array_unique(array_filter($emails)));
 
@@ -676,14 +674,41 @@ class UserModel
 
         $segnaposto = implode(',', array_fill(0, count($emails), '?'));
         $stmt = Database::connection()->prepare(
-            'SELECT email FROM users WHERE email IN (' . $segnaposto . ')'
+            'SELECT id, email, role, phone, city, deletion_requested_at FROM users WHERE email IN (' . $segnaposto . ')'
         );
         $stmt->execute($emails);
+        $esistenti = [];
 
-        return array_map(
-            static fn ($r): string => mb_strtolower((string) $r['email']),
-            $stmt->fetchAll()
+        foreach ($stmt->fetchAll() as $r) {
+            $esistenti[mb_strtolower((string) $r['email'])] = [
+                'id' => (int) $r['id'],
+                'role' => (string) $r['role'],
+                'phone' => $r['phone'] === null ? null : (string) $r['phone'],
+                'city' => $r['city'] === null ? null : (string) $r['city'],
+                'deletion_requested_at' => $r['deletion_requested_at'] === null ? null : (string) $r['deletion_requested_at'],
+            ];
+        }
+
+        return $esistenti;
+    }
+
+    /**
+     * Aggiunge telefono e citta' **solo dove mancano** (10/12): un valore
+     * gia' presente non si sovrascrive mai, nemmeno se nel frattempo e'
+     * stato scritto da qualcuno. Solo studenti senza richiesta di
+     * cancellazione. Restituisce se e' cambiato qualcosa.
+     */
+    public static function aggiungiContatti(int $id, ?string $phone, ?string $city): bool
+    {
+        $stmt = Database::connection()->prepare(
+            "UPDATE users
+                SET phone = CASE WHEN phone IS NULL OR TRIM(phone) = '' THEN COALESCE(:phone, phone) ELSE phone END,
+                    city = CASE WHEN city IS NULL OR TRIM(city) = '' THEN COALESCE(:city, city) ELSE city END
+              WHERE id = :id AND role = 'studente' AND deletion_requested_at IS NULL"
         );
+        $stmt->execute(['phone' => $phone, 'city' => $city, 'id' => $id]);
+
+        return $stmt->rowCount() > 0;
     }
 
     /** Quanti inviti devono ancora partire. */

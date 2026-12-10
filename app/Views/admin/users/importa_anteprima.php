@@ -9,6 +9,7 @@ use App\Core\Csrf;
  *
  * @var list<array<string, mixed>> $righe
  * @var list<array<string, mixed>> $nuovi
+ * @var list<array<string, mixed>> $aggiornati chi esiste gia' e riceve telefono o citta' (10/12)
  * @var list<array<string, mixed>> $scartate
  * @var string $nomeFile
  */
@@ -18,21 +19,39 @@ use App\Core\Csrf;
     <h1>Anteprima</h1>
     <p class="page-subtitle">
         <?= htmlspecialchars($nomeFile) ?> — <?= count($righe) ?> righe lette.
-        <strong>Non è stato creato ancora niente.</strong>
+        <strong>Non è stato ancora creato né cambiato niente.</strong>
     </p>
 </div>
 
 <?php require __DIR__ . '/../_flash.php'; ?>
 
-<div class="alert <?= $nuovi === [] ? 'alert-warning' : 'alert-success' ?>">
-    <?php if ($nuovi === []): ?>
+<?php
+// Le tre parti della frase (10/12): chi si crea, chi si aggiorna, chi si salta.
+$daFare = count($nuovi) + count($aggiornati);
+$parti = [];
+
+if ($nuovi !== []) {
+    $parti[] = (count($nuovi) === 1 ? 'verrà creato <strong>1</strong> utente' : 'verranno creati <strong>' . count($nuovi) . '</strong> utenti');
+}
+
+if ($aggiornati !== []) {
+    $parti[] = (count($aggiornati) === 1 ? 'verrà aggiornato <strong>1</strong> utente' : 'verranno aggiornati <strong>' . count($aggiornati) . '</strong> utenti')
+        . ' che esiste già';
+}
+
+if ($scartate !== []) {
+    $parti[] = '<strong>' . count($scartate) . '</strong> ' . (count($scartate) === 1 ? 'riga verrà saltata' : 'righe verranno saltate');
+}
+
+$frase = count($parti) > 1
+    ? implode(', ', array_slice($parti, 0, -1)) . ' e ' . end($parti)
+    : ($parti[0] ?? '');
+?>
+<div class="alert <?= $daFare === 0 ? 'alert-warning' : 'alert-success' ?>">
+    <?php if ($daFare === 0): ?>
         Nessuna riga importabile: sotto c'è scritto perché, riga per riga.
     <?php else: ?>
-        Verranno creati <strong><?= count($nuovi) ?></strong>
-        <?= count($nuovi) === 1 ? 'utente' : 'utenti' ?><?php
-        if ($scartate !== []): ?>, e <strong><?= count($scartate) ?></strong>
-        <?= count($scartate) === 1 ? 'riga verrà saltata' : 'righe verranno saltate' ?><?php
-        endif; ?>.
+        <?= ucfirst($frase) ?>.
     <?php endif; ?>
 </div>
 
@@ -56,10 +75,17 @@ use App\Core\Csrf;
                 <tr role="row" class="<?= $riga['errore'] !== null ? 'row-past' : '' ?>">
                     <td role="cell" data-label="Riga"><?= (int) $riga['numero'] ?></td>
                     <td role="cell" data-label="Email"><?= htmlspecialchars((string) $riga['email']) ?></td>
-                    <td role="cell" data-label="Nome"><?= htmlspecialchars((string) $riga['nome']) ?></td>
+                    <td role="cell" data-label="Nome"><?= htmlspecialchars((string) $riga['nome']) ?><?php
+                        // Telefono e citta' sotto il nome (10/12): in due colonne
+                        // proprie la tabella non ci stava, e le parole si spezzavano.
+                        $contatti = array_filter([(string) ($riga['telefono'] ?? ''), (string) ($riga['citta'] ?? '')], static fn (string $v): bool => $v !== '');
+                        if ($contatti !== []): ?><span class="cell-sub"><?= htmlspecialchars(implode(' · ', $contatti)) ?></span><?php endif; ?></td>
                     <td role="cell" data-label="Gruppo"><?= htmlspecialchars((string) $riga['gruppo']) ?></td>
                     <td role="cell" data-label="Esito">
-                        <?php if ($riga['errore'] === null): ?>
+                        <?php if ($riga['errore'] === null && ($riga['azione'] ?? 'crea') === 'aggiorna'): ?>
+                            <span class="badge badge-success">Da aggiornare</span>
+                            <span class="cell-sub"><?= htmlspecialchars((string) $riga['nota']) ?></span>
+                        <?php elseif ($riga['errore'] === null): ?>
                             <span class="badge badge-success">Da creare</span>
                         <?php else: ?>
                             <?php /* Il motivo scritto per esteso, non un'icona: chi
@@ -76,12 +102,18 @@ use App\Core\Csrf;
     </div>
 </section>
 
-<?php if ($nuovi !== []): ?>
+<?php if ($daFare > 0): ?>
     <form action="/admin/users/importa" method="post" class="form">
         <?= Csrf::field() ?>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
-                Importa <?= count($nuovi) ?> <?= count($nuovi) === 1 ? 'utente' : 'utenti' ?>
+                <?php if ($nuovi === []): ?>
+                    Aggiorna <?= count($aggiornati) ?> <?= count($aggiornati) === 1 ? 'utente' : 'utenti' ?>
+                <?php elseif ($aggiornati === []): ?>
+                    Importa <?= count($nuovi) ?> <?= count($nuovi) === 1 ? 'utente' : 'utenti' ?>
+                <?php else: ?>
+                    Importa <?= count($nuovi) ?> e aggiorna <?= count($aggiornati) ?>
+                <?php endif; ?>
             </button>
             <a href="/admin/users/importa" class="btn btn-secondary">Cambia file</a>
         </div>

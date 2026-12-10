@@ -81,22 +81,22 @@ class UserImportController extends AdminController
 
         // Chi c'e' gia' si riconosce qui e non al momento di scrivere: e'
         // quello che permette all'anteprima di dire «di questi, 12 ci sono
-        // gia'» invece di dirlo dopo, a cose fatte.
-        $esistenti = UserModel::existingEmails(array_column($buone, 'email'));
-
-        foreach ($esito['righe'] as $i => $riga) {
-            if ($riga['errore'] === null && in_array($riga['email'], $esistenti, true)) {
-                $esito['righe'][$i]['errore'] = 'esiste già su Pistacchio: la salto';
-            }
-        }
-
-        $_SESSION[self::SESSIONE] = UserImport::buone($esito['righe']);
+        // gia'» invece di dirlo dopo, a cose fatte. Dal 10/12 chi c'e' gia'
+        // non si salta e basta: gli si aggiungono telefono e citta' che gli
+        // mancano (UserImport::confronta()).
+        $righe = UserImport::confronta(
+            $esito['righe'],
+            UserModel::perImportazione(array_column($buone, 'email'))
+        );
+        $daFare = UserImport::buone($righe);
+        $_SESSION[self::SESSIONE] = $daFare;
 
         View::render('admin/users/importa_anteprima', [
             'pageTitle' => 'Importa utenti — anteprima',
-            'righe' => $esito['righe'],
-            'nuovi' => UserImport::buone($esito['righe']),
-            'scartate' => UserImport::scartate($esito['righe']),
+            'righe' => $righe,
+            'nuovi' => array_values(array_filter($daFare, static fn (array $r): bool => $r['azione'] === 'crea')),
+            'aggiornati' => array_values(array_filter($daFare, static fn (array $r): bool => $r['azione'] === 'aggiorna')),
+            'scartate' => UserImport::scartate($righe),
             'nomeFile' => (string) ($file['name'] ?? 'elenco.csv'),
         ]);
     }
@@ -126,10 +126,31 @@ class UserImportController extends AdminController
         }
 
         $creati = 0;
+        $aggiornati = 0;
         $falliti = [];
 
         foreach ($righe as $riga) {
             $email = (string) $riga['email'];
+
+            // Chi esiste gia' (10/12): telefono e citta' solo dove mancano.
+            // Si ricontrolla adesso, come per chi si crea: se nel frattempo
+            // e' diventato staff o ha chiesto la cancellazione, il modello
+            // non scrive niente.
+            if (($riga['azione'] ?? 'crea') === 'aggiorna') {
+                $utente = UserModel::findByEmail($email);
+
+                if ($utente === null) {
+                    $falliti[] = $email . ' — non esiste più';
+                } elseif (UserModel::aggiungiContatti(
+                    (int) $utente['id'],
+                    ($riga['telefono'] ?? '') === '' ? null : (string) $riga['telefono'],
+                    ($riga['citta'] ?? '') === '' ? null : (string) $riga['citta']
+                )) {
+                    $aggiornati++;
+                }
+
+                continue;
+            }
 
             // Si ricontrolla adesso: fra l'anteprima e la conferma qualcuno
             // puo' aver creato quello stesso utente a mano, e l'indice unico
@@ -147,6 +168,15 @@ class UserImportController extends AdminController
                 continue;
             }
 
+            // Telefono e citta' dal file (10/12), se ci sono.
+            if (($riga['telefono'] ?? '') !== '' || ($riga['citta'] ?? '') !== '') {
+                UserModel::setContatti(
+                    $id,
+                    ($riga['telefono'] ?? '') === '' ? null : (string) $riga['telefono'],
+                    ($riga['citta'] ?? '') === '' ? null : (string) $riga['citta']
+                );
+            }
+
             $creati++;
             $gruppo = mb_strtolower((string) $riga['gruppo']);
 
@@ -161,13 +191,27 @@ class UserImportController extends AdminController
         }
 
         $inAttesa = UserModel::countPendingInvites();
-        $messaggio = $creati . ($creati === 1 ? ' utente importato' : ' utenti importati')
-            . '. Gli inviti con la password partono a scaglioni di '
-            . Invites::PER_SCAGLIONE . ': in attesa ce ne sono ' . $inAttesa . '.';
+        // Chi si e' creato e chi si e' aggiornato (10/12); gli inviti solo se
+        // c'e' qualcuno di nuovo.
+        $parti = [];
+
+        if ($creati > 0 || $aggiornati === 0) {
+            $parti[] = $creati . ($creati === 1 ? ' utente importato' : ' utenti importati');
+        }
+
+        if ($aggiornati > 0) {
+            $parti[] = $aggiornati . ($aggiornati === 1 ? ' utente aggiornato' : ' utenti aggiornati');
+        }
+
+        $messaggio = ucfirst(implode(' e ', $parti)) . '.'
+            . ($creati > 0
+                ? ' Gli inviti con la password partono a scaglioni di '
+                    . Invites::PER_SCAGLIONE . ': in attesa ce ne sono ' . $inAttesa . '.'
+                : '');
 
         if ($falliti !== []) {
             $this->fail(
-                $messaggio . ' Non create: ' . implode('; ', array_slice($falliti, 0, 5))
+                $messaggio . ' Non riuscite: ' . implode('; ', array_slice($falliti, 0, 5))
                 . (count($falliti) > 5 ? ' e altre ' . (count($falliti) - 5) : ''),
                 '/admin/users'
             );

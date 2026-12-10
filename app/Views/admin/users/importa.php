@@ -68,9 +68,24 @@ use App\Core\UserImport;
                 iscritto anche ai suoi corsi.
             </td>
         </tr>
+        <tr>
+            <td data-label="Colonna"><code>telefono</code></td>
+            <td data-label="Serve?">No</td>
+            <td data-label="Note">Si accetta anche «cellulare».</td>
+        </tr>
+        <tr>
+            <td data-label="Colonna"><code>città</code></td>
+            <td data-label="Serve?">No</td>
+            <td data-label="Note">Si accetta anche «citta» o «comune».</td>
+        </tr>
         </tbody>
     </table>
 
+    <p class="form-hint">
+        Chi esiste già su Pistacchio non si crea di nuovo: riceve il telefono e la città che gli
+        mancano. Quelli che ha già non cambiano, e nemmeno nome, cognome e gruppo. Si salta chi
+        è dello staff o ha chiesto la cancellazione dei dati.
+    </p>
     <p class="form-hint">
         Massimo <?= UserImport::MAX_RIGHE ?> righe per file. Le righe con un errore vengono
         mostrate prima di importare, e saltate: le altre passano lo stesso.
