@@ -7,8 +7,11 @@
  *
  *   - se qualcuno ha aperto il video, il sottotitolo dice «Il video dura …»
  *     e il riquadro azzurro non c'e';
- *   - se nessuno l'ha aperto, il riquadro dice soltanto
- *     «Nessuno studente ha ancora aperto il video: …», senza collegamenti.
+ *   - se nessuno l'ha aperto, niente durata e niente riquadro.
+ *
+ * Le medie sono sugli iscritti (10/12, Alessandro): chi non ha mai aperto il
+ * video ha 0%, nella pagina della lezione e nel report del corso, e viene
+ * calcolato nella media.
  *
  * E sul telefono, nelle schede, le etichette delle celle di numeri vanno a
  * capo nella loro colonna invece di finire sopra il valore.
@@ -108,7 +111,33 @@ const minutoSecondo = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(
                     aperto.sottotitolo.endsWith('Il video dura ' + minutoSecondo(Number(vista.d)) + '.'), [aperto.sottotitolo]);
                 check(nome + ': nessun riquadro azzurro', !aperto.avviso);
 
+                const medie = await page.evaluate(() => ({
+                    media: [...document.querySelectorAll('.riepilogo-fruizione > div')]
+                        .find((d) => d.querySelector('dt')?.textContent.trim() === 'Percentuale media vista')?.querySelector('dd')?.textContent.trim(),
+                    viste: [...document.querySelectorAll('td[data-label="Vista"]')].map((td) => td.textContent.replace(/\s+/g, ' ').trim()),
+                    nota: (document.querySelector('.nota-metodo p')?.textContent || '').replace(/\s+/g, ' ').trim(),
+                }));
+                const numeri = medie.viste.map((v) => parseInt(v, 10));
+                const attesa = Math.round(numeri.reduce((a, n) => a + n, 0) / numeri.length) + '%';
+                check(nome + ': ogni iscritto ha una percentuale, anche chi non ha aperto il video',
+                    numeri.length > 0 && numeri.every((n) => Number.isInteger(n)), [JSON.stringify(medie.viste)]);
+                check(nome + ': la media è su tutti gli iscritti', medie.media === attesa, [medie.media + ' invece di ' + attesa]);
+                check(nome + ': «Come sono calcolati» lo dice',
+                    medie.nota.endsWith('La percentuale media è su tutti gli iscritti: chi non ha mai aperto il video viene calcolato con 0%.'), [medie.nota]);
+
+                console.log('\n--- ' + nome + ': il report del corso');
+                const corso = json('SELECT m.course_id FROM lessons l JOIN modules m ON m.id = l.module_id WHERE l.id = ?', vista.lesson_id)[0].course_id;
+                await page.goto(BASE + '/reports/fruizione/' + corso);
+                const report = await page.evaluate(() => ({
+                    trattini: document.querySelectorAll('.tabella-fruizione tbody .valore-assente').length,
+                    frase: (document.querySelector('.tabella-larga + .form-hint, section.card .form-hint')?.textContent || '').replace(/\s+/g, ' ').trim(),
+                }));
+                check(nome + ': nel report del corso nessun trattino, chi non ha aperto un video ha 0%', report.trattini === 0, [JSON.stringify(report)]);
+                check(nome + ': la frase sotto la tabella',
+                    report.frase.endsWith('Chi non ha mai aperto un video ha 0% in quella lezione, e viene calcolato nella media.'), [report.frase]);
+
                 if (nome === 'telefono') {
+                    await page.goto(BASE + '/lessons/' + vista.lesson_id + '/fruizione');
                     // L'etichetta di ogni cella, rifatta con lo stile del
                     // suo ::before nella prima colonna della griglia, non
                     // deve arrivare sopra il valore.
@@ -147,18 +176,17 @@ const minutoSecondo = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(
 
             console.log('\n--- ' + nome + ': Fruizione di un video mai aperto');
             await page.goto(BASE + '/lessons/' + maiAperta + '/fruizione');
-            const mai = await page.evaluate(() => {
-                const a = document.querySelector('.alert-info');
-                return {
-                    testo: a ? a.textContent.replace(/\s+/g, ' ').trim() : null,
-                    link: a ? a.querySelectorAll('a').length : null,
-                    sottotitolo: (document.querySelector('.page-subtitle')?.textContent || '').replace(/\s+/g, ' ').trim(),
-                };
-            });
-            check(nome + ': il riquadro dice che nessuno l\'ha aperto, senza collegamenti',
-                mai.testo === 'Nessuno studente ha ancora aperto il video: la percentuale si calcola appena il primo lo guarda.' && mai.link === 0,
-                [JSON.stringify(mai)]);
-            check(nome + ': il sottotitolo non dice una durata', !mai.sottotitolo.includes('Il video dura'), [mai.sottotitolo]);
+            const mai = await page.evaluate(() => ({
+                avviso: document.querySelector('.alert-info') !== null,
+                sottotitolo: (document.querySelector('.page-subtitle')?.textContent || '').replace(/\s+/g, ' ').trim(),
+                media: [...document.querySelectorAll('.riepilogo-fruizione > div')]
+                    .find((d) => d.querySelector('dt')?.textContent.trim() === 'Percentuale media vista')?.querySelector('dd')?.textContent.trim(),
+                viste: [...document.querySelectorAll('td[data-label="Vista"]')].map((td) => td.textContent.replace(/\s+/g, ' ').trim()),
+            }));
+            check(nome + ': nessun riquadro azzurro, e il sottotitolo non dice una durata',
+                !mai.avviso && !mai.sottotitolo.includes('Il video dura'), [JSON.stringify(mai)]);
+            check(nome + ': ogni iscritto ha 0%, e la media è 0%',
+                mai.media === '0%' && mai.viste.length > 0 && mai.viste.every((v) => v === '0%'), [JSON.stringify(mai)]);
 
             await ctx.close();
         }

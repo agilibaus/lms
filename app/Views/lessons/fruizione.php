@@ -93,12 +93,6 @@ $quando = static function (?string $data): string {
     </div>
 </div>
 
-<?php if ($durata <= 0): ?>
-    <div class="alert alert-info">
-        <p>Nessuno studente ha ancora aperto il video: la percentuale si calcola appena il primo lo guarda.</p>
-    </div>
-<?php endif; ?>
-
 <?php /* Le medie sono sugli iscritti, non su chi ha guardato: la media di chi
          ha guardato direbbe sempre bene, ed è esattamente il numero che non
          serve a un rendiconto. */ ?>
@@ -187,7 +181,8 @@ $quando = static function (?string $data): string {
         <p>
             Il tempo guardato è la somma delle parti di video effettivamente viste, non
             quanto è rimasta aperta la pagina: riguardare due volte lo stesso minuto conta
-            una volta sola, e saltare avanti con la barra non conta.
+            una volta sola, e saltare avanti con la barra non conta. La percentuale media è
+            su tutti gli iscritti: chi non ha mai aperto il video viene calcolato con 0%.
         </p>
         <p>
             I tempi li misura il browser dello studente e li manda al server alla pausa,

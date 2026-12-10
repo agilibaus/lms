@@ -98,6 +98,7 @@ check('meta\' video fa 50%', WatchIntervals::percentage([[0, 300]], 600) === 50)
 check('video intero fa 100%', WatchIntervals::percentage([[0, 600]], 600) === 100);
 check('non si sfora il 100%', WatchIntervals::percentage([[0, 900]], 600) === 100);
 check('niente guardato fa 0%', WatchIntervals::percentage([], 600) === 0);
+check('niente guardato fa 0% anche senza durata', WatchIntervals::percentage([], null) === 0);
 check('senza durata non c\'e\' percentuale', WatchIntervals::percentage([[0, 300]], null) === null);
 check('durata zero non da\' percentuale', WatchIntervals::percentage([[0, 300]], 0) === null);
 

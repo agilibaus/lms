@@ -10,7 +10,7 @@ use App\Core\Xlsx;
 use App\Core\Icona;
 
 /** @var array $course */
-/** @var list<array{id: int, title: string, module_title: string, duration_seconds: int|null}> $lezioni */
+/** @var list<array{id: int, title: string, module_title: string}> $lezioni */
 /** @var list<array<string, mixed>> $righe */
 /** @var bool $dettaglioApribile */
 
@@ -120,8 +120,7 @@ $righe = $ordine->applica($righe);
             Il titolo di ogni lezione porta al suo dettaglio, con i tempi e le date di
             ciascuno studente.
         <?php endif; ?>
-        Un trattino vuol dire che la durata di quel video non è nota, quindi non c'è un
-        denominatore per la percentuale.
+        Chi non ha mai aperto un video ha 0% in quella lezione, e viene calcolato nella media.
     </p>
     </section>
 <?php endif; ?>

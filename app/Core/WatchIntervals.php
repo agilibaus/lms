@@ -134,6 +134,14 @@ class WatchIntervals
      */
     public static function percentage(array $intervalli, ?int $durata): ?int
     {
+        // Zero secondi sono lo 0% di qualunque video: chi non l'ha mai
+        // aperto conta zero anche senza conoscerne la durata (10/12,
+        // Alessandro: le medie sono sugli iscritti, i dati veri anche se
+        // piu' bassi).
+        if (self::total($intervalli) === 0) {
+            return 0;
+        }
+
         if ($durata === null || $durata <= 0) {
             return null;
         }

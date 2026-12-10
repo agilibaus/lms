@@ -410,10 +410,9 @@ class VideoProgressModel
                     $avviate++;
                 }
 
-                // La media e' sulle lezioni di cui si conosce la durata per
-                // quello studente, cioe' quelle che ha aperto. Una lezione
-                // mai aperta contava zero solo se la lezione aveva una
-                // durata scritta a mano, tolta il 10/12 (nessuna la usava).
+                // La media e' su tutte le lezioni con video del corso, non
+                // solo su quelle aperte: chi non ha mai aperto una lezione
+                // ha guardato zero di quella lezione, e conta 0% (10/12).
                 if ($percentuale !== null) {
                     $somma += $percentuale;
                     $conteggio++;
