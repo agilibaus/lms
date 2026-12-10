@@ -23,17 +23,29 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Certificati** in PDF, emessi a corso completato, con un codice di verifica pubblico.
 - **Gruppi** di studenti con il loro tutor, i loro incontri e le loro date, e una pagina dove i
   partecipanti si vedono in cerchio attorno al tutor, su più anelli fino a 50 persone.
-- **Incontri dal vivo** su Google Meet, con inviti, promemoria e presenze; si possono usare anche
-  con un link Meet inserito a mano.
+- **Incontri dal vivo** su Google Meet, con promemoria e presenze; si possono usare anche con un
+  link Meet inserito a mano. Gli inviti partono da soli, quando l'incontro si crea o cambia e a
+  chi entra nel gruppo o nel corso dopo; il link Meet si vede solo dentro Pistacchio, dietro
+  «Entra», che segna la presenza. Gli incontri di un modulo non ancora aperto si vedono, senza
+  link, con il giorno in cui il modulo si apre.
 - **Agenda** a elenco e a mese, con gli incontri dal vivo e le aperture dei moduli (per
   l'Amministratore, i tutor e gli assistenti anche per quali gruppi), e un calendario da aggiungere a Google, Apple o Outlook.
+  Nel mese incontri e aperture hanno colori che si distinguono in ogni tavolozza.
 - **Bacheca** delle risorse di ogni corso, **L'esperto risponde** per le domande degli studenti e
   **Tre parole** alla fine di ogni modulo, che il tutor rilegge per gruppo in una nuvola di parole.
 - **Report** per corso, gruppo, studente, incontro e video, «Studenti fermi» e «Griglia del
-  corso», con chi ha scaricato i materiali, scaricabili in CSV e XLSX.
+  corso», con chi ha scaricato i materiali, scaricabili in CSV e XLSX. La fruizione dei video
+  conta le parti guardate davvero, con la durata dichiarata dal lettore video; le medie sono su
+  tutti gli iscritti, e chi non ha aperto un video conta 0%.
 - **Utenti** creati dal pannello o importati da un file CSV, con gli inviti mandati a
-  scaglioni; l'elenco mostra i gruppi di ciascuno, si filtra per gruppo e per tutor e si scarica,
-  e la scheda di ogni utente dice quando ha fatto l'ultimo accesso.
+  scaglioni; l'elenco mostra i gruppi di ciascuno e se l'account è attivo, in attesa o
+  disattivato, si filtra per gruppo e per tutor e si scarica, e la scheda di ogni utente dice
+  quando ha fatto l'ultimo accesso. Telefono e città, facoltativi, si scrivono nella scheda o
+  arrivano con l'importazione: a chi esiste già si aggiungono i dati che mancano, senza
+  sovrascrivere quelli che ci sono.
+- **Accesso**: lo studente è collegato da un dispositivo alla volta, e un nuovo accesso chiude
+  quello aperto altrove; lo staff può usarne più di uno. Una sessione dura due ore e mezza senza
+  richieste.
 - **Cinque ruoli**: l'Amministratore (uno solo), il supervisore che costruisce i corsi in bozza
   e li passa all'Amministratore, legge i pubblicati, gestisce gli studenti e report, gruppi e
   Bacheca di tutti i corsi, il tutor, l'assistente e lo studente. Ai corsi e ai gruppi
@@ -41,6 +53,8 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Corsi a pagamento** con Stripe: lo studente paga con il link di pagamento del corso, torna a
   Pistacchio con la pagina «Pagamento ricevuto» e viene
   iscritto quando arriva l'avviso firmato di Stripe; i pagamenti ricevuti si vedono dal pannello.
+- **Donazioni**, facoltative: un pulsante «Dona», solo per gli studenti, in fondo al menu e alla
+  fine del corso completato, che apre un link di pagamento di Stripe.
 - **Bozze senza iscritti**: un corso in costruzione non lo vede nessuno studente; pubblicandolo,
   vengono iscritti i membri dei gruppi a cui è assegnato.
 - **Email** con testi modificabili dal pannello, e una coda che ritenta quelle non partite.
@@ -48,9 +62,12 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Sorveglianza esterna**, facoltativa, con Healthchecks.io: comandi pianificati, posta, sito
   (`/salute`) e spazio del piano di hosting mandano un segnale, e quando qualcosa si ferma arriva
   un avviso per SMS o email.
-- **Aspetto** dal pannello: otto tavolozze, il colore principale, la dimensione del testo e i
-  caratteri del catalogo Google, scaricati una volta sul server e provati in un'anteprima; il
-  testo delle lezioni si formatta liberamente e, dove non lo si formatta, segue l'aspetto scelto.
+- **Aspetto** dal pannello, con un solo «Salva»: il logo, il favicon e il nome
+  dell'organizzazione, otto tavolozze, il colore principale, la dimensione del testo e i
+  caratteri del catalogo Google, scaricati una volta sul server e provati in un'anteprima, e lo
+  sfondo della pagina di accesso (un'immagine o un colore). Il testo delle lezioni si formatta
+  liberamente e, dove non lo si formatta, segue l'aspetto scelto. Il video di benvenuto ha
+  titolo e sottotitolo modificabili.
 - **Privacy**: l'informativa scritta dal pannello, con le sue versioni e un avviso quando cambia;
   dal profilo lo studente scarica i suoi dati in un file Excel e può chiederne la cancellazione.
 - **Accessibile e responsive**: progettato secondo le WCAG 2.2, livello AA, e verificato con
@@ -59,7 +76,8 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
   collegati ai loro campi; i testi seguono una sola scala di sette misure e un'interlinea sola
   (1,5 per il testo che si legge), e gli spazi una scala di sette valori; nessun collegamento porta a una pagina che chi lo vede non
   può aprire, e gli errori (pagina inesistente, accesso negato…) hanno una pagina vera, con la
-  strada per tornare.
+  strada per tornare. Un'eccezione voluta: nella vista a mese dell'Agenda incontri e aperture
+  dei moduli si distinguono solo dal colore (criterio 1.4.1).
 
 ## Requisiti
 
@@ -83,7 +101,10 @@ L'installazione si completa dal browser, con una procedura guidata.
    cd lms
    composer install --no-dev
    chmod -R 775 storage/
+   chmod 700 storage/sessions
    ```
+   Le sessioni stanno in `storage/sessions`, e i nomi dei file contengono gli identificativi
+   delle sessioni: la cartella va chiusa agli altri utenti del server.
    Se sul server Composer non c'è, lo si scarica nella cartella del progetto e lo si usa da lì:
    ```bash
    curl -sS https://getcomposer.org/installer | php
@@ -135,7 +156,9 @@ manuale, per esempio in [Sessioni live](manuale.md#sessioni-live-google-meet) e 
 ## Aggiornare un'installazione
 
 Scarica le modifiche, aggiorna le dipendenze e applica le migrazioni nuove della cartella
-`database/migrations/`, in ordine di data. Ogni migrazione si può rieseguire senza danni.
+`database/migrations/`, in ordine di data, subito dopo il `git pull`. Ogni migrazione si può
+rieseguire senza danni. Foglio di stile e script hanno nell'indirizzo la data di modifica: dopo
+un aggiornamento i browser li riscaricano da soli.
 
 ```bash
 git pull
