@@ -88,8 +88,8 @@ try {
     };
 
     $m1 = ModuleModel::create($corso, MARCHIO . ' modulo uno');
-    $l1 = LessonModel::create($m1, 'Uno', '<p>Uno</p>', 'none', null, 0);
-    $l2 = LessonModel::create($m1, 'Due', '<p>Due</p>', 'none', null, 0);
+    $l1 = LessonModel::create($m1, 'Uno', '<p>Uno</p>', 'none', null);
+    $l2 = LessonModel::create($m1, 'Due', '<p>Due</p>', 'none', null);
     $completa($tutto, $l1);
     $completa($tutto, $l2);
     $completa($meta, $l1);
@@ -98,7 +98,7 @@ try {
     check('la partenza: uno al 100% e completato, uno al 50%', $prima['pct'] === 100.0 && $prima['completato'] !== null && $stato($meta)['pct'] === 50.0);
 
     echo PHP_EOL . '--- Una lezione in piu\'' . PHP_EOL;
-    $l3 = LessonModel::create($m1, 'Tre', '<p>Tre</p>', 'none', null, 0);
+    $l3 = LessonModel::create($m1, 'Tre', '<p>Tre</p>', 'none', null);
     $s = $stato($tutto);
     check('chi aveva finito scende al 66,67%', $s['pct'] === 66.67, json_encode($s));
     check('e resta completato, con la data di prima', $s['completato'] === $prima['completato'], json_encode($s));
@@ -106,7 +106,7 @@ try {
 
     echo PHP_EOL . '--- Lo studente completa una lezione dopo' . PHP_EOL;
     $m2 = ModuleModel::create($corso, MARCHIO . ' modulo due');
-    $l4 = LessonModel::create($m2, 'Quattro', '<p>Quattro</p>', 'none', null, 0);
+    $l4 = LessonModel::create($m2, 'Quattro', '<p>Quattro</p>', 'none', null);
     $completa($tutto, $l3);
     $s = $stato($tutto);
     check('completando una lezione (75%) il «completato» non si perde', $s['pct'] === 75.0 && $s['completato'] === $prima['completato'], json_encode($s));
@@ -115,7 +115,7 @@ try {
     LessonModel::delete($l4);
     check('tolta la lezione che gli mancava, chi le ha fatte tutte torna al 100%', $stato($tutto)['pct'] === 100.0);
     $completa($meta, $l2);
-    $l5 = LessonModel::create($m2, 'Cinque', '<p>Cinque</p>', 'none', null, 0);
+    $l5 = LessonModel::create($m2, 'Cinque', '<p>Cinque</p>', 'none', null);
     $completa($meta, $l5);
     check('il secondo: 3 su 4 (75%), non completato', $stato($meta)['pct'] === 75.0 && $stato($meta)['completato'] === null, json_encode($stato($meta)));
     LessonModel::delete($l3);
@@ -124,8 +124,8 @@ try {
 
     echo PHP_EOL . '--- Un modulo in meno' . PHP_EOL;
     $m3 = ModuleModel::create($corso, MARCHIO . ' modulo tre');
-    LessonModel::create($m3, 'Sei', '<p>Sei</p>', 'none', null, 0);
-    LessonModel::create($m3, 'Sette', '<p>Sette</p>', 'none', null, 0);
+    LessonModel::create($m3, 'Sei', '<p>Sei</p>', 'none', null);
+    LessonModel::create($m3, 'Sette', '<p>Sette</p>', 'none', null);
     // Il primo ha fatto Uno e Due su Uno, Due, Cinque, Sei, Sette (Tre e
     // Quattro non ci sono piu'); il secondo Uno, Due e Cinque.
     check('due lezioni nuove in un modulo nuovo: 2 su 5 (40%) e 3 su 5 (60%)', $stato($tutto)['pct'] === 40.0 && $stato($meta)['pct'] === 60.0, json_encode([$stato($tutto), $stato($meta)]));
@@ -138,7 +138,7 @@ try {
 
     if ($altro !== false) {
         $pdo->prepare('UPDATE enrollments SET progress_pct = 12.34 WHERE user_id = :u AND course_id = :c')->execute(['u' => $altro['user_id'], 'c' => $altro['course_id']]);
-        LessonModel::create($m1, 'Otto', '<p>Otto</p>', 'none', null, 0);
+        LessonModel::create($m1, 'Otto', '<p>Otto</p>', 'none', null);
         $s = $pdo->prepare('SELECT progress_pct FROM enrollments WHERE user_id = :u AND course_id = :c');
         $s->execute(['u' => $altro['user_id'], 'c' => $altro['course_id']]);
         check('una lezione aggiunta qui non ricalcola le iscrizioni di un altro corso', (float) $s->fetchColumn() === 12.34);

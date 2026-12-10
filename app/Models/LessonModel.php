@@ -14,7 +14,7 @@ class LessonModel
     public static function forModule(int $moduleId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT id, module_id, title, video_provider, video_ref, duration_seconds, position
+            'SELECT id, module_id, title, video_provider, video_ref, position
              FROM lessons WHERE module_id = :module_id ORDER BY position, id'
         );
         $stmt->execute(['module_id' => $moduleId]);
@@ -37,7 +37,7 @@ class LessonModel
         }
         $segnaposti = implode(',', array_fill(0, count($perModulo), '?'));
         $stmt = Database::connection()->prepare(
-            "SELECT id, module_id, title, video_provider, video_ref, duration_seconds, position
+            "SELECT id, module_id, title, video_provider, video_ref, position
              FROM lessons WHERE module_id IN ($segnaposti) ORDER BY position, id"
         );
         $stmt->execute(array_keys($perModulo));
@@ -62,14 +62,13 @@ class LessonModel
         string $title,
         ?string $contentHtml,
         string $videoProvider,
-        ?string $videoRef,
-        int $durationSeconds
+        ?string $videoRef
     ): int {
         $db = Database::connection();
 
         $stmt = $db->prepare(
-            'INSERT INTO lessons (module_id, title, content_html, video_provider, video_ref, duration_seconds, position)
-             VALUES (:module_id, :title, :content_html, :video_provider, :video_ref, :duration_seconds, :position)'
+            'INSERT INTO lessons (module_id, title, content_html, video_provider, video_ref, position)
+             VALUES (:module_id, :title, :content_html, :video_provider, :video_ref, :position)'
         );
         $stmt->execute([
             'module_id' => $moduleId,
@@ -77,7 +76,6 @@ class LessonModel
             'content_html' => $contentHtml,
             'video_provider' => $videoProvider,
             'video_ref' => $videoRef,
-            'duration_seconds' => $durationSeconds,
             'position' => self::nextPosition($moduleId),
         ]);
 
@@ -104,13 +102,12 @@ class LessonModel
         string $title,
         ?string $contentHtml,
         string $videoProvider,
-        ?string $videoRef,
-        int $durationSeconds
+        ?string $videoRef
     ): void {
         $stmt = Database::connection()->prepare(
             'UPDATE lessons
              SET title = :title, content_html = :content_html, video_provider = :video_provider,
-                 video_ref = :video_ref, duration_seconds = :duration_seconds
+                 video_ref = :video_ref
              WHERE id = :id'
         );
         $stmt->execute([
@@ -118,7 +115,6 @@ class LessonModel
             'content_html' => $contentHtml,
             'video_provider' => $videoProvider,
             'video_ref' => $videoRef,
-            'duration_seconds' => $durationSeconds,
             'id' => $id,
         ]);
     }

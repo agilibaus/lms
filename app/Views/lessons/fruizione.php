@@ -14,7 +14,13 @@ use App\Core\Xlsx;
 /** @var list<array<string, mixed>> $righe */
 /** @var array{iscritti: int, avviati: int, media: int|null, completati: int} $riepilogo */
 
-$durata = (int) ($lesson['duration_seconds'] ?? 0);
+// La durata del video la dice il lettore a chi lo apre (la lezione non ne
+// ha una scritta a mano dal 10/12): la piu' lunga che ha dichiarato. 0 se
+// nessuno studente l'ha ancora aperto.
+$durata = 0;
+foreach ($righe as $riga) {
+    $durata = max($durata, (int) ($riga['duration_seconds'] ?? 0));
+}
 
 // «Vista» mostra una percentuale che puo' mancare (durata del video
 // sconosciuta): quelle righe finiscono in fondo, come ogni vuoto.
@@ -88,16 +94,8 @@ $quando = static function (?string $data): string {
 </div>
 
 <?php if ($durata <= 0): ?>
-    <?php /* Il testo sta in un paragrafo perche' e' un paragrafo: e cosi' il
-             collegamento si legge come parte della frase, che e' cio' che le
-             WCAG esentano dalla misura minima dei bersagli. */ ?>
     <div class="alert alert-info">
-        <p>
-            La durata del video non è indicata sulla lezione, e nessuno studente l'ha ancora
-            aperto: finché manca un denominatore non si può calcolare una percentuale. Si
-            riempie da sé appena il primo studente guarda il video<?php if ($puoModificare ?? false): ?>, oppure scrivendo la durata
-            in <a href="/lessons/<?= (int) $lesson['id'] ?>/edit">Modifica lezione</a><?php endif; ?>.
-        </p>
+        <p>Nessuno studente ha ancora aperto il video: la percentuale si calcola appena il primo lo guarda.</p>
     </div>
 <?php endif; ?>
 
@@ -156,11 +154,11 @@ $quando = static function (?string $data): string {
                         <?php else: ?>
                             <?php /* La barra è un di più: il numero accanto dice
                                      la stessa cosa, perché il colore da solo non
-                                     basta a chi non lo distingue. */ ?>
-                            <span class="barra-vista" aria-hidden="true">
-                                <span class="barra-vista-piena" style="width: <?= (int) $riga['percentage'] ?>%"></span>
-                            </span>
-                            <?= (int) $riga['percentage'] ?>%
+                                     basta a chi non lo distingue. Barra e numero
+                                     in un elemento solo: nelle schede del telefono
+                                     il numero da solo finiva sotto l'etichetta
+                                     (10/12). */ ?>
+                            <span><span class="barra-vista" aria-hidden="true"><span class="barra-vista-piena" style="width: <?= (int) $riga['percentage'] ?>%"></span></span><?= (int) $riga['percentage'] ?>%</span>
                         <?php endif; ?>
                     </td>
                     <td role="cell" data-label="Tempo guardato (secondi)" class="col-numero"><?= VideoProgressController::secondi((int) $riga['watched_seconds']) ?></td>

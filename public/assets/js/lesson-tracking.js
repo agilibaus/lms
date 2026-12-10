@@ -44,9 +44,9 @@
         return;
     }
 
-    // Durata dichiarata sulla lezione: ripiego finché il player non dice la
-    // sua, che è più attendibile perché la legge dal file.
-    var duration = parseInt(script.getAttribute('data-durata'), 10) || 0;
+    // La durata la dice il player, che la legge dal file: finché non l'ha
+    // detta resta 0, e il server la tratta come sconosciuta.
+    var duration = 0;
 
     var ENDPOINT = '/lessons/' + lessonId + '/fruizione';
     var OGNI_MS = 60000;

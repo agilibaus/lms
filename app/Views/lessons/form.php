@@ -75,10 +75,6 @@ $provider = $valori['video_provider'] ?? 'none';
         <em>Esercizio H5P</em> nella barra dell'editor.
     </p>
 
-    <label for="duration_seconds">Durata (secondi)</label>
-    <input type="number" id="duration_seconds" name="duration_seconds" min="0"
-           value="<?= (int) ($valori['duration_seconds'] ?? 0) ?>">
-
     <fieldset class="video-fieldset">
         <legend>Video</legend>
 

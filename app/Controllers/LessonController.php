@@ -126,7 +126,6 @@ class LessonController
                     'precompilata' => [
                         'title' => $title,
                         'content_html' => $this->contentHtmlFromPost(),
-                        'duration_seconds' => $this->durationFromPost(),
                         'video_provider' => $provider,
                         'video_ref' => $provider === 'self_hosted' ? null : $this->externalVideoRefFromPost($provider),
                     ],
@@ -143,8 +142,7 @@ class LessonController
             $title,
             $this->contentHtmlFromPost(),
             $provider,
-            $provider === 'self_hosted' ? null : $this->externalVideoRefFromPost($provider),
-            $this->durationFromPost()
+            $provider === 'self_hosted' ? null : $this->externalVideoRefFromPost($provider)
         );
 
         try {
@@ -261,7 +259,8 @@ class LessonController
             return null;
         }
 
-        $durata = $salvata['duration_seconds'] ?? (int) ($lesson['duration_seconds'] ?? 0);
+        // La durata che il lettore ha dichiarato: senza, la fine non si sa.
+        $durata = $salvata['duration_seconds'] ?? 0;
 
         if ($durata > 0 && $posizione > $durata - VideoProgressController::RESUME_TAIL_SECONDS) {
             return null;
@@ -323,8 +322,7 @@ class LessonController
             $title,
             $this->contentHtmlFromPost(),
             $provider,
-            $this->resolveVideoRefForUpdate($lesson, $provider),
-            $this->durationFromPost()
+            $this->resolveVideoRefForUpdate($lesson, $provider)
         );
 
         $_SESSION['flash_success'] = 'Lezione salvata.' . $this->handleH5PUploads((int) $lesson['id']);
@@ -892,11 +890,6 @@ class LessonController
         };
     }
 
-    private function durationFromPost(): int
-    {
-        return max(0, (int) ($_POST['duration_seconds'] ?? 0));
-    }
-
     /**
      * Toglie il video caricato sul server: file dal disco, riferimento dalla
      * lezione. Serve un comando esplicito — cambiare la tendina su "Nessuno"
@@ -944,8 +937,7 @@ class LessonController
             (string) $lesson['title'],
             $lesson['content_html'],
             'none',
-            null,
-            (int) $lesson['duration_seconds']
+            null
         );
 
         if (!$deleteFile) {

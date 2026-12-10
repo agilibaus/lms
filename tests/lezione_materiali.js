@@ -60,7 +60,7 @@ function pulisci() {
     const modulo = json(
         "SELECT m.id FROM modules m JOIN courses c ON c.id = m.course_id WHERE c.title = '[prova-permessi] mondo A' AND COALESCE(m.is_final, 0) = 0 ORDER BY m.id LIMIT 1"
     )[0].id;
-    const lezioni = () => json('SELECT id, title, content_html, duration_seconds, video_provider, video_ref FROM lessons WHERE module_id = ? AND title LIKE ?', modulo, MARCHIO + '%');
+    const lezioni = () => json('SELECT id, title, content_html, video_provider, video_ref FROM lessons WHERE module_id = ? AND title LIKE ?', modulo, MARCHIO + '%');
     const materiali = (id) => json('SELECT file_name FROM lesson_materials WHERE lesson_id = ? ORDER BY position, id', id).map((r) => r.file_name);
 
     const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-'));
@@ -78,7 +78,6 @@ function pulisci() {
         await page.waitForFunction(() => window.tinymce && window.tinymce.get().length > 0);
         await page.fill('#title', titolo);
         await page.evaluate(() => window.tinymce.get()[0].setContent('<p>Un esercizio di respiro prima di dormire.</p>'));
-        await page.fill('#duration_seconds', '420');
         await page.selectOption('#video_provider', 'bunny');
         await page.fill('#video_ref_bunny', 'abc-123');
         if (materialiScelti.length > 0) {
@@ -128,7 +127,6 @@ function pulisci() {
             errore: (document.querySelector('.alert-error')?.textContent || '').trim(),
             titolo: document.querySelector('#title')?.value,
             testo: window.tinymce?.get()[0]?.getContent() ?? document.querySelector('#content_html')?.value,
-            durata: document.querySelector('#duration_seconds')?.value,
             provider: document.querySelector('#video_provider')?.value,
             bunny: document.querySelector('#video_ref_bunny')?.value,
             bunnyVisibile: document.querySelector('#video_ref_bunny')?.checkVisibility(),
@@ -138,16 +136,16 @@ function pulisci() {
         check('l\'avviso dice quale file e perché, e che i file vanno scelti di nuovo',
             tornata.errore.startsWith('La lezione non è stata creata: Formato file non consentito per "video-tappa1.mov"')
                 && tornata.errore.endsWith('i file vanno scelti di nuovo, perché il browser non li ricorda.'), [tornata.errore]);
-        check('titolo, testo, durata e video sono come li aveva lasciati',
+        check('titolo, testo e video sono come li aveva lasciati',
             tornata.titolo === MARCHIO + ' con un video fra i materiali' && tornata.testo.includes('Un esercizio di respiro prima di dormire.')
-                && tornata.durata === '420' && tornata.provider === 'bunny' && tornata.bunny === 'abc-123' && tornata.bunnyVisibile, [JSON.stringify(tornata)]);
+                && tornata.provider === 'bunny' && tornata.bunny === 'abc-123' && tornata.bunnyVisibile, [JSON.stringify(tornata)]);
 
         // Ripreso da qui, con i file scelti di nuovo, si crea.
         await page.setInputFiles('#materials', [scheda]);
         await Promise.all([page.waitForLoadState('networkidle'), page.click('form.lesson-form button[type="submit"].btn-primary')]);
         l = lezioni();
         check('dalla pagina tornata, scelto di nuovo un file giusto, la lezione nasce con i campi di prima',
-            l.length === 1 && l[0].duration_seconds == 420 && l[0].video_ref === 'abc-123' && JSON.stringify(materiali(l[0].id)) === JSON.stringify(['Scheda pratica.pdf']), [JSON.stringify(l)]);
+            l.length === 1 && l[0].video_ref === 'abc-123' && JSON.stringify(materiali(l[0].id)) === JSON.stringify(['Scheda pratica.pdf']), [JSON.stringify(l)]);
 
         console.log('\n--- senza materiali, e nella modifica');
         await compila(MARCHIO + ' senza materiali', []);

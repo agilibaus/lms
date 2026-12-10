@@ -74,7 +74,7 @@ function prepara(A) {
         + '   return (int) $pdo->lastInsertId(); };'
         + ' $bozza = $nuovo("[prova-bozze] corso in bozza", 0, "closed");'
         + ' $modulo = App\\Models\\ModuleModel::create($bozza, "Modulo");'
-        + ' $lezione = App\\Models\\LessonModel::create($modulo, "Lezione", "<p>Testo.</p>", "none", null, 0);'
+        + ' $lezione = App\\Models\\LessonModel::create($modulo, "Lezione", "<p>Testo.</p>", "none", null);'
         + ' $vuoto = $nuovo("[prova-bozze] pubblicato senza iscritti", 1, "closed");'
         + ' $richiesta = $nuovo("[prova-bozze] su richiesta", 1, "request");'
         + ' $pdo->prepare("INSERT INTO enrollment_requests (user_id, course_id, status, requested_at) VALUES (?, ?, \'pending\', NOW())")->execute([(int) $argv[1], $richiesta]);'

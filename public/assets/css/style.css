@@ -4951,6 +4951,10 @@ fieldset.checkbox-group legend {
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--color-text-muted);
+        /* L'etichetta va a capo nella sua colonna: senza, nelle celle di
+           numeri prendeva il `nowrap` di .col-numero e finiva sopra il
+           valore («Tempo guardato (secondi)» su telefono, 10/12). */
+        white-space: normal;
     }
 
     /* Tutto il contenuto della cella nella seconda colonna. */

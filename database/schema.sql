@@ -286,7 +286,6 @@ CREATE TABLE lessons (
     content_html    MEDIUMTEXT,                 -- testo/istruzioni della lezione (oltre i 64 KB di TEXT)
     video_provider  ENUM('bunny','cloudflare','self_hosted','none') NOT NULL DEFAULT 'none',
     video_ref       VARCHAR(255),                -- video ID o percorso file
-    duration_seconds INT UNSIGNED DEFAULT 0,
     position        INT UNSIGNED NOT NULL DEFAULT 0,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,

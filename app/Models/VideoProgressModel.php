@@ -203,7 +203,7 @@ class VideoProgressModel
      *     completed_at: string|null
      * }>
      */
-    public static function reportForLesson(int $lessonId, int $courseId, ?int $lessonDuration): array
+    public static function reportForLesson(int $lessonId, int $courseId): array
     {
         $pdo = Database::connection();
 
@@ -242,11 +242,11 @@ class VideoProgressModel
             $userId = (int) $studente['user_id'];
             $suoi = $intervalli[$userId] ?? [];
 
-            // La durata del video di quello studente se il player l'ha
-            // dichiarata, altrimenti quella scritta a mano sulla lezione.
+            // La durata del video che il player ha dichiarato a quello
+            // studente; null se non l'ha mai aperto.
             $durata = $studente['duration_seconds'] !== null
                 ? (int) $studente['duration_seconds']
-                : $lessonDuration;
+                : null;
 
             $righe[] = [
                 'user_id' => $userId,
@@ -314,12 +314,12 @@ class VideoProgressModel
     /**
      * Le lezioni con video di un corso, in ordine di modulo e posizione.
      *
-     * @return list<array{id: int, title: string, module_title: string, duration_seconds: int|null}>
+     * @return list<array{id: int, title: string, module_title: string}>
      */
     public static function videoLessonsForCourse(int $courseId): array
     {
         $stmt = Database::connection()->prepare(
-            "SELECT l.id, l.title, l.duration_seconds, m.title AS module_title
+            "SELECT l.id, l.title, m.title AS module_title
              FROM lessons l
              INNER JOIN modules m ON m.id = l.module_id
              WHERE m.course_id = :course_id AND l.video_provider <> 'none'
@@ -330,13 +330,10 @@ class VideoProgressModel
         $lezioni = [];
 
         foreach ($stmt->fetchAll() as $riga) {
-            $durata = (int) ($riga['duration_seconds'] ?? 0);
-
             $lezioni[] = [
                 'id' => (int) $riga['id'],
                 'title' => (string) $riga['title'],
                 'module_title' => (string) $riga['module_title'],
-                'duration_seconds' => $durata > 0 ? $durata : null,
             ];
         }
 
@@ -351,7 +348,7 @@ class VideoProgressModel
      * lezione per lezione — mentre la pagina della singola lezione serve a
      * guardare una lezione alla volta. Stessi dati, due tagli.
      *
-     * @param  list<array{id: int, title: string, module_title: string, duration_seconds: int|null}> $lezioni
+     * @param  list<array{id: int, title: string, module_title: string}> $lezioni
      * @return list<array{
      *     user_id: int, full_name: string, email: string,
      *     per_lezione: array<int, array{percentuale: int|null, secondi: int}>,
@@ -400,9 +397,9 @@ class VideoProgressModel
                 $suoi = $perLezione[$lezione['id']][$userId] ?? [];
                 $secondi = WatchIntervals::total($suoi);
 
-                // La durata che il player ha dichiarato per quello studente
-                // se c'e', altrimenti quella scritta sulla lezione.
-                $durata = $durateDichiarate[$lezione['id']][$userId] ?? $lezione['duration_seconds'];
+                // La durata che il player ha dichiarato per quello studente,
+                // o null se non ha mai aperto il video.
+                $durata = $durateDichiarate[$lezione['id']][$userId] ?? null;
                 $percentuale = WatchIntervals::percentage($suoi, $durata);
 
                 $celle[$lezione['id']] = ['percentuale' => $percentuale, 'secondi' => $secondi];
@@ -413,13 +410,12 @@ class VideoProgressModel
                     $avviate++;
                 }
 
-                // La media e' su tutte le lezioni con video del corso, non
-                // solo su quelle aperte: chi non ha mai aperto una lezione
-                // ha guardato zero di quella lezione, non "niente da dire".
+                // La media e' sulle lezioni di cui si conosce la durata per
+                // quello studente, cioe' quelle che ha aperto. Una lezione
+                // mai aperta contava zero solo se la lezione aveva una
+                // durata scritta a mano, tolta il 10/12 (nessuna la usava).
                 if ($percentuale !== null) {
                     $somma += $percentuale;
-                    $conteggio++;
-                } elseif ($lezione['duration_seconds'] !== null) {
                     $conteggio++;
                 }
             }

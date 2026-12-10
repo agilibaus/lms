@@ -82,7 +82,7 @@ function prepara() {
         + '     ->execute([\'[prova-supervisore] corso in bozza\', \'prova-supervisore-bozza-\' . time(), $u]);'
         + ' $c = (int) $pdo->lastInsertId();'
         + ' $m = App\\Models\\ModuleModel::create($c, \'Modulo uno\');'
-        + ' $l = App\\Models\\LessonModel::create($m, \'Lezione uno\', \'<p>Testo della lezione.</p>\', \'none\', null, 0);'
+        + ' $l = App\\Models\\LessonModel::create($m, \'Lezione uno\', \'<p>Testo della lezione.</p>\', \'none\', null);'
         + ' $q = App\\Models\\QuizModel::create($m, \'Questionario uno\', 70);'
         + ' App\\Core\\PrimaDomanda::salva($q, [\'Una domanda?\', \'open\', []]);'
         + ' echo json_encode([\'corso\' => $c, \'modulo\' => $m, \'lezione\' => $l, \'quiz\' => $q]);', PASSWORD, EMAIL);

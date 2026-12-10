@@ -122,7 +122,7 @@ class VideoProgressController
             return;
         }
 
-        $durata = self::durationFromPost($lesson);
+        $durata = self::durationFromPost();
         $posizione = max(0, (int) ($_POST['posizione'] ?? 0));
 
         if ($durata !== null && $durata > 0) {
@@ -160,11 +160,13 @@ class VideoProgressController
     }
 
     /**
-     * La durata dichiarata dal player, con quella scritta a mano sulla
-     * lezione come ripiego. Una durata assurda si scarta: con cinquecento
-     * studenti basta un player confuso per sporcare le percentuali di tutti.
+     * La durata dichiarata dal player, o null se non l'ha ancora detta. Una
+     * durata assurda si scarta: con cinquecento studenti basta un player
+     * confuso per sporcare le percentuali di tutti. La lezione non ha piu'
+     * una durata scritta a mano (10/12): era solo un ripiego, e nessuna
+     * lezione la usava.
      */
-    private static function durationFromPost(array $lesson): ?int
+    private static function durationFromPost(): ?int
     {
         $dichiarata = isset($_POST['durata']) ? (int) $_POST['durata'] : 0;
 
@@ -174,9 +176,7 @@ class VideoProgressController
             return $dichiarata;
         }
 
-        $sullaLezione = (int) ($lesson['duration_seconds'] ?? 0);
-
-        return $sullaLezione > 0 ? $sullaLezione : null;
+        return null;
     }
 
     // ---------------------------------------------------------------
@@ -342,13 +342,7 @@ class VideoProgressController
             exit;
         }
 
-        $durata = (int) ($lesson['duration_seconds'] ?? 0);
-
-        $righe = VideoProgressModel::reportForLesson(
-            $lessonId,
-            (int) $module['course_id'],
-            $durata > 0 ? $durata : null
-        );
+        $righe = VideoProgressModel::reportForLesson($lessonId, (int) $module['course_id']);
 
         // Gli studenti di questo corso che chi guarda segue (26/10).
         $studenti = StudentScope::studentiNelCorso((int) $module['course_id']);

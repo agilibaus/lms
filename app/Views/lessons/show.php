@@ -274,8 +274,7 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
         <script src="<?= App\Core\Risorsa::url('/assets/vendor/playerjs/player.min.js') ?>"></script>
         <script src="<?= App\Core\Risorsa::url('/assets/js/lesson-tracking.js') ?>"
                 data-lezione="<?= (int) $lesson['id'] ?>"
-                data-token="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES) ?>"
-                data-durata="<?= (int) ($lesson['duration_seconds'] ?? 0) ?>"></script>
+                data-token="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES) ?>"></script>
     <?php endif; ?>
 <?php endif; ?>
 
