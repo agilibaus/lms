@@ -395,10 +395,13 @@ $titoliGruppi = [
              cosi' la legenda non puo' chiamare le cose in un modo diverso
              da come le chiama l'elenco.
 
-             E' una legenda, non una decorazione: senza, il colore sarebbe
-             l'unico modo di distinguere i due tipi, che e' proprio quello
-             che il criterio 1.4.1 delle WCAG chiede di non fare. Il
-             quadratino e' `aria-hidden`: a chi legge con un lettore di
+             E' una legenda, non una decorazione: dice che cosa vuol dire
+             ciascun colore. Non basta pero' per il criterio 1.4.1 delle WCAG,
+             che chiede un segno oltre al colore: nella griglia incontro e
+             apertura si distinguono solo dal colore, per scelta (10/12,
+             Alessandro: niente icone). Per questo i due fondi differiscono
+             anche per chiarezza, non solo per tinta (tests/agenda_colori.js).
+             Il quadratino e' `aria-hidden`: a chi legge con un lettore di
              schermo non dice niente, e il testo accanto dice tutto. */ ?>
     <?php
     // «In bozza» (27/11, Alessandro) solo nei mesi che ne hanno, con il segno

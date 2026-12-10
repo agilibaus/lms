@@ -6158,14 +6158,19 @@ fieldset.checkbox-group legend {
     overflow-wrap: anywhere;
 }
 
+/* Incontro e apertura si distinguono dal colore (10/12, Alessandro, C):
+   l'incontro nel colore della tavolozza, abbastanza pieno da staccare dal
+   beige chiaro dell'apertura anche per chiarezza (almeno 1,3:1 in ogni
+   tavolozza, tests/agenda_colori.js). Il testo e' quello della pagina. */
 .agenda-pillola.agenda-incontro {
     background: var(--color-primary-soft);
-    color: #243B2A;
+    background: color-mix(in srgb, var(--color-primary) 35%, #fff);
+    color: var(--color-text);
 }
 
 .agenda-pillola.agenda-apertura {
     background: #F3EADA;
-    color: #5A4420;
+    color: var(--color-text);
 }
 
 /* Per chi si apre un modulo, nell'agenda dell'Amministratore. */
@@ -6184,24 +6189,31 @@ fieldset.checkbox-group legend {
 .agenda-pillola.agenda-incontro.agenda-bozza,
 .agenda-segno.agenda-incontro.agenda-bozza {
     background: #fff;
-    background: color-mix(in srgb, var(--color-primary-soft) 45%, #fff);
-    color: #3d5a44;
+    background: color-mix(in srgb, var(--color-primary) 16%, #fff);
+    color: var(--color-text);
 }
 
 .agenda-pillola.agenda-apertura.agenda-bozza,
 .agenda-segno.agenda-apertura.agenda-bozza {
     background: #faf6ee;
-    color: #6b5530;
+    color: var(--color-text);
 }
 
 /* L'incontro di un modulo ancora chiuso (06/12, Alessandro, B): il colore
    dell'incontro a righe, con un bordo, e la sua voce nella legenda. Non e'
-   un collegamento. Il testo resta sopra 4,5:1 anche sulle righe colorate. */
+   un collegamento. Il testo resta sopra 4,5:1 anche sulle righe colorate.
+   Il bordo e' il colore principale della tavolozza (10/12, Alessandro):
+   coerente con lei, e sul bianco sempre almeno 4,5:1, perche' un colore
+   principale scelto a mano deve gia' passare quella prova
+   (Theme::perche). Prima era un verde chiaro fisso, a 2,1:1.
+   Nella legenda con tre classi: con due, `.agenda-segno.agenda-incontro`
+   piu' sotto copriva le righe, e il quadratino era a tinta unita. */
 .agenda-pillola.agenda-chiuso,
-.agenda-segno.agenda-chiuso {
+.agenda-segno.agenda-incontro.agenda-chiuso {
     background: repeating-linear-gradient(135deg, var(--color-primary-soft) 0 5px, #fff 5px 10px);
-    color: #243B2A;
-    border: 1px solid #9fb8a6;
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 35%, #fff) 0 5px, #fff 5px 10px);
+    color: var(--color-text);
+    border: 1px solid var(--color-primary);
 }
 
 .agenda-pillola.agenda-chiuso {
@@ -6242,12 +6254,13 @@ fieldset.checkbox-group legend {
 /* Lo stesso colore della pillola corrispondente. */
 .agenda-segno.agenda-incontro {
     background: var(--color-primary-soft);
-    color: #243B2A;
+    background: color-mix(in srgb, var(--color-primary) 35%, #fff);
+    color: var(--color-text);
 }
 
 .agenda-segno.agenda-apertura {
     background: #F3EADA;
-    color: #5A4420;
+    color: var(--color-text);
 }
 
 /* Calendario piccolo e giorni solo al telefono. */
@@ -6377,8 +6390,10 @@ fieldset.checkbox-group legend {
         background: var(--color-primary);
     }
 
+    /* Stacca dal fondo (3:1) e dal colore principale di ogni tavolozza:
+       #9A6B1F era quasi quello di «Terracotta» e «Ocra». */
     .agenda-punto.agenda-apertura {
-        background: #9A6B1F;
+        background: #B08A2E;
     }
 
     /* In bozza: un cerchietto vuoto. */
@@ -6393,7 +6408,7 @@ fieldset.checkbox-group legend {
     }
 
     .agenda-punto.agenda-apertura.agenda-bozza {
-        border-color: #9A6B1F;
+        border-color: #B08A2E;
     }
 
     /* Un incontro di un modulo ancora chiuso (06/12): un cerchietto vuoto,
