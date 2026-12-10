@@ -8,6 +8,7 @@ use App\Core\FiltroUtenti;
 use App\Core\PersonName;
 use App\Auth\Auth;
 use App\Core\AvatarImage;
+use App\Core\CampoContato;
 use App\Core\Csv;
 use App\Core\Mail\MailException;
 use App\Core\Mail\Mailer;
@@ -165,6 +166,7 @@ class UserController extends AdminController
         }
 
         UserModel::setAssistantTutors($newId, $data['role'], $data['tutor_ids']);
+        UserModel::setContatti($newId, $data['phone'], $data['city']);
 
         // Qui l'ordine e' rovesciato rispetto alla password temporanea di un
         // account esistente, e per un motivo: li' un invio fallito avrebbe
@@ -309,6 +311,7 @@ class UserController extends AdminController
             $data['is_active']
         );
         UserModel::setAssistantTutors($id, $data['role'], $data['tutor_ids']);
+        UserModel::setContatti($id, $data['phone'], $data['city']);
 
         // Riattivato dopo una richiesta di cancellazione dei dati (18/11): la
         // richiesta non vale piu', ed esce da Impostazioni › Privacy.
@@ -975,6 +978,17 @@ class UserController extends AdminController
             'role' => $role,
             'tutor_ids' => $tutorIds,
             'is_active' => isset($_POST['is_active']),
+            // Telefono e citta' (10/12): come dal profilo, tagliati alla misura
+            // del campo; vuoti = NULL.
+            'phone' => self::contatto('phone', 40),
+            'city' => self::contatto('city', 120),
         ];
+    }
+
+    private static function contatto(string $campo, int $massimo): ?string
+    {
+        $valore = CampoContato::taglia((string) ($_POST[$campo] ?? ''), $massimo);
+
+        return $valore === '' ? null : $valore;
     }
 }

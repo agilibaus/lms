@@ -112,11 +112,11 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             <?php endif; ?>
         </p>
 
-        <label for="city">Città</label>
+        <label for="city">Città (facoltativo)</label>
         <input type="text" id="city" name="city" maxlength="120"
                value="<?= htmlspecialchars((string) ($user['city'] ?? '')) ?>">
 
-        <label for="phone">Telefono</label>
+        <label for="phone">Telefono (facoltativo)</label>
         <input type="text" id="phone" name="phone" maxlength="40"
                value="<?= htmlspecialchars((string) ($user['phone'] ?? '')) ?>">
 

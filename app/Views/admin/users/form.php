@@ -50,6 +50,16 @@ $haFoto = !empty($user['avatar_path']);
     <input type="email" id="email" name="email" maxlength="190" required
            value="<?= htmlspecialchars((string) ($user['email'] ?? '')) ?>">
 
+    <?php /* Telefono e citta' (10/12, Alessandro): li scrive anche lo staff,
+             non solo la persona dal suo profilo. Come li', facoltativi. */ ?>
+    <label for="city">Città (facoltativo)</label>
+    <input type="text" id="city" name="city" maxlength="120"
+           value="<?= htmlspecialchars((string) ($user['city'] ?? '')) ?>">
+
+    <label for="phone">Telefono (facoltativo)</label>
+    <input type="text" id="phone" name="phone" maxlength="40"
+           value="<?= htmlspecialchars((string) ($user['phone'] ?? '')) ?>">
+
     <?php if (count($roles) === 1): ?>
         <?php /* Un ruolo solo da scegliere (il supervisore, 15/11: solo
                  studenti): un menu con una voce sarebbe un comando che non

@@ -578,6 +578,18 @@ class UserModel
         ]);
     }
 
+    /**
+     * Telefono e citta' dalla scheda dell'utente (10/12, Alessandro): li
+     * scrive anche lo staff, non solo la persona dal suo profilo. Vuoti =
+     * NULL, come dal profilo.
+     */
+    public static function setContatti(int $id, ?string $phone, ?string $city): void
+    {
+        Database::connection()
+            ->prepare('UPDATE users SET phone = :phone, city = :city WHERE id = :id')
+            ->execute(['phone' => $phone, 'city' => $city, 'id' => $id]);
+    }
+
     public static function create(
         string $email,
         string $password,
