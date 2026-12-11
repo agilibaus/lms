@@ -18,7 +18,8 @@
  *      versione in vigore lo vede, la x lo chiude; una correzione non lo
  *      riapre, una nuova versione si'.
  *   7. **La cancellazione**: dal profilo alla conferma; l'accesso si chiude
- *      subito anche nelle altre sessioni, con il motivo giusto; il numero
+ *      subito, anche nella stessa sessione aperta in un'altra finestra (dalla
+ *      0570 lo studente ha una sessione sola), con il motivo giusto; il numero
  *      nel menu dell'Amministratore e il «!» sul riquadro; la richiesta in
  *      Impostazioni › Privacy; lo staff non la vede; riattivare l'account
  *      la annulla; «Cancella l'account» lo toglie.
@@ -337,8 +338,12 @@ function ripristina() {
             && (await admin.locator('.privacy-barra .btn').getAttribute('href')) === '/admin/settings/privacy');
 
         console.log('\n7. La cancellazione');
+        // Dalla 0570 lo studente ha una sessione sola: un secondo accesso
+        // chiuderebbe il primo. L'«altra» sessione e' la stessa aperta in una
+        // seconda finestra (gli stessi cookie), come un'altra scheda.
         const c1 = await entra(browser, DA_CANCELLARE);
-        const c2 = await entra(browser, DA_CANCELLARE);
+        const c2ctx = await browser.newContext({ storageState: await c1.ctx.storageState() });
+        const c2 = { ctx: c2ctx, page: await c2ctx.newPage() };
         await admin.goto(BASE + '/admin/settings');
         const contaPrima = Number((await admin.locator('a.nav-link[href="/admin/settings"] .nav-conteggio').allInnerTexts())[0]?.match(/\d+/)?.[0] || 0);
         await c1.page.goto(BASE + '/profilo');
@@ -351,8 +356,9 @@ function ripristina() {
             && (await c1.page.locator('.alert').innerText()).includes('Abbiamo ricevuto la tua richiesta'));
         check('richiesta registrata, account disattivato', valore('SELECT deletion_requested_at IS NOT NULL AND is_active = 0 FROM users WHERE id = ?', idCancella) === '1');
         await c2.page.goto(BASE + '/');
-        check('l\'altra sessione esce, con lo stesso motivo', new URL(c2.page.url()).pathname === '/login'
-            && (await c2.page.locator('.alert').innerText()).includes('Abbiamo ricevuto la tua richiesta'));
+        // La sessione e' chiusa: l'altra finestra trova la pagina di accesso
+        // semplice. Il motivo arriva a una sessione ancora aperta: piu' sotto.
+        check('la stessa sessione in un\'altra finestra esce', new URL(c2.page.url()).pathname === '/login');
         await c2.page.fill('input[name="email"]', DA_CANCELLARE);
         await c2.page.fill('input[name="password"]', PASSWORD);
         await c2.page.click('form.auth-form button[type="submit"]');
@@ -381,7 +387,13 @@ function ripristina() {
         await admin.waitForLoadState('networkidle');
         check('riattivato, la richiesta non vale piu\'', valore('SELECT deletion_requested_at IS NULL AND is_active = 1 FROM users WHERE id = ?', idCancella) === '1');
 
+        // Una sessione ancora aperta quando l'account risulta in cancellazione
+        // esce alla pagina dopo, con il motivo.
+        const c3 = await entra(browser, DA_CANCELLARE);
         esegui('UPDATE users SET deletion_requested_at = NOW(), is_active = 0 WHERE id = ?', idCancella);
+        await c3.page.goto(BASE + '/');
+        check('una sessione aperta esce, con il motivo della cancellazione', new URL(c3.page.url()).pathname === '/login'
+            && (await c3.page.locator('.alert').innerText()).includes('Abbiamo ricevuto la tua richiesta'));
         await admin.goto(BASE + '/admin/settings/privacy');
         await admin.locator('tr', { hasText: DA_CANCELLARE }).locator('button', { hasText: 'Cancella l’account' }).click();
         await admin.waitForLoadState('networkidle');
