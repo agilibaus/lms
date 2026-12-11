@@ -19,7 +19,7 @@ use App\Core\Quando;
  * @var array|null $certificate
  */
 $valid = $certificate !== null && $certificate['revoked_at'] === null;
-$pageTitle = 'Verifica certificato';
+$pageTitle = 'Verifica attestato';
 $aspettoForzato = AuthLayout::GUSCIO;
 
 ob_start();
@@ -27,14 +27,14 @@ ob_start();
 <p class="auth-subtitle">Controllo di un attestato di frequenza</p>
 
 <?php if ($certificate === null): ?>
-    <div class="alert alert-error">Nessun certificato corrisponde al codice indicato.</div>
+    <div class="alert alert-error">Nessun attestato corrisponde al codice indicato.</div>
     <dl class="verify-details">
         <dt>Codice cercato</dt>
         <dd><code><?= htmlspecialchars($code) ?></code></dd>
     </dl>
 <?php else: ?>
     <div class="alert <?= $valid ? 'alert-success' : 'alert-error' ?>">
-        <?= $valid ? 'Certificato valido.' : 'Certificato revocato: non è più valido.' ?>
+        <?= $valid ? 'Attestato valido.' : 'Attestato revocato: non è più valido.' ?>
     </div>
     <dl class="verify-details">
         <dt>Intestatario</dt>

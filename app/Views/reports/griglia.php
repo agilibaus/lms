@@ -247,7 +247,7 @@ $casella = static function (array $c) use ($esc): string {
                             <td class="griglia-separa griglia-avanzamento">
                                 <?= (int) round($s['progress_pct']) ?>%
                                 <?php if ($s['certificato']): ?>
-                                    <span class="cell-sub">certificato</span>
+                                    <span class="cell-sub">attestato</span>
                                 <?php endif; ?>
                             </td>
                         </tr>

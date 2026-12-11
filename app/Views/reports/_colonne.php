@@ -101,7 +101,7 @@ return [
             => (string) (int) $r['enrolled_count'], 'iscritti', 'enrolled_count'),
         $colonna('Completati', 'numero', static fn (array $r): string
             => (string) (int) $r['completed_count'], 'completati', 'completed_count'),
-        $colonna('Certificati', 'numero', static fn (array $r): string
+        $colonna('Attestati', 'numero', static fn (array $r): string
             => (string) (int) $r['certificate_count'], 'certificati', 'certificate_count'),
     ],
     'groups' => [
@@ -120,7 +120,7 @@ return [
             => $esc((string) $r['email']), 'email', 'email'),
         $colonna('Corsi', 'numero', static fn (array $r): string
             => (string) (int) $r['enrolled_count'], 'corsi', 'enrolled_count'),
-        $colonna('Certificati', 'numero', static fn (array $r): string
+        $colonna('Attestati', 'numero', static fn (array $r): string
             => (string) (int) $r['certificate_count'], 'certificati', 'certificate_count'),
     ],
     'live' => [

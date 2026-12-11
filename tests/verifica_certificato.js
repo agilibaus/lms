@@ -10,9 +10,9 @@
  *
  *   1. il riquadro centrato, «Pistacchio LMS» come titolo, il sottotitolo
  *      «Controllo di un attestato di frequenza», la scheda «Verifica
- *      certificato · Pistacchio LMS»;
- *   2. l'esito: «Certificato valido.» in verde, «Certificato revocato: non
- *      è più valido.» e «Nessun certificato corrisponde al codice
+ *      attestato · Pistacchio LMS»;
+ *   2. l'esito: «Attestato valido.» in verde, «Attestato revocato: non
+ *      è più valido.» e «Nessun attestato corrisponde al codice
  *      indicato.» in rosso;
  *   3. i dati: intestatario, corso, data, codice (e «Revocato il»); per il
  *      codice che non esiste, «Codice cercato»;
@@ -71,26 +71,26 @@ function php(codice, ...arg) {
 
         const comune = (r, nome) => check(nome + ': riquadro centrato anche con l\'aspetto «affiancato», titolo, sottotitolo e scheda',
             r.riquadro && JSON.stringify(r.h1) === '["Pistacchio LMS"]' && r.sottotitolo === 'Controllo di un attestato di frequenza'
-            && r.scheda === 'Verifica certificato · Pistacchio LMS', [JSON.stringify(r)]);
+            && r.scheda === 'Verifica attestato · Pistacchio LMS', [JSON.stringify(r)]);
 
         let r = await leggi(codice);
         comune(r, 'valido');
-        check('valido: «Certificato valido.» in verde, con intestatario, corso, data e codice',
-            JSON.stringify(r.esito) === '["alert-success: Certificato valido."]'
+        check('valido: «Attestato valido.» in verde, con intestatario, corso, data e codice',
+            JSON.stringify(r.esito) === '["alert-success: Attestato valido."]'
             && JSON.stringify(r.dati) === '["Intestatario","Corso","Data di rilascio","Codice"]', [JSON.stringify(r)]);
 
         revoca(true);
         r = await leggi(codice);
         comune(r, 'revocato');
-        check('revocato: «Certificato revocato: non è più valido.» in rosso, con «Revocato il»',
-            JSON.stringify(r.esito) === '["alert-error: Certificato revocato: non è più valido."]'
+        check('revocato: «Attestato revocato: non è più valido.» in rosso, con «Revocato il»',
+            JSON.stringify(r.esito) === '["alert-error: Attestato revocato: non è più valido."]'
             && JSON.stringify(r.dati) === '["Intestatario","Corso","Data di rilascio","Revocato il","Codice"]', [JSON.stringify(r)]);
         revoca(false);
 
         r = await leggi('NON-ESISTE-123');
         comune(r, 'codice che non esiste');
         check('codice che non esiste: la frase in rosso e «Codice cercato»',
-            JSON.stringify(r.esito) === '["alert-error: Nessun certificato corrisponde al codice indicato."]'
+            JSON.stringify(r.esito) === '["alert-error: Nessun attestato corrisponde al codice indicato."]'
             && JSON.stringify(r.dati) === '["Codice cercato"]', [JSON.stringify(r)]);
 
         const tel = await (await browser.newContext({ viewport: { width: 320, height: 640 } })).newPage();

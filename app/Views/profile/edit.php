@@ -219,7 +219,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             </fieldset>
             <p class="form-hint">
                 Vale per gli altri studenti, per esempio nella pagina del gruppo. Il tutor e
-                l'Amministratore vedono sempre nome e cognome, e il certificato li riporta per intero.
+                l'Amministratore vedono sempre nome e cognome, e l'attestato li riporta per intero.
                 La foto è una scelta a parte: se non la carichi, al suo posto compaiono le iniziali.
             </p>
             <div class="form-actions">

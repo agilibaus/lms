@@ -32,7 +32,7 @@ namespace App\Core;
  * - No: collegamenti di navigazione («Contenuti», «Vai al gruppo»,
  *   «Dettaglio»); concetti astratti; una metafora da inventare (se serve
  *   pensarci piu' di due secondi, non funziona); comandi rari che la parola
- *   spiega gia' («Emetti certificato»); decorazione: se togliendola non si
+ *   spiega gia' («Emetti attestato»); decorazione: se togliendola non si
  *   perde chiarezza, non serve.
  * - Coerenza: stessa icona, stesso significato; mai la stessa icona per due
  *   funzioni diverse. Una sola famiglia (Bootstrap Icons).

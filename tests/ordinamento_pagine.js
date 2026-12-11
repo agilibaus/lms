@@ -94,7 +94,7 @@ const PAGINE = [
     ['/admin/users', 'Utenti'],
     ['/admin/courses', 'Gestione corsi'],
     ['/admin/groups', 'Gruppi'],
-    ['/certificates', 'Certificati'],
+    ['/certificates', 'Attestati'],
     ['/live', 'Sessioni live'],
     ['/reports/fermi?giorni=7', 'Studenti fermi'],
     ['/reports/elenco/courses', 'Elenco per corso'],

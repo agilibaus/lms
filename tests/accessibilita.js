@@ -499,7 +499,7 @@ const PAGINE_PUBBLICHE = [
     // La verifica di un certificato (24/11), nella cornice delle pagine
     // pubbliche: qui con un codice che non esiste, i certificati veri li
     // prova `verifica_certificato.js`.
-    ['/verify/NON-ESISTE-123', 'Verifica certificato'],
+    ['/verify/NON-ESISTE-123', 'Verifica attestato'],
     /*
      * La pagina della nuova password si apre da un collegamento ricevuto per
      * email, quindi spesso dal telefono. Il token qui sotto e' un dato di
@@ -529,7 +529,7 @@ const PAGINE_INTERNE = [
     ['/reports/elenco/students', 'Elenco studenti'],
     ['/reports/elenco/fruizione', 'Elenco fruizione'],
     ['/live', 'Sessioni live'],
-    ['/certificates', 'Certificati'],
+    ['/certificates', 'Attestati'],
     ['/admin/courses', 'Gestione corsi'],
     ['/admin/groups', 'Gruppi'],
     ['/admin/users', 'Utenti'],

@@ -138,7 +138,7 @@ $courses = $ordine->applica($courses);
                         <span class="comando-spento comando-spento-elimina" aria-disabled="true"><?= Icona::svg('trash3') ?>Elimina</span>
                     <?php elseif ($canDelete): ?>
                         <form action="/admin/courses/<?= (int) $course['id'] ?>/delete" method="post"
-                              onsubmit="return confirm('Eliminare il corso con moduli, lezioni, questionari, iscrizioni e certificati?');">
+                              onsubmit="return confirm('Eliminare il corso con moduli, lezioni, questionari, iscrizioni e attestati?');">
                             <?= Csrf::field() ?>
                             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina</button>
                         </form>

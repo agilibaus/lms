@@ -79,7 +79,7 @@ $rows = $ordine->applica($rows);
             <?= $ordine->th('Corso', 'corso') ?>
             <?= $ordine->th('Progresso', 'progresso', 'col-numero') ?>
             <?= $ordine->th('Questionari superati', 'quiz', 'col-numero') ?>
-            <?= $ordine->th('Certificato', 'certificato') ?>
+            <?= $ordine->th('Attestato', 'certificato') ?>
         </tr>
         </thead>
         <tbody role="rowgroup">
@@ -103,7 +103,7 @@ $rows = $ordine->applica($rows);
                     <?php endif; ?>
                 </td>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $row['quizzes_total'] ?></td>
-                <td role="cell" data-label="Certificato">
+                <td role="cell" data-label="Attestato">
                     <?php if (empty($row['certificate_code'])): ?>
                         —
                     <?php elseif ($row['certificate_revoked_at'] !== null): ?>

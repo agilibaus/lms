@@ -71,7 +71,7 @@ foreach ($sezioni as $chiave => $s) {
 
 // I testi dei riquadri, decisi da Alessandro il 25/11.
 $occhielli = [
-    'courses' => 'Iscritti, completamenti e certificati di ogni corso.',
+    'courses' => 'Iscritti, completamenti e attestati di ogni corso.',
     'groups' => 'I membri di ogni gruppo con i corrispondenti corsi assegnati.',
     'students' => 'Per ogni studente: stato di avanzamento nei corsi, questionari e presenze agli incontri.',
     'live' => 'Chi era presente agli incontri, suddivisi per corsi e gruppi.',

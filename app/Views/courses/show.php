@@ -122,7 +122,7 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
              sottolineato (0125), e le WCAG lo esentano dalla misura minima. */ ?>
     <div class="alert alert-success">
         <p>
-            Hai completato il corso: certificato <code><?= htmlspecialchars((string) $certificate['certificate_code']) ?></code> —
+            Hai completato il corso: attestato <code><?= htmlspecialchars((string) $certificate['certificate_code']) ?></code> —
             <a href="/certificates/<?= (int) $certificate['id'] ?>/download">scarica il PDF</a>.
         </p>
     </div>

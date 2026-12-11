@@ -22,7 +22,7 @@ $ruoli = [
             'Tutto: corsi e contenuti, gruppi e loro corsi, utenti e iscrizioni, impostazioni.',
             'Le bozze create dal supervisore le legge soltanto, finché il supervisore non gliele invia o lui non le riprende con «Riprendi il corso».',
             'Risponde alle domande degli studenti come esperto.',
-            'Vede report, tentativi e certificati di tutti.',
+            'Vede report, tentativi e attestati di tutti.',
         ],
         'interruttori' => [],
     ],
@@ -37,7 +37,7 @@ $ruoli = [
             'Crea e gestisce tutti i gruppi: dati, tutor responsabile, membri (che vengono iscritti ai corsi del gruppo), corsi assegnati, anche pubblicati, e date dei moduli. Non elimina un gruppo e non apre la pagina del gruppo dei partecipanti.',
             'Gestisce la Bacheca di tutti i corsi, anche pubblicati: pubblica, modifica ed elimina risorse, valuta le proposte degli studenti e gestisce le categorie.',
             'Gestisce gli studenti: li crea, anche da un file, ne modifica nome, cognome, email e stato, li mette nei gruppi, manda loro la password temporanea, rimanda gli inviti e li elimina. Non vede né tocca lo staff, non cambia ruoli e non scarica l’elenco degli utenti.',
-            'Non gestisce iscrizioni fatte dalla scheda del corso, incontri, certificati e domande degli studenti. Delle impostazioni apre solo «Video di benvenuto» e «Informazioni».',
+            'Non gestisce iscrizioni fatte dalla scheda del corso, incontri, attestati e domande degli studenti. Delle impostazioni apre solo «Video di benvenuto» e «Informazioni».',
         ],
         'interruttori' => [],
     ],
@@ -47,7 +47,7 @@ $ruoli = [
             'Cura i gruppi di cui è tutor: nome, immagine, descrizione, link WhatsApp, date dei moduli. Conduce il giro del cerchio. Non crea né elimina gruppi e non assegna corsi.',
             'Crea e gestisce gli incontri dei suoi gruppi, e ne segna le presenze.',
             'Pubblica nella Bacheca dei corsi dei suoi gruppi e modera proposte e racconti dei suoi studenti.',
-            'Vede report, tentativi e certificati dei suoi studenti, nei corsi che fanno nei suoi gruppi; legge le loro Tre parole e «L’esperto risponde».',
+            'Vede report, tentativi e attestati dei suoi studenti, nei corsi che fanno nei suoi gruppi; legge le loro Tre parole e «L’esperto risponde».',
         ],
         'interruttori' => [
             'ROLE_TUTOR_MEMBRI' => ['Membri dei gruppi',
@@ -62,7 +62,7 @@ $ruoli = [
         ],
         'interruttori' => [
             'ROLE_ASSISTENTE_REPORT' => ['Report',
-                'Report di corso, studente e gruppo, Griglia, Studenti fermi, fruizione dei video, report degli incontri e certificati degli studenti dei suoi tutor. Spento: nessuno di questi, e il menu «Report» sparisce.'],
+                'Report di corso, studente e gruppo, Griglia, Studenti fermi, fruizione dei video, report degli incontri e attestati degli studenti dei suoi tutor. Spento: nessuno di questi, e il menu «Report» sparisce.'],
             'ROLE_ASSISTENTE_TENTATIVI' => ['Tentativi dei questionari',
                 'Apre i tentativi degli studenti dei suoi tutor, con tutte le risposte, anche quelle aperte. Vale solo con «Report» acceso. Spento: nei report vede i punteggi, non il tentativo.'],
             'ROLE_ASSISTENTE_INCONTRI' => ['Incontri e aperture moduli',
@@ -71,7 +71,7 @@ $ruoli = [
     ],
     'Studente' => [
         'sempre' => [
-            'Segue i corsi a cui è iscritto: lezioni, questionari, incontri, i propri certificati.',
+            'Segue i corsi a cui è iscritto: lezioni, questionari, incontri, i propri attestati.',
             'Fa domande all’esperto e legge le risposte; scrive le sue Tre parole.',
             'Partecipa alla pagina del suo gruppo: giro del cerchio, «Ci sarò». Legge e salva le risorse della Bacheca.',
         ],

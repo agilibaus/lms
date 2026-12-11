@@ -219,14 +219,14 @@ async function catalogo(page) {
         php('$pdo->prepare("INSERT INTO enrollment_requests (user_id, course_id, status) VALUES (?, ?, \'pending\')")->execute([$argv[1], $argv[2]]);', s2, B.corso);
         const richiesta = conta('SELECT id FROM enrollment_requests WHERE user_id = ? AND course_id = ?', s2, B.corso);
 
-        // Prima, da studente: nel Report per corso ha «Emetti certificato».
+        // Prima, da studente: nel Report per corso ha «Emetti attestato».
         await admin.page.goto(BASE + '/reports/courses/' + A.corso);
         const riga = (email) => admin.page.evaluate((e) => {
             const r = [...document.querySelectorAll('tr')].find((t) => t.textContent.includes(e));
             return r ? { testo: r.textContent.replace(/\s+/g, ' ').trim(), emetti: !!r.querySelector('form[action="/certificates/issue"]') } : null;
         }, email);
         const daStudente = await riga(PROVA[1]);
-        check('controprova: da studente, nel Report per corso, ha «Emetti certificato» e nessuna frase',
+        check('controprova: da studente, nel Report per corso, ha «Emetti attestato» e nessuna frase',
             daStudente !== null && daStudente.emetti && !daStudente.testo.includes('Ora è'), [JSON.stringify(daStudente)]);
 
         const iscrizioniPrima = conta('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', s2);
@@ -245,13 +245,13 @@ async function catalogo(page) {
 
         await admin.page.goto(BASE + '/reports/courses/' + A.corso);
         const daStaff = await riga(PROVA[1]);
-        check('Report per corso: la frase, e niente «Emetti certificato»',
+        check('Report per corso: la frase, e niente «Emetti attestato»',
             daStaff !== null && daStaff.testo.includes(FRASE_EX) && !daStaff.emetti, [JSON.stringify(daStaff)]);
 
         await posta(admin.page, '/certificates/issue', [['user_id', s2], ['course_id', A.corso], ['redirect_to', '/reports/courses/' + A.corso]], '/reports/courses/' + A.corso);
         const avvisoCert = await avviso(admin.page, '/reports/courses/' + A.corso);
         check('un certificato chiesto a mano per lui non si emette, e lo dice',
-            conta('SELECT COUNT(*) FROM certificates WHERE user_id = ?', s2) === 0 && avvisoCert.includes('Il certificato si emette solo agli studenti.'), [avvisoCert]);
+            conta('SELECT COUNT(*) FROM certificates WHERE user_id = ?', s2) === 0 && avvisoCert.includes('L’attestato si emette solo agli studenti.'), [avvisoCert]);
         await posta(admin.page, '/certificates/issue', [['user_id', s1], ['course_id', corsoAperto], ['redirect_to', '/reports/courses/' + corsoAperto]], '/reports/courses/' + corsoAperto);
         check('controprova: a uno studente il certificato si emette', conta('SELECT COUNT(*) FROM certificates WHERE user_id = ? AND course_id = ?', s1, corsoAperto) === 1);
 

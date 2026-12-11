@@ -198,7 +198,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                 Questionari superati <?= (int) $course['quizzes_passed'] ?>/<?= (int) $course['quizzes_total'] ?> ·
                 Iscritto il <?= htmlspecialchars($quando((string) $course['enrolled_at'])) ?>
                 <?php if (!empty($course['certificate_code'])): ?>
-                    · Certificato
+                    · Attestato
                     <?php if ($course['certificate_revoked_at'] !== null): ?>
                         <span class="badge badge-danger">Revocato</span>
                     <?php else: ?>

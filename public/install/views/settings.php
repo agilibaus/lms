@@ -25,7 +25,7 @@ $current = $data['APP_TIMEZONE'] ?? 'Europe/Rome';
     <label for="app_url">Indirizzo pubblico della piattaforma</label>
     <input type="url" id="app_url" name="app_url"
            value="<?= htmlspecialchars($data['APP_URL'] ?? $guessedUrl) ?>">
-    <p class="form-hint">Usato nel PDF del certificato per il link di verifica pubblica.</p>
+    <p class="form-hint">Usato nel PDF dell'attestato per il link di verifica pubblica.</p>
 
     <label for="app_timezone">Fuso orario</label>
     <select id="app_timezone" name="app_timezone">

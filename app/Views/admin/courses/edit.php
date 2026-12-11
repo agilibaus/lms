@@ -215,7 +215,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
                     <?php if (!$tutor): ?>
                     <td role="cell" class="row-actions col-azioni">
                         <form action="/admin/courses/<?= $courseId ?>/enrollments/<?= (int) $row['user_id'] ?>/delete" method="post"
-                              onsubmit="return confirm('Rimuovere l’iscrizione? Progresso, tentativi dei questionari e certificato di questo corso verranno eliminati.');">
+                              onsubmit="return confirm('Rimuovere l’iscrizione? Progresso, tentativi dei questionari e attestato di questo corso verranno eliminati.');">
                             <?= Csrf::field() ?>
                             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi</button>
                         </form>
@@ -258,7 +258,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
     <?php /* Il comando e accanto, a 0,92 rem, che cosa sparisce: come in
              «Elimina gruppo» (30/11, Alessandro). Prima la frase stava sopra,
              a 0,8 rem. */ ?>
-    <?php $sparisce = 'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e certificati collegati.'; ?>
+    <?php $sparisce = 'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e attestati collegati.'; ?>
     <div class="card">
         <?php /* Una bozza presso il supervisore non si elimina (14/11): prima
                  si riprende. Il comando resta, spento. */ ?>

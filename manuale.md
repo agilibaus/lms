@@ -12,7 +12,7 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
 ## Stack
 - PHP 8.1+ (nessun framework), PDO con prepared statements
 - MySQL/MariaDB
-- Composer per l'autoload PSR-4 + Dompdf (generazione dei certificati PDF)
+- Composer per l'autoload PSR-4 + Dompdf (generazione degli attestati PDF)
 - Frontend: CSS moderno (flexbox/grid, variabili CSS), nessuna dipendenza JS pesante
 - Design: asciutto, moderno, mobile-first (sidebar a drawer sotto i 768px, via checkbox CSS senza JS)
 
@@ -22,7 +22,7 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
 - **Editor di testo ricco** (TinyMCE incluso nel progetto) per il contenuto della lezione: formattazione, elenchi, tabelle, immagini caricate e video incorporati da YouTube/Vimeo
 - **Questionari** con quattro tipi di domanda — scelta singola, vero/falso, risposta multipla e
   risposta aperta — riordinabili, con verifica automatica del punteggio
-- **Certificati** di completamento generati in PDF, con codice di verifica pubblico
+- **Attestati** di completamento generati in PDF, con codice di verifica pubblico
 - **Report/dashboard** su progressi utente/corso, risultati dei questionari, presenze alle sessioni live e
   tempi di fruizione dei video, tutti scaricabili in CSV e XLSX
 - **Rilascio progressivo**: ogni modulo puo' avere una data di apertura, con avviso via email
@@ -39,7 +39,7 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
   | `supervisore` | Costruisce i corsi **in bozza**: dati del corso, moduli, lezioni, questionari, verifica finale; non pubblica, e passa la bozza all'Amministratore. Per tutti i corsi: legge i contenuti dei pubblicati senza modificarli, report, gruppi (senza eliminarli), Bacheca e **gli studenti** (crea, importa, modifica, elimina) |
   | `tutor` | Legge i corsi e lavora sulla sua classe: cura i suoi gruppi, i loro incontri, la Bacheca e i report dei suoi studenti |
   | `assistente` | Affianca uno o piu' tutor (tabella `assistant_tutors`), in sola lettura: report, tentativi e incontri dei loro studenti, secondo gli interruttori |
-  | `studente` | Si registra da solo, si iscrive ai corsi aperti o paga quelli a pagamento, svolge i questionari, scarica i propri certificati e i propri dati. **Solo lo studente** si iscrive ai corsi, entra nei gruppi, invia questionari e segna le lezioni come fatte |
+  | `studente` | Si registra da solo, si iscrive ai corsi aperti o paga quelli a pagamento, svolge i questionari, scarica i propri attestati e i propri dati. **Solo lo studente** si iscrive ai corsi, entra nei gruppi, invia questionari e segna le lezioni come fatte |
 - **Profilo personale**: ogni utente compila i propri dati e carica un'immagine, che compare tonda accanto al suo nome
 - **Gruppi**: classi/coorti di studenti, con corsi assegnabili all'intero gruppo oltre che al singolo utente
 - **Sessioni live** integrate con **Google Meet**, tramite Google Calendar API (`conferenceData`) — richiede un account di servizio Google con accesso al Calendar
@@ -80,7 +80,7 @@ In sviluppo iniziale.
 - ✅ Moduli/lezioni con upload materiali ed embed video (Bunny/Cloudflare Stream o self-hosted)
 - ✅ Questionari con quattro tipi di domanda, domande riordinabili, tentativi illimitati
 - ✅ Sblocco progressivo dei moduli: per questionario obbligatorio e per data di apertura
-- ✅ Certificati PDF con emissione automatica, revoca e verifica pubblica per codice
+- ✅ Attestati PDF con emissione automatica, revoca e verifica pubblica per codice
 - ✅ Report per corso, studente, gruppo, incontro dal vivo e fruizione dei video, scaricabili
   in CSV e XLSX, con indice a riquadri, ricerca e paginazione
 - ✅ Video di benvenuto al primo accesso dello studente, una volta sola e rivedibile dal profilo
@@ -160,13 +160,13 @@ Ultimo aggiornamento del manuale: 10/12, versione 1.0.580.
 
 ## Requisiti
 
-- PHP **8.1 o superiore**, con estensioni `pdo_mysql`, `mbstring`, `dom`, `gd` (le ultime due richieste da Dompdf per i certificati)
+- PHP **8.1 o superiore**, con estensioni `pdo_mysql`, `mbstring`, `dom`, `gd` (le ultime due richieste da Dompdf per gli attestati)
 - Estensione `zip` per il download dei report in XLSX e per gli **esercizi H5P** (un file `.h5p`
   è un archivio zip). **Non è obbligatoria**: dove manca, il pulsante XLSX non compare e resta il
   CSV, e un file `.h5p` caricato viene rifiutato con un messaggio che lo dice
 - MySQL 8+ o MariaDB 10.6+
 - Server web con supporto al rewrite degli URL (Apache + `mod_rewrite`, oppure Nginx configurato in modo equivalente)
-- Composer (autoload PSR-4 e installazione di Dompdf: senza `composer install` i certificati non possono essere generati)
+- Composer (autoload PSR-4 e installazione di Dompdf: senza `composer install` gli attestati non possono essere generati)
 - Estensioni `openssl` e `curl` per l'integrazione Google (già presenti in quasi tutte le installazioni)
 - Per le sessioni live: un progetto Google Cloud con **Calendar API** abilitata e un account di servizio con delega a livello di dominio (vedi sotto). Senza, le sessioni restano utilizzabili con link Meet inseriti a mano
 - **Accesso al cron** (o all'Utilità di pianificazione su Windows) per tre comandi: le email di apertura dei moduli a rilascio programmato, gli inviti agli utenti importati e le conferme di iscrizione fatte dallo staff (`bin/avvisi`). Senza, il resto funziona: mancano quelle email
@@ -187,8 +187,8 @@ creazione del database, l'Amministratore («Crea l'Amministratore.») e impostaz
    `storage/sessions` tiene le sessioni (vedi **Sicurezza: sessioni e file**): i nomi dei file
    contengono gli identificativi delle sessioni, e la cartella va chiusa agli altri utenti del
    server.
-   `composer update` (non `install`) installa l'autoload PSR-4 e **Dompdf**, usato per i
-   certificati PDF: rigenera `composer.lock` includendolo. Dagli aggiornamenti successivi
+   `composer update` (non `install`) installa l'autoload PSR-4 e **Dompdf**, usato per gli
+   attestati PDF: rigenera `composer.lock` includendolo. Dagli aggiornamenti successivi
    `composer install` è di nuovo sufficiente.
 
    **In produzione usa `composer install --no-dev`.** Fra le dipendenze di sviluppo c'è
@@ -397,7 +397,7 @@ torna indietro, se non svuotando la casella a mano.
 VERSION                → la versione installata (vedi «Versione»)
 ```
 
-## Questionari, certificati e report
+## Questionari, attestati e report
 
 ### Questionari
 Ogni modulo puo' avere **un questionario**. Il tutor imposta la soglia di superamento in percentuale;
@@ -474,8 +474,8 @@ Restano a domande, corrette da Pistacchio. In «Nuovo questionario» di un modul
 della verifica finale «Contenuto H5P» è spento, con la frase che dice perché; in «Modifica
 modulo» di un modulo con un questionario H5P le due caselle sono spente (se erano già accese
 restano attive, per poterle spegnere). Il server rifiuta in tutti e due i versi
-(`QuizModel::h5pAmmesso()`). Il certificato è un attestato di frequenza: un questionario H5P
-ordinario conta per il certificato come gli altri, ed è un rischio accettato.
+(`QuizModel::h5pAmmesso()`). L'attestato è di frequenza: un questionario H5P
+ordinario conta per l'attestato come gli altri, ed è un rischio accettato.
 
 **Quanto si può scrivere in una risposta aperta**: 3.000 caratteri
 (`QuizController::MAX_OPEN_CHARS`), dichiarati in tre posti con tre mestieri diversi. Il
@@ -572,7 +572,7 @@ web e il database possono trovarsi su fusi diversi, e qui un'ora di differenza v
 modulo aperto quando non doveva.
 
 **La percentuale di avanzamento non cambia**: continua a contare tutte le lezioni del corso,
-aperte e chiuse, cosi' certificati e report restano confrontabili. Accanto, sulla scheda del
+aperte e chiuse, cosi' attestati e report restano confrontabili. Accanto, sulla scheda del
 corso, lo studente legge una frase che risponde all'altra domanda — «Sei in pari — prossimo
 modulo il 31/10/2026» — e che compare solo se c'e' davvero un modulo chiuso.
 
@@ -611,14 +611,14 @@ Tre cose da sapere prima di affidarglisi:
 **Se il cron non c'e', i moduli si aprono lo stesso** — il blocco si calcola quando lo studente
 apre la pagina — e a mancare sono solo le email.
 
-### Certificati
-Il certificato viene emesso **automaticamente** quando lo studente ha completato tutte le
+### Attestati
+L'attestato viene emesso **automaticamente** quando lo studente ha completato tutte le
 lezioni del corso **e** superato tutti i questionari presenti. Il PDF (A4 orizzontale, generato con
 Dompdf) viene salvato in `storage/certificates/` e non e' mai raggiungibile direttamente da
-`public/`: il download passa da un endpoint autenticato. Ogni certificato ha un codice di
+`public/`: il download passa da un endpoint autenticato. Ogni attestato ha un codice di
 verifica pubblico consultabile su `/verify/{codice}`, pagina che non richiede login e mostra
-solo intestatario, corso e data. L'admin può emettere un certificato manualmente
-(anche in deroga ai requisiti) o revocarlo: un certificato revocato non e' piu' scaricabile,
+solo intestatario, corso e data. L'admin può emettere un attestato manualmente
+(anche in deroga ai requisiti) o revocarlo: un attestato revocato non e' piu' scaricabile,
 risulta "revocato" nella verifica pubblica e non viene rigenerato dall'emissione automatica.
 
 ### Report
@@ -667,7 +667,7 @@ email), con l'ultimo accesso.
 | Report | Contenuto |
 |---|---|
 | **Studenti fermi** | Il primo riquadro. Vedi sotto |
-| Per corso | Iscritti con progresso, lezioni completate, questionari superati, stato certificato; da qui la **Griglia del corso** |
+| Per corso | Iscritti con progresso, lezioni completate, questionari superati, stato dell'attestato; da qui la **Griglia del corso** |
 | Per gruppo | Membri del gruppo incrociati con i corsi assegnati al gruppo (con il simbolo del gruppo accanto al nome, come nel pannello) |
 | Per studente | Tutti i corsi dello studente, con dettaglio tentativi, punteggi e risposte aperte |
 | Per incontro dal vivo | Presenze, con l'origine del dato (piattaforma o segnata a mano) |
@@ -682,7 +682,7 @@ questionari». **Chi vede quali studenti** lo decide `App\Auth\StudentScope`: l'
 tutor gli studenti dei suoi gruppi, l'assistente quelli dei gruppi dei tutor che affianca
 (tabella `assistant_tutors`). **Dal 25/10 ragiona per coppie studente-corso**: di uno studente il
 tutor (e il suo assistente) vede i corsi che lo studente fa in un gruppo di quel tutor, non gli
-altri. Vale fuori dai report — la pagina di un tentativo, l'elenco e il download dei certificati,
+altri. Vale fuori dai report — la pagina di un tentativo, l'elenco e il download degli attestati,
 la fruizione dei video, gli incontri, Studenti fermi, la Griglia — e gli elenchi dei report
 (Corsi, Studenti, Incontri) contano solo gli studenti del perimetro, come le pagine che si aprono
 da lì. In Report il tutor legge «Stai vedendo solo gli studenti dei gruppi che segui».
@@ -701,7 +701,7 @@ Report › Studenti › «Dettaglio» (`/reports/students/{id}`):
 - **Completato con il contenuto di allora** (0346, strada b): se un corso risulta completato ma
   oggi ha più lezioni o questionari di quelli fatti — una lezione aggiunta dopo — sotto il titolo
   compare «Completato il 17/09/2026 15:04, prima che il corso cambiasse.». Percentuale e
-  certificato restano: la percentuale si salva quando lo studente completa una lezione e non si
+  attestato restano: la percentuale si salva quando lo studente completa una lezione e non si
   ricalcola quando si aggiunge contenuto.
 
 #### Studenti fermi
@@ -743,7 +743,7 @@ un amministratore non può cambiare il proprio ruolo, disattivarsi o eliminarsi;
 restare almeno un admin attivo; un utente che risulta autore di corsi non è eliminabile
 (`courses.created_by` è `ON DELETE RESTRICT`) e va semmai disattivato; lo stesso per chi ha creato
 degli incontri dal vivo (29/10: prima la pagina dava errore, ora lo dice). L'eliminazione di un
-utente rimuove a cascata iscrizioni, progressi, tentativi e certificati: per conservare lo
+utente rimuove a cascata iscrizioni, progressi, tentativi e attestati: per conservare lo
 storico è preferibile disattivarlo.
 
 **Un tutor ha sempre una foto del profilo** (09/10, `AvatarImage::obbligatoria()`): è la stessa
@@ -800,7 +800,7 @@ progressivo dei moduli**); i membri solo con l'interruttore «Membri dei gruppi�
 dell'admin viene iscritto ai corsi già assegnati. L'operazione è idempotente: riassegnare un corso
 non azzera il progresso di chi era già iscritto. Le operazioni inverse — togliere un membro dal
 gruppo o un corso dal gruppo — **non** cancellano le iscrizioni, perché con esse sparirebbero
-progresso, tentativi dei questionari e certificati; per rimuoverle davvero si usa la scheda del corso.
+progresso, tentativi dei questionari e attestati; per rimuoverle davvero si usa la scheda del corso.
 
 **Un corso in bozza si assegna al gruppo senza iscrivere nessuno** (06/11, 0327): una bozza è un
 corso non ancora finito, e nessuno vi è iscritto. Il tutor prepara intanto benvenuto, date dei
@@ -832,7 +832,7 @@ il logo, il nome (porta ai dettagli) e «Tutor: … · N membri»; i comandi «P
 ### Corsi e iscrizioni (`/admin/courses`)
 Creazione, modifica, iscrizioni ed eliminazione sono dell'admin. Lo slug è generato dal titolo e
 reso univoco in automatico. I contenuti (moduli, lezioni, questionari) restano nella scheda del
-corso. La rimozione di un'iscrizione cancella progresso e certificato di quel corso: viene chiesta
+corso. La rimozione di un'iscrizione cancella progresso e attestato di quel corso: viene chiesta
 conferma. **Il tutor** in Gestione corsi vede i corsi dei suoi gruppi; aprendone uno trova il suo
 benvenuto da registrare e i suoi studenti, in sola lettura (vedi **Chi modifica cosa**).
 
@@ -952,7 +952,7 @@ Il **nucleo fisso** sta in `App\Auth\Ruoli::NUCLEO`. Gli **interruttori**:
 | Ruolo | Interruttore | Acceso | Spento |
 |---|---|---|---|
 | Tutor | Membri dei gruppi | aggiunge al suo gruppo gli studenti già iscritti a un corso del gruppo che non sono in un altro gruppo con lo stesso corso, senza iscriverli ad altri corsi, e toglie i membri | i membri li gestisce solo l'admin, e il tutor li vede |
-| Assistente | Report | report di corso, studente e gruppo, Griglia, Studenti fermi, fruizione, report degli incontri e certificati degli studenti dei suoi tutor | nessuno di questi, e il menu «Report» sparisce |
+| Assistente | Report | report di corso, studente e gruppo, Griglia, Studenti fermi, fruizione, report degli incontri e attestati degli studenti dei suoi tutor | nessuno di questi, e il menu «Report» sparisce |
 | Assistente | Tentativi dei questionari | apre i tentativi, con tutte le risposte; vale solo con «Report» acceso | nei report vede i punteggi, non il tentativo |
 | Assistente | Incontri | vede in Sessioni live, Agenda e calendario gli incontri dei gruppi dei suoi tutor, ci entra senza risultare presente, ne legge le presenze se «Report» è acceso | non li vede |
 | Studente | Proposte in Bacheca | propone risorse e racconta come le ha usate | legge e salva, non propone né racconta; quello che aveva proposto resta |
@@ -1032,7 +1032,7 @@ password temporanea e li elimina. Lo staff non lo vede e non lo tocca («Puoi ge
 gli studenti.»); l'elenco da scaricare resta dell'Amministratore.
 
 Non pubblica, non elimina corsi né gruppi, non gestisce lo staff, le iscrizioni dalla scheda del
-corso, gli incontri, i certificati e le domande.
+corso, gli incontri, gli attestati e le domande.
 
 `tests/supervisore.js` lo prova (vedi **Test**).
 
@@ -1386,7 +1386,7 @@ caselle bianche.
 
 ### Altri ritocchi (31/10)
 
-- In «Certificati» anche «Verifica» ha la sua icona, come «PDF» e «Revoca».
+- In «Attestati» anche «Verifica» ha la sua icona, come «PDF» e «Revoca».
 - In «Report › Video», la tabella di un corso ha colonne con una larghezza minima (12 rem lo
   studente, 8,5 rem le lezioni) e parole che non si spezzano: con molte lezioni scorre di lato
   dentro il suo riquadro, invece di stringere le colonne fino a far uscire i titoli.
@@ -1407,7 +1407,7 @@ cella prendono la misura della cella. Anche «Aggiungi al calendario» dell'Agen
 I comandi che **fanno perdere qualcosa** sono rossi (`.link-btn-danger`), con le stesse regole
 degli altri. Il criterio: **rosso se si perde qualcosa che ripetere il gesto contrario non
 restituisce**. «Rimuovi» uno studente da un corso è rosso (cancella progresso, tentativi e
-certificato); «Rimuovi» un membro da un gruppo no (le iscrizioni restano). Il pericolo non lo
+attestato); «Rimuovi» un membro da un gruppo no (le iscrizioni restano). Il pericolo non lo
 dice il solo colore: lo dicono anche la parola e la conferma che compare prima.
 
 Fino al 06/10 i comandi che inviano un modulo (`.link-btn`: «Elimina», «Revoca», «Rimuovi»…)
@@ -1716,7 +1716,7 @@ piattaforma e si vede al primo accesso, questo è del tutor e sta in ogni corso.
 
 **La testa della pagina del corso** è una colonna sola (scelta su due mockup il 07/10): titolo,
 eventuali conferme, **copertina a fascia** (16:5, larga quanto i moduli: l'immagine caricata in
-16:9 mostra la fascia centrale), descrizione, benvenuto, poi certificato e moduli. **Copertina,
+16:9 mostra la fascia centrale), descrizione, benvenuto, poi attestato e moduli. **Copertina,
 benvenuto e moduli hanno gli stessi bordi**; prima erano 569, 900 e 1016 px allineati solo a
 sinistra. La descrizione resta a 62 caratteri di riga, perché è un testo da leggere e non un
 riquadro. `accessibilita.js` controlla che i tre blocchi abbiano gli stessi bordi.
@@ -1778,16 +1778,16 @@ numero dei moduli (`App\Core\Percorso`):
 
 Con due o tre moduli la pagina resta quasi com'era; con otto si vedono il presente, il passo
 dopo e poche righe. **Sopra i moduli c'è solo «Mostra tutti i moduli»**, a destra (22/10,
-Alessandro, variante B: il conto «8 moduli · 3 completati» e la riga del certificato, lì sopra,
+Alessandro, variante B: il conto «8 moduli · 3 completati» e la riga dell'attestato, lì sopra,
 erano due conti diversi prima ancora di cominciare; l'avanzamento lo dicono i moduli). Il comando
 apre tutto per quella visita (`?moduli=tutti`, quindi anche senza JavaScript) e diventa
 «Mostra solo il modulo in corso»; alla visita dopo si riparte dalla regola, e la scelta non si
 ricorda. A corso finito non c'è un modulo in corso: sono tutte righe «completato». **Lo staff vede
 tutto aperto**, senza etichette né «Riprendi».
 
-**Niente riga del certificato** (23/10, Alessandro): quella in fondo ai moduli, «Per il
-certificato: completa tutte le lezioni…», è stata tolta; se e dove rimetterla si decide più
-avanti. A certificato ottenuto resta il riquadro verde con «scarica il PDF». **La tinta tenue del
+**Niente riga dell'attestato** (23/10, Alessandro): quella in fondo ai moduli, che diceva che
+cosa mancava per ottenerlo, è stata tolta; se e dove rimetterla si decide più
+avanti. Ad attestato ottenuto resta il riquadro verde con «scarica il PDF». **La tinta tenue del
 tema segna solo la prossima cosa da fare** («Riprendi da qui», «Inizia da qui», «Fallo ora»):
 obiettivo del corso ed esperto sono bianchi come i moduli, e a distinguerli è la loro icona.
 
@@ -1915,7 +1915,7 @@ lezione, alla scheda del suo modulo. La regola generale sta in «I moduli da com
 **Risponde l'esperto, cioè l'admin** (dal 09/10, Elena; prima il tutor del gruppo). Due posti:
 
 - **La pagina «L'esperto risponde»** (`/domande-e-risposte`), una voce del menu prima di
-  «Certificati», per gli studenti e per i tutor: l'archivio di **un corso alla volta**, con un
+  «Attestati», per gli studenti e per i tutor: l'archivio di **un corso alla volta**, con un
   menu per scegliere il corso (lo studente fra quelli a cui è iscritto, il tutor fra quelli dei
   suoi gruppi; con un corso solo il menu non c'è). Un corso non suo, scritto a mano
   nell'indirizzo, non si apre: si mostra il primo dei suoi. Il tutor la legge come uno studente,
@@ -2288,7 +2288,7 @@ Creando un questionario si sceglie «Domande» o «Contenuto H5P» e si carica i
 che danno un punteggio**: Accordion, Timeline, Dialog Cards, Image Hotspots e gli altri da
 guardare o esplorare si rifiutano con il loro nome, perché come questionario non verrebbero mai
 superati. **Ogni verifica è un tentativo**, vale il migliore, e griglia, report, completamento
-del modulo, sblocco e certificato funzionano come per i questionari a domande; accanto alla
+del modulo, sblocco e attestato funzionano come per i questionari a domande; accanto alla
 percentuale «5 su 5». Il punteggio arriva dagli eventi xAPI dell'esercizio principale (non delle
 singole domande di un Question Set) e il server controlla che abbia senso (numeri, fra zero e il
 massimo). Si sostituisce il file in Modifica questionario. Schermo intero spento: copriva il
@@ -2443,7 +2443,7 @@ inviano.», e il server rifiuta l'invio e «Segna come fatta» (`!Auth::hasRole(
 **Ai corsi si iscrivono e nei gruppi entrano solo gli studenti**, per qualunque strada
 (`EnrollmentModel::enrollMany`, `GroupModel::addMember`); «Esplora corsi» è solo degli
 studenti. Uno studente che diventa staff esce dai suoi gruppi e tiene le iscrizioni, con «Ora è
-tutor: iscrizione di quando era studente.» fra gli iscritti; non gli si emettono più certificati.
+tutor: iscrizione di quando era studente.» fra gli iscritti; non gli si emettono più attestati.
 
 ### La bozza e il suo passaggio (0366)
 
@@ -2468,7 +2468,7 @@ Quando un questionario ha dei tentativi, le domande **non si aggiungono né si t
 tipo non cambia e le opzioni restano quelle; si correggono i testi, le risposte giuste e la
 soglia. Se cambia almeno un voto, prima la pagina **«Ricalcolo dei voti»** dice che cosa cambia
 (chi non supera più, chi supera ora, i moduli che si richiudono), poi «Salva e ricalcola» scrive
-modifica e voti nuovi insieme (`App\Core\Ricalcolo`). I certificati già emessi restano.
+modifica e voti nuovi insieme (`App\Core\Ricalcolo`). Gli attestati già emessi restano.
 **L'avanzamento si ricalcola** quando si crea o si elimina una lezione o un modulo; il
 «completato» resta a chi l'aveva.
 
@@ -2526,7 +2526,7 @@ pagina che blocca.
   Impostazioni › Privacy, con la data entro cui cancellare (un mese), e «Cancella l'account».
   Riattivare l'account annulla la richiesta.
 - **«Scarica i tuoi dati»** (profilo, solo studenti; 0390): un file Excel con sei fogli —
-  Profilo (con i gruppi), Corsi (richiesta, pagamento, iscrizione, certificato, email di
+  Profilo (con i gruppi), Corsi (richiesta, pagamento, iscrizione, attestato, email di
   apertura), Lezioni e video, Questionari (una riga per risposta), Incontri dal vivo, Quello che
   hai scritto (giro del cerchio, Tre parole, domande all'esperto, Bacheca). Solo i dati dello
   studente; mai password, token, tentativi di accesso né foto. Il file si crea al momento e non
@@ -2587,7 +2587,7 @@ una pagina: immagini, chiamate da JavaScript e comandi da terminale ricevono la 
 Nella registrazione tutti gli errori insieme, ciascuno sotto il suo campo e collegato a lui per i
 lettori di schermo (0432); la regola della password è una frase sola, sotto il suo campo, anche
 nel profilo e nel primo accesso; l'email resta dopo un accesso sbagliato; «Nuova password» dice
-«Salva la password»; la verifica del certificato sta nella cornice delle pagine pubbliche. Dal
+«Salva la password»; la verifica dell'attestato sta nella cornice delle pagine pubbliche. Dal
 08/12 (0566) sotto «Accedi» si legge «Inserisci le tue credenziali per continuare».
 `tests/registrazione_errori.js`, `tests/moduli_pubblici_lettori.js`, `tests/nuova_password.js`,
 `tests/verifica_certificato.js`, `tests/accesso_sottotitolo.js`.
@@ -2826,7 +2826,7 @@ applicato il CSS.
 
 **Sei pagine si aprono sui dati della semina**, non su un id fisso: una lezione con un
 materiale, la pagina di fruizione di un video senza durata, una domanda vero/falso, un gruppo
-con un corso assegnato e il suo report con un certificato, e la pagina di un gruppo da otto. Le pagine con l'id scritto nel
+con un corso assegnato e il suo report con un attestato, e la pagina di un gruppo da otto. Le pagine con l'id scritto nel
 test (`/lessons/1`, `/questions/1/edit`…) mostrano quello che l'id 1 è nel database su cui si
 gira, e con i dati di prova quei casi non c'erano: sette difetti veri sono rimasti invisibili
 finché il controllo non è stato fatto girare sul database di sviluppo vero. Per questo
@@ -2866,7 +2866,7 @@ studente di un altro tutor, nemmeno cercandolo per email, e l'amministratore inv
 `tests/semina_permessi.php` **scrive nel database dell'installazione su cui gira**: è per lo
 sviluppo, non per la produzione. Lo eseguono da sé anche `permessi.js` e `accessibilita.js`.
 Oltre ai due mondi semina, nel mondo A, i casi che servono ai controlli di accessibilità:
-una domanda vero/falso, un materiale su una lezione aperta e un certificato emesso. Mette
+una domanda vero/falso, un materiale su una lezione aperta e un attestato emesso. Mette
 anche una foto vera sul disco allo studente di A, a quello di B e al tutor di A, e un gruppo
 «cerchio» con il tutor di A e otto partecipanti, sette dei quali sono utenti
 `compagno1@test.it`…`compagno7@test.it` che restano fra una semina e l'altra.
@@ -3104,7 +3104,7 @@ titoletti delle sezioni sono senza grassetto (0563).
 
 Il nome del programma e l'organizzazione che lo usa sono due cose diverse (Alessandro): nella
 barra laterale, nelle pagine di accesso, nel titolo della scheda del browser, nell'informativa e
-nel certificato vanno logo e nome dell'organizzazione. «Pistacchio LMS» resta scritto solo dove
+nell'attestato vanno logo e nome dell'organizzazione. «Pistacchio LMS» resta scritto solo dove
 si parla del programma: «Informazioni su Pistacchio LMS», il repository, Pagamenti, l'avviso di
 Stripe, Healthchecks.io, la prova di invio, l'installer, e la riga «Powered by Pistacchio LMS ©
 anno» in fondo a ogni pagina (0558).
@@ -3117,7 +3117,7 @@ anno» in fondo a ogni pagina (0558).
 `App\Core\Marchio`: le immagini si controllano (tipo vero, quadrato con l'1% di tolleranza,
 1 MB) e si salvano ridisegnate in PNG in `storage/marchio`, con un nome nuovo a ogni
 caricamento; quella sostituita o rimossa si cancella. `/marchio/logo` e `/marchio/favicon` le
-servono senza accesso, perché le mostrano le pagine di accesso. Il certificato porta il logo come
+servono senza accesso, perché le mostrano le pagine di accesso. L'attestato porta il logo come
 `data:` (Dompdf non apre indirizzi). Nelle email il segnaposto `{piattaforma}` vale il nome
 mostrato, ma nessun testo predefinito lo usa più: le frasi nominano l'organizzazione.
 `tests/marchio.js`.
@@ -3375,7 +3375,7 @@ di Pistacchio descritta qui sotto.
 `public/favicon.ico` contiene l'icona di Pistacchio in quattro misure (16, 32, 48 e 64 px), più
 `assets/img/pistacchio-32.png` per i browser moderni e `pistacchio-180.png` per la schermata
 iniziale su telefono. I tag stanno in tutte le pagine che hanno una `<head>` propria: il layout
-principale, le pagine di accesso, la verifica pubblica del certificato e l'installer.
+principale, le pagine di accesso, la verifica pubblica dell'attestato e l'installer.
 
 Le immagini sono ricavate da `pistacchio_icon.png` **ritagliando sul contenuto**: l'originale ha
 margini trasparenti che, ridotti a 16 px, lasciavano la forma minuscola in mezzo al nulla.
@@ -3432,7 +3432,7 @@ tutor modificava i corsi assegnati ai suoi gruppi). In `App\Auth\CourseRights`:
 - il **tutor** legge il corso. In Gestione corsi vede i corsi dei suoi gruppi; aprendone uno
   trova il suo benvenuto da registrare e i suoi studenti, in sola lettura. Le date della sua
   classe le dà da «Date dei moduli», nella pagina del gruppo; gli incontri sono quelli dei suoi
-  gruppi; report, tentativi e certificati quelli dei suoi studenti, nei corsi che fanno nei suoi
+  gruppi; report, tentativi e attestati quelli dei suoi studenti, nei corsi che fanno nei suoi
   gruppi (`StudentScope`, a coppie studente-corso);
 - l'**assistente** affianca **più tutor** (tabella `assistant_tutors`) in sola lettura, secondo
   gli interruttori di **Ruoli**.
@@ -3694,7 +3694,7 @@ l'apostrofo no). La scelta ha un riquadro suo, «Come ti vedono gli altri studen
 dai dati anagrafici e con il suo salvataggio (`POST /profilo/come-ti-vedono`, solo per gli
 studenti); il titolo è quello di ogni riquadro, sopra le scelte per misura e per peso. Ogni
 scelta mostra l'anteprima del proprio nome. **Tutor e Amministratore vedono
-sempre nome e cognome**, ognuno vede se stesso per intero, e il certificato e i report li
+sempre nome e cognome**, ognuno vede se stesso per intero, e l'attestato e i report li
 riportano per intero. Oggi la pagina del gruppo è l'unico posto in cui uno studente vede gli
 altri studenti: lì il nome mostrato prende il posto di quello vero anche per le iniziali della
 foto e per la scheda della presentazione, e l'ordine segue il nome mostrato. **La foto è una
@@ -3910,7 +3910,7 @@ migrazione non hanno la data degli inviti: il promemoria parte se si rimandano.
 
 Due email nuove partono invece dalla pagina, subito:
 
-- **«Corso completato»**, a ogni emissione del certificato, automatica o a mano, con il
+- **«Corso completato»**, a ogni emissione dell'attestato, automatica o a mano, con il
   collegamento per scaricarlo;
 - **«La tua domanda ha una risposta»**, allo studente che l'ha fatta, quando l'esperto la
   pubblica: con la domanda, la risposta e il collegamento alle domande e risposte del corso.

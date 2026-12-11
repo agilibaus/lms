@@ -181,7 +181,7 @@ class DatiPersonaliModel
         return self::foglio('Corsi', [
             'Corso', 'Richiesta di iscrizione', 'Il tuo messaggio', 'Richiesta il', 'Pagamento',
             'Iscritto il', 'Avanzamento (%)', 'Completato il', 'Ultima visita',
-            'Certificato', 'Certificato emesso il', 'Certificato revocato il', 'Email di apertura dei moduli',
+            'Attestato', 'Attestato emesso il', 'Attestato revocato il', 'Email di apertura dei moduli',
         ], ['testo', 'testo', 'testo', 'data', 'testo', 'data', 'numero', 'data', 'data', 'testo', 'data', 'data', 'testo'], $righe);
     }
 

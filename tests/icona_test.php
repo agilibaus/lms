@@ -115,7 +115,7 @@ check('nelle pagine passate al vocabolario, ogni comando ha la sua icona', $senz
 // Dove l'icona non va (19/10, i principi in `Icona`): i collegamenti di
 // navigazione e i comandi rari che la parola spiega gia'. Le avevamo messe
 // e le abbiamo tolte: questo controllo impedisce che tornino per abitudine.
-$vietate = ['Contenuti', 'Vai al gruppo', 'Dettaglio', 'Emetti certificato'];
+$vietate = ['Contenuti', 'Vai al gruppo', 'Dettaglio', 'Emetti attestato'];
 $conIcona = [];
 foreach ($conVocabolario as $vista) {
     $testo = (string) file_get_contents(__DIR__ . '/../app/Views/' . $vista);
@@ -125,7 +125,7 @@ foreach ($conVocabolario as $vista) {
         }
     }
 }
-check('niente icona sui collegamenti di navigazione e su «Emetti certificato»', $conIcona === [], implode('; ', $conIcona));
+check('niente icona sui collegamenti di navigazione e su «Emetti attestato»', $conIcona === [], implode('; ', $conIcona));
 
 // Le due X dicono cose diverse (20/11, Alessandro): la X nel cerchio toglie
 // qualcosa che si puo' rimettere, ed e' neutra; la X semplice chiude una

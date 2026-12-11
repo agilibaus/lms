@@ -64,7 +64,7 @@ class ReportSections
                 'articolo' => 'i',
                 'base' => '/reports/courses',
                 'vuoto' => 'Nessun corso.',
-                'occhiello' => 'Iscritti, completamenti e certificati di ogni corso.',
+                'occhiello' => 'Iscritti, completamenti e attestati di ogni corso.',
                 'cerca' => ['title' => 'Corso'],
             ],
             'groups' => [

@@ -98,9 +98,9 @@ function riquadro(page, comando) {
 
         const casi = [
             ['Elimina corso', '/admin/courses/' + ids.corso + '/edit', 'Elimina corso',
-                'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e certificati collegati.'],
+                'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e attestati collegati.'],
             ['Elimina corso, spento (bozza presso il supervisore)', '/admin/courses/' + bozza + '/edit', 'Elimina corso',
-                'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e certificati collegati.'],
+                'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e attestati collegati.'],
             ['Elimina sessione', '/live/' + ids.live, 'Elimina sessione',
                 'Viene rimosso anche l’evento su Google Calendar, se collegato.'],
         ];

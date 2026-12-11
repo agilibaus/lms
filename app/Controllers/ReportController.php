@@ -382,7 +382,7 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-corso-' . Csv::slug((string) $course['title']),
-            ['Studente', 'Email', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Certificato'],
+            ['Studente', 'Email', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             [2 => 'data', 3 => 'numero', 6 => 'data'],
             'Corso'
@@ -458,7 +458,7 @@ class ReportController
         $intestazioni[] = 'Avanzamento %';
         $tipi[count($intestazioni)] = 'data';
         $intestazioni[] = 'Completato il';
-        $intestazioni[] = 'Certificato';
+        $intestazioni[] = 'Attestato';
 
         $righe = [];
 
@@ -804,7 +804,7 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-studente-' . Csv::slug((string) $student['full_name']),
-            ['Corso', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Certificato'],
+            ['Corso', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             // Due tabelle una sotto l'altra (corsi, poi incontri): la colonna
             // 1 ha date in tutte e due, la 4 l'ingresso degli incontri, la 5
@@ -873,7 +873,7 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-gruppo-' . Csv::slug((string) $group['name']),
-            ['Studente', 'Email', 'Corso', 'Progresso %', 'Questionari superati', 'Completato il', 'Certificato'],
+            ['Studente', 'Email', 'Corso', 'Progresso %', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             [5 => 'data'],
             'Gruppo'

@@ -20,7 +20,7 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Questionari** con scelta singola, vero/falso, risposta multipla e risposta aperta, o con un
   esercizio H5P; tentativi illimitati, conta il punteggio migliore. Con dei tentativi già svolti
   le domande si correggono, e se cambiano i voti si ricalcolano dopo un riepilogo.
-- **Certificati** in PDF, emessi a corso completato, con un codice di verifica pubblico.
+- **Attestati** in PDF, emessi a corso completato, con un codice di verifica pubblico.
 - **Gruppi** di studenti con il loro tutor, i loro incontri e le loro date, e una pagina dove i
   partecipanti si vedono in cerchio attorno al tutor, su più anelli fino a 50 persone.
 - **Incontri dal vivo** su Google Meet, con promemoria e presenze; si possono usare anche con un

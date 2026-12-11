@@ -145,7 +145,7 @@ async function posta(page, url, campi, paginaToken) {
         // «Utenti» dal 15/11: gestisce gli studenti.
         const devono = ['Corsi', 'Report', 'Gestione corsi', 'Gruppi', 'Utenti', 'Impostazioni', 'Profilo'];
         // «Bacheche» non c'e' piu' dal 13/11.
-        const nonDevono = ['I miei corsi', 'Esplora corsi', 'Agenda', 'Sessioni live', 'Certificati', 'Domande', 'Bacheche', 'Bacheca'];
+        const nonDevono = ['I miei corsi', 'Esplora corsi', 'Agenda', 'Sessioni live', 'Attestati', 'Domande', 'Bacheche', 'Bacheca'];
         check('menu: «Corsi», «Report», «Gestione corsi», «Gruppi», «Utenti», «Impostazioni», «Profilo», e niente altro di quello che non e\' suo',
             devono.every((v) => menu.includes(v)) && nonDevono.every((v) => !menu.includes(v)), [menu.join(' | ')]);
 

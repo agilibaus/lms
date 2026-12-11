@@ -109,7 +109,7 @@ $sfondoColore = SfondoAccesso::colore();
                        aria-labelledby="marchio-logo-titolo" aria-describedby="marchio-logo-aiuto">
                 <p class="form-hint" id="marchio-logo-aiuto">
                     Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di
-                    accesso e nel certificato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.
+                    accesso e nell'attestato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.
                 </p>
                 <?php if ($haLogo): ?>
                     <div class="marchio-comandi">
@@ -152,7 +152,7 @@ $sfondoColore = SfondoAccesso::colore();
                        class="<?= $nomeSalvato ? '' : 'campo-predefinito' ?>"
                        aria-labelledby="marchio-nome-titolo" aria-describedby="marchio-nome-aiuto">
                 <p class="form-hint" id="marchio-nome-aiuto">
-                    Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nel certificato.
+                    Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nell'attestato.
                     Svuotando il campo torna «<?= htmlspecialchars(Marchio::NOME_PREDEFINITO) ?>».
                 </p>
             </div>

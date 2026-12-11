@@ -21,8 +21,8 @@ class Installer
 
     /** Estensioni necessarie solo ad alcune funzioni (certificati, Google Meet). */
     private const OPTIONAL_EXTENSIONS = [
-        'dom' => 'certificati PDF (Dompdf)',
-        'gd' => 'certificati PDF (Dompdf)',
+        'dom' => 'attestati PDF (Dompdf)',
+        'gd' => 'attestati PDF (Dompdf)',
         'openssl' => 'sessioni live su Google Meet',
         'curl' => 'sessioni live su Google Meet',
     ];
@@ -118,8 +118,8 @@ class Installer
             'ok' => $storageWritable,
             'blocking' => false,
             'detail' => $storageWritable
-                ? 'Materiali, video e certificati potranno essere salvati.'
-                : 'Senza permessi di scrittura, upload e certificati falliranno: esegui "chmod -R 775 storage/".',
+                ? 'Materiali, video e attestati potranno essere salvati.'
+                : 'Senza permessi di scrittura, upload e attestati falliranno: esegui "chmod -R 775 storage/".',
         ];
 
         $vendorPresent = is_file($this->projectRoot . '/vendor/autoload.php');

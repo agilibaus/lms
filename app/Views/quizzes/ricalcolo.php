@@ -55,7 +55,7 @@ $esito = static fn (float $pct, bool $superato): string => number_format($pct, 0
         <?php if ($superano > 0): ?>
             <?= $superano === 1 ? '1 studente ora lo supera.' : $superano . ' studenti ora lo superano.' ?>
         <?php endif; ?>
-        I certificati già emessi restano.
+        Gli attestati già emessi restano.
     </p>
 
     <?php if ($righe !== []): ?>

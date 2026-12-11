@@ -28,7 +28,7 @@ class CertificateController
         $isStaff = Auth::hasRole('admin', 'tutor', 'assistente');
 
         View::render('certificates/index', [
-            'pageTitle' => 'Certificati',
+            'pageTitle' => 'Attestati',
             'isStaff' => $isStaff,
             // Dal 26/10 solo nei corsi che chi guarda segue con lo studente.
             'certificates' => $isStaff
@@ -48,7 +48,7 @@ class CertificateController
         $certificate = CertificateModel::find((int) $params['id']);
 
         if (!$certificate) {
-            Errore::pagina(404, 'Certificato non trovato.');
+            Errore::pagina(404, 'Attestato non trovato.');
             return;
         }
 
@@ -57,24 +57,24 @@ class CertificateController
         // chiunque.
         if ((int) $certificate['user_id'] !== (int) Auth::id()
             && !StudentScope::puoVedereNelCorso((int) $certificate['user_id'], (int) $certificate['course_id'])) {
-            Errore::pagina(403, 'Non puoi scaricare questo certificato.');
+            Errore::pagina(403, 'Non puoi scaricare questo attestato.');
             return;
         }
 
         if ($certificate['revoked_at'] !== null) {
-            Errore::pagina(410, 'Questo certificato è stato revocato e non è più scaricabile.');
+            Errore::pagina(410, 'Questo attestato è stato revocato e non è più scaricabile.');
             return;
         }
 
         $absolute = Upload::absolutePath((string) $certificate['file_path']);
 
         if (!is_file($absolute)) {
-            Errore::pagina(404, 'File del certificato non trovato sul server.');
+            Errore::pagina(404, 'File dell’attestato non trovato sul server.');
             return;
         }
 
         header('Content-Type: application/pdf');
-        header('Content-Disposition: attachment; filename="certificato-' . $certificate['certificate_code'] . '.pdf"');
+        header('Content-Disposition: attachment; filename="attestato-' . $certificate['certificate_code'] . '.pdf"');
         header('Content-Length: ' . filesize($absolute));
         header('X-Content-Type-Options: nosniff');
         readfile($absolute);
@@ -102,15 +102,15 @@ class CertificateController
 
         // Il certificato si emette solo a uno studente (13/11): a chi e'
         // diventato staff non piu', anche se ha le iscrizioni di allora. Nel
-        // Report per corso «Emetti certificato» per lui non c'e'.
+        // Report per corso «Emetti attestato» per lui non c'e'.
         if (($utente['role'] ?? '') !== 'studente') {
-            $_SESSION['flash_error'] = 'Il certificato si emette solo agli studenti.';
+            $_SESSION['flash_error'] = 'L’attestato si emette solo agli studenti.';
             $this->redirect($redirectTo);
         }
 
         try {
             CertificateService::issueManually($userId, $courseId, (int) Auth::id());
-            $_SESSION['flash_success'] = 'Certificato emesso.';
+            $_SESSION['flash_success'] = 'Attestato emesso.';
         } catch (\RuntimeException $e) {
             $_SESSION['flash_error'] = $e->getMessage();
         }
@@ -126,13 +126,13 @@ class CertificateController
         $redirectTo = $this->safeRedirectTarget($_POST['redirect_to'] ?? '/certificates');
 
         if (!$certificate) {
-            Errore::pagina(404, 'Certificato non trovato.');
+            Errore::pagina(404, 'Attestato non trovato.');
             return;
         }
 
         $reason = trim($_POST['reason'] ?? '');
         CertificateService::revoke((int) $certificate['id'], $reason === '' ? null : $reason);
-        $_SESSION['flash_success'] = 'Certificato revocato.';
+        $_SESSION['flash_success'] = 'Attestato revocato.';
 
         $this->redirect($redirectTo);
     }
@@ -146,7 +146,7 @@ class CertificateController
         $certificate = CertificateModel::findByCode((string) ($params['code'] ?? ''));
 
         View::render('certificates/verify', [
-            'pageTitle' => 'Verifica certificato',
+            'pageTitle' => 'Verifica attestato',
             'code' => (string) ($params['code'] ?? ''),
             'certificate' => $certificate,
         ], false);

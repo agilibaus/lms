@@ -295,7 +295,7 @@ final class Modelli
             'corso_completato' => [
                 'gruppo' => 'corso',
                 'titolo' => 'Corso completato',
-                'quando' => 'Quando si emette il certificato di un corso: da solo, a lezioni completate e questionari '
+                'quando' => 'Quando si emette l’attestato di un corso: da solo, a lezioni completate e questionari '
                     . 'superati, o a mano dallo staff.',
                 'oggetto' => 'EMAIL_COMPLETATO_OGGETTO',
                 'testo' => 'EMAIL_COMPLETATO_TESTO',
@@ -303,10 +303,10 @@ final class Modelli
                     'Corso completato: {corso}',
                     "Ciao {nome},\n\n"
                     . "hai completato il corso «{corso}». Complimenti per il percorso fatto!\n\n"
-                    . "Il tuo certificato è pronto, puoi scaricarlo da qui:\n"
+                    . "Il tuo attestato è pronto, puoi scaricarlo da qui:\n"
                     . "{link}",
                 ],
-                'segnaposto' => ['{corso}' => 'il titolo del corso', $link => 'lo scaricamento del certificato'],
+                'segnaposto' => ['{corso}' => 'il titolo del corso', $link => 'lo scaricamento dell’attestato'],
                 'obbligatori' => [$link],
                 'esempio' => ['{corso}' => 'Il corso di esempio', $link => $esempioLink],
             ],

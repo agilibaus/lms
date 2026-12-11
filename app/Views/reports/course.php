@@ -107,7 +107,7 @@ $materiali = $ordineMateriali->applica(array_map(
             <?= $ordine->th('Progresso', 'progresso', 'col-numero') ?>
             <?= $ordine->th('Lezioni', 'lezioni', 'col-numero') ?>
             <?= $ordine->th('Questionari superati', 'quiz', 'col-numero') ?>
-            <?= $ordine->th('Certificato', 'certificato') ?>
+            <?= $ordine->th('Attestato', 'certificato') ?>
             <th scope="col" role="columnheader" class="col-azioni"><span class="sr-only">Azioni</span></th>
         </tr>
         </thead>
@@ -133,7 +133,7 @@ $materiali = $ordineMateriali->applica(array_map(
                 </td>
                 <td role="cell" data-label="Lezioni" class="col-numero"><?= (int) $row['lessons_completed'] ?>/<?= (int) $totals['lessons'] ?></td>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $totals['quizzes'] ?></td>
-                <td role="cell" data-label="Certificato">
+                <td role="cell" data-label="Attestato">
                     <?php if (empty($row['certificate_code'])): ?>
                         —
                     <?php elseif ($row['certificate_revoked_at'] !== null): ?>
@@ -150,7 +150,7 @@ $materiali = $ordineMateriali->applica(array_map(
                             <input type="hidden" name="user_id" value="<?= (int) $row['user_id'] ?>">
                             <input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
                             <input type="hidden" name="redirect_to" value="/reports/courses/<?= (int) $course['id'] ?>">
-                            <button type="submit" class="link-btn">Emetti certificato</button>
+                            <button type="submit" class="link-btn">Emetti attestato</button>
                         </form>
                     <?php endif; ?>
                 </td>

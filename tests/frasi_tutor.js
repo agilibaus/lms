@@ -7,8 +7,8 @@
  *      Impostazioni › Google Meet.»).
  *   2. Modifica corso › Iscritti: al tutor, che non iscrive, niente «Tutti
  *      gli studenti registrati sono già iscritti.».
- *   3. Certificati: a tutor e assistente «I certificati degli studenti che
- *      segui.»; all'admin «Tutti i certificati emessi.».
+ *   3. Attestati: a tutor e assistente «Gli attestati degli studenti che
+ *      segui.»; all'admin «Tutti gli attestati emessi.».
  *   4. Modifica corso › Benvenuto: al tutor «Quello che dici nell'audio.»;
  *      all'admin «Quello che il tutor dice nell'audio.».
  *   5. Esito di un tentativo: «su 1 tentativo».
@@ -82,9 +82,9 @@ async function testo(page, url) {
             check('admin: «Quello che il tutor dice nell’audio.»', (await testo(admin.page, `/admin/courses/${corso}/edit`)).includes("Quello che il tutor dice nell'audio. Obbligatorio"));
         }
 
-        console.log('\n--- 3. Certificati');
+        console.log('\n--- 3. Attestati');
         const COMUNE = ' L\'emissione è automatica quando lo studente completa lezioni e questionari del corso.';
-        for (const [chi, ruolo, atteso] of [[tutor, 'tutor', 'I certificati degli studenti che segui.'], [assistente, 'assistente', 'I certificati degli studenti che segui.'], [admin, 'admin', 'Tutti i certificati emessi.']]) {
+        for (const [chi, ruolo, atteso] of [[tutor, 'tutor', 'Gli attestati degli studenti che segui.'], [assistente, 'assistente', 'Gli attestati degli studenti che segui.'], [admin, 'admin', 'Tutti gli attestati emessi.']]) {
             await chi.page.goto(BASE + '/certificates');
             const s = await chi.page.evaluate(() => (document.querySelector('.page-subtitle')?.textContent || '').replace(/\s+/g, ' ').trim());
             check(`${ruolo}: «${atteso}…»`, s === atteso + COMUNE, [s]);

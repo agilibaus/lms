@@ -31,12 +31,12 @@ $certificates = array_map(
 $certificates = $ordine->applica($certificates);
 ?>
 <div class="page-header">
-    <h1>Certificati</h1>
+    <h1>Attestati</h1>
     <p class="page-subtitle">
         <?= $isStaff
-            ? (App\Auth\Auth::hasRole('tutor', 'assistente') ? 'I certificati degli studenti che segui.' : 'Tutti i certificati emessi.')
+            ? (App\Auth\Auth::hasRole('tutor', 'assistente') ? 'Gli attestati degli studenti che segui.' : 'Tutti gli attestati emessi.')
               . ' L\'emissione è automatica quando lo studente completa lezioni e questionari del corso.'
-            : 'I certificati che hai ottenuto completando lezioni e questionari dei tuoi corsi.' ?>
+            : 'Gli attestati che hai ottenuto completando lezioni e questionari dei tuoi corsi.' ?>
     </p>
 </div>
 
@@ -58,7 +58,7 @@ $certificates = $ordine->applica($certificates);
 <?php endif; ?>
 
 <?php if ($certificates === []): ?>
-    <p class="empty-state">Nessun certificato<?= $isStaff ? ' emesso' : ' ancora disponibile' ?>.</p>
+    <p class="empty-state">Nessun attestato<?= $isStaff ? ' emesso' : ' ancora disponibile' ?>.</p>
 <?php else: ?>
     <?php /* Cinque colonne piu' i comandi non stanno su un telefono: sotto i
              50 rem di spazio la tabella diventa un elenco di schede, come i
@@ -102,7 +102,7 @@ $certificates = $ordine->applica($certificates);
                     <a href="/verify/<?= urlencode((string) $certificate['certificate_code']) ?>" class="comando-con-icona"><?= Icona::svg('clipboard-check') ?>Verifica</a>
                     <?php if (!$revoked && Auth::can('certificate.issue')): ?>
                         <form action="/certificates/<?= (int) $certificate['id'] ?>/revoke" method="post"
-                              onsubmit="return confirm('Revocare questo certificato?');">
+                              onsubmit="return confirm('Revocare questo attestato?');">
                             <?= Csrf::field() ?>
                             <input type="hidden" name="redirect_to" value="/certificates">
                             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('x-lg') ?>Revoca</button>

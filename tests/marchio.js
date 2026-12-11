@@ -38,9 +38,9 @@ const RADICE = path.join(__dirname, '..');
 const NOME = 'Accademia di Prova';
 const CHIAVI = ['BRAND_NAME', 'BRAND_LOGO', 'BRAND_FAVICON'];
 
-const AIUTO_LOGO = 'Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di accesso e nel certificato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.';
+const AIUTO_LOGO = 'Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di accesso e nell\'attestato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.';
 const AIUTO_FAVICON = 'L’icona nella scheda del browser. Quadrata: PNG, JPG o WebP, fino a 1 MB; le misure più diffuse sono 32 × 32 e 48 × 48 pixel, e 180 × 180 per l’icona sul telefono. Se manca, o la rimuovi senza caricarne un’altra, si usa il logo; senza logo, il fiore di Pistacchio.';
-const AIUTO_NOME = 'Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nel certificato. Svuotando il campo torna «Pistacchio LMS».';
+const AIUTO_NOME = 'Accanto al logo, nelle pagine di accesso, nel titolo della scheda del browser e nell\'attestato. Svuotando il campo torna «Pistacchio LMS».';
 
 let ok = 0;
 let fail = 0;

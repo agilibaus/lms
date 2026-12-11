@@ -113,7 +113,7 @@ class CertificateService
         $course = CourseModel::find($courseId);
 
         if ($user === null || $course === null) {
-            throw new \RuntimeException('Utente o corso non trovato: certificato non emesso.');
+            throw new \RuntimeException('Utente o corso non trovato: attestato non emesso.');
         }
 
         $existing = CertificateModel::findForUserAndCourse($userId, $courseId);
@@ -132,7 +132,7 @@ class CertificateService
         // Appena scritto, non puo' mancare: se manca e' un guasto del database,
         // e va detto come tale invece di restituire un "certificato" vuoto.
         if ($certificate === null) {
-            throw new \RuntimeException('Certificato non salvato: la riga appena scritta non si rilegge.');
+            throw new \RuntimeException('Attestato non salvato: la riga appena scritta non si rilegge.');
         }
 
         // «Corso completato» (12/10), a ogni emissione: automatica o a mano.
@@ -157,7 +157,7 @@ class CertificateService
     {
         if (!self::dompdfAvailable()) {
             throw new \RuntimeException(
-                'Dompdf non è installato: esegui "composer install" (o "composer require dompdf/dompdf") per generare i certificati.'
+                'Dompdf non è installato: esegui "composer install" (o "composer require dompdf/dompdf") per generare gli attestati.'
             );
         }
 
@@ -178,7 +178,7 @@ class CertificateService
         $absolutePath = Upload::absolutePath($relativePath);
 
         if (!is_dir(dirname($absolutePath)) && !mkdir(dirname($absolutePath), 0775, true) && !is_dir(dirname($absolutePath))) {
-            throw new \RuntimeException('Impossibile creare la cartella dei certificati.');
+            throw new \RuntimeException('Impossibile creare la cartella degli attestati.');
         }
 
         file_put_contents($absolutePath, $dompdf->output());

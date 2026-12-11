@@ -215,7 +215,7 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
                 <a href="/live" class="nav-link<?= $voce('/live') ?>">Sessioni live</a>
             <?php endif; ?>
             <?php if (!$supervisore): ?>
-                <a href="/certificates" class="nav-link<?= $voce('/certificates') ?>">Certificati</a>
+                <a href="/certificates" class="nav-link<?= $voce('/certificates') ?>">Attestati</a>
             <?php endif; ?>
             <a href="/profilo" class="nav-link<?= $voce('/profilo') ?>">Profilo</a>
 

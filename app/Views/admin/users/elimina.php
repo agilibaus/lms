@@ -36,7 +36,7 @@ $quanti = count($eliminabili);
         </ul>
         <p class="form-hint">
             <?= $quanti === 1 ? 'Con l\'utente vengono eliminati' : 'Con gli utenti vengono eliminati' ?>
-            iscrizioni, progressi, tentativi dei questionari e certificati.
+            iscrizioni, progressi, tentativi dei questionari e attestati.
             Per conservarli, <?= $quanti === 1 ? 'disattivalo' : 'disattivali' ?> da «Modifica».
         </p>
 
