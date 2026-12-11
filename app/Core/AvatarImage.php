@@ -121,7 +121,8 @@ class AvatarImage
             default => false,
         };
 
-        return $image instanceof \GdImage ? $image : null;
+        // La foto del telefono salvata di lato si gira subito (11/12).
+        return $image instanceof \GdImage ? Orientamento::raddrizza($image, $path) : null;
     }
 
     /**

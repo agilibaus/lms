@@ -233,7 +233,9 @@ final class SfondoAccesso
             throw new \RuntimeException('Il file deve essere un’immagine PNG, JPG o WebP.');
         }
 
-        [$larghezza, $altezza] = [(int) $info[0], (int) $info[1]];
+        // Le misure come la foto si vede: con un quarto di giro (il dato
+        // Orientation dei telefoni) i lati si scambiano (11/12).
+        [$larghezza, $altezza] = Orientamento::dimensioni($sorgente, (int) $info[0], (int) $info[1]);
 
         if ($larghezza < self::MIN_LARGHEZZA || $altezza < 1) {
             throw new \RuntimeException(sprintf(
@@ -257,6 +259,8 @@ final class SfondoAccesso
         if ($immagine === false) {
             throw new \RuntimeException('L’immagine non si apre: prova a salvarla di nuovo, in JPG.');
         }
+
+        $immagine = Orientamento::raddrizza($immagine, $sorgente);
 
         $nuovaLarghezza = min(self::MAX_LARGHEZZA, $larghezza);
         $nuovaAltezza = max(1, (int) round($altezza * $nuovaLarghezza / $larghezza));
