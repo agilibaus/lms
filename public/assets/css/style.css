@@ -3874,19 +3874,34 @@ body.has-focus-video {
     color: var(--color-text-muted);
 }
 
-/* Gruppo di caselle in un modulo: niente bordo, la legenda come un'etichetta. */
+/* Gruppo di caselle in un modulo: niente bordo, la legenda come un'etichetta.
+   Sopra lo stacco fra due campi, dalla legenda alla prima casella quello fra
+   un'etichetta e il suo campo, fra le caselle --spazio-medio. */
 fieldset.checkbox-group {
     border: 0;
     padding: 0;
-    margin: 0 0 var(--spazio-normale);
+    margin: var(--spazio-normale) 0 0;
     min-width: 0;
 }
 
 fieldset.checkbox-group legend {
     padding: 0;
-    margin-bottom: var(--spazio-piccolo);
-    font-weight: 600;
+    margin-bottom: var(--spazio-minimo);
+    font-weight: 500;
     font-size: var(--fs-secondario);
+}
+
+fieldset.checkbox-group .checkbox-label {
+    margin: var(--spazio-medio) 0 0;
+}
+
+fieldset.checkbox-group .checkbox-label:first-of-type {
+    margin-top: 0;
+}
+
+/* La frase in fondo al gruppo: sotto, lo stacco lo da' il campo che segue. */
+fieldset.checkbox-group .form-hint {
+    margin-bottom: 0;
 }
 
 /* ---------- Fruizione del video ---------- */
@@ -7751,17 +7766,9 @@ details[open] > summary .obiettivo-se-aperto {
     font-weight: 400;
 }
 
-/* Le spaziature del resto del profilo. */
+/* Le spaziature del resto del profilo: il gruppo apre il riquadro. */
 .form fieldset.scelta-nome {
-    margin-bottom: 0;
-}
-
-.form .scelta-nome .checkbox-label:first-of-type {
-    margin-top: 0;
-}
-
-.form .scelta-nome .checkbox-label:last-of-type {
-    margin-bottom: 0;
+    margin: 0;
 }
 
 /* ==========================================================
