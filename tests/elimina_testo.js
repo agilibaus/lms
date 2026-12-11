@@ -8,12 +8,18 @@
  * frase scendeva di 3,5 px, perche' la linea di base del comando era il
  * fondo dell'icona. Lo stesso in «Elimina gruppo» e «Elimina il questionario».
  *
+ * «Elimina gruppo» ha due forme (11/12): il pulsante, e il comando spento
+ * quando il gruppo ha incontri in programma. Tutte e due a 0,92 rem e sulla
+ * stessa riga di testo della frase; prima il comando spento stava a 1 rem e
+ * la frase scendeva di quasi 1 px. Il test crea i due gruppi (uno con un
+ * incontro in programma) e li toglie.
+ *
  * Nella stessa pagina, «Benvenuto del tutor»: «MP3 o M4A, fino a 5 MB.»,
  * senza «: un minuto o due».
  *
  * Esecuzione:  node tests/elimina_testo.js   (server di sviluppo acceso; nel
  * database almeno un corso e una sessione live, che il test cerca e non
- * crea; la bozza presso il supervisore la crea e la toglie)
+ * crea; la bozza presso il supervisore e i due gruppi li crea e li toglie)
  */
 'use strict';
 
@@ -40,7 +46,15 @@ function php(corpo) {
     return execFileSync('php', ['-r', codice], { cwd: RADICE }).toString();
 }
 
-const pulisci = () => php("$pdo->exec(\"DELETE FROM courses WHERE title = '[elimina-testo] bozza'\");");
+const pulisci = () => php("$pdo->exec(\"DELETE FROM courses WHERE title = '[elimina-testo] bozza'\");"
+    + "$pdo->exec(\"DELETE FROM live_sessions WHERE title = '[elimina-testo] incontro'\");"
+    + "$pdo->exec(\"DELETE FROM `groups` WHERE name LIKE '[elimina-testo] %'\");");
+
+/** Un gruppo di prova; con $incontro, uno in programma fra una settimana. */
+const creaGruppo = (nome, incontro) => parseInt(php("$pdo->prepare('INSERT INTO `groups` (name) VALUES (?)')->execute(['[elimina-testo] " + nome + "']);"
+    + "$g = (int) $pdo->lastInsertId();"
+    + (incontro ? "$pdo->prepare(\"INSERT INTO live_sessions (group_id, title, starts_at, ends_at, created_by) VALUES (?, '[elimina-testo] incontro', NOW() + INTERVAL 7 DAY, NOW() + INTERVAL 7 DAY + INTERVAL 1 HOUR, 1)\")->execute([$g]);" : '')
+    + "echo $g;"), 10);
 
 /** Il comando, la frase e la loro posizione nel riquadro dell'eliminazione. */
 function riquadro(page, comando) {
@@ -72,6 +86,7 @@ function riquadro(page, comando) {
             accanto: !!b && b.left >= a.right && b.top < a.bottom,
             cardMeta: card ? card.querySelectorAll('.card-meta').length : 0,
             scarto: frase ? Math.abs(cima(frase) - cima(cmd)) : 99,
+            spento: cmd.classList.contains('comando-spento'),
         };
     }, comando);
 }
@@ -81,7 +96,6 @@ function riquadro(page, comando) {
     const ids = JSON.parse(php('echo json_encode(['
         + '"corso" => (int) $pdo->query("SELECT id FROM courses ORDER BY id LIMIT 1")->fetchColumn(),'
         + '"live" => (int) $pdo->query("SELECT id FROM live_sessions ORDER BY id LIMIT 1")->fetchColumn(),'
-        + '"gruppo" => (int) $pdo->query("SELECT id FROM `groups` ORDER BY id LIMIT 1")->fetchColumn(),'
         + '"quiz" => (int) $pdo->query("SELECT id FROM quizzes WHERE h5p_file IS NULL ORDER BY id LIMIT 1")->fetchColumn(),'
         + '"h5p" => (int) $pdo->query("SELECT id FROM quizzes WHERE h5p_file IS NOT NULL ORDER BY id LIMIT 1")->fetchColumn(),'
         + ']);'));
@@ -117,8 +131,20 @@ function riquadro(page, comando) {
             check(nome + ': frase e comando sulla stessa riga di testo', r.scarto < 0.5, [r.scarto.toFixed(2) + ' px']);
         }
 
-        // Gli altri due riquadri con la frase accanto al comando.
-        const altri = [['Elimina gruppo', '/admin/groups/' + ids.gruppo + '/edit', 'Elimina gruppo']];
+        // Gli altri riquadri con la frase accanto al comando. «Elimina gruppo»
+        // nelle due forme: il pulsante, e il comando spento quando il gruppo ha
+        // incontri in programma.
+        const gruppoLibero = creaGruppo('senza incontri', false);
+        const gruppoOccupato = creaGruppo('con un incontro', true);
+        for (const [nome, id, spento] of [['Elimina gruppo, pulsante', gruppoLibero, false], ['Elimina gruppo, spento (incontro in programma)', gruppoOccupato, true]]) {
+            await page.goto(BASE + '/admin/groups/' + id + '/edit');
+            const r = await riquadro(page, 'Elimina gruppo');
+            check(nome + ': il comando c’è', !!r && r.spento === spento, [r ? 'spento: ' + r.spento : 'manca']);
+            if (!r) continue;
+            check(nome + ': il comando a 0,92 rem', Math.abs(r.pxComando - 0.92 * r.radice) < 0.05, [r.pxComando + 'px']);
+            check(nome + ': frase e comando sulla stessa riga di testo', r.scarto < 0.5, [r.scarto.toFixed(2) + ' px']);
+        }
+        const altri = [];
         if (ids.quiz) altri.push(['Elimina il questionario', '/quizzes/' + ids.quiz + '/edit', 'Elimina il questionario']);
         if (ids.h5p) altri.push(['Elimina il questionario H5P', '/quizzes/' + ids.h5p + '/edit', 'Elimina il questionario']);
         for (const [nome, url, comando] of altri) {

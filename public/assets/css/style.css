@@ -4581,6 +4581,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 .elimina-gruppo > .comando-con-icona,
+.elimina-gruppo > .comando-spento,
 .elimina-riga > .comando-con-icona,
 .elimina-riga > .comando-spento,
 .danger-zone > .comando-con-icona {
@@ -4588,6 +4589,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 /* Il comando spento con misura e altezza del pulsante acceso. */
+.elimina-gruppo > .comando-spento,
 .elimina-riga > .comando-spento {
     font-size: var(--fs-secondario);
     min-height: var(--tap-target);
