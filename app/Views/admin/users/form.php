@@ -233,7 +233,13 @@ $haFoto = !empty($user['avatar_path']);
             <p class="form-hint">Non ci sono altri gruppi a cui aggiungerlo.</p>
         <?php endif; ?>
     </section>
+<?php endif; ?>
 
+<?php /* La password temporanea per ogni utente, staff compreso (11/12,
+         Alessandro): fino alla 0581 stava dentro la sezione dei gruppi, e con
+         la 0362 era sparita dalle schede dello staff. Non nella scheda
+         dell'Amministratore: la sua password si cambia dal profilo. */ ?>
+<?php if ($isEdit && ($user['role'] ?? '') !== 'admin'): ?>
     <section class="card">
         <h2>Password temporanea</h2>
         <p class="riquadro-intro">

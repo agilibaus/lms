@@ -359,6 +359,14 @@ class UserController extends AdminController
             return;
         }
 
+        // Non all'Amministratore (11/12, Alessandro): la sua password si
+        // cambia dal profilo, e la scheda non ha il pulsante.
+        if ($user['role'] === 'admin') {
+            Errore::pagina(403, 'Accesso negato: la password dell\'Amministratore si cambia dal profilo.');
+
+            return;
+        }
+
         $redirect = '/admin/users/' . (int) $user['id'] . '/edit';
         $password = PasswordGenerator::genera();
 
