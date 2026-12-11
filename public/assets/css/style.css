@@ -1452,6 +1452,67 @@ h3,
     min-height: 0;
 }
 
+/* ---------- L'occhio nei campi della propria password (11/12) ----------
+   Il campo sta dentro .campo-password con il pulsante (App\Core\OcchioPassword):
+   il contenitore prende il posto e la larghezza del campo, il pulsante sta
+   dentro il campo, a destra. Nasce hidden e lo accende lo script. */
+.campo-password {
+    position: relative;
+    display: block;
+}
+
+.form .campo-password {
+    max-width: 520px;
+}
+
+.campo-password > input {
+    width: 100%;
+    max-width: none;
+}
+
+/* Lo spazio dell'occhio a destra del testo: dopo il blocco comune dei campi,
+   che da' il riempimento a tutti. */
+.campo-password > input[type="password"],
+.campo-password > input[type="text"] {
+    padding-right: 2.5rem;
+}
+
+.campo-password-occhio:not([hidden]) {
+    position: absolute;
+    top: 50%;
+    right: var(--spazio-minimo);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--fs-secondario);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.campo-password-occhio:hover {
+    color: var(--color-text);
+}
+
+.campo-password-occhio .icona {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* Un'icona per stato: l'occhio da nascosta, l'occhio barrato in chiaro. */
+.campo-password-occhio[aria-pressed="false"] .icona-eye-slash,
+.campo-password-occhio[aria-pressed="true"] .icona-eye {
+    display: none;
+}
+
 /* ---------- Gruppi di impostazioni ----------
    I gruppi di Aspetto dicono dove fa effetto quello che si cambia. Il
    titolo del gruppo e' un h2, quelli dei riquadri h3. */

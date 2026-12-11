@@ -42,7 +42,10 @@ $collega = !empty($error) ? ' aria-describedby="errore-accesso"' . (!empty($cred
            value="<?= htmlspecialchars($emailScritta ?? '') ?>"<?= ($emailScritta ?? '') === '' ? ' autofocus' : '' ?>>
 
     <label for="password">Password</label>
-    <input type="password" id="password" name="password" required autocomplete="current-password"<?= $collega ?><?= ($emailScritta ?? '') !== '' ? ' autofocus' : '' ?>>
+    <span class="campo-password">
+        <input type="password" id="password" name="password" required autocomplete="current-password"<?= $collega ?><?= ($emailScritta ?? '') !== '' ? ' autofocus' : '' ?>>
+        <?= App\Core\OcchioPassword::pulsante() ?>
+    </span>
 
     <button type="submit" class="btn btn-primary btn-block">Accedi</button>
 </form>
@@ -59,6 +62,8 @@ $collega = !empty($error) ? ' aria-describedby="errore-accesso"' . (!empty($cred
 <?php if (Privacy::inVigore() !== null): ?>
     <p class="auth-privacy"><a class="auth-privacy-link" href="<?= htmlspecialchars(Privacy::link('accesso')) ?>">Privacy</a></p>
 <?php endif; ?>
+<?php /* L'occhio nei campi della password (11/12). */ ?>
+<?= App\Core\OcchioPassword::script() ?>
 <?php
 $cardContent = ob_get_clean();
 require __DIR__ . '/_card.php';

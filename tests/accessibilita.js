@@ -3089,7 +3089,9 @@ async function giroBenvenuto(browser) {
             if (conPassword) {
                 // La regola subito sotto «Nuova password» (24/11).
                 const sotto = await pp.evaluate(() => {
-                    const dopo = document.querySelector('input[name="new_password"]')?.nextElementSibling;
+                    // Il campo con l'occhio sta dentro .campo-password (11/12).
+                    const campo = document.querySelector('input[name="new_password"]');
+                    const dopo = (campo?.closest('.campo-password') ?? campo)?.nextElementSibling;
                     return dopo ? dopo.className + ' «' + dopo.textContent.trim() + '»' : null;
                 });
                 check(email + ': la regola della password subito sotto «Nuova password»',

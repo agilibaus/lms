@@ -50,7 +50,10 @@ function check(etichetta, condizione, dettagli = []) {
 /** Che cosa c'e' subito dopo il campo: la regola, e solo quella. */
 async function sottoIlCampo(page, nome) {
     return page.evaluate((n) => {
-        const dopo = document.querySelector('input[name="' + n + '"]')?.nextElementSibling;
+        // Il campo con l'occhio sta dentro .campo-password (11/12): conta quello che
+        // viene dopo il contenitore.
+        const campo = document.querySelector('input[name="' + n + '"]');
+        const dopo = (campo?.closest('.campo-password') ?? campo)?.nextElementSibling;
         return dopo ? dopo.textContent.trim() : null;
     }, nome);
 }

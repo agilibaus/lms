@@ -46,19 +46,28 @@ ob_start();
 
     <?php if ($conPassword): ?>
         <label for="current_password">Password ricevuta per email</label>
-        <input type="password" id="current_password" name="current_password" required
-               autocomplete="current-password" autofocus>
+        <span class="campo-password">
+            <input type="password" id="current_password" name="current_password" required
+                   autocomplete="current-password" autofocus>
+            <?= App\Core\OcchioPassword::pulsante() ?>
+        </span>
 
         <label for="new_password">Nuova password</label>
-        <input type="password" id="new_password" name="new_password" required
-               minlength="<?= (int) $minPassword ?>" autocomplete="new-password" aria-describedby="regola-password">
+        <span class="campo-password">
+            <input type="password" id="new_password" name="new_password" required
+                   minlength="<?= (int) $minPassword ?>" autocomplete="new-password" aria-describedby="regola-password">
+            <?= App\Core\OcchioPassword::pulsante() ?>
+        </span>
         <?php /* La regola subito sotto il campo, la stessa frase delle altre pagine (24/11). */ ?>
         <?php /* Collegata al campo per i lettori di schermo (24/11), come nelle pagine pubbliche. */ ?>
         <p class="form-hint regola-password" id="regola-password"><?= htmlspecialchars($passwordHint) ?></p>
 
         <label for="confirm_password">Conferma la nuova password</label>
-        <input type="password" id="confirm_password" name="confirm_password" required
-               minlength="<?= (int) $minPassword ?>" autocomplete="new-password">
+        <span class="campo-password">
+            <input type="password" id="confirm_password" name="confirm_password" required
+                   minlength="<?= (int) $minPassword ?>" autocomplete="new-password">
+            <?= App\Core\OcchioPassword::pulsante() ?>
+        </span>
     <?php endif; ?>
 
     <fieldset class="primo-accesso-scelta">
@@ -84,6 +93,8 @@ ob_start();
     <?= Csrf::field() ?>
     <button type="submit" class="link-btn">Esci</button>
 </form>
+<?php /* L'occhio nei campi della password (11/12). */ ?>
+<?= App\Core\OcchioPassword::script() ?>
 <?php
 $cardContent = ob_get_clean();
 

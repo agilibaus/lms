@@ -71,6 +71,8 @@ async function sbagliata(page) {
             const campoDi = (e) => {
                 let x = e.previousElementSibling;
                 while (x && x.classList.contains('form-hint')) x = x.previousElementSibling;
+                // Il campo con l'occhio sta dentro .campo-password (11/12).
+                if (x && x.matches('.campo-password')) x = x.querySelector('input');
                 return x && x.matches('input') ? x.name : null;
             };
             const r = {
@@ -81,7 +83,7 @@ async function sbagliata(page) {
                 rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
                 danger: getComputedStyle(document.documentElement).getPropertyValue('--color-danger').trim(),
                 inCima: [...document.querySelectorAll('.alert-error')].map((a) => a.textContent.trim()),
-                regolaSotto: document.querySelector('input[name="password"]').nextElementSibling.className,
+                regolaSotto: document.querySelector('input[name="password"]').closest('.campo-password').nextElementSibling.className,
                 valori: Object.fromEntries([...document.querySelectorAll('form input:not([type=hidden])')].map((i) => [i.name, i.value])),
             };
             return r;

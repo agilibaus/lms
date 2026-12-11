@@ -42,14 +42,20 @@ ob_start();
         <?= Csrf::field() ?>
 
         <label for="password">Nuova password</label>
-        <input type="password" id="password" name="password" required minlength="<?= (int) $minPassword ?>"
-               autocomplete="new-password"<?= $attributi('password', ['regola-password']) ?>>
+        <span class="campo-password">
+            <input type="password" id="password" name="password" required minlength="<?= (int) $minPassword ?>"
+                   autocomplete="new-password"<?= $attributi('password', ['regola-password']) ?>>
+            <?= App\Core\OcchioPassword::pulsante() ?>
+        </span>
         <?php /* La regola subito sotto il campo, non sotto i pulsanti (24/11). */ ?>
         <p class="form-hint regola-password" id="regola-password"><?= htmlspecialchars($passwordHint) ?></p>
 
         <label for="password_confirm">Conferma password</label>
-        <input type="password" id="password_confirm" name="password_confirm" required
-               minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password_confirm', []) ?>>
+        <span class="campo-password">
+            <input type="password" id="password_confirm" name="password_confirm" required
+                   minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password_confirm', []) ?>>
+            <?= App\Core\OcchioPassword::pulsante() ?>
+        </span>
 
         <?php /* «Salva la password» (24/11, Alessandro): era «Salva e accedi», ma
                  dopo il salvataggio si torna all'accesso e si entra con la nuova. */ ?>
@@ -58,6 +64,8 @@ ob_start();
         <a href="/login" class="btn btn-secondary btn-block">Annulla</a>
     </form>
 <?php endif; ?>
+<?php /* L'occhio nei campi della password (11/12). */ ?>
+<?= App\Core\OcchioPassword::script() ?>
 <?php
 $cardContent = ob_get_clean();
 require __DIR__ . '/_card.php';

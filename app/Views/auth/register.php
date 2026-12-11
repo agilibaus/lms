@@ -66,16 +66,22 @@ $attributi = static function (string $campo, array $descrizioni = []) use ($erro
     <?= $errore('email') ?>
 
     <label for="password">Password</label>
-    <input type="password" id="password" name="password" required
-           minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password', ['regola-password']) ?>>
+    <span class="campo-password">
+        <input type="password" id="password" name="password" required
+               minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password', ['regola-password']) ?>>
+        <?= App\Core\OcchioPassword::pulsante() ?>
+    </span>
     <?php /* La regola subito sotto il campo a cui si riferisce (24/11). */ ?>
     <p class="form-hint regola-password" id="regola-password"><?= htmlspecialchars($passwordHint) ?></p>
     <?php /* L'errore dopo la regola, che resta subito sotto il campo. */ ?>
     <?= $errore('password') ?>
 
     <label for="password_confirm">Conferma password</label>
-    <input type="password" id="password_confirm" name="password_confirm" required
-           minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password_confirm') ?>>
+    <span class="campo-password">
+        <input type="password" id="password_confirm" name="password_confirm" required
+               minlength="<?= (int) $minPassword ?>" autocomplete="new-password"<?= $attributi('password_confirm') ?>>
+        <?= App\Core\OcchioPassword::pulsante() ?>
+    </span>
     <?= $errore('password_confirm') ?>
 
     <button type="submit" class="btn btn-primary btn-block">Registrati</button>
@@ -97,6 +103,8 @@ $attributi = static function (string $campo, array $descrizioni = []) use ($erro
 <?php if (Privacy::inVigore() !== null): ?>
     <script src="<?= App\Core\Risorsa::url('/assets/js/registrazione-privacy.js') ?>" defer></script>
 <?php endif; ?>
+<?php /* L'occhio nei campi della password (11/12). */ ?>
+<?= App\Core\OcchioPassword::script() ?>
 <?php
 $cardContent = ob_get_clean();
 require __DIR__ . '/_card.php';
