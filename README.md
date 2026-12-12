@@ -13,8 +13,7 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 
 ## Caratteristiche principali
 
-- **Corsi** di moduli e lezioni: testo, video (Bunny Stream, Cloudflare Stream o sul server),
-  materiali da scaricare ed esercizi interattivi H5P.
+- **Corsi** di moduli e lezioni: testo, video, materiali da scaricare ed esercizi interattivi.
 - **Un percorso guidato**: moduli che si aprono in una data, questionari a quattro tipi di
   domanda (o con un esercizio H5P), verifica finale e **attestato** in PDF con un codice di
   verifica pubblico.
@@ -24,11 +23,11 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Bacheca** delle risorse, **L'esperto risponde** e **Tre parole** alla fine di ogni modulo.
 - **Report** per corso, gruppo, studente, incontro e video, con «Studenti fermi» e «Griglia del
   corso», scaricabili in CSV e XLSX.
-- **Cinque ruoli** (Amministratore, supervisore, tutor, assistente, studente) e utenti importati
-  da un file, con gli inviti mandati a scaglioni.
+- **Cinque ruoli** (Amministratore, supervisore, tutor, assistente, studente), e gli utenti
+  importati da un file ricevono l'invito per email.
 - **Corsi a pagamento** e **donazioni** con Stripe, facoltativi.
-- **Email** con testi modificabili dal pannello e una coda che ritenta quelle non partite;
-  sorveglianza esterna facoltativa con Healthchecks.io.
+- **Email** con testi modificabili dal pannello, che arrivano anche se il server di posta per un
+  momento non risponde; sorveglianza esterna facoltativa con Healthchecks.io.
 - **Aspetto** dal pannello: logo e nome dell'organizzazione, otto tavolozze, caratteri e sfondo
   della pagina di accesso.
 - **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati e può
