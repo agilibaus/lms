@@ -13,83 +13,41 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 
 ## Caratteristiche principali
 
-- **Corsi** fatti di moduli e lezioni, con testo ricco, video (Bunny Stream, Cloudflare Stream o
-  sul proprio server), materiali da scaricare ed esercizi interattivi H5P creati con Lumi.
-- **Un percorso guidato**: ogni modulo può aprirsi in una data, il suo questionario si apre a
-  lezioni fatte, e la verifica finale a moduli completati.
-- **Questionari** con scelta singola, vero/falso, risposta multipla e risposta aperta, o con un
-  esercizio H5P; tentativi illimitati, conta il punteggio migliore. Con dei tentativi già svolti
-  le domande si correggono, e se cambiano i voti si ricalcolano dopo un riepilogo.
-- **Attestati** in PDF, emessi a corso completato, con un codice di verifica pubblico.
-- **Gruppi** di studenti con il loro tutor, i loro incontri e le loro date, e una pagina dove i
-  partecipanti si vedono in cerchio attorno al tutor, su più anelli fino a 50 persone.
-- **Incontri dal vivo** su Google Meet, con promemoria e presenze; si possono usare anche con un
-  link Meet inserito a mano. Gli inviti partono da soli, quando l'incontro si crea o cambia e a
-  chi entra nel gruppo o nel corso dopo; il link Meet si vede solo dentro Pistacchio, dietro
-  «Entra», che segna la presenza. Gli incontri di un modulo non ancora aperto si vedono, senza
-  link, con il giorno in cui il modulo si apre.
-- **Agenda** a elenco e a mese, con gli incontri dal vivo e le aperture dei moduli (per
-  l'Amministratore, i tutor e gli assistenti anche per quali gruppi), e un calendario da aggiungere a Google, Apple o Outlook.
-  Nel mese incontri e aperture hanno colori che si distinguono in ogni tavolozza.
-- **Bacheca** delle risorse di ogni corso, **L'esperto risponde** per le domande degli studenti e
-  **Tre parole** alla fine di ogni modulo, che il tutor rilegge per gruppo in una nuvola di parole.
-- **Report** per corso, gruppo, studente, incontro e video, «Studenti fermi» e «Griglia del
-  corso», con chi ha scaricato i materiali, scaricabili in CSV e XLSX. La fruizione dei video
-  conta le parti guardate davvero, con la durata dichiarata dal lettore video; le medie sono su
-  tutti gli iscritti, e chi non ha aperto un video conta 0%.
-- **Utenti** creati dal pannello o importati da un file CSV, con gli inviti mandati a
-  scaglioni; l'elenco mostra i gruppi di ciascuno e se l'account è attivo, in attesa o
-  disattivato, si filtra per gruppo e per tutor e si scarica, e la scheda di ogni utente dice
-  quando ha fatto l'ultimo accesso. Telefono e città, facoltativi, si scrivono nella scheda o
-  arrivano con l'importazione: a chi esiste già si aggiungono i dati che mancano, senza
-  sovrascrivere quelli che ci sono.
-- **Accesso**: lo studente è collegato da un dispositivo alla volta, e un nuovo accesso chiude
-  quello aperto altrove; lo staff può usarne più di uno. Una sessione dura due ore e mezza senza
-  richieste.
-- **Cinque ruoli**: l'Amministratore (uno solo), il supervisore che costruisce i corsi in bozza
-  e li passa all'Amministratore, legge i pubblicati, gestisce gli studenti e report, gruppi e
-  Bacheca di tutti i corsi, il tutor, l'assistente e lo studente. Ai corsi e ai gruppi
-  partecipano solo gli studenti. Alcuni permessi si accendono e spengono dal pannello.
-- **Corsi a pagamento** con Stripe: lo studente paga con il link di pagamento del corso, torna a
-  Pistacchio con la pagina «Pagamento ricevuto» e viene
-  iscritto quando arriva l'avviso firmato di Stripe; i pagamenti ricevuti si vedono dal pannello.
-- **Donazioni**, facoltative: un pulsante «Dona», solo per gli studenti, in fondo al menu e alla
-  fine del corso completato, che apre un link di pagamento di Stripe.
-- **Bozze senza iscritti**: un corso in costruzione non lo vede nessuno studente; pubblicandolo,
-  vengono iscritti i membri dei gruppi a cui è assegnato.
-- **Email** con testi modificabili dal pannello, e una coda che ritenta quelle non partite.
-  Una pagina mostra se i comandi pianificati girano, con un avviso quando uno è fermo.
-- **Sorveglianza esterna**, facoltativa, con Healthchecks.io: comandi pianificati, posta, sito
-  (`/salute`) e spazio del piano di hosting mandano un segnale, e quando qualcosa si ferma arriva
-  un avviso per SMS o email.
-- **Aspetto** dal pannello, con un solo «Salva»: il logo, il favicon e il nome
-  dell'organizzazione, otto tavolozze, il colore principale, la dimensione del testo e i
-  caratteri del catalogo Google, scaricati una volta sul server e provati in un'anteprima, e lo
-  sfondo della pagina di accesso (un'immagine o un colore). Il testo delle lezioni si formatta
-  liberamente e, dove non lo si formatta, segue l'aspetto scelto. Il video di benvenuto ha
-  titolo e sottotitolo modificabili.
-- **Privacy**: l'informativa scritta dal pannello, con le sue versioni e un avviso quando cambia;
-  dal profilo lo studente scarica i suoi dati in un file Excel e può chiederne la cancellazione.
-- **Accessibile e responsive**: progettato secondo le WCAG 2.2, livello AA, e verificato con
-  controlli automatici. Ogni pagina è controllata a tre larghezze, per contrasto, etichette, uso
-  da tastiera e permessi di ogni ruolo; nelle pagine di accesso e registrazione gli errori sono
-  collegati ai loro campi; i testi seguono una sola scala di sette misure e un'interlinea sola
-  (1,5 per il testo che si legge), e gli spazi una scala di sette valori; nessun collegamento porta a una pagina che chi lo vede non
-  può aprire, e gli errori (pagina inesistente, accesso negato…) hanno una pagina vera, con la
-  strada per tornare. Un'eccezione voluta: nella vista a mese dell'Agenda incontri e aperture
-  dei moduli si distinguono solo dal colore (criterio 1.4.1).
+- **Corsi** di moduli e lezioni: testo, video (Bunny Stream, Cloudflare Stream o sul server),
+  materiali da scaricare ed esercizi interattivi H5P.
+- **Un percorso guidato**: moduli che si aprono in una data, questionari a quattro tipi di
+  domanda (o con un esercizio H5P), verifica finale e **attestato** in PDF con un codice di
+  verifica pubblico.
+- **Gruppi** di studenti con il loro tutor e le loro date, e una pagina dove si vedono in cerchio.
+- **Incontri dal vivo** su Google Meet, con inviti automatici, promemoria e presenze, e
+  un'**Agenda** con il calendario da aggiungere a Google, Apple o Outlook.
+- **Bacheca** delle risorse, **L'esperto risponde** e **Tre parole** alla fine di ogni modulo.
+- **Report** per corso, gruppo, studente, incontro e video, con «Studenti fermi» e «Griglia del
+  corso», scaricabili in CSV e XLSX.
+- **Cinque ruoli** (Amministratore, supervisore, tutor, assistente, studente) e utenti importati
+  da un file, con gli inviti mandati a scaglioni.
+- **Corsi a pagamento** e **donazioni** con Stripe, facoltativi.
+- **Email** con testi modificabili dal pannello e una coda che ritenta quelle non partite;
+  sorveglianza esterna facoltativa con Healthchecks.io.
+- **Aspetto** dal pannello: logo e nome dell'organizzazione, otto tavolozze, caratteri e sfondo
+  della pagina di accesso.
+- **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati e può
+  chiederne la cancellazione.
+- **Accessibile e usabile dal telefono**: progettato secondo le WCAG 2.2, livello AA, e
+  verificato con controlli automatici, con un'eccezione voluta (nella vista a mese dell'Agenda
+  incontri e aperture dei moduli si distinguono solo dal colore).
 
 ## Requisiti
 
-- PHP **8.1 o superiore**, con le estensioni `pdo_mysql`, `mbstring`, `dom`, `gd`, `openssl`,
-  `curl` (e `zip`, facoltativa ma consigliata: per i report in XLSX, gli esercizi H5P e lo
-  scaricamento dei propri dati da parte degli studenti)
+- PHP **8.1 o superiore**, con le estensioni `pdo_mysql`, `mbstring`, `dom`, `gd`, `openssl` e
+  `curl`; facoltative `zip` (report in XLSX, esercizi H5P, scaricamento dei dati personali),
+  `exif` (le foto scattate con il telefono salvate dritte) e `intl` (l'ordine alfabetico con le
+  lettere accentate)
 - MySQL 8+ o MariaDB 10.6+
 - Un server web con la riscrittura degli indirizzi (Apache con `mod_rewrite`, o Nginx)
-- Composer
-- L'accesso al cron (o all'Utilità di pianificazione di Windows) per le email periodiche
-- Facoltativi: un progetto Google Cloud con Calendar API per creare gli incontri su Meet, un
-  account Bunny Stream per i video protetti, e un account Stripe per i corsi a pagamento
+- Composer, e il cron (o l'Utilità di pianificazione di Windows) per i comandi periodici
+- Facoltativi: Google Calendar API per gli incontri su Meet, Bunny Stream per i video protetti,
+  Stripe per i pagamenti
 
 ## Installazione
 
@@ -103,9 +61,8 @@ L'installazione si completa dal browser, con una procedura guidata.
    chmod -R 775 storage/
    chmod 700 storage/sessions
    ```
-   Le sessioni stanno in `storage/sessions`, e i nomi dei file contengono gli identificativi
-   delle sessioni: la cartella va chiusa agli altri utenti del server.
-   Se sul server Composer non c'è, lo si scarica nella cartella del progetto e lo si usa da lì:
+   `storage/sessions` contiene le sessioni e va chiusa agli altri utenti del server.
+   Se sul server Composer non c'è, lo si scarica nella cartella del progetto:
    ```bash
    curl -sS https://getcomposer.org/installer | php
    php composer.phar install --no-dev
@@ -171,6 +128,8 @@ mysql -u utente -p lms < database/migrations/AAAA_MM_GG_nome.sql
 Il [manuale](manuale.md) descrive ogni parte della piattaforma: la struttura del progetto, i
 ruoli e i permessi, la sicurezza, i report, l'agenda, la Bacheca, gli esercizi H5P, i corsi a
 pagamento, i colori e i caratteri, i test automatici e molto altro.
+
+Per segnalare un problema o proporre una modifica, apri una segnalazione (*issue*) su GitHub.
 
 Chi modifica il foglio di stile lavora su `public/assets/css/style.css` e poi rigenera la copia
 compatta che le pagine servono ai browser, `style.min.css`, con `php bin/foglio-compatto`.
