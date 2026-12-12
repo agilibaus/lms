@@ -48,11 +48,20 @@ const INTRO = [
     ['/admin/settings/meet', 'Prova di connessione', 'Verifica le credenziali, la delega e il fatto che quel calendario sia visibile all\'utente impersonato.'],
 ];
 
+// L'ordine dei riquadri nella pagina delle Impostazioni, per l'Amministratore (12/12, Alessandro).
+const ORDINE = [
+    '/admin/settings/aspetto', '/admin/settings/attestati', '/admin/settings/email',
+    '/admin/settings/posta', '/admin/settings/meet', '/admin/settings/bunny',
+    '/admin/settings/benvenuto', '/admin/settings/pagamenti', '/admin/permissions',
+    '/admin/settings/comandi', '/admin/settings/privacy', '/admin/settings/informazioni',
+];
+
 // Le pagine in cui i testi non hanno grassetti (26/11, Alessandro): quelle ripassate.
 const SENZA_GRASSETTI = ['mail.php', 'coda.php', 'email.php', 'benvenuto.php', 'bunny.php', 'meet.php', 'aspetto.php', 'attestati.php'];
 
 // Il testo dei riquadri nella pagina delle Impostazioni: [indirizzo del riquadro, testo].
 const RIQUADRI = [
+    ['/admin/settings/aspetto', 'Logo, colori, caratteri e pagine di accesso.'],
     ['/admin/settings/email', 'Nome dell’organizzazione, mittente e testo di ogni email inviata dalla piattaforma.'],
     ['/admin/settings/benvenuto', 'Il video che uno studente vede al primo accesso alla piattaforma.'],
     ['/admin/settings/attestati', 'Ente, dati fiscali e firma che compaiono sull’attestato.'],
@@ -182,6 +191,10 @@ function check(etichetta, condizione, dettagli = []) {
                 .replace(/\s+/g, ' ').trim(), indirizzo);
             check('Impostazioni: il testo del riquadro ' + indirizzo, testo === attesa, [testo]);
         }
+
+        // L'ordine dei riquadri per l'Amministratore (12/12): vicini quelli affini.
+        const ordine = await page.$$eval('a.settings-card', (a) => a.map((x) => x.getAttribute('href')));
+        check('Impostazioni: i dodici riquadri nell\'ordine deciso', ordine.join(' ') === ORDINE.join(' '), [ordine.join(' ')]);
     } finally {
         await browser.close();
     }

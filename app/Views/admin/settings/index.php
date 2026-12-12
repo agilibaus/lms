@@ -14,42 +14,18 @@ declare(strict_types=1);
  * Le schede stanno in un elenco invece che nel markup una per una: aggiungerne
  * una domani e' una riga, e la condizione di visibilita' resta accanto alla
  * scheda a cui appartiene.
+ *
+ * L'ordine (12/12, Alessandro): vicine quelle affini, lette riga per riga.
+ * Come si presenta l'organizzazione (Aspetto, Attestati, Messaggi email);
+ * il server di posta subito dopo i messaggi; i servizi esterni (Meet,
+ * Bunny) e il benvenuto, il cui video sta di solito su Bunny; Pagamenti e
+ * Ruoli; in fondo Comandi pianificati, Privacy e Informazioni.
  */
 $sezioni = [
     [
-        'titolo' => 'Server di posta elettronica',
-        'href' => '/admin/settings/posta',
-        'testo' => 'Come partono le email della piattaforma: il server SMTP e la prova di invio.',
-        'visibile' => $canSettings,
-    ],
-    [
-        'titolo' => 'Messaggi email',
-        'href' => '/admin/settings/email',
-        'testo' => 'Nome dell’organizzazione, mittente e testo di ogni email inviata dalla piattaforma.',
-        'visibile' => $canSettings,
-    ],
-    [
-        'titolo' => 'Video di benvenuto',
-        'href' => '/admin/settings/benvenuto',
-        'testo' => 'Il video che uno studente vede al primo accesso alla piattaforma.',
-        'visibile' => $canWelcome ?? $canSettings,
-    ],
-    [
-        'titolo' => 'Bunny Stream',
-        'href' => '/admin/settings/bunny',
-        'testo' => 'Dove stanno i video dei corsi, e la firma che impedisce di guardarli senza essere iscritti.',
-        'visibile' => $canSettings,
-    ],
-    [
-        'titolo' => 'Google Meet',
-        'href' => '/admin/settings/meet',
-        'testo' => 'Account di servizio e calendario con cui vengono creati gli incontri dal vivo.',
-        'visibile' => $canSettings,
-    ],
-    [
         'titolo' => 'Aspetto',
         'href' => '/admin/settings/aspetto',
-        'testo' => 'Come si presentano le pagine di accesso, registrazione e password.',
+        'testo' => 'Logo, colori, caratteri e pagine di accesso.',
         'visibile' => $canSettings,
     ],
     [
@@ -59,10 +35,34 @@ $sezioni = [
         'visibile' => $canSettings,
     ],
     [
-        'titolo' => 'Ruoli',
-        'href' => '/admin/permissions',
-        'testo' => 'Che cosa fa ogni ruolo, e i cinque interruttori che decidi tu.',
-        'visibile' => $canPermissions,
+        'titolo' => 'Messaggi email',
+        'href' => '/admin/settings/email',
+        'testo' => 'Nome dell’organizzazione, mittente e testo di ogni email inviata dalla piattaforma.',
+        'visibile' => $canSettings,
+    ],
+    [
+        'titolo' => 'Server di posta elettronica',
+        'href' => '/admin/settings/posta',
+        'testo' => 'Come partono le email della piattaforma: il server SMTP e la prova di invio.',
+        'visibile' => $canSettings,
+    ],
+    [
+        'titolo' => 'Google Meet',
+        'href' => '/admin/settings/meet',
+        'testo' => 'Account di servizio e calendario con cui vengono creati gli incontri dal vivo.',
+        'visibile' => $canSettings,
+    ],
+    [
+        'titolo' => 'Bunny Stream',
+        'href' => '/admin/settings/bunny',
+        'testo' => 'Dove stanno i video dei corsi, e la firma che impedisce di guardarli senza essere iscritti.',
+        'visibile' => $canSettings,
+    ],
+    [
+        'titolo' => 'Video di benvenuto',
+        'href' => '/admin/settings/benvenuto',
+        'testo' => 'Il video che uno studente vede al primo accesso alla piattaforma.',
+        'visibile' => $canWelcome ?? $canSettings,
     ],
     [
         'titolo' => 'Pagamenti',
@@ -71,12 +71,10 @@ $sezioni = [
         'visibile' => $canSettings,
     ],
     [
-        'titolo' => 'Privacy',
-        'href' => '/admin/settings/privacy',
-        'testo' => 'Il testo dell’informativa, le sue versioni e le richieste di cancellazione dei dati.',
-        'visibile' => $canSettings,
-        // Un punto esclamativo se qualcuno ha chiesto la cancellazione (18/11).
-        'avviso' => ($richiestePrivacy ?? 0) > 0,
+        'titolo' => 'Ruoli',
+        'href' => '/admin/permissions',
+        'testo' => 'Che cosa fa ogni ruolo, e i cinque interruttori che decidi tu.',
+        'visibile' => $canPermissions,
     ],
     [
         'titolo' => 'Comandi pianificati',
@@ -85,6 +83,14 @@ $sezioni = [
         'visibile' => $canSettings,
         // Un punto esclamativo se qualcuno e' fermo o mai partito (17/11).
         'avviso' => ($comandiDaControllare ?? 0) > 0,
+    ],
+    [
+        'titolo' => 'Privacy',
+        'href' => '/admin/settings/privacy',
+        'testo' => 'Il testo dell’informativa, le sue versioni e le richieste di cancellazione dei dati.',
+        'visibile' => $canSettings,
+        // Un punto esclamativo se qualcuno ha chiesto la cancellazione (18/11).
+        'avviso' => ($richiestePrivacy ?? 0) > 0,
     ],
     [
         'titolo' => 'Informazioni su Pistacchio LMS',
