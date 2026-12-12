@@ -71,7 +71,7 @@ class AvatarImage
         $source = self::open($file['tmp_name'], (int) $info[2]);
 
         if ($source === null) {
-            throw new \RuntimeException('Formato immagine non supportato: usa JPG, PNG, GIF o WebP.');
+            throw new \RuntimeException('Formato immagine non supportato: usa PNG, JPG, GIF o WebP.');
         }
 
         $square = self::cropSquare($source);

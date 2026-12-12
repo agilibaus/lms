@@ -51,7 +51,7 @@ $solaLettura ??= false;
         <fieldset class="campi-sola-lettura" <?= $solaLettura ? 'disabled' : '' ?>>
         <label for="cover"><?= $coverUrl !== null ? 'Sostituisci immagine' : 'Immagine' ?></label>
         <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/gif,image/webp">
-        <p class="form-hint">JPG, PNG, GIF o WebP, fino a 8 MB. Larghezza consigliata almeno 1280 px.</p>
+        <p class="form-hint">PNG, JPG, GIF o WebP, fino a 8 MB. Larghezza consigliata almeno 1280 px.</p>
 
         <label for="cover_alt">Testo alternativo</label>
         <input type="text" id="cover_alt" name="cover_alt" maxlength="255"

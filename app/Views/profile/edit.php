@@ -74,7 +74,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
                 <button type="submit" class="btn btn-secondary"><?= $hasAvatar ? 'Sostituisci' : 'Carica' ?></button>
             </form>
             <p class="form-hint">
-                JPG, PNG, GIF o WebP fino a <?= $maxAvatarMb ?>&nbsp;MB. Viene ritagliata quadrata al centro
+                PNG, JPG, GIF o WebP, fino a <?= $maxAvatarMb ?>&nbsp;MB. Viene ritagliata quadrata al centro
                 e ridotta: non serve prepararla prima.
             </p>
             <?php if ($hasAvatar && !$fotoObbligatoria): ?>

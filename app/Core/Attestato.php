@@ -14,7 +14,7 @@ use App\Auth\Auth;
  *     Vuoto, il nome di Aspetto (Marchio::nome()).
  *   - **Piede:** indirizzo, Partita IVA e Codice fiscale, su una riga in
  *     fondo. I campi vuoti non compaiono; tutti vuoti, niente piede.
- *   - **Firma:** un'immagine PNG, JPG o GIF fino a 1 MB, con ruolo e nome
+ *   - **Firma:** un'immagine PNG, JPG o GIF, fino a 1 MB, con ruolo e nome
  *     sotto. Si salva ridisegnata in PNG (trasparenza tenuta, metadati via),
  *     al massimo 900 × 300 pixel, in `storage/marchio` come il logo. Non ha
  *     un indirizzo pubblico: finisce solo nel PDF e nell'anteprima del

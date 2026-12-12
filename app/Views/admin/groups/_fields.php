@@ -27,8 +27,7 @@ use App\Core\GroupLogo;
 <label for="logo"><?= $logo !== null ? 'Sostituisci immagine' : 'Immagine del gruppo (facoltativa)' ?></label>
 <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/gif,image/webp">
 <p class="form-hint">
-    Logo o simbolo, fino a 4 MB. Viene ritagliato al centro in quadrato e ridotto a 256 px;
-    lo sfondo trasparente dei PNG viene mantenuto. Senza immagine, il gruppo mostra le proprie iniziali.
+    PNG, JPG, GIF o WebP, fino a 4 MB. Viene ritagliata quadrata. Senza immagine, il gruppo mostra le sue iniziali.
 </p>
 
 <?= CampoContato::html('description', 'Descrizione', 'description', GroupController::MAX_DESCRIPTION_CHARS,

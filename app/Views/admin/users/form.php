@@ -139,7 +139,7 @@ $haFoto = !empty($user['avatar_path']);
                            aria-describedby="avatar-aiuto">
                     <p class="form-hint" id="avatar-aiuto">
                         Obbligatoria per un tutor: la vedono i suoi studenti nella pagina del gruppo e nel
-                        benvenuto. JPG, PNG, GIF o WebP fino a <?= (int) (AvatarImage::MAX_BYTES / 1024 / 1024) ?>&nbsp;MB,
+                        benvenuto. PNG, JPG, GIF o WebP, fino a <?= (int) (AvatarImage::MAX_BYTES / 1024 / 1024) ?>&nbsp;MB,
                         ritagliata quadrata. Agli altri ruoli non si carica da qui: la scelgono dal profilo.
                     </p>
                 </div>
