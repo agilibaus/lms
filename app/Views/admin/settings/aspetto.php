@@ -509,6 +509,19 @@ $sfondoColore = SfondoAccesso::colore();
         <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
     </details>
 
+    <?php /* Il <meta name="description"> delle pagine di accesso (12/12):
+             senza predefinito, perche' parla dell'organizzazione. */ ?>
+    <details class="card aspetto-sezione" open>
+        <summary class="aspetto-sommario"><h3>Motori di ricerca</h3></summary>
+        <p class="form-hint" style="margin-top: 0;">
+            La frase che Google e gli altri motori di ricerca possono mostrare sotto il nome del sito nei risultati.
+            Vale per le pagine pubbliche. Lasciando il campo vuoto, le pagine non mostrano alcuna descrizione.
+        </p>
+
+        <?= CampoContato::html(AuthLayout::KEY_DESCRIZIONE, 'Descrizione', AuthLayout::KEY_DESCRIZIONE, AuthLayout::MAX_DESCRIZIONE,
+            (string) $values[AuthLayout::KEY_DESCRIZIONE], 4) ?>
+    </details>
+
     <details class="card aspetto-sezione" open>
         <summary class="aspetto-sommario"><h3>Ritocchi ai singoli elementi</h3></summary>
         <p class="form-hint" style="margin-top: 0;">

@@ -27,6 +27,17 @@ class AuthLayout
 
     public const MAX_TESTO = 500;
 
+    /**
+     * La descrizione per i motori di ricerca (12/12, Alessandro): il
+     * `<meta name="description">` delle pagine pubbliche. 160 caratteri,
+     * oltre i quali Google la taglia. Vuota, il tag non c'e': niente
+     * predefinito, perche' la frase parla dell'organizzazione e Pistacchio
+     * non la puo' sapere.
+     */
+    public const KEY_DESCRIZIONE = 'AUTH_DESCRIPTION';
+
+    public const MAX_DESCRIZIONE = 160;
+
     /** Riquadro centrato sul fondo crema con i cerchi: com'e' sempre stato. */
     public const GUSCIO = 'guscio';
 
@@ -73,6 +84,24 @@ class AuthLayout
     public static function text(): string
     {
         return self::testo('AUTH_SPLIT_TEXT');
+    }
+
+    /** La descrizione su una riga sola, o '' se non e' stata scritta. */
+    public static function descrizione(): string
+    {
+        $valore = (string) (Settings::stored(self::KEY_DESCRIZIONE) ?? '');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $valore));
+    }
+
+    /** Il tag per il <head>, o niente se la descrizione e' vuota. */
+    public static function metaDescrizione(): string
+    {
+        $descrizione = self::descrizione();
+
+        return $descrizione === ''
+            ? ''
+            : '<meta name="description" content="' . htmlspecialchars($descrizione, ENT_QUOTES) . '">' . "\n";
     }
 
     private static function testo(string $key): string

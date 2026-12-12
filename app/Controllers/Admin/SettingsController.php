@@ -657,7 +657,7 @@ class SettingsController extends AdminController
 
         $values = [];
 
-        foreach (['AUTH_SPLIT_TITLE', 'AUTH_SPLIT_TEXT'] as $key) {
+        foreach (['AUTH_SPLIT_TITLE', 'AUTH_SPLIT_TEXT', AuthLayout::KEY_DESCRIZIONE] as $key) {
             // Nel campo si mette quello che e' stato scritto qui, non il
             // predefinito: un campo vuoto si legge come "vale quello di
             // fabbrica", che e' esattamente quello che significa.
@@ -923,6 +923,7 @@ class SettingsController extends AdminController
         Settings::set('AUTH_LAYOUT', $layout, $userId);
         Settings::set('AUTH_SPLIT_TITLE', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TITLE'] ?? ''), AuthLayout::MAX_TITOLO), $userId);
         Settings::set('AUTH_SPLIT_TEXT', CampoContato::taglia((string) ($_POST['AUTH_SPLIT_TEXT'] ?? ''), AuthLayout::MAX_TESTO), $userId);
+        Settings::set(AuthLayout::KEY_DESCRIZIONE, CampoContato::taglia((string) ($_POST[AuthLayout::KEY_DESCRIZIONE] ?? ''), AuthLayout::MAX_DESCRIZIONE), $userId);
         Settings::set(Theme::KEY_PALETTE, $palette, $userId);
         Settings::set(Theme::KEY_PRIMARY, $primario, $userId);
         Settings::set(Theme::KEY_RADIUS, $raggio, $userId);

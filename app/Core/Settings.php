@@ -72,6 +72,7 @@ class Settings
         'AUTH_LAYOUT',
         'AUTH_SPLIT_TITLE',
         'AUTH_SPLIT_TEXT',
+        'AUTH_DESCRIPTION',
         'THEME_PALETTE',
         'THEME_PRIMARY',
         'THEME_RADIUS',

@@ -29,6 +29,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?> · <?= htmlspecialchars(App\Core\Marchio::nome()) ?></title>
+    <?= App\Core\AuthLayout::metaDescrizione() ?>
     <?= App\Core\Marchio::faviconHtml() ?>
     <?php /* Il font viene chiesto subito, in parallelo al foglio di stile,
              invece di aspettare che il CSS sia letto e analizzato: senza
