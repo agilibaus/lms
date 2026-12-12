@@ -1,0 +1,14 @@
+# Cache lunga per i fogli di stile (12/12, PageSpeed).
+#
+# Le pagine chiedono questi file con la data nell'indirizzo
+# (`style.min.css?v=1797019028`, App\Core\FoglioDiStile e App\Core\Risorsa):
+# quando il file cambia, cambia l'indirizzo, e il browser scarica quello
+# nuovo. Per questo la copia salvata puo' restare un anno e il browser non
+# deve nemmeno chiedere se e' cambiata (`immutable`).
+#
+# Le regole stanno qui e in `public/assets/js/.htaccess`, non in
+# `public/.htaccess`: online quel file e' unito ai blocchi di cPanel e un
+# aggiornamento che lo tocca fermerebbe `git pull`.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

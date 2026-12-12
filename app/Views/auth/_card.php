@@ -79,7 +79,10 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
         </div>
     </section>
 
-    <section class="auth-panel">
+    <?php /* <main>: qui sta la pagina vera (il modulo). Senza, chi usa un
+             lettore di schermo non ha un punto da cui partire (12/12,
+             PageSpeed); la scena a sinistra e' solo presentazione. */ ?>
+    <main class="auth-panel">
         <div class="auth-panel-inner">
             <?php /* Qui il titolo della pagina — "Accedi", "Registrati" — e non
                      il nome della piattaforma, che sta gia' a sinistra. Nel
@@ -89,7 +92,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
             <?= $cardContent ?>
         </div>
         <?php require __DIR__ . '/../partials/piede.php'; ?>
-    </section>
+    </main>
 </div>
 </body>
 <?php else: ?>

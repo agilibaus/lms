@@ -48,8 +48,9 @@ class MarchioController
         header('Content-Length: ' . filesize($file));
         header('X-Content-Type-Options: nosniff');
         // L'indirizzo porta la data del file (?v=): cambiando l'immagine
-        // cambia l'indirizzo, quindi la cache lunga non mostra mai la vecchia.
-        header('Cache-Control: public, max-age=604800');
+        // cambia l'indirizzo, quindi la cache lunga non mostra mai la vecchia:
+        // un anno, senza nemmeno chiedere al server se e' cambiata (12/12).
+        header('Cache-Control: public, max-age=31536000, immutable');
         readfile($file);
         exit;
     }

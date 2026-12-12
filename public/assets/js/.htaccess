@@ -1,0 +1,7 @@
+# Cache lunga per gli script (12/12, PageSpeed). Il perche' sta in
+# `public/assets/css/.htaccess`: le pagine chiedono questi file con la data
+# nell'indirizzo (App\Core\Risorsa), quindi un file cambiato ha un indirizzo
+# nuovo e la copia salvata puo' restare un anno.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
