@@ -520,6 +520,11 @@ $sfondoColore = SfondoAccesso::colore();
 
         <?= CampoContato::html(AuthLayout::KEY_DESCRIZIONE, 'Descrizione', AuthLayout::KEY_DESCRIZIONE, AuthLayout::MAX_DESCRIZIONE,
             (string) $values[AuthLayout::KEY_DESCRIZIONE], 4) ?>
+        <?php /* Il contatore si collega ai campi che esistono quando lo script
+                 gira: quello di «Testi della presentazione» parte prima di
+                 questo riquadro, quindi ognuno porta il suo (lo script collega
+                 ogni campo una volta sola). */ ?>
+        <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
     </details>
 
     <details class="card aspetto-sezione" open>

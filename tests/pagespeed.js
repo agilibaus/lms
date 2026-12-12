@@ -10,7 +10,7 @@
  * - la pagina di accesso ha un solo `<main>`, con dentro il modulo, in tutti
  *   e due gli aspetti (affiancato e guscio);
  * - la descrizione per i motori di ricerca (Aspetto, «Motori di ricerca»):
- *   si salva dal pannello, arriva nel `<meta name="description">` delle
+ *   si salva dal pannello, il contatore scala mentre si scrive, arriva nel `<meta name="description">` delle
  *   pagine di accesso (con gli a capo tolti e le virgolette al sicuro);
  *   vuota, il tag non c'e'; il riquadro ha le misure, l'interlinea e gli
  *   spazi di «Testi della presentazione», sul computer e sul telefono.
@@ -152,10 +152,21 @@ function mainDellaPagina(html) {
         await page.goto(BASE + '/admin/settings/aspetto');
         check('il campo la mostra', (await page.inputValue('#AUTH_DESCRIPTION')) === FRASE);
         check('il campo accetta al massimo 160 caratteri', (await page.getAttribute('#AUTH_DESCRIPTION', 'maxlength')) === '160');
+        check('contatore: 36 caratteri rimasti', (await page.textContent('#AUTH_DESCRIPTION-resta')).trim() === '36 caratteri rimasti',
+            [await page.textContent('#AUTH_DESCRIPTION-resta')]);
+        check('contatore: sotto i 100 in evidenza, come gli altri', await page.$eval('#AUTH_DESCRIPTION-resta', (c) => c.classList.contains('quiz-open-count-basso')));
+        await page.fill('#AUTH_DESCRIPTION', '');
+        await page.type('#AUTH_DESCRIPTION', 'Corsi');
+        check('contatore: scala mentre si scrive (155)', (await page.textContent('#AUTH_DESCRIPTION-resta')).trim() === '155 caratteri rimasti',
+            [await page.textContent('#AUTH_DESCRIPTION-resta')]);
 
         for (const [nome, vp] of [['computer', { width: 1280, height: 900 }], ['telefono', { width: 390, height: 844 }]]) {
             await page.setViewportSize(vp);
             await page.goto(BASE + '/admin/settings/aspetto');
+            // Con la frase restano 36 caratteri e il contatore e' «quasi
+            // pieno» (in evidenza, come ovunque sotto i 100): a confronto
+            // con l'altro va messo nello stato normale, a campo vuoto.
+            await page.$eval('#AUTH_DESCRIPTION', (c) => { c.value = ''; c.dispatchEvent(new Event('input')); });
             const nuovo = await stiliRiquadro(page, 'Motori di ricerca');
             const accanto = await stiliRiquadro(page, 'Testi della presentazione');
             check(nome + ': c\'e\' il riquadro «Motori di ricerca»', nuovo !== null);
