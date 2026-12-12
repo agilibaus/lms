@@ -355,6 +355,9 @@ $router->post('/admin/settings/pagamenti', [SettingsController::class, 'updatePa
 $router->postEsterna('/stripe/avvisi', [StripeController::class, 'avvisi']);
 // Dove Stripe rimanda lo studente dopo il pagamento (06/11): la pagina d'attesa.
 $router->get('/pagamento-ricevuto', [StripeController::class, 'ricevuto']);
+$router->get('/admin/settings/attestati', [SettingsController::class, 'attestati']);
+$router->post('/admin/settings/attestati', [SettingsController::class, 'updateAttestati']);
+$router->post('/admin/settings/attestati/firma/elimina', [SettingsController::class, 'rimuoviFirmaAttestato']);
 $router->get('/admin/settings/meet', [SettingsController::class, 'meet']);
 $router->post('/admin/settings/meet', [SettingsController::class, 'updateMeet']);
 $router->post('/admin/settings/meet/chiave/elimina', [SettingsController::class, 'deleteMeetKey']);

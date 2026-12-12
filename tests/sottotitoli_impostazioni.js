@@ -18,6 +18,7 @@ const ATTESI = [
     ['/admin/settings/posta', 'Quello che salvi qui ha la precedenza sul file .env; se lasci un campo vuoto torna a valere il valore scritto nel file.'],
     ['/admin/settings/email', 'Ogni email parte dal testo predefinito: se vuoi modificalo e salva. L’invio delle email si imposta in Server di posta elettronica.'],
     ['/admin/settings/meet', 'Serve a creare il link Meet e il corrispondente evento di calendario quando programmi una sessione live. Le sessioni restano comunque gestibili incollando a mano un link. Ha la precedenza sul file .env.'],
+    ['/admin/settings/attestati', 'Che cosa compare sull’attestato, oltre al nome dello studente e al corso.'],
     ['/admin/settings/bunny', 'Dove stanno i video dei corsi. La firma impedisce che un indirizzo copiato dagli strumenti per sviluppatori funzioni anche per chi non è iscritto.'],
 ];
 
@@ -43,16 +44,18 @@ const INTERRUTTORI = [
 
 // Il testo che apre un riquadro di una pagina: [indirizzo, titolo del riquadro, testo].
 const INTRO = [
+    ['/admin/settings/attestati', 'Piede', 'In fondo all’attestato, su una riga. I campi vuoti non compaiono.'],
     ['/admin/settings/meet', 'Prova di connessione', 'Verifica le credenziali, la delega e il fatto che quel calendario sia visibile all\'utente impersonato.'],
 ];
 
 // Le pagine in cui i testi non hanno grassetti (26/11, Alessandro): quelle ripassate.
-const SENZA_GRASSETTI = ['mail.php', 'coda.php', 'email.php', 'benvenuto.php', 'bunny.php', 'meet.php', 'aspetto.php'];
+const SENZA_GRASSETTI = ['mail.php', 'coda.php', 'email.php', 'benvenuto.php', 'bunny.php', 'meet.php', 'aspetto.php', 'attestati.php'];
 
 // Il testo dei riquadri nella pagina delle Impostazioni: [indirizzo del riquadro, testo].
 const RIQUADRI = [
     ['/admin/settings/email', 'Nome dell’organizzazione, mittente e testo di ogni email inviata dalla piattaforma.'],
     ['/admin/settings/benvenuto', 'Il video che uno studente vede al primo accesso alla piattaforma.'],
+    ['/admin/settings/attestati', 'Ente, dati fiscali e firma che compaiono sull’attestato.'],
     ['/admin/permissions', 'Che cosa fa ogni ruolo, e i cinque interruttori che decidi tu.'],
     ['/admin/settings/pagamenti', 'I corsi a pagamento con Stripe: come crearli, e i pagamenti ricevuti.'],
     ['/admin/settings/comandi', 'Quando hanno girato l’ultima volta avvisi, inviti e rilascio dei moduli.'],

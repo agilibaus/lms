@@ -274,6 +274,7 @@ async function posta(page, url, campi, paginaToken) {
             ['/admin/settings/email', 'i messaggi email'],
             ['/admin/settings/aspetto', 'l\'aspetto'],
             ['/admin/settings/meet', 'Google Meet'],
+            ['/admin/settings/attestati', 'gli attestati'],
             ['/admin/settings/bunny', 'Bunny Stream'],
             ['/admin/permissions', 'i ruoli'],
             ['/tre-parole', 'le tre parole degli studenti'],

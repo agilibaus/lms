@@ -3169,6 +3169,22 @@ body.has-focus-video {
     box-sizing: border-box;
 }
 
+/* La firma dell'attestato (12/12), in Impostazioni › Attestati: intera,
+   senza tagli, sopra il campo per sostituirla. Bordo e angoli come le
+   anteprime di Aspetto. */
+.firma-anteprima {
+    display: block;
+    max-width: 15rem;
+    height: 4rem;
+    margin-bottom: var(--spazio-piccolo);
+    padding: var(--spazio-minimo);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
 .sfondo-colore-campi {
     display: flex;
     flex-wrap: wrap;

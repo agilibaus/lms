@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Auth\Auth;
+use App\Core\Attestato;
 use App\Core\CampoContato;
 use App\Core\ComandiPianificati;
 use App\Core\Ambiente;
@@ -1171,6 +1172,67 @@ class SettingsController extends AdminController
         }
 
         $this->success('Impostazioni dei pagamenti salvate.', self::PAGAMENTI_PAGE);
+    }
+
+    // ---------------------------------------------------------------
+    // Attestati (12/12, Alessandro)
+    // ---------------------------------------------------------------
+
+    private const ATTESTATI_PAGE = '/admin/settings/attestati';
+
+    public function attestati(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        $valori = [];
+
+        foreach (Attestato::TESTI as $chiave => $massimo) {
+            $valori[$chiave] = Attestato::testo($chiave);
+        }
+
+        View::render('admin/settings/attestati', [
+            'pageTitle' => 'Attestati',
+            'valori' => $valori,
+            'nomeAspetto' => Marchio::nome(),
+            'firma' => Attestato::firmaDataUri(),
+            'lastUpdate' => Settings::lastUpdate(Attestato::KEYS),
+        ]);
+    }
+
+    public function updateAttestati(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        // La firma per prima: se l'immagine non va, non si salva niente,
+        // come in Aspetto.
+        $firma = null;
+
+        if (isset($_FILES['firma']) && (int) $_FILES['firma']['error'] !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $firma = Attestato::preparaFirma($_FILES['firma']);
+            } catch (\RuntimeException $e) {
+                $this->fail($e->getMessage(), self::ATTESTATI_PAGE);
+            }
+        }
+
+        $userId = Auth::id();
+
+        foreach (Attestato::TESTI as $chiave => $massimo) {
+            Settings::set($chiave, Attestato::pulisci((string) ($_POST[$chiave] ?? ''), $massimo), $userId);
+        }
+
+        if ($firma !== null) {
+            Attestato::assegnaFirma($firma);
+        }
+
+        $this->success('Impostazioni degli attestati salvate.', self::ATTESTATI_PAGE);
+    }
+
+    public function rimuoviFirmaAttestato(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+        Attestato::rimuoviFirma();
+        $this->success('Firma rimossa: gli attestati rilasciati da ora non l’avranno.', self::ATTESTATI_PAGE);
     }
 
     // ---------------------------------------------------------------

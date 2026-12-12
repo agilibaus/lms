@@ -150,6 +150,7 @@ class Settings
             || in_array($key, Marchio::KEYS, true)
             || in_array($key, SfondoAccesso::KEYS, true)
             || in_array($key, Donazioni::KEYS, true)
+            || in_array($key, Attestato::KEYS, true)
             || in_array($key, Mail\Modelli::chiaviSettings(), true);
     }
 

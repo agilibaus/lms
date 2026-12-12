@@ -53,6 +53,12 @@ $sezioni = [
         'visibile' => $canSettings,
     ],
     [
+        'titolo' => 'Attestati',
+        'href' => '/admin/settings/attestati',
+        'testo' => 'Ente, dati fiscali e firma che compaiono sull’attestato.',
+        'visibile' => $canSettings,
+    ],
+    [
         'titolo' => 'Ruoli',
         'href' => '/admin/permissions',
         'testo' => 'Che cosa fa ogni ruolo, e i cinque interruttori che decidi tu.',
