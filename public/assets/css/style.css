@@ -2026,12 +2026,19 @@ form.form + form {
    ========================================================== */
 
 @media (max-width: 768px) {
+    /* Scorre (13/12, Alessandro, iPhone SE): sugli schermi bassi, con le
+       barre di Safari, il menu dell'Amministratore e' piu' alto della parte
+       visibile, e senza scorrimento «Esci» restava sotto il bordo, dove non
+       si poteva toccare. overscroll-behavior: arrivati in fondo non fa
+       scorrere la pagina sotto. */
     .sidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
         z-index: 30;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         transform: translateX(-100%);
         transition: transform 0.2s ease;
     }
