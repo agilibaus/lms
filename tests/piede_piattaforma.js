@@ -6,8 +6,11 @@
  *   due aspetti (affiancato e guscio) e nella privacy;
  * - l'anno e' quello di oggi, «Pistacchio LMS» porta al repository;
  * - in fondo allo schermo quando la pagina e' corta, e alla stessa distanza
- *   dal bordo dappertutto: 1,75 rem sul computer, 2 rem sul telefono (quelle
- *   dell'area principale delle pagine interne);
+ *   dal bordo dappertutto: 1,35 rem sul computer (13/12, prima 1,75), 2 rem
+ *   sul telefono;
+ * - nelle pagine interne, sul computer, le lettere della riga poggiano
+ *   sulla stessa linea dell'ultima riga del menu laterale (13/12): il nome,
+ *   o «Esci» quando sta sotto il nome perche' il nome e' lungo;
  * - quando la pagina e' lunga sta dopo il contenuto, in fondo alla pagina;
  * - nelle pagine interne, sul computer, sta a destra, sul bordo destro del
  *   contenuto, a menu aperto e chiuso; sul telefono e nelle pagine di
@@ -86,7 +89,7 @@ async function apri(browser, viewport, email, url) {
 async function prova(browser, nome, viewport, email, url) {
     const page = await apri(browser, viewport, email, url);
     const m = await misura(page);
-    const attesa = viewport === PC ? 1.75 : 2;
+    const attesa = viewport === PC ? 1.35 : 2;
     check(nome + ': la riga c\'è una volta, con l\'anno di oggi e il collegamento',
         m.quante === 1 && m.testo === 'Powered by Pistacchio LMS © ' + ANNO
         && m.link === 'https://github.com/agilibaus/lms Pistacchio LMS', [JSON.stringify(m)]);
@@ -123,6 +126,35 @@ async function prova(browser, nome, viewport, email, url) {
                 c.riga === c.contenuto, [JSON.stringify(c)]);
             await page.context().close();
         }
+        // La linea delle lettere della riga e quella dell'ultima riga del
+        // menu (13/12, Alessandro, tablet Android in orizzontale): il nome
+        // con «Esci» accanto (Admin Prova), o «Esci» sotto il nome
+        // (Studente Prova, piu' lungo), a poco piu' di un pixel.
+        // Pagine corte, dove la riga sta in fondo allo schermo.
+        for (const [schermo, email, url] of [[PC, 'admin@test.it', '/courses'], [PC, 'stud@test.it', '/'], [{ width: 1920, height: 1080 }, 'admin@test.it', '/courses']]) {
+            const page = await apri(browser, schermo, email, url);
+            const linee = await page.evaluate(() => {
+                const base = (el) => {
+                    const s = document.createElement('span');
+                    s.style.cssText = 'display:inline-block;width:0;height:0';
+                    el.appendChild(s);
+                    const y = s.getBoundingClientRect().top;
+                    s.remove();
+                    return y;
+                };
+                const unaRiga = document.querySelector('.sidebar-footer').classList.contains('una-riga');
+                return {
+                    unaRiga,
+                    ultima: base(document.querySelector(unaRiga ? '.sidebar-user .user-name' : '.sidebar-footer .link-btn')),
+                    riga: base(document.querySelector('.piede-piattaforma > span')),
+                };
+            });
+            check(schermo.width + ' × ' + schermo.height + ', ' + email + ': la riga sulla stessa linea di '
+                + (linee.unaRiga ? 'nome ed «Esci»' : '«Esci», sotto il nome'),
+                Math.abs(linee.ultima - linee.riga) < (linee.unaRiga ? 0.5 : 1.5), [JSON.stringify(linee)]);
+            await page.context().close();
+        }
+
         // Sul telefono e nelle pagine di accesso centrata.
         const centro = async (viewport, email, url) => {
             const page = await apri(browser, viewport, email, url);

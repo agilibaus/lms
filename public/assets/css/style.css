@@ -22,10 +22,12 @@
     --spazio-largo: 1.25rem;
     --spazio-grande: 1.5rem;
     --spazio-ampio: 2rem;
-    /* Fuori dalla scala: misura di impaginazione. Lo spazio sotto l'area
-       principale sul computer, e quindi sotto la riga del programma (07/12):
-       le pagine di accesso e la privacy lo prendono da qui. */
-    --fondo-pagina: 1.75rem;
+    /* Fuori dalla scala: misura di impaginazione. Lo spazio sotto la riga
+       del programma sul computer (07/12), uguale nelle pagine interne, di
+       accesso e privacy, che lo prendono tutte da qui. 1,35 rem (13/12,
+       Alessandro): le lettere della riga poggiano sulla stessa linea del
+       nome in fondo al menu laterale. */
+    --fondo-pagina: 1.35rem;
     --color-bg: #fafaf9;
     /* Sfondo delle pagine pubbliche: crema con tre cerchi traslucidi. */
     --color-auth-bg: #f6f1eb;
@@ -465,8 +467,9 @@ h3,
 
 .main-content {
     flex-grow: 1;
-    /* Fuori dalla scala: misura di impaginazione. */
-    padding: 1.75rem var(--spazio-ampio);
+    /* Fuori dalla scala: misura di impaginazione. In fondo la distanza
+       comune a tutte le pagine (13/12). */
+    padding: 1.75rem var(--spazio-ampio) var(--fondo-pagina);
     /* La misura massima sta sul contenuto (.contenuto-pagina), non qui
        (07/12): l'area occupa tutto lo spazio a destra del menu, e la riga
        del programma si centra in quello. */
