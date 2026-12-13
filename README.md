@@ -33,8 +33,7 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati e può
   chiederne la cancellazione.
 - **Accessibile e usabile dal telefono**: progettato secondo le WCAG 2.2, livello AA, e
-  verificato con controlli automatici, con un'eccezione voluta (nella vista a mese dell'Agenda
-  incontri e aperture dei moduli si distinguono solo dal colore).
+  verificato con controlli automatici.
 
 ## Requisiti
 
