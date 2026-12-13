@@ -151,9 +151,14 @@ h3,
 
 /* ---------- App shell ---------- */
 
+/* 100dvh dopo 100vh (13/12): su Chrome per Android e tablet 100vh conta
+   anche la barra dell'indirizzo, quindi la pagina era piu' alta dello
+   schermo e in fondo restavano fuori il nome, «Esci» e la riga del
+   programma. 100dvh e' l'altezza visibile; chi non la conosce tiene 100vh. */
 .app-shell {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .sidebar {
@@ -1793,6 +1798,7 @@ h3,
 .auth-split {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .auth-scene {
@@ -2124,6 +2130,7 @@ form.form + form {
         top: 0;
         align-self: flex-start;
         height: 100vh;
+        height: 100dvh;
         overflow-y: auto;
     }
 
@@ -2951,6 +2958,7 @@ form.form + form {
 .lesson-video.is-focus .video-embed iframe,
 .lesson-video.is-focus .video-embed video {
     max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
     border-radius: var(--radius-md);
 }
 
@@ -4096,6 +4104,7 @@ fieldset.checkbox-group .form-hint {
     position: sticky;
     top: 1rem;
     max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;
@@ -8892,6 +8901,7 @@ details[open] > summary .obiettivo-se-aperto {
         flex-direction: column;
         gap: var(--spazio-medio);
         max-height: calc(100vh - 2rem);
+        max-height: calc(100dvh - 2rem);
         overflow-y: auto;
     }
 
