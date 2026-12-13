@@ -9380,6 +9380,16 @@ input[type="file"] {
     }
 }
 
+/* In stampa solo l'informativa (13/12, Alessandro): via la riga del
+   programma e il pulsante per tornare, che su carta non servono. Restano
+   logo e nome dell'organizzazione, in cima. */
+@media print {
+    .privacy-body > .piede-piattaforma,
+    .privacy-torna {
+        display: none;
+    }
+}
+
 .privacy-barra {
     position: sticky;
     top: 0;
