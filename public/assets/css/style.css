@@ -3250,6 +3250,57 @@ body.has-focus-video {
     box-sizing: border-box;
 }
 
+/* ---------- Copia (14/12, App\Core\Copia, copia.js) ----------
+   Il comando accanto a un valore da incollare altrove. Accanto al campo,
+   sulla stessa riga anche sul telefono; accanto a un indirizzo scritto, o
+   sotto se l'indirizzo va a capo. Le due scritte, «Copia» e «Copiato», stanno
+   una sull'altra: la piu' larga decide la larghezza, e il campo accanto non
+   cambia misura quando il comando cambia scritta. */
+.campo-copia {
+    display: flex;
+    align-items: center;
+    gap: var(--spazio-piccolo);
+}
+
+.campo-copia > input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.agenda-indirizzo-riga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spazio-minimo) var(--spazio-piccolo);
+}
+
+.link-btn.copia-comando {
+    flex: none;
+    /* Piu' forte di .comando-con-icona (inline-flex), che sta piu' sotto. */
+    display: inline-grid;
+    white-space: nowrap;
+}
+
+.link-btn.copia-comando[hidden] {
+    display: none;
+}
+
+.copia-scritta {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spazio-minimo);
+}
+
+.copia-fatto,
+.copia-comando.copiato .copia-scritta:not(.copia-fatto) {
+    visibility: hidden;
+}
+
+.copia-comando.copiato .copia-fatto {
+    visibility: visible;
+}
+
 .sfondo-colore-campi {
     display: flex;
     flex-wrap: wrap;

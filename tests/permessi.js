@@ -3176,7 +3176,8 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             // qualcuno sta leggendo da settimane: una rassicurazione
             // falsa, che e' peggio del non dire niente.
             await page.goto(BASE + '/agenda');
-            const creaOrigenera = await page.$('.agenda-calendario button');
+            // Il pulsante del modulo: accanto all'indirizzo c'e' anche «Copia» (14/12).
+            const creaOrigenera = await page.$('.agenda-calendario form button[type="submit"]');
             await Promise.all([page.waitForNavigation(), creaOrigenera.click()]);
 
             const indirizzo = await page.evaluate(() => {

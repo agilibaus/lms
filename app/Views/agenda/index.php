@@ -476,7 +476,11 @@ $titoliGruppi = [
     <?php else: ?>
         <?php $indirizzo = Url::to('/calendario/' . $calendario['token'] . '.ics'); ?>
         <p>Incolla questo indirizzo nel tuo calendario, alla voce «iscriviti a un calendario»:</p>
-        <p><code class="agenda-indirizzo"><?= $esc($indirizzo) ?></code></p>
+        <p class="agenda-indirizzo-riga">
+            <code class="agenda-indirizzo" id="agenda-indirizzo"><?= $esc($indirizzo) ?></code>
+            <?= App\Core\Copia::comando('agenda-indirizzo', 'l’indirizzo del calendario') ?>
+        </p>
+        <?= App\Core\Copia::script() ?>
 
         <?php
         /*

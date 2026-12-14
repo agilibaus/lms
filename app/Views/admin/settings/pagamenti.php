@@ -74,16 +74,22 @@ use App\Core\Ordinamento;
         <?php endif; ?>
 
         <label for="stripe-indirizzo">Indirizzo degli avvisi</label>
-        <input type="text" id="stripe-indirizzo" value="<?= htmlspecialchars($indirizzoAvvisi) ?>" readonly
-               aria-describedby="stripe-indirizzo-aiuto">
+        <div class="campo-copia">
+            <input type="text" id="stripe-indirizzo" value="<?= htmlspecialchars($indirizzoAvvisi) ?>" readonly
+                   aria-describedby="stripe-indirizzo-aiuto">
+            <?= App\Core\Copia::comando('stripe-indirizzo', 'l’indirizzo degli avvisi') ?>
+        </div>
         <p class="form-hint stripe-eventi" id="stripe-indirizzo-aiuto">
             Da incollare su Stripe come indirizzo dell’endpoint, con gli eventi «checkout.session.completed» e
             «checkout.session.async_payment_succeeded».
         </p>
 
         <label for="stripe-ritorno">Indirizzo dopo il pagamento</label>
-        <input type="text" id="stripe-ritorno" value="<?= htmlspecialchars($indirizzoRitorno) ?>" readonly
-               aria-describedby="stripe-ritorno-aiuto">
+        <div class="campo-copia">
+            <input type="text" id="stripe-ritorno" value="<?= htmlspecialchars($indirizzoRitorno) ?>" readonly
+                   aria-describedby="stripe-ritorno-aiuto">
+            <?= App\Core\Copia::comando('stripe-ritorno', 'l’indirizzo dopo il pagamento') ?>
+        </div>
         <p class="form-hint stripe-eventi" id="stripe-ritorno-aiuto">
             Da incollare su Stripe in ogni link di pagamento: «Dopo il pagamento» › reindirizza i clienti al tuo
             sito. È lo stesso per tutti i corsi.
@@ -146,6 +152,7 @@ use App\Core\Ordinamento;
         <a href="/admin/settings" class="btn btn-secondary">Annulla</a>
     </div>
 </form>
+<?= App\Core\Copia::script() ?>
 
 <?php if ($lastUpdate !== null): ?>
     <p class="form-hint">
