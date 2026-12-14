@@ -2619,6 +2619,53 @@ form.form + form {
     cursor: not-allowed;
 }
 
+/* Il pulsante che aspetta (14/12, invio-in-corso.js): tiene la scritta, un
+   cerchio gira al posto dell'icona o prima della scritta, e non si preme di
+   nuovo. Attenuato meno di un pulsante disabilitato: non e' spento, sta
+   lavorando. */
+.in-attesa {
+    cursor: progress;
+}
+
+.btn.in-attesa {
+    gap: var(--spazio-minimo);
+    /* Il cerchio entra nello spazio interno; min-width (dallo script)
+       impedisce al pulsante di stringersi. */
+    padding-left: var(--spazio-piccolo);
+    padding-right: var(--spazio-piccolo);
+    opacity: 0.85;
+}
+
+/* Il cerchio prende il posto dell'icona, della stessa misura. */
+.in-attesa > svg {
+    display: none;
+}
+
+.ruota-attesa {
+    display: inline-block;
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ruota-attesa 0.8s linear infinite;
+}
+
+@keyframes ruota-attesa {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Chi ha chiesto meno animazioni: il cerchio resta fermo. */
+@media (prefers-reduced-motion: reduce) {
+    .ruota-attesa {
+        animation: none;
+    }
+}
+
 /* Lo stato della lezione allineato al testo del titolo, anche se va a capo. */
 /* Fuori dall'h1, perche' il lettore di schermo non lo legga come titolo;
    titolo ed etichetta affiancati. */

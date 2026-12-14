@@ -95,6 +95,8 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
         <?php require __DIR__ . '/../partials/piede.php'; ?>
     </main>
 </div>
+<?php /* «Accedi», «Registrati»: non si premono due volte (14/12). */ ?>
+<script src="<?= App\Core\Risorsa::url('/assets/js/invio-in-corso.js') ?>" defer></script>
 </body>
 <?php else: ?>
 <body class="auth-body<?= $conImmagine ?>">
@@ -103,6 +105,7 @@ $aspetto = $aspettoForzato ?? AuthLayout::current();
     <?= $cardContent ?>
 </main>
 <?php require __DIR__ . '/../partials/piede.php'; ?>
+<script src="<?= App\Core\Risorsa::url('/assets/js/invio-in-corso.js') ?>" defer></script>
 </body>
 <?php endif; ?>
 </html>
