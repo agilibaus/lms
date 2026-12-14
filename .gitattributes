@@ -1,0 +1,6 @@
+# Solo per GitHub: la barra dei linguaggi del repository conta il codice di
+# Pistacchio, non i test (scritti in JavaScript perche' guidano un browser)
+# ne' le librerie di terzi (TinyMCE, H5P). Non cambia niente nel codice.
+tests/**                    linguist-detectable=false
+public/assets/vendor/**     linguist-vendored
+public/assets/h5p/**        linguist-vendored
