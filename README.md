@@ -15,8 +15,8 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 
 - **Corsi** di moduli e lezioni: testo, video, materiali da scaricare ed esercizi interattivi.
 - **Un percorso guidato**: moduli che si aprono in una data, questionari a quattro tipi di
-  domanda (o con un esercizio H5P), verifica finale e **attestato** in PDF con un codice di
-  verifica pubblico.
+  domanda (o con un esercizio H5P), verifica finale e **attestato** in PDF con i dati e la firma
+  dell'ente e un codice di verifica pubblico.
 - **Gruppi** di studenti con il loro tutor e le loro date, e una pagina dove si vedono in cerchio.
 - **Incontri dal vivo** su Google Meet, con inviti automatici, promemoria e presenze, e
   un'**Agenda** con il calendario da aggiungere a Google, Apple o Outlook.
