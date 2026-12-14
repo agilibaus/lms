@@ -7,7 +7,8 @@
  * dell'attestato):
  *   - scelta un'immagine, compare nel posto di quella finale, con la sua
  *     forma, insieme alla frase «Anteprima: …»; le iniziali o «Immagine
- *     attuale:» spariscono;
+ *     attuale:» spariscono; la frase sta subito sotto il campo, in tutti
+ *     gli otto punti;
  *   - tolta l'immagine (o premuto «Annulla» nella copertina), torna tutto
  *     com'era;
  *   - un file troppo pesante o di un formato non accettato: errore sotto il
@@ -76,6 +77,10 @@ const stato = (page, id) => page.evaluate((id) => {
         nascosti: [...document.querySelectorAll('[data-anteprima-nascondi="' + id + '"]')].filter((e) => e.hidden).length,
         daNascondere: document.querySelectorAll('[data-anteprima-nascondi="' + id + '"]').length,
         file: input.files.length,
+        // La frase subito dopo il campo (nel profilo, dopo la riga del campo
+        // con il suo pulsante).
+        sottoIlCampo: [...document.querySelectorAll('p.form-hint[data-anteprima-mostra="' + id + '"]')]
+            .every((p) => p.previousElementSibling === (input.closest('.form-inline') || input)),
         errore: errore ? errore.textContent : '',
         invalido: input.getAttribute('aria-invalid') === 'true'
             && (input.getAttribute('aria-describedby') || '').includes(id + '-errore'),
@@ -94,7 +99,7 @@ async function prova(page, nome, id, frase, telefono) {
     const dopo = await stato(page, id);
     check(nome + ': l\'anteprima nel posto dell\'immagine, con la frase',
         (dopo.src || '').startsWith('blob:') && dopo.caricata && dopo.visibile && dopo.frase === frase
-            && dopo.nascosti === dopo.daNascondere && dopo.file === 1,
+            && dopo.nascosti === dopo.daNascondere && dopo.file === 1 && dopo.sottoIlCampo,
         [JSON.stringify(dopo)]);
     if (telefono) {
         check(nome + ' (telefono): l\'anteprima non esce dallo schermo', dopo.dentro && dopo.larghezza > 0, [JSON.stringify(dopo)]);

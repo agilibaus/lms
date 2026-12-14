@@ -22,9 +22,6 @@ use App\Core\GroupLogo;
 <?php /* Scelta un'immagine, qui compare l'anteprima (anteprima-immagine.js, 14/12). */ ?>
 <?php if ($logo !== null): ?>
     <p class="form-hint" data-anteprima-nascondi="logo">Immagine attuale:</p>
-<?php endif; ?>
-<p class="form-hint" data-anteprima-mostra="logo" hidden>Anteprima: si salva con il gruppo.</p>
-<?php if ($logo !== null): ?>
     <p><img src="<?= htmlspecialchars($logo) ?>" alt="" class="group-logo group-logo-lg" data-anteprima-di="logo"></p>
 <?php else: ?>
     <p data-anteprima-mostra="logo" hidden><img alt="" class="group-logo group-logo-lg" data-anteprima-di="logo"></p>
@@ -33,6 +30,8 @@ use App\Core\GroupLogo;
 <label for="logo"><?= $logo !== null ? 'Sostituisci immagine' : 'Immagine del gruppo (facoltativa)' ?></label>
 <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/gif,image/webp"
        data-anteprima-max-byte="<?= GroupLogo::MAX_BYTES ?>">
+<?php /* La frase subito sotto il campo, come negli altri punti (14/12). */ ?>
+<p class="form-hint" data-anteprima-mostra="logo" hidden>Anteprima: si salva con il gruppo.</p>
 <p class="form-hint">
     PNG, JPG, GIF o WebP, fino a 4 MB. Viene ritagliata quadrata. Senza immagine, il gruppo mostra le sue iniziali.
 </p>
