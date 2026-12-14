@@ -2491,7 +2491,10 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                 }
                 if (email === 'stud@test.it') {
                     const [y, m, g] = A.data_gruppo_A.split('-').map(Number);
-                    const attesa = g + '/' + m + '/' + y;
+                    // Come la pagina: gg/mm/aaaa, con lo zero davanti («03/01/2027»).
+                    // Senza, il controllo passava solo con giorno e mese di due cifre.
+                    const due = (n) => String(n).padStart(2, '0');
+                    const attesa = due(g) + '/' + due(m) + '/' + y;
                     await page.goto(BASE + '/courses/' + A.corso + '?moduli=tutti');
                     const testo = await page.locator('#modulo-' + A.modulo_gruppo).innerText();
                     check('studente A → nella pagina del corso il modulo si apre alla data del suo gruppo, non del corso',
