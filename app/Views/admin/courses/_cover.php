@@ -31,7 +31,8 @@ $solaLettura ??= false;
 
     <?php if ($coverUrl !== null): ?>
         <div class="cover-preview">
-            <img src="<?= htmlspecialchars($coverUrl) ?>" alt="<?= htmlspecialchars(CourseCover::altFor($course)) ?>">
+            <img src="<?= htmlspecialchars($coverUrl) ?>" alt="<?= htmlspecialchars(CourseCover::altFor($course)) ?>"
+                 data-anteprima-di="cover">
         </div>
 
         <?php if ($isExternal): ?>
@@ -41,7 +42,11 @@ $solaLettura ??= false;
             </p>
         <?php endif; ?>
     <?php else: ?>
-        <p class="empty-state">Nessuna copertina: nell'elenco il corso mostra un riquadro con le sue iniziali.</p>
+        <p class="empty-state" data-anteprima-nascondi="cover">Nessuna copertina: nell'elenco il corso mostra un riquadro con le sue iniziali.</p>
+        <?php /* Il posto dell'anteprima (anteprima-immagine.js, 14/12). */ ?>
+        <div class="cover-preview" data-anteprima-mostra="cover" hidden>
+            <img alt="" data-anteprima-di="cover">
+        </div>
     <?php endif; ?>
 
     <form action="/admin/courses/<?= $courseId ?>/copertina" method="post" class="form" enctype="multipart/form-data">
@@ -50,7 +55,9 @@ $solaLettura ??= false;
         <?php /* In sola lettura (14/11): campi spenti, niente comandi. */ ?>
         <fieldset class="campi-sola-lettura" <?= $solaLettura ? 'disabled' : '' ?>>
         <label for="cover"><?= $coverUrl !== null ? 'Sostituisci immagine' : 'Immagine' ?></label>
-        <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/gif,image/webp">
+        <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/gif,image/webp"
+               data-anteprima-max-byte="<?= CourseCover::MAX_BYTES ?>">
+        <p class="form-hint" data-anteprima-mostra="cover" hidden>Anteprima: premi «Salva copertina» per salvarla.</p>
         <p class="form-hint">PNG, JPG, GIF o WebP, fino a 8 MB. Larghezza consigliata almeno 1280 px.</p>
 
         <label for="cover_alt">Testo alternativo</label>

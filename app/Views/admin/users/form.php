@@ -132,11 +132,15 @@ $haFoto = !empty($user['avatar_path']);
             <label for="avatar">Foto del profilo (per i tutor)</label>
             <div class="avatar-editor">
                 <?php if ($haFoto): ?>
-                    <img class="avatar avatar-lg" src="/utenti/<?= $userId ?>/immagine" alt="Foto del profilo attuale">
+                    <img class="avatar avatar-lg" src="/utenti/<?= $userId ?>/immagine" alt="Foto del profilo attuale"
+                         data-anteprima-di="avatar">
+                <?php else: ?>
+                    <img class="avatar avatar-lg" alt="" data-anteprima-di="avatar" hidden>
                 <?php endif; ?>
                 <div class="avatar-editor-actions">
                     <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp"
-                           aria-describedby="avatar-aiuto">
+                           aria-describedby="avatar-aiuto" data-anteprima-max-byte="<?= AvatarImage::MAX_BYTES ?>">
+                    <p class="form-hint" data-anteprima-mostra="avatar" hidden>Anteprima: si salva con l’utente.</p>
                     <p class="form-hint" id="avatar-aiuto">
                         Obbligatoria per un tutor: la vedono i suoi studenti nella pagina del gruppo e nel
                         benvenuto. PNG, JPG, GIF o WebP, fino a <?= (int) (AvatarImage::MAX_BYTES / 1024 / 1024) ?>&nbsp;MB,

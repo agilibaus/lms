@@ -71,10 +71,13 @@ $campo = static function (string $chiave, string $id, string $etichetta, array $
 
         <label for="attestato-firma"><?= $firma !== null ? 'Sostituisci l’immagine della firma' : 'Immagine della firma' ?></label>
         <?php if ($firma !== null): ?>
-            <img class="firma-anteprima" src="<?= $firma ?>" alt="La firma attuale">
+            <img class="firma-anteprima" src="<?= $firma ?>" alt="La firma attuale" data-anteprima-di="attestato-firma">
+        <?php else: ?>
+            <img class="firma-anteprima" alt="" data-anteprima-di="attestato-firma" hidden>
         <?php endif; ?>
         <input type="file" id="attestato-firma" name="firma" accept="image/png,image/jpeg,image/gif"
-               aria-describedby="attestato-firma-aiuto">
+               aria-describedby="attestato-firma-aiuto" data-anteprima-max-byte="<?= Attestato::MAX_BYTES ?>">
+        <p class="form-hint" data-anteprima-mostra="attestato-firma" hidden>Anteprima: premi «Salva» per salvarla.</p>
         <p class="form-hint" id="attestato-firma-aiuto">
             PNG, JPG o GIF, fino a 1 MB. Meglio su fondo bianco o trasparente, più larga che alta.
             Senza immagine, l’attestato non ha la firma.

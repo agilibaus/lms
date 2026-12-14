@@ -349,6 +349,8 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
 <script src="<?= App\Core\Risorsa::url('/assets/js/modifiche-non-salvate.js') ?>" defer></script>
 <?php /* Il pulsante premuto aspetta e non si preme due volte (14/12). */ ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/invio-in-corso.js') ?>" defer></script>
+<?php /* L'immagine scelta si vede prima di salvarla (14/12). */ ?>
+<script src="<?= App\Core\Risorsa::url('/assets/js/anteprima-immagine.js') ?>" defer></script>
 <?php /* Nome ed «Esci» in basso a sinistra: su una riga se ci stanno (19/11). */ ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/piede-barra.js') ?>" defer></script>
 </body>

@@ -101,12 +101,15 @@ $sfondoColore = SfondoAccesso::colore();
 
         <div class="marchio-blocco">
             <div class="marchio-anteprima">
-                <img src="<?= htmlspecialchars(Marchio::logoUrl()) ?>" alt="Il logo attuale" width="52" height="52">
+                <img src="<?= htmlspecialchars(Marchio::logoUrl()) ?>" alt="Il logo attuale" width="52" height="52"
+                     data-anteprima-di="marchio-logo">
             </div>
             <div class="marchio-corpo">
                 <h4 id="marchio-logo-titolo">Logo</h4>
-                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"
-                       aria-labelledby="marchio-logo-titolo" aria-describedby="marchio-logo-aiuto">
+                <input type="file" id="marchio-logo" name="logo" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="marchio-logo-titolo" aria-describedby="marchio-logo-aiuto"
+                       data-anteprima-max-byte="<?= Marchio::MAX_BYTES ?>">
+                <p class="form-hint" data-anteprima-mostra="marchio-logo" hidden>Anteprima: premi «Salva» per salvarla.</p>
                 <p class="form-hint" id="marchio-logo-aiuto">
                     Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di
                     accesso e nell'attestato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.
@@ -121,12 +124,15 @@ $sfondoColore = SfondoAccesso::colore();
 
         <div class="marchio-blocco">
             <div class="marchio-anteprima">
-                <img src="<?= htmlspecialchars(Marchio::faviconUrl()) ?>" alt="La favicon attuale" width="32" height="32">
+                <img src="<?= htmlspecialchars(Marchio::faviconUrl()) ?>" alt="La favicon attuale" width="32" height="32"
+                     data-anteprima-di="marchio-favicon">
             </div>
             <div class="marchio-corpo">
                 <h4 id="marchio-favicon-titolo">Favicon</h4>
-                <input type="file" name="favicon" accept="image/png,image/jpeg,image/webp"
-                       aria-labelledby="marchio-favicon-titolo" aria-describedby="marchio-favicon-aiuto">
+                <input type="file" id="marchio-favicon" name="favicon" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="marchio-favicon-titolo" aria-describedby="marchio-favicon-aiuto"
+                       data-anteprima-max-byte="<?= Marchio::MAX_BYTES ?>">
+                <p class="form-hint" data-anteprima-mostra="marchio-favicon" hidden>Anteprima: premi «Salva» per salvarla.</p>
                 <p class="form-hint" id="marchio-favicon-aiuto">
                     L’icona nella scheda del browser. Quadrata: PNG, JPG o WebP, fino a 1 MB; le misure più diffuse
                     sono 32 × 32 e 48 × 48 pixel, e 180 × 180 per l’icona sul telefono. Se manca, o la rimuovi senza
@@ -416,15 +422,20 @@ $sfondoColore = SfondoAccesso::colore();
         <div class="marchio-blocco">
             <div class="marchio-anteprima sfondo-anteprima">
                 <?php if ($sfondoUrl !== null): ?>
-                    <img src="<?= htmlspecialchars($sfondoUrl) ?>" alt="L’immagine di sfondo attuale" width="96" height="60">
+                    <img src="<?= htmlspecialchars($sfondoUrl) ?>" alt="L’immagine di sfondo attuale" width="96" height="60"
+                         data-anteprima-di="sfondo-immagine">
                 <?php else: ?>
-                    <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"></span>
+                    <img alt="" width="96" height="60" data-anteprima-di="sfondo-immagine" hidden>
+                    <span class="sfondo-tinta" style="background: <?= htmlspecialchars(SfondoAccesso::coloreInVigore()) ?>"
+                          data-anteprima-nascondi="sfondo-immagine"></span>
                 <?php endif; ?>
             </div>
             <div class="marchio-corpo">
                 <h4 id="sfondo-immagine-titolo">Immagine</h4>
-                <input type="file" name="sfondo" accept="image/png,image/jpeg,image/webp"
-                       aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto">
+                <input type="file" id="sfondo-immagine" name="sfondo" accept="image/png,image/jpeg,image/webp"
+                       aria-labelledby="sfondo-immagine-titolo" aria-describedby="sfondo-immagine-aiuto"
+                       data-anteprima-max-byte="<?= SfondoAccesso::MAX_BYTES ?>">
+                <p class="form-hint" data-anteprima-mostra="sfondo-immagine" hidden>Anteprima: premi «Salva» per salvarla.</p>
                 <p class="form-hint" id="sfondo-immagine-aiuto">
                     PNG, JPG o WebP, fino a 2 MB; almeno <?= SfondoAccesso::MIN_LARGHEZZA ?> pixel di larghezza. Copre tutto lo
                     sfondo e prende il posto del colore. Se la rimuovi, torna il colore.

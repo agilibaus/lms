@@ -3234,6 +3234,15 @@ body.has-focus-video {
     box-sizing: border-box;
 }
 
+/* L'anteprima dell'immagine scelta (14/12, anteprima-immagine.js): il
+   posto vuoto, le iniziali e la frase si accendono e si spengono con
+   `hidden`, che classi come .avatar (inline-flex) altrimenti vincerebbero. */
+[data-anteprima-di][hidden],
+[data-anteprima-nascondi][hidden],
+[data-anteprima-mostra][hidden] {
+    display: none;
+}
+
 /* La firma dell'attestato (12/12), in Impostazioni › Attestati: intera,
    senza tagli, sopra il campo per sostituirla. Bordo e angoli come le
    anteprime di Aspetto. */

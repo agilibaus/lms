@@ -57,10 +57,14 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
     <h2>Immagine</h2>
 
     <div class="avatar-editor">
+        <?php /* L'anteprima dell'immagine scelta prende il posto di quella
+                 attuale, o delle iniziali (anteprima-immagine.js, 14/12). */ ?>
         <?php if ($hasAvatar): ?>
-            <img class="avatar avatar-lg" src="/utenti/<?= $userId ?>/immagine" alt="La tua immagine del profilo">
+            <img class="avatar avatar-lg" src="/utenti/<?= $userId ?>/immagine" alt="La tua immagine del profilo"
+                 data-anteprima-di="profilo-avatar">
         <?php else: ?>
-            <span class="avatar avatar-lg avatar-placeholder" aria-hidden="true">
+            <img class="avatar avatar-lg" alt="" data-anteprima-di="profilo-avatar" hidden>
+            <span class="avatar avatar-lg avatar-placeholder" aria-hidden="true" data-anteprima-nascondi="profilo-avatar">
                 <?= htmlspecialchars(mb_strtoupper(mb_substr((string) $user['first_name'], 0, 1))) ?>
             </span>
         <?php endif; ?>
@@ -70,9 +74,13 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
                 <?= Csrf::field() ?>
                 <?php /* I quattro formati che il server accetta (AvatarImage::EXTENSIONS),
                    come nel pannello: «image/*» proponeva anche gli SVG (17/10). */ ?>
-                <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" required aria-label="Nuova immagine del profilo">
+                <input type="file" id="profilo-avatar" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" required
+                       aria-label="Nuova immagine del profilo" data-anteprima-max-byte="<?= AvatarImage::MAX_BYTES ?>">
                 <button type="submit" class="btn btn-secondary"><?= $hasAvatar ? 'Sostituisci' : 'Carica' ?></button>
             </form>
+            <p class="form-hint" data-anteprima-mostra="profilo-avatar" hidden>
+                Anteprima: premi «<?= $hasAvatar ? 'Sostituisci' : 'Carica' ?>» per salvarla.
+            </p>
             <p class="form-hint">
                 PNG, JPG, GIF o WebP, fino a <?= $maxAvatarMb ?>&nbsp;MB. Viene ritagliata quadrata al centro
                 e ridotta: non serve prepararla prima.

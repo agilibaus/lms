@@ -101,6 +101,9 @@ async function carica(page, campo, file) {
     if (await page.$(input) === null) {
         return stato(page);
     }
+    // Il controllo del server: il campo senza l'anteprima, che SVG e file
+    // oltre 1 MB li fermerebbe gia' nel browser (14/12).
+    await page.evaluate((s) => { const i = document.querySelector(s); i.replaceWith(i.cloneNode()); }, input);
     await page.setInputFiles(input, file);
     await page.click('form.aspetto-modulo .form-actions button.btn-primary');
     await page.waitForLoadState('networkidle');
@@ -143,7 +146,7 @@ async function carica(page, campo, file) {
                 primaDeiColori: sez.nextElementSibling?.querySelector('summary h3')?.textContent.trim() === 'Colori',
                 nelModulo: !!sez.closest('form.aspetto-modulo'),
                 blocchi: [...sez.querySelectorAll('h4')].map((h) => h.textContent.trim()),
-                aiuti: [...sez.querySelectorAll('.marchio-corpo .form-hint')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
+                aiuti: [...sez.querySelectorAll('.marchio-corpo .form-hint:not([hidden])')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
                 rimuovi: [...sez.querySelectorAll('button')].filter((b) => b.textContent.includes('Rimuovi')).length,
                 nome: nome ? { valore: nome.value, grigio: nome.classList.contains('campo-predefinito') } : null,
             };

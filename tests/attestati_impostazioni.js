@@ -119,7 +119,7 @@ const misure = (page) => page.evaluate(() => {
         check('tre riquadri: Intestazione, Piede, Firma', riquadri.join(',') === 'Intestazione,Piede,Firma', [riquadri.join(',')]);
         check('un solo «Salva»', (await page.$$('button[type=submit].btn-primary')).length === 1);
         check('senza firma: nessuna anteprima e nessun «Rimuovi la firma»',
-            (await page.$$('.firma-anteprima')).length === 0 && !(await page.content()).includes('Rimuovi la firma'));
+            (await page.$$('.firma-anteprima:not([hidden])')).length === 0 && !(await page.content()).includes('Rimuovi la firma'));
         const nomeAspetto = php('echo App\\Core\\Marchio::nome();');
         const aiutoEnte = (await page.textContent('#attestato-ente-aiuto')).replace(/\s+/g, ' ').trim();
         check('l\'aiuto dell\'ente dice il nome di Aspetto', aiutoEnte.includes('(«' + nomeAspetto + '»)'), [aiutoEnte]);
@@ -153,6 +153,9 @@ const misure = (page) => page.evaluate(() => {
 
         console.log('\nUna firma in WebP');
         await page.fill('#attestato-ente', 'Non salvato');
+        // Il controllo del server: il campo senza l'anteprima (che il WebP
+        // lo fermerebbe gia' nel browser, 14/12).
+        await page.evaluate(() => { const i = document.getElementById('attestato-firma'); i.replaceWith(i.cloneNode()); });
         await page.setInputFiles('#attestato-firma', immagine('webp'));
         await Promise.all([page.waitForNavigation(), page.click('button.btn-primary')]);
         check('rifiutata, con il motivo', ((await page.textContent('.alert-error')) || '').includes('PNG, JPG o GIF'));
@@ -177,7 +180,7 @@ const misure = (page) => page.evaluate(() => {
         await Promise.all([page.waitForNavigation(), page.click('button[form="attestato-firma-elimina"]')]);
         check('avviso', ((await page.textContent('.alert-success')) || '').includes('Firma rimossa'));
         check('impostazione vuota e file cancellato', leggi('CERT_FIRMA') === '' && !esiste(firma));
-        check('niente anteprima', (await page.$$('.firma-anteprima')).length === 0);
+        check('niente anteprima', (await page.$$('.firma-anteprima:not([hidden])')).length === 0);
         check('i testi restano', leggi('CERT_ENTE') === 'MoviMente APS');
     } finally {
         await browser.close();
