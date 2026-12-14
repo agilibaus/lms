@@ -89,7 +89,8 @@ const misure = (page) => page.evaluate(() => {
         aiuto: st(document.querySelector('form.form section.card p.form-hint')),
         salva: st(document.querySelector('.form-actions .btn-primary')),
         annulla: st(document.querySelector('.form-actions .btn-secondary')),
-        'ultima modifica': st(document.querySelector('form.form + p.form-hint')),
+        // Dopo il modulo, anche se in mezzo c'e' uno script (Pagamenti, 0606).
+        'ultima modifica': st(document.querySelector('form.form ~ p.form-hint')),
     };
 });
 

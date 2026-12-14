@@ -202,7 +202,7 @@ async function accesso(browser, viewport) {
             g.querySelector('.gruppo-titolo').textContent.trim() + ': ' + [...g.querySelectorAll(':scope > details.aspetto-sezione > summary h3')].map((h) => h.textContent.trim()).join(', ')));
         check('le sezioni nei due gruppi, nell\'ordine deciso', JSON.stringify(struttura) === JSON.stringify([
             'Tutta la piattaforma: Logo, favicon e nome, Colori, Caratteri, Forma e misura',
-            'Solo le pagine pubbliche: Struttura, Sfondo, Testi della presentazione, Ritocchi ai singoli elementi',
+            'Solo le pagine pubbliche: Struttura, Sfondo, Testi della presentazione, Motori di ricerca, Ritocchi ai singoli elementi',
         ]), struttura);
         const titoletti = await admin.evaluate(() => [...document.querySelectorAll('#marchio .marchio-corpo h4, #sfondo .marchio-corpo h4')]
             .map((h) => h.textContent.trim() + ' ' + getComputedStyle(h).fontWeight));
