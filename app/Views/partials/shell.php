@@ -345,6 +345,8 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
          schede delle tabelle al telefono (30/10), su ogni pagina. */ ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/dropdown.js') ?>" defer></script>
 <script src="<?= App\Core\Risorsa::url('/assets/js/schede-ordina.js') ?>" defer></script>
+<?php /* «Hai modifiche non salvate. Uscire comunque?» (14/12). */ ?>
+<script src="<?= App\Core\Risorsa::url('/assets/js/modifiche-non-salvate.js') ?>" defer></script>
 <?php /* Nome ed «Esci» in basso a sinistra: su una riga se ci stanno (19/11). */ ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/piede-barra.js') ?>" defer></script>
 </body>
