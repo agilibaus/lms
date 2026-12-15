@@ -3243,6 +3243,13 @@ body.has-focus-video {
     display: none;
 }
 
+/* La frase «Anteprima: …» non va confusa con le indicazioni grigie sotto:
+   chiede di salvare. Verde dei pulsanti (5,6:1) e grassetto (15/12). */
+.form-hint[data-anteprima-mostra] {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
 /* La firma dell'attestato (12/12), in Impostazioni › Attestati: intera,
    senza tagli, sopra il campo per sostituirla. Bordo e angoli come le
    anteprime di Aspetto. */
