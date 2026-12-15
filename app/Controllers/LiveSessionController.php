@@ -36,6 +36,17 @@ class LiveSessionController
     /** La descrizione della sessione dal vivo: 1.000 caratteri (10/10, Alessandro). */
     public const MAX_DESCRIPTION_CHARS = 1000;
 
+    /**
+     * Le date sbagliate per errore (15/12, Alessandro: una fine nel 2206
+     * lasciava la sessione «In corso» per 180 anni). Un incontro puo' finire
+     * dopo mezzanotte, ma non durare piu' di un giorno; e non si fissa oltre
+     * due anni da oggi. Vale per chiunque crei o modifichi una sessione.
+     */
+    public const MAX_DURATA_ORE = 24;
+    public const MAX_ANNI_AVANTI = 2;
+    public const ERRORE_INIZIO_LONTANO = 'L’inizio è oltre due anni da oggi: controlla la data di inizio.';
+    public const ERRORE_DURATA = 'La sessione dura più di 24 ore: controlla la data di fine.';
+
     public function index(array $params = []): void
     {
         Auth::requireLogin();
@@ -518,6 +529,14 @@ class LiveSessionController
 
         if ($data['ends_at'] <= $data['starts_at']) {
             return 'La fine della sessione deve essere successiva all’inizio.';
+        }
+
+        if ($data['starts_at'] > (new \DateTimeImmutable('+' . self::MAX_ANNI_AVANTI . ' years'))->format('Y-m-d H:i:s')) {
+            return self::ERRORE_INIZIO_LONTANO;
+        }
+
+        if (strtotime($data['ends_at']) - strtotime($data['starts_at']) > self::MAX_DURATA_ORE * 3600) {
+            return self::ERRORE_DURATA;
         }
 
         // Senza modulo ne' gruppo la sessione non avrebbe partecipanti.

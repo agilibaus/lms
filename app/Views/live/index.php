@@ -13,6 +13,13 @@ use App\Core\Icona;
 
 $now = new DateTimeImmutable('now');
 
+// La fine in un altro giorno (15/12): una riga in piu' con la sua data,
+// cosi' una data sbagliata si vede subito.
+$fineAltroGiorno = static fn (DateTimeImmutable $inizio, DateTimeImmutable $fine): string
+    => $inizio->format('Y-m-d') === $fine->format('Y-m-d')
+        ? ''
+        : '<span class="cell-line">fine il ' . htmlspecialchars($fine->format('d/m/Y')) . '</span>';
+
 // «Stato» si ordina (24/11, Alessandro): per significato, «In corso»,
 // «In programma», «Conclusa», e nello stesso stato per data. Lo stato si
 // calcola qui, come nella cella: in corso dalla query
@@ -123,6 +130,7 @@ $elimina = static function (array $session) use ($now): string {
                 <td role="cell" data-label="Quando" class="live-quando">
                     <span class="cell-line"><?= htmlspecialchars($startsAt->format('d/m/Y')) ?></span>
                     <span class="cell-line"><?= htmlspecialchars($startsAt->format('H:i')) ?>–<?= htmlspecialchars($endsAt->format('H:i')) ?></span>
+                    <?= $fineAltroGiorno($startsAt, $endsAt) ?>
                 </td>
                 <td role="cell" data-label="Stato" class="live-stato">
                     <?= $isLive ? '<strong class="live-in-corso">In corso</strong>' : ($isPast ? 'Conclusa' : 'In programma') ?>
@@ -201,7 +209,7 @@ $elimina = static function (array $session) use ($now): string {
 
     // Una scheda: «Stato» sotto «Quando», «Link Meet» per intero, e
     // «Accesso» solo finche' la sessione non e' conclusa.
-    $scheda = static function (array $session) use ($now, $canManage, $elimina): string {
+    $scheda = static function (array $session) use ($now, $canManage, $elimina, $fineAltroGiorno): string {
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES);
         $startsAt = new DateTimeImmutable((string) $session['starts_at']);
         $endsAt = new DateTimeImmutable((string) $session['ends_at']);
@@ -223,7 +231,7 @@ $elimina = static function (array $session) use ($now): string {
         $gruppo = !empty($session['group_name']) ? $e((string) $session['group_name']) : $assente;
 
         $html = '<tr role="row" class="' . ($isPast ? 'row-past' : '') . '">'
-            . '<td role="cell" data-label="Quando" class="live-quando"><span class="cell-line">' . $e($startsAt->format('d/m/Y')) . '</span><span class="cell-line">' . $e($startsAt->format('H:i')) . '–' . $e($endsAt->format('H:i')) . '</span></td>'
+            . '<td role="cell" data-label="Quando" class="live-quando"><span class="cell-line">' . $e($startsAt->format('d/m/Y')) . '</span><span class="cell-line">' . $e($startsAt->format('H:i')) . '–' . $e($endsAt->format('H:i')) . '</span>' . $fineAltroGiorno($startsAt, $endsAt) . '</td>'
             . '<td role="cell" data-label="Stato">' . $stato . '</td>'
             . '<td role="cell" data-label="Titolo"><a href="/live/' . $id . '">' . $e((string) $session['title']) . '</a></td>'
             . '<td role="cell" data-label="Corso">' . $corso . '</td>'

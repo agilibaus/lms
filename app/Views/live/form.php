@@ -48,13 +48,20 @@ $toInput = static function (?string $value): string {
         (string) ($session['description'] ?? ''), 3) ?>
     <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
+    <?php /* Le date sbagliate si fermano subito sotto il campo, senza perdere
+             quanto scritto (sessione-date.js, 15/12); il server controlla
+             comunque. */ ?>
     <label for="starts_at">Inizio</label>
     <input type="datetime-local" id="starts_at" name="starts_at" required
-           value="<?= htmlspecialchars($toInput($session['starts_at'] ?? null)) ?>">
+           value="<?= htmlspecialchars($toInput($session['starts_at'] ?? null)) ?>"
+           data-entro="<?= (new DateTimeImmutable('+' . LiveSessionController::MAX_ANNI_AVANTI . ' years'))->format('Y-m-d\TH:i') ?>"
+           data-errore="<?= htmlspecialchars(LiveSessionController::ERRORE_INIZIO_LONTANO) ?>">
 
     <label for="ends_at">Fine</label>
     <input type="datetime-local" id="ends_at" name="ends_at" required
-           value="<?= htmlspecialchars($toInput($session['ends_at'] ?? null)) ?>">
+           value="<?= htmlspecialchars($toInput($session['ends_at'] ?? null)) ?>"
+           data-durata-max-ore="<?= LiveSessionController::MAX_DURATA_ORE ?>"
+           data-errore="<?= htmlspecialchars(LiveSessionController::ERRORE_DURATA) ?>">
 
     <?php if ($soloGruppo): ?>
         <?php /* Il tutor (26/10, conflitto 2): prima il gruppo, obbligatorio;
@@ -127,3 +134,4 @@ $toInput = static function (?string $value): string {
         <a href="/live" class="btn btn-secondary">Annulla</a>
     </div>
 </form>
+<script src="<?= App\Core\Risorsa::url('/assets/js/sessione-date.js') ?>" defer></script>
