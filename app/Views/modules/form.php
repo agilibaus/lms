@@ -5,12 +5,14 @@ declare(strict_types=1);
 use App\Controllers\ModuleController;
 use App\Core\TestoBreve;
 use App\Core\Csrf;
+use App\Core\DataApertura;
 
 /** @var array $course */
 /** @var array|null $module */
 /** @var array|null $riprendi */
 /** @var bool $quizH5P il questionario del modulo e' un contenuto H5P */
 $quizH5P ??= false;
+/** @var array{dopo: string, prima: string} $vicine le aperture piu' vicine prima e dopo questo modulo, per l'avviso sull'ordine (15/12) */
 /** @var bool $senzaQuestionario il modulo non ha ancora un questionario (30/10) */
 $senzaQuestionario ??= false;
 $isEdit = $module !== null;
@@ -100,6 +102,7 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
     <?php endif; ?>
     <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
     <script src="<?= App\Core\Risorsa::url('/assets/js/modulo-verifica.js') ?>"></script>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/date-apertura.js') ?>" defer></script>
 
     <?php /* Il valore in tabella e' "2026-11-15 09:00:00", il campo del
              browser vuole "2026-11-15T09:00": la T al posto dello spazio e
@@ -111,9 +114,17 @@ $action = $isEdit ? '/modules/' . $moduleId : '/courses/' . $course['id'] . '/mo
         : str_replace(' ', 'T', substr((string) $availableFrom, 0, 16));
     ?>
     <label for="available_from">Disponibile dal</label>
+    <?php /* Oltre due anni si ferma; fuori dall'ordine dei moduli solo un
+             avviso (date-apertura.js, 15/12). Il server controlla comunque
+             la prima. */ ?>
     <input type="datetime-local" id="available_from" name="available_from"
            value="<?= htmlspecialchars($availableFromInput) ?>"
-           aria-describedby="available_from_aiuto">
+           aria-describedby="available_from_aiuto"
+           data-entro="<?= DataApertura::entro() ?>"
+           data-errore="<?= htmlspecialchars(DataApertura::ERRORE_LONTANA) ?>"
+           data-dopo="<?= htmlspecialchars($vicine['dopo']) ?>"
+           data-prima="<?= htmlspecialchars($vicine['prima']) ?>"
+           data-avviso="<?= htmlspecialchars(DataApertura::AVVISO_ORDINE) ?>">
     <p class="form-hint" id="available_from_aiuto">
         Lascia vuoto per tenere il modulo aperto da subito. Con una data, gli studenti
         vedono il titolo del modulo in grigio con l’indicazione di quando si aprirà, e

@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Auth\Auth;
 use App\Auth\CourseRights;
 use App\Core\Database;
+use App\Core\DataApertura;
 use App\Core\PrimaDomanda;
 use App\Core\TestoBreve;
 use App\Core\View;
@@ -165,6 +166,8 @@ class ModuleController
             'course' => $course,
             'module' => null,
             'riprendi' => self::riprendi('corso', (int) $course['id']),
+            // Per l'avviso sull'ordine delle aperture (15/12): il nuovo va in fondo.
+            'vicine' => DataApertura::vicine(ModuleModel::forCourse((int) $course['id']), null),
         ]);
     }
 
@@ -192,6 +195,11 @@ class ModuleController
         }
 
         $this->rifiutaOltreIlLimite('corso', $courseId, '/courses/' . $courseId . '/modules/create');
+
+        // Un'apertura oltre due anni e' un errore di battitura (15/12).
+        if (DataApertura::troppoLontana($this->availableFromPost())) {
+            $this->rifiuta('corso', $courseId, '/courses/' . $courseId . '/modules/create', DataApertura::ERRORE_LONTANA);
+        }
 
         // La verifica finale nasce solo dalla sua pagina, con il questionario
         // (30/10): da qui un modulo nasce sempre normale, anche se qualcuno
@@ -230,6 +238,7 @@ class ModuleController
             'riprendi' => self::riprendi('modulo', (int) $module['id']),
             'quizH5P' => (QuizModel::forModule((int) $module['id'])['kind'] ?? '') === 'h5p',
             'senzaQuestionario' => QuizModel::forModule((int) $module['id']) === null,
+            'vicine' => DataApertura::vicine(ModuleModel::forCourse((int) $module['course_id']), (int) $module['id']),
         ]);
     }
 
@@ -261,6 +270,11 @@ class ModuleController
         }
 
         $indietro = '/modules/' . (int) $module['id'] . '/edit';
+
+        if (DataApertura::troppoLontana($this->availableFromPost())) {
+            $this->rifiuta('modulo', (int) $module['id'], $indietro, DataApertura::ERRORE_LONTANA);
+        }
+
         $this->rifiutaSecondaVerifica((int) $module['course_id'], (int) $module['id'], 'modulo', (int) $module['id'], $indietro);
 
         // Una verifica finale non ha lezioni (28/10): accenderla su un

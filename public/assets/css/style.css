@@ -3715,6 +3715,14 @@ body.has-focus-video {
     color: var(--color-danger);
 }
 
+/* Un avviso sotto il campo, che non ferma l'invio (15/12: le aperture dei
+   moduli fuori ordine). Il colore del testo degli avvisi gialli (4,9:1). */
+.campo-avviso {
+    margin: 0;
+    font-size: var(--fs-piccolo);
+    color: #8a6d1f;
+}
+
 /* La regola della password subito sotto il suo campo. */
 .form-hint.regola-password {
     margin: var(--spazio-minimo) 0 0;

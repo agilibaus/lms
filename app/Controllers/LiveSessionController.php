@@ -43,8 +43,8 @@ class LiveSessionController
      * due anni da oggi. Vale per chiunque crei o modifichi una sessione.
      */
     public const MAX_DURATA_ORE = 24;
-    public const MAX_ANNI_AVANTI = 2;
-    public const ERRORE_INIZIO_LONTANO = 'L’inizio è oltre due anni da oggi: controlla la data di inizio.';
+    public const MAX_ANNI_AVANTI = \App\Core\DataApertura::MAX_ANNI_AVANTI;
+    public const ERRORE_INIZIO_LONTANO = \App\Core\DataApertura::ERRORE_LONTANA;
     public const ERRORE_DURATA = 'La sessione dura più di 24 ore: controlla la data di fine.';
 
     public function index(array $params = []): void

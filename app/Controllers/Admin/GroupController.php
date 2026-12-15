@@ -9,6 +9,7 @@ use App\Auth\Auth;
 use App\Auth\GroupPeers;
 use App\Core\CampoContato;
 use App\Core\CorsiAPagamento;
+use App\Core\DataApertura;
 use App\Core\GroupLogo;
 use App\Core\Upload;
 use App\Core\View;
@@ -484,6 +485,13 @@ class GroupController extends AdminController
 
         foreach ((array) ($_POST['date'] ?? []) as $moduleId => $valore) {
             $date[(int) $moduleId] = self::dataDalCampo((string) $valore);
+        }
+
+        // Un'apertura oltre due anni e' un errore di battitura (15/12).
+        foreach ($date as $data) {
+            if (DataApertura::troppoLontana($data)) {
+                $this->fail(DataApertura::ERRORE_LONTANA, '/admin/groups/' . (int) $group['id'] . '/courses/' . (int) $course['id'] . '/date');
+            }
         }
 
         GroupModuleDateModel::save((int) $group['id'], (int) $course['id'], $date);

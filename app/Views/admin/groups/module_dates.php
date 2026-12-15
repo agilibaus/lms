@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Csrf;
+use App\Core\DataApertura;
 
 /**
  * «Date dei moduli» di un gruppo in un corso (26/10, Alessandro, conflitto
@@ -29,7 +30,11 @@ $campo = static fn (?string $d): string => $d === null ? '' : str_replace(' ', '
 <?php require __DIR__ . '/../_flash.php'; ?>
 
 <section class="card">
-    <form action="/admin/groups/<?= $groupId ?>/courses/<?= $courseId ?>/date" method="post" class="form">
+    <?php /* Oltre due anni si ferma; un ordine delle aperture diverso da quello
+             dei moduli (la data del gruppo, o quella del corso se vuota) solo
+             un avviso (date-apertura.js, 15/12). */ ?>
+    <form action="/admin/groups/<?= $groupId ?>/courses/<?= $courseId ?>/date" method="post" class="form"
+          data-avviso="<?= htmlspecialchars(DataApertura::AVVISO_ORDINE) ?>">
         <?= Csrf::field() ?>
         <p class="form-hint">
             Lascia vuoto per seguire l’avanzamento del corso. Con una data, per gli studenti di questo gruppo il
@@ -62,7 +67,10 @@ $campo = static fn (?string $d): string => $d === null ? '' : str_replace(' ', '
                         <td role="cell" data-label="Data del gruppo">
                             <input type="datetime-local" name="date[<?= $moduleId ?>]"
                                    value="<?= htmlspecialchars($campo($dates[$moduleId] ?? null)) ?>"
-                                   aria-label="Data del gruppo per <?= htmlspecialchars((string) $m['title']) ?>">
+                                   aria-label="Data del gruppo per <?= htmlspecialchars((string) $m['title']) ?>"
+                                   data-entro="<?= DataApertura::entro() ?>"
+                                   data-errore="<?= htmlspecialchars(DataApertura::ERRORE_LONTANA) ?>"
+                                   data-corso="<?= htmlspecialchars(DataApertura::campo($m['available_from'] ?? null)) ?>">
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -77,3 +85,4 @@ $campo = static fn (?string $d): string => $d === null ? '' : str_replace(' ', '
         </div>
     </form>
 </section>
+<script src="<?= App\Core\Risorsa::url('/assets/js/date-apertura.js') ?>" defer></script>

@@ -43,6 +43,9 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
+// Un anno nel futuro, ma entro i due anni oltre i quali sessioni e
+// aperture dei moduli si rifiutano (15/12): l'anno prossimo.
+const ANNO = new Date().getFullYear() + 1;
 const PASSWORD = process.env.LMS_PASS || 'Password1!';
 // Per riconoscere i messaggi scritti da questo giro nella cartella della posta.
 const INIZIO_GIRO = Date.now() - 1000;
@@ -1439,7 +1442,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                 check('admin → la verifica non è fra i moduli di un incontro', !nelleSessioni, []);
                 const sessioni = (titolo) => php('echo (int) App\\Core\\Database::connection()->query("SELECT COUNT(*) FROM live_sessions WHERE title = " . App\\Core\\Database::connection()->quote($argv[1]))->fetchColumn();', titolo).trim();
                 const incontro = (titolo, modulo) => [['title', titolo], ['module_id', String(modulo)], ['group_id', String(A.gruppo)],
-                    ['starts_at', '2030-01-10T10:00'], ['ends_at', '2030-01-10T11:00']];
+                    ['starts_at', ANNO + '-01-10T10:00'], ['ends_at', ANNO + '-01-10T11:00']];
                 const rifiutoIncontro = await rifiutoDi(admin.page, '/live', incontro('[prova-permessi] ripasso sulla verifica', verifica.id), '/live/create', '/live/create');
                 await esitoPost(admin.page, '/live', incontro('[prova-permessi] ripasso controprova', A.modulo), '/live/create');
                 check('admin → un incontro sulla verifica, mandato a mano, non si salva (sul primo modulo sì)',
@@ -2526,7 +2529,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             const { ctx, page } = await entra(browser, 'admin@test.it');
             const input = 'input[name="date[' + A.modulo_dopo + ']"]';
             await page.goto(BASE + D(A.gruppo, A.corso));
-            await page.fill(input, '2031-03-15T09:00');
+            await page.fill(input, ANNO + '-03-15T09:00');
             await Promise.all([page.waitForNavigation(), page.click('.main-content form button[type=submit]')]);
             await page.goto(BASE + D(A.gruppo, A.corso));
             const salvata = await page.inputValue(input);
@@ -2536,7 +2539,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             const tolta = await page.inputValue(input);
             const restaLaltra = await page.inputValue('input[name="date[' + A.modulo_gruppo + ']"]');
             check('admin → una data del gruppo si salva e si toglie, e le altre restano',
-                salvata === '2031-03-15T09:00' && tolta === '' && restaLaltra !== '', [JSON.stringify({ salvata, tolta, restaLaltra })]);
+                salvata === ANNO + '-03-15T09:00' && tolta === '' && restaLaltra !== '', [JSON.stringify({ salvata, tolta, restaLaltra })]);
             await ctx.close();
         }
 
@@ -2654,10 +2657,10 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             check('tutor A → nella nuova sessione il gruppo è obbligatorio', gruppo.obbligatorio && !gruppo.nessuno, [JSON.stringify(gruppo)]);
             const TITOLO = '[prova-permessi] incontro di tutto il corso scritto a mano';
             const token = await page.$eval('input[name="_token"]', (i) => i.value);
-            await page.evaluate(async ([t, m, titolo]) => {
-                const dati = new URLSearchParams({ _token: t, title: titolo, starts_at: '2031-01-10T10:00', ends_at: '2031-01-10T11:00', module_id: m, group_id: '0' });
+            await page.evaluate(async ([t, m, titolo, anno]) => {
+                const dati = new URLSearchParams({ _token: t, title: titolo, starts_at: anno + '-01-10T10:00', ends_at: anno + '-01-10T11:00', module_id: m, group_id: '0' });
                 await fetch('/live', { method: 'POST', body: dati, credentials: 'same-origin', redirect: 'manual' });
-            }, [token, String(A.modulo), TITOLO]);
+            }, [token, String(A.modulo), TITOLO, ANNO]);
             await ctx.close();
             ({ ctx, page } = await entra(browser, 'admin@test.it'));
             await page.goto(BASE + '/live');
