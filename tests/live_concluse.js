@@ -57,8 +57,15 @@ const leggi = (page) => page.evaluate(() => {
     const gruppo = uno('SELECT group_id FROM group_members WHERE user_id = ? LIMIT 1', studente);
     const modulo = uno("SELECT m.id FROM modules m JOIN courses c ON c.id = m.course_id WHERE c.title = '[prova-permessi] mondo A' LIMIT 1");
     const admin = uno("SELECT id FROM users WHERE email = 'admin@test.it'");
-    for (let i = 1; i <= 7; i++) {
-        // La «[concluse] 1» e' la piu' recente: ieri; la 7 di sette giorni fa.
+    // La «[concluse] 1» e' la piu' recente: iniziata mezz'ora fa e finita
+    // da cinque minuti. Una conclusa di un'ora, come l'«incontro imminente»
+    // della semina dei permessi poche ore dopo (15/12), e' iniziata per forza
+    // prima: con «ieri» quell'incontro passava davanti e il test cadeva.
+    // Le altre, da due a sette giorni fa.
+    esegui('INSERT INTO live_sessions (module_id, group_id, title, starts_at, ends_at, created_by, created_at)'
+        + ' VALUES (?, ?, ?, NOW() - INTERVAL 30 MINUTE, NOW() - INTERVAL 5 MINUTE, ?, NOW())',
+        modulo, gruppo, '[concluse] 1', admin);
+    for (let i = 2; i <= 7; i++) {
         esegui('INSERT INTO live_sessions (module_id, group_id, title, starts_at, ends_at, created_by, created_at)'
             + ' VALUES (?, ?, ?, NOW() - INTERVAL ? DAY, NOW() - INTERVAL ? DAY + INTERVAL 1 HOUR, ?, NOW())',
             modulo, gruppo, '[concluse] ' + i, i, i, admin);
