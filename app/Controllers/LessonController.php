@@ -212,6 +212,8 @@ class LessonController
             $_SESSION[H5PController::SESSIONE_LEZIONI][(int) $contenuto['id']] = true;
         }
 
+        $completed = LessonProgressModel::isCompleted((int) Auth::id(), (int) $lesson['id']);
+
         View::render('lessons/show', [
             'pageTitle' => $lesson['title'],
             'lesson' => $lesson,
@@ -219,7 +221,12 @@ class LessonController
             'course' => $course,
             'materials' => LessonMaterialModel::forLesson((int) $lesson['id']),
             'h5p' => $h5p,
-            'completed' => LessonProgressModel::isCompleted((int) Auth::id(), (int) $lesson['id']),
+            'completed' => $completed,
+            // Il passo dopo, in fondo alla lezione: solo per lo studente e
+            // solo a lezione completata (15/12, `Percorso::passoDopo`).
+            'passoDopo' => Auth::hasRole('studente') && $completed
+                ? CourseAccess::passoDopo((int) Auth::id(), (int) $lesson['id'], (int) $course['id'])
+                : null,
             // Solo gli incontri che chi guarda puo' aprire (17/10, LiveScope):
             // un tutor che legge la lezione del corso di un collega non vede
             // un «Entra nella riunione» che lo porterebbe a un 403.
@@ -778,7 +785,10 @@ class LessonController
             $_SESSION['flash_error'] = $e->getMessage();
         }
 
-        header('Location: /lessons/' . $lesson['id']);
+        // Di nuovo in fondo, dove ha premuto «Segna come completata»: li' ora
+        // c'e' il passo dopo (15/12). Senza l'ancora la pagina ripartirebbe
+        // dall'alto, e il pulsante non lo vedrebbe nessuno.
+        header('Location: /lessons/' . $lesson['id'] . '#passo-dopo');
         exit;
     }
 

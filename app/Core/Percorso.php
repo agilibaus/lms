@@ -193,6 +193,142 @@ final class Percorso
     }
 
     /**
+     * Il passo dopo una lezione completata (15/12, Alessandro): il pulsante
+     * in fondo alla lezione, solo per lo studente e solo a lezione
+     * completata. Mai un passaggio automatico, e mai una porta chiusa:
+     *
+     *   - un'altra lezione dopo, nello stesso modulo: «Vai alla lezione
+     *     successiva», anche se gia' completata (la successiva e' quella che
+     *     viene dopo nell'ordine del corso);
+     *   - l'ultima lezione di un modulo con il questionario non ancora
+     *     superato: «Vai al questionario»; se il questionario e' ancora
+     *     chiuso (manca una lezione del modulo), la frase e «Torna al corso»;
+     *   - altrimenti il primo modulo dopo con qualcosa dentro (quelli vuoti,
+     *     un corso costruito strada facendo, si saltano):
+     *       · chiuso per data: «Il prossimo modulo si apre il …» (o «La
+     *         verifica finale si apre il …») e «Torna al corso»;
+     *       · la verifica finale: «Vai alla verifica finale», o, se aspetta
+     *         ancora altri moduli, la frase e «Torna al corso»; se e' gia'
+     *         superata, «Torna al corso»;
+     *       · un altro modulo: «Vai al modulo successivo», alla sua prima
+     *         lezione (o al questionario, se ha solo quello);
+     *   - nient'altro dopo: «Torna al corso».
+     *
+     * Una chiusura per questionario del modulo dopo non puo' capitare qui:
+     * se il questionario di questo modulo non e' superato il passo e' lui,
+     * e uno di un modulo prima chiuderebbe gia' questo. Per sicurezza: «Torna
+     * al corso».
+     *
+     * @param list<array<string, mixed>> $modules nell'ordine del corso, con `is_final`
+     * @param array<int, list<array<string, mixed>>> $lessonsByModule
+     * @param list<int> $completedLessonIds
+     * @param array<int, array<string, mixed>|null> $quizByModule
+     * @param array<int, bool> $quizPassedByModule
+     * @param array<int, array{motivo: string, available_from: ?string}> $locks `CourseAccess::locks`
+     * @return array{comando: string, indirizzo: string, frase: ?string}
+     */
+    public static function passoDopo(
+        int $lessonId,
+        int $courseId,
+        array $modules,
+        array $lessonsByModule,
+        array $completedLessonIds,
+        array $quizByModule,
+        array $quizPassedByModule,
+        array $locks
+    ): array {
+        $alCorso = static fn (?string $frase = null): array => [
+            'comando' => 'Torna al corso',
+            'indirizzo' => '/courses/' . $courseId,
+            'frase' => $frase,
+        ];
+        $verso = static fn (string $comando, string $indirizzo): array => [
+            'comando' => $comando,
+            'indirizzo' => $indirizzo,
+            'frase' => null,
+        ];
+
+        // Il modulo della lezione, e dove sta nel corso.
+        $qui = null;
+
+        foreach ($modules as $i => $module) {
+            foreach ($lessonsByModule[(int) $module['id']] ?? [] as $j => $lesson) {
+                if ((int) $lesson['id'] === $lessonId) {
+                    $qui = [$i, $j];
+                }
+            }
+        }
+
+        if ($qui === null) {
+            return $alCorso();
+        }
+
+        [$i, $j] = $qui;
+        $moduleId = (int) $modules[$i]['id'];
+        $lessons = array_values($lessonsByModule[$moduleId]);
+
+        if (isset($lessons[$j + 1])) {
+            return $verso('Vai alla lezione successiva', '/lessons/' . (int) $lessons[$j + 1]['id']);
+        }
+
+        $quiz = $quizByModule[$moduleId] ?? null;
+
+        if ($quiz !== null && empty($quizPassedByModule[$moduleId])) {
+            $chiuso = self::questionarioChiuso($moduleId, $modules, $lessonsByModule, $completedLessonIds, $quizByModule, $quizPassedByModule);
+
+            return $chiuso === null
+                ? $verso('Vai al questionario', '/quizzes/' . (int) $quiz['id'])
+                : $alCorso('Il questionario si apre quando hai completato tutte le lezioni del modulo.');
+        }
+
+        foreach (array_slice($modules, $i + 1) as $module) {
+            $id = (int) $module['id'];
+            $dopoLezioni = array_values($lessonsByModule[$id] ?? []);
+            $dopoQuiz = $quizByModule[$id] ?? null;
+            $finale = !empty($module['is_final']);
+
+            if ($dopoLezioni === [] && $dopoQuiz === null) {
+                continue;
+            }
+
+            if (isset($locks[$id])) {
+                $da = $locks[$id]['available_from'];
+
+                if ($locks[$id]['motivo'] !== CourseAccess::MOTIVO_DATA || $da === null) {
+                    return $alCorso();
+                }
+
+                return $alCorso(($finale ? 'La verifica finale si apre il ' : 'Il prossimo modulo si apre il ')
+                    . self::quando((string) $da) . '.');
+            }
+
+            if ($finale) {
+                if ($dopoQuiz === null || !empty($quizPassedByModule[$id])) {
+                    return $alCorso();
+                }
+
+                return self::questionarioChiuso($id, $modules, $lessonsByModule, $completedLessonIds, $quizByModule, $quizPassedByModule) === null
+                    ? $verso('Vai alla verifica finale', '/quizzes/' . (int) $dopoQuiz['id'])
+                    : $alCorso('La verifica finale si apre quando hai completato i moduli precedenti.');
+            }
+
+            return $verso('Vai al modulo successivo', $dopoLezioni !== []
+                ? '/lessons/' . (int) $dopoLezioni[0]['id']
+                : '/quizzes/' . (int) $dopoQuiz['id']);
+        }
+
+        return $alCorso();
+    }
+
+    /** «20/12/2026», o «20/12/2026 alle 18:00» se l'ora non e' la mezzanotte. */
+    private static function quando(string $data): string
+    {
+        $t = (int) strtotime($data);
+
+        return date('d/m/Y', $t) . (date('H:i', $t) !== '00:00' ? ' alle ' . date('H:i', $t) : '');
+    }
+
+    /**
      * Che cosa contiene un modulo, nella sua riga: «3 lezioni», o
      * «questionario» per la verifica finale (nessuna lezione, il
      * questionario).

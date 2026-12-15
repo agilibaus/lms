@@ -133,6 +133,40 @@ class CourseAccess
     }
 
     /**
+     * Il passo dopo questa lezione, per lo studente che l'ha completata
+     * (15/12): la regola e' `Percorso::passoDopo`, qui con i dati del
+     * database e le chiusure dello studente (`locks`).
+     *
+     * @return array{comando: string, indirizzo: string, frase: ?string}
+     */
+    public static function passoDopo(int $userId, int $lessonId, int $courseId): array
+    {
+        $modules = ModuleModel::forCourse($courseId, $userId);
+        $lessonsByModule = [];
+        $quizByModule = [];
+        $quizPassedByModule = [];
+
+        foreach ($modules as $m) {
+            $id = (int) $m['id'];
+            $lessonsByModule[$id] = LessonModel::forModule($id);
+            $quizByModule[$id] = QuizModel::forModule($id);
+            $quizPassedByModule[$id] = $quizByModule[$id] !== null
+                && QuizAttemptModel::hasPassed($userId, (int) $quizByModule[$id]['id']);
+        }
+
+        return Percorso::passoDopo(
+            $lessonId,
+            $courseId,
+            $modules,
+            $lessonsByModule,
+            array_map('intval', LessonProgressModel::completedLessonIdsForCourse($userId, $courseId)),
+            $quizByModule,
+            $quizPassedByModule,
+            self::locks($userId, $courseId)
+        );
+    }
+
+    /**
      * Se il questionario di questo modulo e' ancora chiuso per lo studente
      * (27/10): la regola e' `Percorso::questionarioChiuso`, qui con i dati
      * del database. Null se e' aperto; per lo staff sempre aperto. Vale in

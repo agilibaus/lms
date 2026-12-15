@@ -3234,6 +3234,18 @@ body.has-focus-video {
     box-sizing: border-box;
 }
 
+/* Il passo dopo la lezione completata (15/12): la frase sopra il
+   pulsante, quando c'e'. Tornando qui dopo «Segna come completata» la
+   pagina non lo mette in cima allo schermo ma a meta', con la lezione
+   sopra: si capisce dove si e'. */
+.passo-dopo {
+    scroll-margin-top: 40vh;
+}
+
+.passo-dopo .form-hint {
+    margin: 0 0 var(--spazio-normale);
+}
+
 /* L'anteprima dell'immagine scelta (14/12, anteprima-immagine.js): il
    posto vuoto, le iniziali e la frase si accendono e si spengono con
    `hidden`, che classi come .avatar (inline-flex) altrimenti vincerebbero. */

@@ -19,6 +19,7 @@ use App\Core\VideoEmbed;
 /** @var array $materials */
 /** @var array $h5p i contenuti H5P della lezione (23/10) */
 /** @var bool $completed */
+/** @var array{comando: string, indirizzo: string, frase: ?string}|null $passoDopo il passo dopo, per lo studente a lezione completata (15/12) */
 /** @var array $liveSessions */
 /** @var int|null $riprendiDa secondo da cui riprendere, null se non c'e' niente da riprendere */
 
@@ -253,6 +254,17 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
                  manca: «Guarda il video», «fai l'esercizio», o tutti e due. */ ?>
         <span class="form-hint" data-avviso-completa role="status" hidden></span>
     </form>
+<?php endif; ?>
+
+<?php if ($passoDopo !== null): ?>
+    <?php /* Il passo dopo, al posto di «Segna come completata» (15/12):
+             solo un pulsante, mai un passaggio automatico. */ ?>
+    <div class="passo-dopo" id="passo-dopo">
+        <?php if ($passoDopo['frase'] !== null): ?>
+            <p class="form-hint"><?= htmlspecialchars($passoDopo['frase']) ?></p>
+        <?php endif; ?>
+        <a href="<?= htmlspecialchars($passoDopo['indirizzo']) ?>" class="btn btn-primary"><?= htmlspecialchars($passoDopo['comando']) ?></a>
+    </div>
 <?php endif; ?>
 
 <?php if ($embed !== '' || $h5p !== []): ?>
