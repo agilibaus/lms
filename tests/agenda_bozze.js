@@ -66,7 +66,7 @@ const sottotitolo = (page) => page.evaluate(() => (document.querySelector('.page
 const SOTTOTITOLO_ADMIN = 'Tutti gli incontri dal vivo e tutte le aperture dei moduli, anche dei corsi in bozza, con i gruppi a cui si riferiscono.';
 const SOTTOTITOLO_TUTOR = 'Gli incontri dal vivo e le aperture dei moduli dei tuoi gruppi, anche dei corsi in bozza.';
 const SOTTOTITOLO_ASSISTENTE = 'Gli incontri dal vivo e le aperture dei moduli dei gruppi dei tuoi tutor, anche dei corsi in bozza.';
-const SOTTOTITOLO_ALTRI = 'Gli incontri dal vivo dei tuoi corsi e dei tuoi gruppi, e le date in cui si aprono i moduli a rilascio programmato.';
+const SOTTOTITOLO_ALTRI = 'Qui puoi consultare gli appuntamenti dei tuoi corsi e dei tuoi gruppi e scoprire quando saranno disponibili i nuovi moduli.';
 
 const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
 
@@ -204,7 +204,7 @@ const ggmmaaaa = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 
         console.log('--- lo studente');
         const studente = await entra('agenda-bozze-studente@test.it');
         await studente.goto(BASE + '/agenda?vista=elenco');
-        check('il sottotitolo dello studente resta quello di prima', await sottotitolo(studente) === SOTTOTITOLO_ALTRI, [await sottotitolo(studente)]);
+        check('il sottotitolo dello studente', await sottotitolo(studente) === SOTTOTITOLO_ALTRI, [await sottotitolo(studente)]);
         v = await voci(studente);
         check('lo studente: la sua apertura, come prima, e niente delle bozze',
             v.length === 1 && v[0].titolo === '[agenda-bozze] modulo pubblicato' && v[0].giorno === ggmmaaaa(dati.data_modulo)

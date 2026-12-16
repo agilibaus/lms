@@ -163,8 +163,8 @@ $titoliGruppi = [
         <?php elseif (Auth::hasRole('assistente')): ?>
             Gli incontri dal vivo e le aperture dei moduli dei gruppi dei tuoi tutor, anche dei corsi in bozza.
         <?php else: ?>
-            Gli incontri dal vivo dei tuoi corsi e dei tuoi gruppi, e le date in cui si aprono
-            i moduli a rilascio programmato.
+            Qui puoi consultare gli appuntamenti dei tuoi corsi e dei tuoi gruppi e scoprire quando
+            saranno disponibili i nuovi moduli.
         <?php endif; ?>
     </p>
 </div>
