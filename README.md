@@ -16,7 +16,8 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Corsi** di moduli e lezioni: testo, video, materiali da scaricare ed esercizi interattivi.
 - **Un percorso guidato**: moduli che si aprono in una data, questionari a quattro tipi di
   domanda (o con un esercizio H5P), verifica finale e **attestato** in PDF con i dati e la firma
-  dell'ente e un codice di verifica pubblico.
+  dell'ente e un codice di verifica pubblico. Finita una lezione, un pulsante porta al passo
+  successivo del corso.
 - **Gruppi** di studenti con il loro tutor e le loro date, e una pagina dove si vedono in cerchio.
 - **Incontri dal vivo** su Google Meet, con inviti automatici, promemoria e presenze, e
   un'**Agenda** con il calendario da aggiungere a Google, Apple o Outlook.
@@ -28,8 +29,11 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
 - **Corsi a pagamento** e **donazioni** con Stripe, facoltativi.
 - **Email** con testi modificabili dal pannello, che arrivano anche se il server di posta per un
   momento non risponde; sorveglianza esterna facoltativa con Healthchecks.io.
-- **Aspetto** dal pannello: logo e nome dell'organizzazione, otto tavolozze, caratteri e sfondo
-  della pagina di accesso.
+- **Aspetto** dal pannello: logo e nome dell'organizzazione, otto tavolozze, caratteri, sfondo
+  della pagina di accesso e descrizione per i motori di ricerca.
+- **Attenta agli errori**: avvisa prima di uscire da una pagina con modifiche non salvate, mostra
+  l'immagine scelta prima di salvarla, non invia due volte lo stesso modulo e ferma le date
+  sbagliate per errore negli incontri e nelle aperture dei moduli.
 - **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati e può
   chiederne la cancellazione.
 - **Accessibile e usabile dal telefono**: progettato secondo le WCAG 2.2, livello AA, e
@@ -79,6 +83,8 @@ L'installazione si completa dal browser, con una procedura guidata.
    mv ~/public_html ~/public_html_vecchia
    ln -s /percorso/lms/public ~/public_html
    ```
+   Se poi il sito risponde «403 Forbidden», il server web non riesce ad attraversare la cartella
+   del progetto: `chmod 711 /percorso/lms` e `chmod 755 /percorso/lms/public`.
 
 3. **Apri il sito nel browser.** Finché manca il file `.env` si apre la procedura guidata, in
    quattro passi: requisiti, database (tieni pronti host, nome, utente e password), il tuo
