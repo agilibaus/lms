@@ -22,7 +22,12 @@ use App\Core\Database;
  *     vede la pagina e le foto, e la sua foto sta al centro del cerchio,
  *     quindi la vedono i partecipanti;
  *   - ognuno vede la propria foto, anche senza gruppi: e' quella della barra
- *     laterale e del profilo.
+ *     laterale e del profilo;
+ *   - la foto dell'amministratore la vedono tutti gli utenti che hanno fatto
+ *     accesso (17/12, Alessandro: «L'amministratore e' super partes»). Senza,
+ *     una domanda del giro del cerchio fatta da un amministratore che non e'
+ *     nel gruppo mostrava ai partecipanti un'immagine rotta. Fuori dalla
+ *     piattaforma resta invisibile, come tutte le foto.
  *
  * Chi **non** c'e': l'assistente. Affianca il tutor nei report, ma Elena non
  * l'ha incluso fra chi vede le foto, e nessuna pagina dello staff le mostra.
@@ -81,6 +86,13 @@ final class GroupPeers
     public static function canSeeAvatar(int $viewerId, int $ownerId): bool
     {
         if ($viewerId === $ownerId || Auth::hasRole('admin')) {
+            return true;
+        }
+
+        $ruolo = Database::connection()->prepare('SELECT role FROM users WHERE id = :id');
+        $ruolo->execute(['id' => $ownerId]);
+
+        if ($ruolo->fetchColumn() === 'admin') {
             return true;
         }
 
