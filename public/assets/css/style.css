@@ -1399,6 +1399,18 @@ h3,
     background: var(--color-primary-hover);
 }
 
+/* Il fuoco della tastiera sui pulsanti (17/12, Alessandro): un contorno di
+   2 pixel nel colore principale, staccato dal pulsante, come per le schede
+   di Impostazioni e il menu. Prima era quello del browser: su Chrome per Mac
+   un anello blu, che dopo ESC (la modalita' «Senza distrazioni» riporta il
+   fuoco sul suo pulsante) sembrava un pulsante cambiato di colore. Solo con
+   la tastiera, mai al clic o al tocco (`:focus-visible`). `:where` non pesa:
+   i pulsanti che hanno gia' un fuoco loro (TinyMCE, il video) lo tengono. */
+:where(button, .btn, [role="button"]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .btn-block {
     width: 100%;
 }
