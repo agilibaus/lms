@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Core\CourseCover;
+use App\Core\Icona;
 use App\Core\Csrf;
 
 /**
  * Le risposte a una domanda del giro del cerchio (12/10): nella pagina del
- * gruppo e fra le domande passate. Ogni risposta con la foto (o le
- * iniziali) e il nome come li vede chi guarda, la propria con «(tu)». Chi
+ * gruppo e fra le domande passate. Ogni risposta con la foto (o la
+ * sagoma, 17/12) e il nome come li vede chi guarda, la propria con «(tu)». Chi
  * modera ha «Nascondi» o «Rimetti»; una risposta nascosta la vede solo chi
  * l'ha scritta e chi modera, con una riga che lo dice.
  *
@@ -27,7 +27,7 @@ if ($risposte === []) {
             <?php if (!empty($r['avatar_path'])): ?>
                 <img class="avatar giro-foto" src="/utenti/<?= (int) $r['user_id'] ?>/immagine" alt="" loading="lazy">
             <?php else: ?>
-                <span class="avatar avatar-placeholder giro-foto" aria-hidden="true"><?= htmlspecialchars(CourseCover::initials((string) $r['nome'])) ?></span>
+                <span class="avatar avatar-placeholder giro-foto" aria-hidden="true"><?= Icona::svg('person', 'sagoma') ?></span>
             <?php endif; ?>
             <div class="giro-risposta-corpo">
                 <div class="giro-risposta-testa">

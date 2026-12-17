@@ -52,22 +52,17 @@ class GroupPageController
 
         // Come compaiono gli studenti (07/10): ciascuno come ha scelto nel
         // profilo — nome e cognome, solo il nome, solo le iniziali — tranne
-        // per l'admin e il tutor del gruppo, che vedono sempre tutto, e per se
-        // stessi. Il nome mostrato prende il posto di `full_name`, cosi' la
-        // vista, le iniziali della foto e la scheda della presentazione usano
-        // tutti lo stesso. Il tutor al centro compare sempre per intero.
+        // per l'admin e il tutor del gruppo, che vedono sempre tutto. Il nome
+        // mostrato prende il posto di `full_name`, cosi' la vista e la scheda
+        // della presentazione usano lo stesso. Il tutor al centro compare
+        // sempre per intero. Lo studente si vede come lo vedono gli altri,
+        // con «(tu)»: `nome()` qui sotto.
         $chiGuarda = (int) Auth::id();
         $vedeTutto = self::vedeTutto($group, $chiGuarda);
         $people = array_map(
             static fn (array $p): array => [
-                'full_name' => PersonName::shown($p, $chiGuarda, $vedeTutto),
-                // Lo studente vede se stesso per intero (come in tutta la
-                // piattaforma), e sotto, solo lui, come lo vedono gli altri
-                // (08/10, Elena): e' l'unico modo di verificare la propria
-                // scelta. Allo staff no: compare sempre per intero.
-                'come_ti_vedono' => (int) $p['id'] === $chiGuarda && !$vedeTutto
-                    ? PersonName::shown($p, 0, false)
-                    : null,
+                'full_name' => self::nome($p, $chiGuarda, $vedeTutto),
+                'tu' => (int) $p['id'] === $chiGuarda,
             ] + $p,
             GroupModel::peopleForPage((int) $group['id'])
         );
@@ -101,7 +96,10 @@ class GroupPageController
 
         if ($incontro !== null) {
             $ciSaranno = array_map(
-                static fn (array $p): array => ['full_name' => PersonName::shown($p, $chiGuarda, $vedeTutto)] + $p,
+                static fn (array $p): array => [
+                    'full_name' => self::nome($p, $chiGuarda, $vedeTutto),
+                    'tu' => (int) $p['id'] === $chiGuarda,
+                ] + $p,
                 LiveSessionModel::ciSaranno((int) $incontro['id'])
             );
         }
@@ -345,8 +343,26 @@ class GroupPageController
             $persona = ['id' => (int) $r['persona_id'], 'full_name' => $r['full_name'], 'first_name' => $r['first_name'],
                 'last_name' => $r['last_name'], 'name_display' => $r['name_display']];
 
-            return ['nome' => PersonName::shown($persona, $chiGuarda, $vedeTutto), 'mia' => (int) $r['user_id'] === $chiGuarda] + $r;
+            return ['nome' => self::nome($persona, $chiGuarda, $vedeTutto), 'mia' => (int) $r['user_id'] === $chiGuarda] + $r;
         }, $risposte);
+    }
+
+    /**
+     * Il nome di una persona nella pagina del gruppo, come lo vede chi guarda
+     * (17/12, Alessandro). Lo studente vede se stesso come lo vedono gli
+     * altri: nel gruppo la sua scelta del profilo si vede applicata, e la
+     * vista aggiunge «(tu)». Prima si vedeva per intero, accanto alle
+     * iniziali del nome intero, e la scelta sembrava non aver fatto niente.
+     * Fuori dal gruppo (menu, profilo, Bacheca) ci si vede per intero.
+     * Lo staff vede tutti per intero, se stesso compreso.
+     *
+     * @param array<string, mixed> $persona
+     */
+    private static function nome(array $persona, int $chiGuarda, bool $vedeTutto): string
+    {
+        $se = (int) $persona['id'] === $chiGuarda && !$vedeTutto;
+
+        return PersonName::shown($persona, $se ? 0 : $chiGuarda, $vedeTutto);
     }
 
     private function torna(string $dove, string $messaggio, bool $bene): never

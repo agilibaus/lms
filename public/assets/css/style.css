@@ -312,6 +312,16 @@ h3,
     border: 1px solid var(--color-border);
 }
 
+/* Senza foto, una sagoma neutra al posto delle iniziali (17/12,
+   Alessandro): il nome e' scritto accanto, le lettere lo ripetevano. Prende
+   il colore del cerchietto, un po' attenuato, e la sua misura. */
+.avatar-placeholder .sagoma,
+.gruppo-volto .sagoma {
+    width: 58%;
+    height: 58%;
+    opacity: 0.75;
+}
+
 .avatar-editor {
     display: flex;
     align-items: flex-start;
@@ -6819,12 +6829,6 @@ fieldset.checkbox-group .form-hint {
 .persona-nome {
     font-size: var(--fs-testo);
     overflow-wrap: anywhere;
-}
-
-/* Come lo vedono gli altri, solo allo studente, in cima al riquadro,
-   centrato. */
-.gruppo-come-ti-vedono {
-    text-align: center;
 }
 
 .persona-ruolo {

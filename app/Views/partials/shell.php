@@ -278,9 +278,7 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
                 <?php if (Auth::avatar() !== null): ?>
                     <img class="avatar avatar-sm" src="/utenti/<?= (int) Auth::id() ?>/immagine" alt="">
                 <?php else: ?>
-                    <span class="avatar avatar-sm avatar-placeholder" aria-hidden="true">
-                        <?= htmlspecialchars(mb_strtoupper(mb_substr(Auth::name() ?? '?', 0, 1))) ?>
-                    </span>
+                    <span class="avatar avatar-sm avatar-placeholder" aria-hidden="true"><?= App\Core\Icona::svg('person', 'sagoma') ?></span>
                 <?php endif; ?>
                 <span class="user-name"><?= htmlspecialchars(Auth::name() ?? '') ?></span>
             </a>

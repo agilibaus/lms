@@ -80,7 +80,10 @@ const misura = (page) => page.evaluate(() => {
         nome: parseFloat(getComputedStyle(studente.querySelector('.persona-nome')).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize),
         tocchi,
         fuori,
-        comeTiVedono: document.querySelector('.gruppo-persone > .gruppo-come-ti-vedono:first-child')?.textContent.trim() ?? null,
+        // Dal 17/12 lo studente si vede nel cerchio come lo vedono gli altri,
+        // con «(tu)», e la riga «Gli altri ti vedono come…» non c'e' piu'.
+        riga: document.querySelector('.gruppo-come-ti-vedono') !== null,
+        tu: [...document.querySelectorAll('.persona-nome')].map((n) => n.childNodes[0].textContent.trim()).filter((t) => t.endsWith('(tu)')),
     };
 });
 
@@ -113,8 +116,8 @@ const misura = (page) => page.evaluate(() => {
                 check(`${n}, ${chi}: nessun nome tocca un altro nome o una foto`, m.tocchi.length === 0, m.tocchi);
                 check(`${n}, ${chi}: tutto dentro il riquadro`, m.fuori.length === 0, m.fuori);
                 if (chi !== 'Amministratore') {
-                    check(`${n}, ${chi}: «Gli altri ti vedono come …» in cima al riquadro`,
-                        m.comeTiVedono === 'Gli altri ti vedono come «Studente Prova».', [String(m.comeTiVedono)]);
+                    check(`${n}, ${chi}: si vede una volta sola, con «(tu)», e nessuna riga «Gli altri ti vedono come»`,
+                        !m.riga && m.tu.length === 1 && m.tu[0] === 'Studente Prova (tu)', [JSON.stringify({ riga: m.riga, tu: m.tu })]);
                 }
             }
             for (const larghezza of anelli === 3 ? [1024, 1200] : [1024]) {

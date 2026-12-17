@@ -2378,7 +2378,7 @@ caso». Ogni testo è a una di **sette misure**, scritte come variabili in cima 
 | `--fs-piccolo` | 0,8 rem | i dettagli |
 
 I titoli sono a peso 600, le etichette a 500, e c'è un solo grigio (`--color-text-muted`). Fuori
-scala resta solo il testo dentro un disegno: iniziali degli avatar, icone, frecce di
+scala resta solo il testo dentro un disegno: iniziali dei gruppi senza logo, icone, frecce di
 ordinamento, parole della nuvola delle Tre parole, punteggi e numeri in evidenza, il motto delle
 pagine pubbliche, la copertina segnaposto, il codice. Pulsanti e campi file usano il carattere
 della pagina.

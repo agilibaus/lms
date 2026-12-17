@@ -64,9 +64,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
                  data-anteprima-di="profilo-avatar">
         <?php else: ?>
             <img class="avatar avatar-lg" alt="" data-anteprima-di="profilo-avatar" hidden>
-            <span class="avatar avatar-lg avatar-placeholder" aria-hidden="true" data-anteprima-nascondi="profilo-avatar">
-                <?= htmlspecialchars(mb_strtoupper(mb_substr((string) $user['first_name'], 0, 1))) ?>
-            </span>
+            <span class="avatar avatar-lg avatar-placeholder" aria-hidden="true" data-anteprima-nascondi="profilo-avatar"><?= App\Core\Icona::svg('person', 'sagoma') ?></span>
         <?php endif; ?>
 
         <div class="avatar-editor-actions">

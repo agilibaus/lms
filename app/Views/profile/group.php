@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Core\Ritorno;
 use App\Controllers\GroupPageController;
 use App\Core\CampoContato;
-use App\Core\CourseCover;
 use App\Core\Csrf;
 use App\Core\GiroDelCerchio;
 use App\Core\GroupCircle;
@@ -36,12 +35,6 @@ $posizioni = GroupCircle::posizioni($quanti);
 // vuol dire la griglia.
 $anelli = GroupCircle::anelli($quanti);
 $rem = static fn (float $v): string => sprintf('%.3Frem', $v);
-$comeTiVedono = null;
-foreach ($people as $chi) {
-    if (!empty($chi['come_ti_vedono'])) {
-        $comeTiVedono = (string) $chi['come_ti_vedono'];
-    }
-}
 
 /*
  * La foto, o le iniziali quando manca. `alt` vuoto perche' il nome e' scritto
@@ -53,8 +46,10 @@ $foto = static function (array $persona): string {
         return '<img class="avatar persona-foto" src="/utenti/' . (int) $persona['id'] . '/immagine" alt="" loading="lazy">';
     }
 
+    // Senza foto, la sagoma (17/12): il nome e' scritto accanto, le
+    // iniziali lo ripetevano.
     return '<span class="avatar avatar-placeholder persona-foto" aria-hidden="true">'
-        . htmlspecialchars(CourseCover::initials((string) $persona['full_name']))
+        . Icona::svg('person', 'sagoma')
         . '</span>';
 };
 
@@ -156,12 +151,12 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                         <?php if (!empty($p['avatar_path'])): ?>
                             <img class="gruppo-volto" src="/utenti/<?= (int) $p['id'] ?>/immagine" alt="" loading="lazy">
                         <?php else: ?>
-                            <span class="gruppo-volto"><?= htmlspecialchars(CourseCover::initials((string) $p['full_name'])) ?></span>
+                            <span class="gruppo-volto"><?= Icona::svg('person', 'sagoma') ?></span>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </span>
                 <span class="nota">
-                    <?= $quantiCi === 1 ? '1 ci sarà' : $quantiCi . ' ci saranno' ?><span class="sr-only">: <?= htmlspecialchars(implode(', ', array_map(static fn (array $p): string => (string) $p['full_name'], $ciSaranno))) ?></span>
+                    <?= $quantiCi === 1 ? '1 ci sarà' : $quantiCi . ' ci saranno' ?><span class="sr-only">: <?= htmlspecialchars(implode(', ', array_map(static fn (array $p): string => (string) $p['full_name'] . (!empty($p['tu']) ? ' (tu)' : ''), $ciSaranno))) ?></span>
                 </span>
             <?php else: ?>
                 <span class="nota">Ancora nessuno ha detto «Ci sarò»</span>
@@ -215,15 +210,10 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
      * Giallo» in cima alla pagina dice gia' chi sono.
      */ ?>
     <div class="card gruppo-persone">
-        <?php /* Come lo vedono gli altri, solo allo studente che guarda (08/10,
-                 Elena: e' l'unico modo di verificare la propria scelta). Dal
-                 27/11 (Alessandro, variante A1) in una riga in cima al riquadro
-                 e non piu' sotto il proprio nome: con gli anelli finiva sulla
-                 foto del compagno sotto. In tutte e tre le forme, cerchio,
-                 anelli e griglia. */ ?>
-        <?php if ($comeTiVedono !== null): ?>
-            <p class="riquadro-intro gruppo-come-ti-vedono">Gli altri ti vedono come «<?= htmlspecialchars($comeTiVedono) ?>».</p>
-        <?php endif; ?>
+        <?php /* Lo studente si vede come lo vedono gli altri, con «(tu)»
+                 (17/12, Alessandro): il cerchio stesso mostra la sua scelta.
+                 Prima si vedeva per intero, con una riga «Gli altri ti vedono
+                 come…» in cima al riquadro, che sfuggiva. */ ?>
         <ul class="gruppo-cerchio<?= GroupCircle::usaCerchio($quanti) ? ' usa-cerchio' : '' ?><?= $anelli !== null ? ' usa-anelli anelli-' . $anelli['anelli'] : '' ?>" role="list"<?php if ($anelli !== null): ?>
             style="--anelli-larghezza: <?= $rem($anelli['larghezza']) ?>; --anelli-altezza: <?= $rem($anelli['altezza']) ?>; --anelli-foto: <?= $rem($anelli['foto']) ?>; --anelli-nome: <?= $rem($anelli['nome']) ?>;"<?php endif; ?>>
             <?php if ($tutor !== null): ?>
@@ -241,6 +231,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                     style="--x: <?= sprintf('%.2F', $pos['x']) ?>; --y: <?= sprintf('%.2F', $pos['y']) ?>;<?php if ($anelli !== null): ?> --ax: <?= $rem($anelli['posizioni'][$i]['x']) ?>; --ay: <?= $rem($anelli['posizioni'][$i]['y']) ?>;<?php endif; ?>">
                     <?= $voce($persona, '<span class="persona-nome">'
                         . htmlspecialchars((string) $persona['full_name'])
+                        . (!empty($persona['tu']) ? ' (tu)' : '')
                         . ($haPresentazione($persona) ? '<span class="sr-only">, leggi la presentazione</span>' : '')
                         . '</span>') ?>
                 </li>
@@ -269,7 +260,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
                     <?php if (!empty($domanda['author_avatar'])): ?>
                         <img class="avatar giro-foto" src="/utenti/<?= (int) $domanda['author_id'] ?>/immagine" alt="" loading="lazy">
                     <?php else: ?>
-                        <span class="avatar avatar-placeholder giro-foto" aria-hidden="true"><?= htmlspecialchars(CourseCover::initials((string) ($domanda['author_name'] ?? '?'))) ?></span>
+                        <span class="avatar avatar-placeholder giro-foto" aria-hidden="true"><?= Icona::svg('person', 'sagoma') ?></span>
                     <?php endif; ?>
                     <div>
                         <h2 class="gruppo-riquadro-titolo" id="giro-titolo">Il giro del cerchio</h2>

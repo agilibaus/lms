@@ -2180,22 +2180,16 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
             const nomi = await page.$$eval('.gruppo-cerchio .persona-nome', (ns) => ns.map((n) => n.childNodes[0].textContent.trim()));
             const html = await page.content();
 
-            // Come lo vedono gli altri, solo per se' (08/10): dal 27/11 una riga
-            // in cima al riquadro delle persone, e piu' niente sotto il nome.
-            // Lo studente ne ha una; lo staff nessuna, perche' compare sempre
-            // per intero.
-            const righe = await page.$$eval('.gruppo-come-ti-vedono', (r) => r.map((x) => ({
-                testo: x.textContent.trim(),
-                inCima: x.parentElement.classList.contains('gruppo-persone') && x.parentElement.firstElementChild === x,
-            })));
-            const sottoIlNome = await page.locator('.gruppo-cerchio .persona-nome').evaluateAll((ns) => ns.filter((n) => /ti vedono come/.test(n.textContent)).length);
+            // Dal 17/12 lo studente si vede nel cerchio come lo vedono gli
+            // altri, con «(tu)», e la riga «Gli altri ti vedono come…» non c'e'
+            // piu' (le regole del nome, caso per caso: nome_nel_gruppo.js).
+            const righe = await page.$$eval('.gruppo-come-ti-vedono, .gruppo-persone', (r) => r.filter((x) => /ti vedono come/.test(x.textContent)).length);
+            const tu = nomi.filter((n) => n.endsWith('(tu)'));
             if (intero) {
-                check(chi + ' → nessuna riga «Gli altri ti vedono come»: lo staff compare sempre per intero',
-                    righe.length === 0 && sottoIlNome === 0, [JSON.stringify(righe)]);
+                check(chi + ' → nessun «(tu)» e nessuna riga «Gli altri ti vedono come»', righe === 0 && tu.length === 0, [JSON.stringify(tu)]);
             } else {
-                check(chi + ' → in cima al riquadro, una volta sola, «Gli altri ti vedono come «…».», e niente sotto il nome',
-                    righe.length === 1 && /^Gli altri ti vedono come «[^»]+»\.$/.test(righe[0].testo) && righe[0].inCima && sottoIlNome === 0,
-                    [JSON.stringify(righe), String(sottoIlNome)]);
+                check(chi + ' → si vede una volta sola, con «(tu)», e nessuna riga «Gli altri ti vedono come»',
+                    righe === 0 && tu.length === 1, [JSON.stringify(tu), String(righe)]);
             }
 
             if (intero) {
