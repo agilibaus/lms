@@ -11,7 +11,7 @@ ob_start();
 <?php /* Sotto il titolo una frase che spiega, come in Accedi e Registrati
    (18/12, Alessandro): prima ripeteva il nome della pagina, e la frase che
    spiegava stava in un paragrafo a parte, che ora non c'è più. */ ?>
-<p class="auth-subtitle">Inserisci l'indirizzo del tuo account e ricevi un link per scegliere una nuova password.</p>
+<p class="auth-subtitle">Inserisci l'indirizzo del tuo account e ricevi un link per scegliere una nuova password</p>
 
 <?php if (!empty($notice)): ?>
     <div class="alert alert-success"><?= htmlspecialchars($notice) ?></div>

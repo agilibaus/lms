@@ -35,7 +35,7 @@ $esempi = [
 
 ob_start();
 ?>
-<p class="auth-subtitle"><?= $conPassword ? 'Due cose prima di cominciare.' : 'Una cosa prima di cominciare.' ?></p>
+<p class="auth-subtitle"><?= $conPassword ? 'Due cose prima di cominciare' : 'Una cosa prima di cominciare' ?></p>
 
 <?php if ($error !== null): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>

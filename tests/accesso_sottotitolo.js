@@ -6,6 +6,9 @@
  * Password dimenticata (18/12, Alessandro): sotto il titolo una frase che
  * spiega, come in Accedi, e nessun altro paragrafo che ripeta la stessa cosa.
  *
+ * Il punto alla fine (18/12, Alessandro): le righe sotto il titolo non lo
+ * hanno, come i titoli. Il test lo controlla in tutte le pagine di accesso.
+ *
  * Esecuzione:  node tests/accesso_sottotitolo.js   (server di sviluppo acceso)
  */
 'use strict';
@@ -16,7 +19,7 @@ const path = require('node:path');
 
 const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const FRASE = 'Inserisci le tue credenziali per continuare';
-const FRASE_PASSWORD = "Inserisci l'indirizzo del tuo account e ricevi un link per scegliere una nuova password.";
+const FRASE_PASSWORD = "Inserisci l'indirizzo del tuo account e ricevi un link per scegliere una nuova password";
 
 let ok = 0;
 let fail = 0;
@@ -48,6 +51,11 @@ function check(etichetta, condizione, dettagli = []) {
             JSON.stringify(rigaPassword) === JSON.stringify([FRASE_PASSWORD]), rigaPassword);
         const altri = await page.locator('p:not(.auth-subtitle)', { hasText: 'link per scegliere' }).allTextContents();
         check('e nessun altro paragrafo la ripete', altri.length === 0, altri);
+
+        const conPunto = execFileSync('grep', ['-rn', 'auth-subtitle',
+            path.join(__dirname, '..', 'app', 'Views')], { encoding: 'utf8' })
+            .split('\n').filter((r) => /\.(['"]|<\/p>)/.test(r));
+        check('nessuna riga sotto il titolo finisce con il punto', conPunto.length === 0, conPunto);
     } catch (e) {
         fail++;
         console.log('  FAIL ' + e.message);
