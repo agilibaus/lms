@@ -268,6 +268,22 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
     </section>
 <?php endif; ?>
 
+<?php /* Il video di benvenuto (18/12, Alessandro): un riquadro suo, fatto
+         come «Password», dopo «I miei gruppi». Prima era un collegamento
+         fuori dai riquadri, fra Password e Privacy. Solo per lo studente,
+         l'unico che lo vede al primo accesso, e solo se un video c'e'
+         davvero: una voce che porta a una pagina vuota e' peggio di una
+         voce che manca. */ ?>
+<?php if ($user['role'] === 'studente' && Welcome::configurato()): ?>
+    <section class="card">
+        <h2>Video di benvenuto</h2>
+        <p class="riquadro-intro">Il video che hai visto al primo accesso alla piattaforma.</p>
+        <p>
+            <a href="<?= Welcome::PAGE ?>" class="btn btn-secondary">Rivedi il video di benvenuto</a>
+        </p>
+    </section>
+<?php endif; ?>
+
 <section class="card">
     <h2>Password</h2>
     <p class="riquadro-intro">
@@ -278,16 +294,6 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
         <a href="<?= Auth::PASSWORD_PAGE ?>" class="btn btn-secondary">Cambia password</a>
     </p>
 </section>
-
-<?php /* Il benvenuto si rivede solo se un video c'e' davvero: una voce che
-         porta a una pagina vuota e' peggio di una voce che manca. E' un
-         collegamento discreto e non una scheda sua, perche' si usa una
-         volta ogni tanto. */ ?>
-<?php if (Welcome::configurato()): ?>
-    <p class="profilo-benvenuto">
-        <a href="<?= Welcome::PAGE ?>">Rivedi video di benvenuto</a>
-    </p>
-<?php endif; ?>
 
 <?php /* Privacy (18/11): solo per gli studenti, che sono i genitori a cui si
          rivolge l'informativa. La cancellazione e' un collegamento a una

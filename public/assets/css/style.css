@@ -2581,12 +2581,6 @@ form.form + form {
     margin: 0;
 }
 
-/* Il collegamento per rivedere il benvenuto, fra due schede. */
-.profilo-benvenuto {
-    margin: -0.5rem 0 var(--spazio-largo);
-    font-size: var(--fs-secondario);
-}
-
 .benvenuto-azioni {
     margin-top: var(--spazio-grande);
     text-align: center;

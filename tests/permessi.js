@@ -2951,7 +2951,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
 
             // 4. E il video resta rivedibile dal profilo.
             await nuovo.page.goto(BASE + '/profilo');
-            const rivedi = await nuovo.page.$('.profilo-benvenuto a');
+            const rivedi = await nuovo.page.$('section.card a.btn[href="/benvenuto"]');
             check('il profilo offre di rivedere il benvenuto', rivedi !== null);
             await nuovo.ctx.close();
 
