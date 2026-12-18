@@ -9566,8 +9566,12 @@ input[type="file"] {
     border-bottom: 1px solid var(--color-border);
 }
 
+/* Larga quanto la colonna del testo (18/12, Alessandro): pulsante e
+   titolo cominciano allo stesso punto, logo e testo finiscono insieme.
+   Dal 07/12 la colonna era piu' larga di 2 × --spazio-largo. */
 .privacy-barra-dentro {
-    max-width: 46rem;
+    max-width: calc(46rem + 2 * var(--spazio-largo));
+    box-sizing: border-box;
     margin: 0 auto;
     padding: var(--spazio-medio) var(--spazio-largo);
     display: flex;
