@@ -47,10 +47,24 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 echo 'Le regole' . PHP_EOL;
 
 $gruppo = ['tutor_id' => 7];
-check('l\'admin modera ogni gruppo', GiroDelCerchio::modera($gruppo, 99, true));
-check('il tutor modera il suo', GiroDelCerchio::modera($gruppo, 7, false));
-check('un altro tutor no', !GiroDelCerchio::modera($gruppo, 8, false));
-check('un gruppo senza tutor lo modera solo l\'admin', !GiroDelCerchio::modera(['tutor_id' => null], 0, false));
+// Dal 18/12 il terzo argomento e' il ruolo di chi guarda: sul codice di prima
+// la chiamata va in errore, e qui diventa un controllo fallito.
+$modera = static function (array $g, int $chi, ?string $ruolo): ?bool {
+    try {
+        return GiroDelCerchio::modera($g, $chi, $ruolo);
+    } catch (\TypeError) {
+        return null;
+    }
+};
+check('l\'admin modera ogni gruppo', $modera($gruppo, 99, 'admin') === true);
+check('il tutor modera il suo', $modera($gruppo, 7, 'tutor') === true);
+check('un altro tutor no', $modera($gruppo, 8, 'tutor') === false);
+check('un gruppo senza tutor lo modera solo l\'admin', $modera(['tutor_id' => null], 0, 'tutor') === false);
+// 18/12: il tutor registrato nel gruppo modera solo se ha ancora il ruolo di
+// tutor (un tutor diventato supervisore poneva le domande del giro).
+foreach (['supervisore', 'assistente', 'studente', null] as $ruolo) {
+    check('registrato come tutor ma con il ruolo «' . ($ruolo ?? 'nessuno') . '»: non modera', $modera($gruppo, 7, $ruolo) === false);
+}
 check('partecipa chi e\' fra i membri', GiroDelCerchio::partecipa([3, 5], 5) && !GiroDelCerchio::partecipa([3, 5], 7));
 
 $risposte = [

@@ -85,25 +85,47 @@ final class GroupPeers
 
     public static function canSeeAvatar(int $viewerId, int $ownerId): bool
     {
-        if ($viewerId === $ownerId || Auth::hasRole('admin')) {
-            return true;
+        return in_array($ownerId, self::fotoVisibili($viewerId, [$ownerId]), true);
+    }
+
+    /**
+     * Di un elenco di persone, quelle di cui chi guarda vede la foto: la
+     * regola di canSeeAvatar(), in una query per tutto l'elenco (18/12). La
+     * pagina del gruppo la usa per non mostrare una foto che il server poi
+     * rifiuta (l'immagine rotta): per esempio quella di chi ha posto una
+     * domanda al gruppo e del gruppo non fa piu' parte.
+     *
+     * @param int[] $ownerIds
+     * @return int[]
+     */
+    public static function fotoVisibili(int $viewerId, array $ownerIds): array
+    {
+        $ownerIds = array_values(array_unique(array_filter(array_map('intval', $ownerIds), static fn (int $id): bool => $id > 0)));
+
+        if ($ownerIds === [] || Auth::hasRole('admin')) {
+            return $ownerIds;
         }
 
-        $ruolo = Database::connection()->prepare('SELECT role FROM users WHERE id = :id');
-        $ruolo->execute(['id' => $ownerId]);
+        $segnaposti = [];
+        $valori = ['v0' => $viewerId, 'v1' => $viewerId, 'v2' => $viewerId, 'v3' => $viewerId, 'v4' => $viewerId];
 
-        if ($ruolo->fetchColumn() === 'admin') {
-            return true;
+        foreach ($ownerIds as $i => $id) {
+            $segnaposti[] = ':o' . $i;
+            $valori['o' . $i] = $id;
         }
 
-        $sql = 'SELECT 1
-                FROM (' . sprintf(self::PARTE_DI, ':v1', ':v2') . ') di_chi_guarda
-                INNER JOIN (' . sprintf(self::PARTE_DI, ':o1', ':o2') . ') di_chi_e
-                    ON di_chi_e.group_id = di_chi_guarda.group_id
-                LIMIT 1';
-        $stmt = Database::connection()->prepare($sql);
-        $stmt->execute(['v1' => $viewerId, 'v2' => $viewerId, 'o1' => $ownerId, 'o2' => $ownerId]);
+        $suoiGruppi = sprintf(self::PARTE_DI, ':v1', ':v2');
+        $suoiGruppi2 = sprintf(self::PARTE_DI, ':v3', ':v4');
+        $stmt = Database::connection()->prepare(
+            'SELECT u.id FROM users u
+              WHERE u.id IN (' . implode(', ', $segnaposti) . ')
+                AND (u.id = :v0
+                     OR u.role = \'admin\'
+                     OR u.id IN (SELECT gm.user_id FROM group_members gm WHERE gm.group_id IN (' . $suoiGruppi . '))
+                     OR u.id IN (SELECT g.tutor_id FROM `groups` g WHERE g.id IN (' . $suoiGruppi2 . ')))'
+        );
+        $stmt->execute($valori);
 
-        return $stmt->fetchColumn() !== false;
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 }

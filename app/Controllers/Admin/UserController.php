@@ -326,6 +326,12 @@ class UserController extends AdminController
             GroupModel::removeFromAllGroups($id);
         }
 
+        // Un tutor che diventa altro non e' piu' il tutor dei suoi gruppi
+        // (18/12, Alessandro): restava registrato, e poteva porre le domande
+        // del giro da supervisore. I gruppi restano senza tutor, e il
+        // messaggio lo dice.
+        $senzaTutor = $user['role'] === 'tutor' && $data['role'] !== 'tutor' ? GroupModel::togliTutor($id) : 0;
+
         if ($nuovaFoto !== null) {
             UserModel::updateAvatar($id, $nuovaFoto);
 
@@ -334,7 +340,11 @@ class UserController extends AdminController
             }
         }
 
-        $this->success('Utente aggiornato.', '/admin/users');
+        $this->success('Utente aggiornato.' . match (true) {
+            $senzaTutor === 1 => ' Era tutor di 1 gruppo: ora è senza tutor. Assegnane uno nuovo in Gruppi.',
+            $senzaTutor > 1 => ' Era tutor di ' . $senzaTutor . ' gruppi: ora sono senza tutor. Assegnane uno nuovo in Gruppi.',
+            default => '',
+        }, '/admin/users');
     }
 
     /**

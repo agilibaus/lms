@@ -8,7 +8,8 @@ namespace App\Core;
  * Chi fa che cosa nella pagina del gruppo (12/10, Alessandro), senza
  * database: la domanda al gruppo, le risposte, la moderazione, «Ci sarò».
  *
- *   - **pone la domanda** l'admin, per ogni gruppo, e il tutor del gruppo;
+ *   - **pone la domanda** l'admin, per ogni gruppo, e il tutor del gruppo
+ *     (se ha ancora il ruolo di tutor, 18/12);
  *     sono gli stessi che **moderano**: nascondono una risposta e la
  *     rimettono;
  *   - **rispondono** i partecipanti del gruppo, una volta per domanda, e
@@ -22,10 +23,19 @@ namespace App\Core;
  */
 final class GiroDelCerchio
 {
-    /** @param array{tutor_id?: int|string|null} $group */
-    public static function modera(array $group, int $viewerId, bool $admin): bool
+    /**
+     * Chi pone la domanda e modera: l'Amministratore, e il tutor del gruppo
+     * solo se ha ancora il ruolo di tutor (18/12). Un tutor diventato
+     * supervisore restava registrato come tutor del gruppo e ha potuto porre
+     * una domanda: il ruolo si guarda sempre, qualunque cosa dica il gruppo.
+     *
+     * @param array{tutor_id?: int|string|null} $group
+     * @param string|null $ruolo il ruolo di chi guarda
+     */
+    public static function modera(array $group, int $viewerId, ?string $ruolo): bool
     {
-        return $admin || ($viewerId > 0 && (int) ($group['tutor_id'] ?? 0) === $viewerId);
+        return $ruolo === 'admin'
+            || ($ruolo === 'tutor' && $viewerId > 0 && (int) ($group['tutor_id'] ?? 0) === $viewerId);
     }
 
     /** @param list<int> $memberIds */

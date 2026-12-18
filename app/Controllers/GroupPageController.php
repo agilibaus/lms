@@ -74,7 +74,7 @@ class GroupPageController
 
         $groupId = (int) $group['id'];
         $memberIds = array_map('intval', GroupModel::memberIds($groupId));
-        $modera = GiroDelCerchio::modera($group, $chiGuarda, Auth::hasRole('admin'));
+        $modera = GiroDelCerchio::modera($group, $chiGuarda, Auth::role());
         $partecipa = GiroDelCerchio::partecipa($memberIds, $chiGuarda);
 
         // Il giro del cerchio (12/10): la domanda aperta e le risposte.
@@ -86,6 +86,23 @@ class GroupPageController
             $tutte = GroupQuestionModel::answers((int) $domanda['id']);
             $contate = GiroDelCerchio::contate($tutte);
             $risposte = self::conNomi(GiroDelCerchio::visibili($tutte, $chiGuarda, $modera), $chiGuarda, $vedeTutto);
+
+            // Le foto che chi guarda non puo' vedere non si mostrano (18/12):
+            // il server le rifiuterebbe, e al loro posto ci sarebbe
+            // un'immagine rotta. Al loro posto la sagoma, come per chi la
+            // foto non ce l'ha. Succede con chi ha posto la domanda e del
+            // gruppo non fa piu' parte, o con chi ha risposto ed e' uscito.
+            $visibili = GroupPeers::fotoVisibili($chiGuarda, array_merge(
+                [(int) $domanda['author_id']],
+                array_map(static fn (array $r): int => (int) $r['user_id'], $risposte)
+            ));
+
+            if (!in_array((int) $domanda['author_id'], $visibili, true)) {
+                $domanda['author_avatar'] = null;
+            }
+
+            $risposte = array_map(static fn (array $r): array => in_array((int) $r['user_id'], $visibili, true)
+                ? $r : ['avatar_path' => null] + $r, $risposte);
         }
 
         // Il prossimo incontro del gruppo, con chi ha detto «Ci sarò». Chi
@@ -299,7 +316,8 @@ class GroupPageController
      */
     private static function vedeTutto(array $group, int $chiGuarda): bool
     {
-        return Auth::hasRole('admin') || (int) ($group['tutor_id'] ?? 0) === $chiGuarda;
+        // Le stesse persone che moderano: il tutor solo se ha il ruolo di tutor (18/12).
+        return GiroDelCerchio::modera($group, $chiGuarda, Auth::role());
     }
 
     /**
@@ -327,7 +345,7 @@ class GroupPageController
         $corso = self::corsoDelRamo($groupId);
         $this->ramo = $corso !== null ? '?corso=' . (int) $corso['id'] : '';
 
-        return [$group, $chiGuarda, GiroDelCerchio::modera($group, $chiGuarda, Auth::hasRole('admin'))];
+        return [$group, $chiGuarda, GiroDelCerchio::modera($group, $chiGuarda, Auth::role())];
     }
 
     /**

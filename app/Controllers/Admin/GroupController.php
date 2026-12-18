@@ -79,6 +79,7 @@ class GroupController extends AdminController
         }
 
         $this->rifiutaNomeUsato($data['name'], null, '/admin/groups/create');
+        $this->rifiutaTutorSenzaRuolo($data['tutor_id'], '/admin/groups/create');
 
         try {
             $whatsapp = TutorWelcome::whatsappUrl((string) ($_POST['whatsapp_url'] ?? ''));
@@ -169,6 +170,10 @@ class GroupController extends AdminController
 
         // Chi gestisce solo i propri gruppi non puo' cederne la titolarita'.
         $tutorId = Auth::can('group.manage') ? $data['tutor_id'] : (int) $group['tutor_id'];
+
+        if (Auth::can('group.manage')) {
+            $this->rifiutaTutorSenzaRuolo($tutorId, $redirect);
+        }
 
         try {
             $whatsapp = TutorWelcome::whatsappUrl((string) ($_POST['whatsapp_url'] ?? ''));
@@ -575,6 +580,25 @@ class GroupController extends AdminController
         }
 
         return $group;
+    }
+
+    /**
+     * Il tutor del gruppo deve avere il ruolo di tutor (18/12). Il menu
+     * elenca solo i tutor, ma il server non lo dava per scontato: un modulo
+     * mandato a mano poteva registrare come tutor chiunque, e il tutor del
+     * gruppo pone le domande del giro e vede i nomi interi.
+     */
+    private function rifiutaTutorSenzaRuolo(?int $tutorId, string $redirect): void
+    {
+        if ($tutorId === null) {
+            return;
+        }
+
+        $tutor = UserModel::find($tutorId);
+
+        if ($tutor === null || $tutor['role'] !== 'tutor') {
+            $this->fail('Il tutor del gruppo deve avere il ruolo di tutor.', $redirect);
+        }
     }
 
     /**

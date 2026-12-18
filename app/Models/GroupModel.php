@@ -528,6 +528,19 @@ class GroupModel
      *
      * @return int[]
      */
+    /**
+     * Un tutor che cambia ruolo non e' piu' il tutor dei suoi gruppi (18/12):
+     * restano senza tutor, e l'Amministratore ne assegna uno nuovo. Torna
+     * quanti erano.
+     */
+    public static function togliTutor(int $userId): int
+    {
+        $stmt = Database::connection()->prepare('UPDATE `groups` SET tutor_id = NULL WHERE tutor_id = :id');
+        $stmt->execute(['id' => $userId]);
+
+        return $stmt->rowCount();
+    }
+
     public static function courseGroupIds(int $courseId): array
     {
         $stmt = Database::connection()->prepare(
