@@ -3,6 +3,9 @@
  * per continuare», nella pagina di accesso e come esempio della voce «Riga
  * sotto al titolo» in Aspetto › Ritocchi ai singoli elementi.
  *
+ * Password dimenticata (18/12, Alessandro): sotto il titolo una frase che
+ * spiega, come in Accedi, e nessun altro paragrafo che ripeta la stessa cosa.
+ *
  * Esecuzione:  node tests/accesso_sottotitolo.js   (server di sviluppo acceso)
  */
 'use strict';
@@ -13,6 +16,7 @@ const path = require('node:path');
 
 const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const FRASE = 'Inserisci le tue credenziali per continuare';
+const FRASE_PASSWORD = "Inserisci l'indirizzo del tuo account e ricevi un link per scegliere una nuova password.";
 
 let ok = 0;
 let fail = 0;
@@ -37,6 +41,13 @@ function check(etichetta, condizione, dettagli = []) {
             + ' echo App\\Core\\ElementStyle::ELEMENTI["sottotitolo_riquadro"]["descrizione"] ?? "";'],
             { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
         check('in Ritocchi ai singoli elementi l’esempio è la stessa frase', descrizione === '«' + FRASE + '».', [descrizione]);
+
+        await page.goto(BASE + '/password/dimenticata');
+        const rigaPassword = (await page.locator('.auth-subtitle').allTextContents()).map((t) => t.trim());
+        check('la pagina Password dimenticata dice «' + FRASE_PASSWORD + '»',
+            JSON.stringify(rigaPassword) === JSON.stringify([FRASE_PASSWORD]), rigaPassword);
+        const altri = await page.locator('p:not(.auth-subtitle)', { hasText: 'link per scegliere' }).allTextContents();
+        check('e nessun altro paragrafo la ripete', altri.length === 0, altri);
     } catch (e) {
         fail++;
         console.log('  FAIL ' + e.message);
