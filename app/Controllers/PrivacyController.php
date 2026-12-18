@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Auth\Auth;
 use App\Core\Privacy;
+use App\Core\RiepilogoPercorso;
 use App\Core\View;
 use App\Core\Xlsx;
 use App\Models\DatiPersonaliModel;
@@ -117,6 +118,24 @@ class PrivacyController
             'pistacchio-i-miei-dati-' . date('Y-m-d') . '.xlsx',
             DatiPersonaliModel::fogli((int) Auth::id())
         );
+    }
+
+    /**
+     * «Scarica il tuo percorso» (18/12, Alessandro): il riepilogo da leggere
+     * dei corsi, un PDF per corso (`RiepilogoPercorso`). Senza corsi, senza
+     * Dompdf o, con piu' corsi, senza l'estensione zip il pulsante non
+     * compare, e l'indirizzo risponde 404.
+     */
+    public function scaricaPercorso(array $params = []): void
+    {
+        $this->soloStudenti();
+
+        if (!RiepilogoPercorso::disponibile((int) Auth::id())) {
+            Errore::pagina(404, 'Pagina non trovata.');
+            exit;
+        }
+
+        RiepilogoPercorso::invia((int) Auth::id());
     }
 
     /**

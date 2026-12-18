@@ -1120,15 +1120,12 @@ class ReportController
         ));
 
         if ($contesto['tipo'] === 'corso') {
-            $gruppiDelCorso = GroupModel::courseGroupIds($contesto['id']);
-            $tiene = static fn (array $s): bool => $s['course_id'] !== null
-                ? (int) $s['course_id'] === $contesto['id']
-                : ($s['group_id'] !== null && in_array((int) $s['group_id'], $gruppiDelCorso, true));
-        } else {
-            $tiene = static fn (array $s): bool => $s['group_id'] !== null
-                ? (int) $s['group_id'] === $contesto['id']
-                : ($s['course_id'] !== null && in_array((int) $s['course_id'], $idCorsi, true));
+            return [$corsi, LiveSessionModel::delCorso($incontri, (int) $contesto['id'])];
         }
+
+        $tiene = static fn (array $s): bool => $s['group_id'] !== null
+            ? (int) $s['group_id'] === $contesto['id']
+            : ($s['course_id'] !== null && in_array((int) $s['course_id'], $idCorsi, true));
 
         return [$corsi, array_values(array_filter($incontri, $tiene))];
     }

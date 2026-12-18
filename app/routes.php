@@ -73,6 +73,8 @@ $router->get('/profilo/cancellazione', [PrivacyController::class, 'cancellazione
 $router->post('/profilo/cancellazione', [PrivacyController::class, 'chiediCancellazione']);
 // «Scarica i tuoi dati» (19/11): il file XLSX con i dati dello studente.
 $router->get('/profilo/i-tuoi-dati', [PrivacyController::class, 'scaricaDati']);
+// «Scarica il tuo percorso» (18/12): il PDF di un corso, o uno zip con un PDF per corso.
+$router->get('/profilo/il-tuo-percorso', [PrivacyController::class, 'scaricaPercorso']);
 
 $router->get('/catalogo', [CatalogController::class, 'index']);
 $router->post('/catalogo/{id}/iscrizione', [CatalogController::class, 'enroll']);

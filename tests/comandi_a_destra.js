@@ -34,7 +34,7 @@ function check(etichetta, condizione, dettagli = []) {
     }
 }
 
-const NON_SEGUIRE = /logout|\/join|\.csv|\.xlsx|\/download|\/scarica|\/file|\/immagine|\/materials\/\d+|\/pdf|\/calendario|\.ics|\/h5p|\/video|\/copertina|\/logo|i-tuoi-dati|mailto:|tel:/;
+const NON_SEGUIRE = /logout|\/join|\.csv|\.xlsx|\/download|\/scarica|\/file|\/immagine|\/materials\/\d+|\/pdf|\/calendario|\.ics|\/h5p|\/video|\/copertina|\/logo|i-tuoi-dati|il-tuo-percorso|mailto:|tel:/;
 const forma = (u) => u.split('#')[0].replace(/\d+/g, 'N').replace(/([?&](da_id|torna|da|ordina|verso|giorni|pagina|cerca|q|concluse|gruppo|tutor|modulo)=)[^&]*/g, '$1x');
 
 async function giro(browser, email) {

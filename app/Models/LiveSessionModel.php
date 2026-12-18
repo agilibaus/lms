@@ -586,10 +586,11 @@ class LiveSessionModel
     {
         $stmt = Database::connection()->prepare(
             'SELECT ls.id, ls.title, ls.starts_at, ls.ends_at, ls.group_id, m.course_id,
-                    c.title AS course_title,
+                    c.title AS course_title, m.title AS module_title,
                     g.name AS group_name,
                     a.joined_at, a.source,
-                    TIMESTAMPDIFF(MINUTE, ls.starts_at, a.joined_at) AS delay_minutes
+                    TIMESTAMPDIFF(MINUTE, ls.starts_at, a.joined_at) AS delay_minutes,
+                    (ls.ends_at < NOW()) AS concluso
              FROM live_sessions ls
              LEFT JOIN modules m ON m.id = ls.module_id
              LEFT JOIN courses c ON c.id = m.course_id
@@ -601,5 +602,27 @@ class LiveSessionModel
         $stmt->execute(['user_id_attendance' => $userId]);
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Gli incontri di un corso, fra quelli dati (righe con `course_id` e
+     * `group_id`): quelli di un suo modulo, e quelli di un gruppo senza
+     * modulo a cui il corso e' assegnato. Una regola sola per il report
+     * dello studente aperto da un corso (17/11) e per «Il tuo percorso»
+     * (18/12).
+     *
+     * @param list<array<string, mixed>> $incontri
+     * @return list<array<string, mixed>>
+     */
+    public static function delCorso(array $incontri, int $courseId): array
+    {
+        $gruppiDelCorso = GroupModel::courseGroupIds($courseId);
+
+        return array_values(array_filter(
+            $incontri,
+            static fn (array $s): bool => $s['course_id'] !== null
+                ? (int) $s['course_id'] === $courseId
+                : ($s['group_id'] !== null && in_array((int) $s['group_id'], $gruppiDelCorso, true))
+        ));
     }
 }

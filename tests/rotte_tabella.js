@@ -78,6 +78,8 @@ const RIGHE = [
     ['GET',  '/profilo/cancellazione',                                      '/profilo/cancellazione',                                           'L', 'S', '403', '403', '403', '403'],
     ['POST', '/profilo/cancellazione',                                      '/profilo/cancellazione',                                           'L', '-', '403', '403', '403', '403'],
     ['GET',  '/profilo/i-tuoi-dati',                                        '/profilo/i-tuoi-dati',                                             'L', 'S', '403', '403', '403', '403'],
+    // «Scarica il tuo percorso» (18/12): lo studente di prova ha due corsi, e riceve lo zip.
+    ['GET',  '/profilo/il-tuo-percorso',                                    '/profilo/il-tuo-percorso',                                         'L', 'S', '403', '403', '403', '403'],
     ['POST', '/profilo/immagine',                                           '/profilo/immagine',                                                'L', '-', '-', '-', '-', '-'],
     ['POST', '/profilo/immagine/elimina',                                   '/profilo/immagine/elimina',                                        'L', '-', '-', '403', '-', '-'],
     ['GET',  '/utenti/{id}/immagine',                                       '/utenti/{u.tutorB}/immagine',                                      'L', '404', '404', '404', '404', 'S'],

@@ -11,6 +11,7 @@ use App\Core\GroupLogo;
 use App\Core\Welcome;
 use App\Core\Icona;
 use App\Core\Privacy;
+use App\Core\RiepilogoPercorso;
 use App\Core\Xlsx;
 
 /** @var array $user */
@@ -291,8 +292,11 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
 <?php /* Privacy (18/11): solo per gli studenti, che sono i genitori a cui si
          rivolge l'informativa. La cancellazione e' un collegamento a una
          pagina che spiega e chiede conferma, non un pulsante che agisce.
-         «Scarica i tuoi dati» (19/11) senza una frase sotto, per scelta di
-         Alessandro; senza l'estensione zip non c'e'. */ ?>
+         Dal 18/12 (Alessandro) tre blocchi uguali, ciascuno con il comando
+         e sotto la sua frase: «Scarica i tuoi dati» (19/11, l'XLSX; senza
+         l'estensione zip non c'e'), «Scarica il tuo percorso» (il PDF per
+         corso, `RiepilogoPercorso`: senza corsi non c'e') e la
+         cancellazione. */ ?>
 <?php if ($user['role'] === 'studente'): ?>
     <section class="card">
         <h2>Privacy</h2>
@@ -300,10 +304,21 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             <p class="riquadro-intro">Come trattiamo i tuoi dati lo spiega l’<a href="<?= htmlspecialchars(Privacy::link('profilo')) ?>">Informativa sulla privacy</a>.</p>
         <?php endif; ?>
         <?php if (Xlsx::disponibile()): ?>
-            <p><a href="/profilo/i-tuoi-dati" class="btn btn-secondary btn-con-icona"><?= Icona::svg('download') ?>Scarica i tuoi dati</a></p>
+            <div class="comando-con-frase">
+                <a href="/profilo/i-tuoi-dati" class="btn btn-secondary btn-con-icona"><?= Icona::svg('download') ?>Scarica i tuoi dati</a>
+                <p class="form-hint">Tutti i dati che Pistacchio conserva su di te, in un foglio di calcolo da aprire con Excel o con altre applicazioni.</p>
+            </div>
         <?php endif; ?>
-        <p class="form-hint">Puoi chiedere di cancellare il tuo account e i tuoi dati. L’accesso si chiude subito e l’account viene cancellato entro un mese.</p>
-        <a href="/profilo/cancellazione" class="link-btn link-btn-danger">Chiedi la cancellazione dei tuoi dati</a>
+        <?php if (RiepilogoPercorso::disponibile($userId)): ?>
+            <div class="comando-con-frase">
+                <a href="/profilo/il-tuo-percorso" class="btn btn-secondary btn-con-icona"><?= Icona::svg('download') ?>Scarica il tuo percorso</a>
+                <p class="form-hint">Il riepilogo di ogni corso: lezioni, incontri e risultati, un PDF per corso. È da leggere, non è un attestato.</p>
+            </div>
+        <?php endif; ?>
+        <div class="comando-con-frase">
+            <a href="/profilo/cancellazione" class="link-btn link-btn-danger">Chiedi la cancellazione dei tuoi dati</a>
+            <p class="form-hint">L’accesso si chiude subito e l’account viene cancellato entro un mese.</p>
+        </div>
     </section>
 <?php endif; ?>
 

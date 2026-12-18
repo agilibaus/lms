@@ -3516,6 +3516,30 @@ body.has-focus-video {
     margin: 0.2rem 0 var(--spazio-normale);
 }
 
+/* Un comando con la frase che lo spiega sotto (18/12, Privacy del
+   profilo): la frase attaccata al suo comando, i blocchi staccati fra loro. */
+.comando-con-frase {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spazio-piccolo);
+}
+
+.comando-con-frase + .comando-con-frase {
+    margin-top: var(--spazio-grande);
+}
+
+.comando-con-frase > .form-hint {
+    margin: 0;
+}
+
+/* Il comando-collegamento e' alto un bersaglio (24 px) con il testo in
+   mezzo: si toglie lo spazio sotto il testo, cosi' la frase sta alla
+   stessa distanza che ha sotto un pulsante. */
+.comando-con-frase > .link-btn {
+    margin-bottom: calc((1.2em - var(--tap-target)) / 2);
+}
+
 /* Percorsi e indirizzi lunghi vanno a capo ovunque. */
 .card-meta code,
 .riquadro-intro code,
