@@ -31,20 +31,20 @@ Il manuale completo, con il funzionamento di ogni parte e le scelte fatte, è in
   momento non risponde; sorveglianza esterna facoltativa con Healthchecks.io.
 - **Aspetto** dal pannello: logo e nome dell'organizzazione, otto tavolozze, caratteri, sfondo
   della pagina di accesso e descrizione per i motori di ricerca.
-- **Attenta agli errori**: avvisa prima di uscire da una pagina con modifiche non salvate, mostra
-  l'immagine scelta prima di salvarla, non invia due volte lo stesso modulo e ferma le date
-  sbagliate per errore negli incontri e nelle aperture dei moduli.
-- **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati e può
-  chiederne la cancellazione.
+- **Prevenzione degli errori**: un avviso prima di uscire da una pagina con modifiche non
+  salvate, l'anteprima dell'immagine scelta prima di salvarla, nessun doppio invio dello stesso
+  modulo e un controllo sulle date di incontri e aperture dei moduli.
+- **Privacy**: l'informativa con le sue versioni; lo studente scarica i suoi dati in un foglio
+  di calcolo e il riepilogo dei suoi corsi in PDF, e può chiedere la cancellazione dei dati.
 - **Accessibile e usabile dal telefono**: progettato secondo le WCAG 2.2, livello AA, e
   verificato con controlli automatici.
 
 ## Requisiti
 
 - PHP **8.1 o superiore**, con le estensioni `pdo_mysql`, `mbstring`, `dom`, `gd`, `openssl` e
-  `curl`; facoltative `zip` (report in XLSX, esercizi H5P, scaricamento dei dati personali),
-  `exif` (le foto scattate con il telefono salvate dritte) e `intl` (l'ordine alfabetico con le
-  lettere accentate)
+  `curl`; facoltative `zip` (report in XLSX, esercizi H5P, dati personali e riepilogo di più
+  corsi da scaricare), `exif` (le foto scattate con il telefono salvate dritte) e `intl`
+  (l'ordine alfabetico con le lettere accentate)
 - MySQL 8+ o MariaDB 10.6+
 - Un server web con la riscrittura degli indirizzi (Apache con `mod_rewrite`, o Nginx)
 - Composer, e il cron (o l'Utilità di pianificazione di Windows) per i comandi periodici
