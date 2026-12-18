@@ -9,8 +9,8 @@
  *   2. **Il riquadro Privacy**: tre blocchi nell'ordine deciso, ciascuno con
  *      il comando e sotto la sua frase, con i testi di Alessandro; la frase
  *      alla stessa distanza dal suo comando in tutti e tre (il pulsante e il
- *      collegamento rosso), i blocchi staccati di 24 px. Sul computer e sul
- *      telefono.
+ *      collegamento rosso), i blocchi staccati di 24 px; la cancellazione con
+ *      il cestino di «Rimuovi immagine». Sul computer e sul telefono.
  *   3. **Un corso**: arriva il PDF, con il nome del corso.
  *   4. **Piu' corsi**: arriva «Il tuo percorso.zip», con un PDF per corso.
  *   5. **Lo staff** riceve 403.
@@ -41,6 +41,7 @@ const FRASI = [
 ];
 
 let ok = 0;
+let CESTINO = '';
 let fail = 0;
 
 function check(etichetta, condizione, dettagli = []) {
@@ -131,6 +132,7 @@ async function scarica(page) {
 
     try {
         uid = creaStudente();
+        CESTINO = php('echo App\\Core\\Icona::svg("trash3");');
 
         console.log('1. Senza corsi');
         const st = await entra(browser, STUDENTE);
@@ -158,6 +160,16 @@ async function scarica(page) {
             const distanze = (blocchi || []).map((b) => b.distanza);
             check(`${nome}: la frase alla stessa distanza dal suo comando, pulsante o collegamento (entro 1 px)`,
                 distanze.length === 3 && Math.max(...distanze) - Math.min(...distanze) <= 1, distanze.map((d) => d.toFixed(1)));
+            // Il cestino (18/12): «Chiedi la cancellazione dei tuoi dati» ha la
+            // stessa icona di «Rimuovi immagine», il cestino del vocabolario
+            // (`Icona::svg('trash3')`), con la stessa classe.
+            const icone = await v.page.evaluate((cestino) => {
+                const t = document.createElement('template');
+                t.innerHTML = cestino;
+                const canc = [...document.querySelectorAll('a.link-btn-danger')].find((e) => e.textContent.includes('Chiedi la cancellazione dei tuoi dati'));
+                return { uguale: canc?.querySelector('svg')?.innerHTML === t.content.querySelector('svg')?.innerHTML, classe: canc?.classList.contains('comando-con-icona') ?? false };
+            }, CESTINO);
+            check(`${nome}: la cancellazione ha il cestino, come «Rimuovi immagine»`, icone.uguale && icone.classe, [JSON.stringify(icone)]);
             check(`${nome}: i blocchi staccati di 24 px`, (blocchi || []).slice(0, 2).every((b) => Math.abs(b.staccoDopo - 24) < 0.5),
                 (blocchi || []).map((b) => String(b.staccoDopo)));
             await v.ctx.close();

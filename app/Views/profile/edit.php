@@ -296,7 +296,8 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
          e sotto la sua frase: «Scarica i tuoi dati» (19/11, l'XLSX; senza
          l'estensione zip non c'e'), «Scarica il tuo percorso» (il PDF per
          corso, `RiepilogoPercorso`: senza corsi non c'e') e la
-         cancellazione. */ ?>
+         cancellazione, con il cestino come «Rimuovi immagine» (18/12):
+         tutti e due fanno perdere qualcosa. */ ?>
 <?php if ($user['role'] === 'studente'): ?>
     <section class="card">
         <h2>Privacy</h2>
@@ -316,7 +317,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             </div>
         <?php endif; ?>
         <div class="comando-con-frase">
-            <a href="/profilo/cancellazione" class="link-btn link-btn-danger">Chiedi la cancellazione dei tuoi dati</a>
+            <a href="/profilo/cancellazione" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Chiedi la cancellazione dei tuoi dati</a>
             <p class="form-hint">L’accesso si chiude subito e l’account viene cancellato entro un mese.</p>
         </div>
     </section>
