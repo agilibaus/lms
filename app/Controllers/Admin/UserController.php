@@ -332,6 +332,11 @@ class UserController extends AdminController
         // messaggio lo dice.
         $senzaTutor = $user['role'] === 'tutor' && $data['role'] !== 'tutor' ? GroupModel::togliTutor($id) : 0;
 
+        // Un tutor disattivato resta il tutor dei suoi gruppi: la
+        // disattivazione puo' essere temporanea (18/12, Alessandro). Il
+        // messaggio avvisa che intanto i gruppi non hanno un tutor attivo.
+        $gruppiDelDisattivato = $data['role'] === 'tutor' && !$data['is_active'] ? GroupModel::quantiComeTutor($id) : 0;
+
         if ($nuovaFoto !== null) {
             UserModel::updateAvatar($id, $nuovaFoto);
 
@@ -340,9 +345,13 @@ class UserController extends AdminController
             }
         }
 
+        // Le frasi dopo «Utente aggiornato.» (18/12, Alessandro).
+        $giro = ': la domanda aperta del giro resta finché il nuovo tutor non ne propone una nuova.';
         $this->success('Utente aggiornato.' . match (true) {
-            $senzaTutor === 1 => ' Era tutor di 1 gruppo: ora è senza tutor. Assegnane uno nuovo in Gruppi.',
-            $senzaTutor > 1 => ' Era tutor di ' . $senzaTutor . ' gruppi: ora sono senza tutor. Assegnane uno nuovo in Gruppi.',
+            $senzaTutor === 1 => ' Era tutor di 1 gruppo: ora è senza tutor. Assegnane uno nuovo in Gruppi' . $giro,
+            $senzaTutor > 1 => ' Era tutor di ' . $senzaTutor . ' gruppi: ora sono senza tutor. Assegnane uno nuovo in Gruppi' . $giro,
+            $gruppiDelDisattivato === 1 => ' È tutor di 1 gruppo: finché è disattivato, il gruppo non ha un tutor attivo.',
+            $gruppiDelDisattivato > 1 => ' È tutor di ' . $gruppiDelDisattivato . ' gruppi: finché è disattivato, i gruppi non hanno un tutor attivo.',
             default => '',
         }, '/admin/users');
     }

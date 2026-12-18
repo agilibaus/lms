@@ -528,6 +528,15 @@ class GroupModel
      *
      * @return int[]
      */
+    /** Di quanti gruppi una persona e' il tutor (18/12, l'avviso quando un tutor si disattiva). */
+    public static function quantiComeTutor(int $userId): int
+    {
+        $stmt = Database::connection()->prepare('SELECT COUNT(*) FROM `groups` WHERE tutor_id = :id');
+        $stmt->execute(['id' => $userId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     /**
      * Un tutor che cambia ruolo non e' piu' il tutor dei suoi gruppi (18/12):
      * restano senza tutor, e l'Amministratore ne assegna uno nuovo. Torna

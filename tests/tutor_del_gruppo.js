@@ -15,6 +15,9 @@
  *      il server rifiuta la domanda mandata a mano.
  *   4. **Il salvataggio del gruppo** rifiuta come tutor chi non e' tutor,
  *      anche con un modulo mandato a mano; un tutor vero si salva.
+ *   6. **Il tutor disattivato** resta tutor dei suoi gruppi: il messaggio
+ *      avvisa che i gruppi non hanno un tutor attivo, e nel menu «Tutor
+ *      responsabile» ha «(disattivato)» accanto al nome.
  *   5. **La foto**: allo studente, la domanda di chi non fa piu' parte del
  *      gruppo mostra la sagoma, non un'immagine che il server rifiuta;
  *      all'Amministratore, che la puo' vedere, la foto.
@@ -36,6 +39,7 @@ const RADICE = path.join(__dirname, '..');
 const TUTOR = 'tutor-del-gruppo@test.it';
 const TUTOR_DUE = 'tutor-del-gruppo-due@test.it';
 const STUDENTE = 'tutor-del-gruppo-studente@test.it';
+const TUTOR_TRE = 'tutor-del-gruppo-tre@test.it';
 const GRUPPI = ['[prova] tutor del gruppo', '[prova] tutor del gruppo 2', '[prova] tutor del gruppo 3'];
 
 let ok = 0;
@@ -61,7 +65,7 @@ function pulisci() {
     for (const g of GRUPPI) {
         esegui('DELETE FROM `groups` WHERE name = ?', g);
     }
-    for (const e of [TUTOR, TUTOR_DUE, STUDENTE]) {
+    for (const e of [TUTOR, TUTOR_DUE, TUTOR_TRE, STUDENTE]) {
         esegui('DELETE FROM users WHERE email = ?', e);
     }
 }
@@ -133,10 +137,10 @@ async function cambiaRuolo(admin, utente, ruolo) {
         console.log('\n2. Il cambio di ruolo');
         const a = await entra(browser, 'admin@test.it');
         let messaggio = await cambiaRuolo(a.page, tutor, 'supervisore');
-        check('un gruppo: «Era tutor di 1 gruppo: ora è senza tutor.»', messaggio === 'Utente aggiornato. Era tutor di 1 gruppo: ora è senza tutor. Assegnane uno nuovo in Gruppi.', [messaggio]);
+        check('un gruppo: «Era tutor di 1 gruppo: ora è senza tutor.», con la domanda aperta del giro', messaggio === 'Utente aggiornato. Era tutor di 1 gruppo: ora è senza tutor. Assegnane uno nuovo in Gruppi: la domanda aperta del giro resta finché il nuovo tutor non ne propone una nuova.', [messaggio]);
         check('…e il gruppo e\' senza tutor', tutorDi(gruppo) === '0', [tutorDi(gruppo)]);
         messaggio = await cambiaRuolo(a.page, tutorDue, 'supervisore');
-        check('due gruppi: «Era tutor di 2 gruppi: ora sono senza tutor.»', messaggio === 'Utente aggiornato. Era tutor di 2 gruppi: ora sono senza tutor. Assegnane uno nuovo in Gruppi.', [messaggio]);
+        check('due gruppi: «Era tutor di 2 gruppi: ora sono senza tutor.», con la domanda aperta del giro', messaggio === 'Utente aggiornato. Era tutor di 2 gruppi: ora sono senza tutor. Assegnane uno nuovo in Gruppi: la domanda aperta del giro resta finché il nuovo tutor non ne propone una nuova.', [messaggio]);
         messaggio = await cambiaRuolo(a.page, studente, 'studente');
         check('chi non era tutor: solo «Utente aggiornato.»', messaggio === 'Utente aggiornato.', [messaggio]);
 
@@ -189,6 +193,32 @@ async function cambiaRuolo(admin, utente, ruolo) {
         await st.ctx.close();
         const vistaAdmin = await foto(a.page);
         check('all\'Amministratore, che la puo\' vedere: la foto', vistaAdmin.tipo === 'IMG' && vistaAdmin.stato === 200, [JSON.stringify(vistaAdmin)]);
+
+        console.log('\n6. Il tutor disattivato');
+        const tutorTre = creaUtente(TUTOR_TRE, 'tutor', 'Ugo');
+        esegui('UPDATE users SET avatar_path = ? WHERE id = ?', fotoTutorUno, tutorTre);
+        const [g2, g3] = [GRUPPI[1], GRUPPI[2]].map((n) => Number(valore('SELECT id FROM `groups` WHERE name = ?', n)));
+        esegui('UPDATE `groups` SET tutor_id = ? WHERE id IN (?, ?)', tutorTre, g2, g3);
+        const disattiva = async () => {
+            await a.page.goto(BASE + '/admin/users/' + tutorTre + '/edit');
+            await a.page.locator('input[name="is_active"]').uncheck();
+            await Promise.all([a.page.waitForNavigation(), a.page.locator('form.form button.btn-primary').first().click()]);
+            return (await a.page.locator('.alert').first().innerText().catch(() => '')).trim();
+        };
+        messaggio = await disattiva();
+        check('due gruppi: «È tutor di 2 gruppi: finché è disattivato, i gruppi non hanno un tutor attivo.»',
+            messaggio === 'Utente aggiornato. È tutor di 2 gruppi: finché è disattivato, i gruppi non hanno un tutor attivo.', [messaggio]);
+        check('…e resta il tutor dei suoi gruppi', tutorDi(g2) === String(tutorTre) && tutorDi(g3) === String(tutorTre), [tutorDi(g2), tutorDi(g3)]);
+        esegui('UPDATE `groups` SET tutor_id = NULL WHERE id = ?', g3);
+        messaggio = await disattiva();
+        check('un gruppo: «È tutor di 1 gruppo: finché è disattivato, il gruppo non ha un tutor attivo.»',
+            messaggio === 'Utente aggiornato. È tutor di 1 gruppo: finché è disattivato, il gruppo non ha un tutor attivo.', [messaggio]);
+        await a.page.goto(BASE + '/admin/groups/' + gruppo + '/edit');
+        const voci = await a.page.$$eval('select#tutor_id option', (os, ids) => os.filter((o) => ids.includes(o.value)).map((o) => [o.value, o.textContent.trim()]),
+            [String(tutorTre), String(tutorUno)]);
+        const voce = (id) => (voci.find(([v]) => v === String(id)) || [null, ''])[1];
+        check('nel menu «Tutor responsabile»: «(disattivato)» accanto al nome del disattivato, non degli altri',
+            voce(tutorTre).endsWith(' (disattivato)') && voce(tutorUno) !== '' && !voce(tutorUno).includes('(disattivato)'), [JSON.stringify(voci)]);
         await a.ctx.close();
     } finally {
         pulisci();

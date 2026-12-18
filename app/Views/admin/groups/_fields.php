@@ -59,7 +59,7 @@ use App\Core\GroupLogo;
         <?php foreach ($tutors as $tutor): ?>
             <option value="<?= (int) $tutor['id'] ?>"
                 <?= (int) ($group['tutor_id'] ?? 0) === (int) $tutor['id'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars((string) $tutor['full_name']) ?>
+                <?= htmlspecialchars((string) $tutor['full_name']) ?><?= (int) ($tutor['is_active'] ?? 1) === 1 ? '' : ' (disattivato)' ?>
             </option>
         <?php endforeach; ?>
     </select>
