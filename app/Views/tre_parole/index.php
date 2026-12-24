@@ -13,8 +13,8 @@ use App\Core\TreParole;
  * DUE VISTE. Si apre sulle **anonime** (le parole che tornano e le terne in
  * un ordine che non dice chi le ha scritte): se il tutor la apre mentre
  * condivide lo schermo nel Meet, i nomi non compaiono per sbaglio. **Con i
- * nomi** e' un clic: una riga per studente, e in fondo chi ha completato il
- * modulo ma non ha ancora risposto.
+ * nomi** e' un clic: una riga per studente, e in fondo, in grigio, chi ha
+ * completato il modulo ma non ha ancora scritto le parole.
  *
  * @var array<string, mixed> $corso
  * @var list<array<string, mixed>> $moduli
@@ -190,13 +190,19 @@ $attivo = !empty($corso['three_words_since']);
                             <?php foreach ($mancano as $s): ?>
                                 <tr role="row" class="tp-manca">
                                     <td role="cell" data-label="Studente"><?= $esc($s['full_name']) ?></td>
-                                    <td role="cell" data-label="Parole">non ha ancora risposto</td>
+                                    <td role="cell" data-label="Parole"><span class="valore-assente">—</span></td>
                                     <td role="cell" data-label="Data"><span class="valore-assente">—</span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+                <?php /* La riga grigia la spiega una nota sotto la tabella (24/12,
+                         Alessandro): nelle due colonne, al posto di «non ha
+                         ancora risposto», il trattino. */ ?>
+                <?php if ($mancano !== []): ?>
+                    <p class="form-hint">In grigio chi ha completato il modulo e non ha ancora scritto le parole.</p>
+                <?php endif; ?>
             <?php endif; ?>
         <?php endif; ?>
     </section>
