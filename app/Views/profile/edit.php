@@ -82,7 +82,10 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             </p>
             <p class="form-hint">
                 PNG, JPG, GIF o WebP, fino a <?= $maxAvatarMb ?>&nbsp;MB. Viene ritagliata quadrata al centro
-                e ridotta: non serve prepararla prima.
+                e ridotta: non serve prepararla prima.<?php /* Solo allo studente (25/12, Alessandro):
+                la foto del tutor e' obbligatoria. */ ?><?= $user['role'] === 'studente'
+                    ? ' Se non carichi una foto, al suo posto compare una sagoma.' : '' ?>
+
             </p>
             <?php if ($hasAvatar && !$fotoObbligatoria): ?>
                 <form action="/profilo/immagine/elimina" method="post"
@@ -226,7 +229,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
             </fieldset>
             <p class="form-hint">
                 Il tutor e l'Amministratore vedono sempre nome e cognome, e l'attestato li riporta per
-                intero. La foto è una scelta a parte: se non la carichi, al suo posto compare una sagoma.
+                intero.
             </p>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Salva</button>
