@@ -3499,6 +3499,12 @@ body.has-focus-video {
     color: var(--color-danger);
 }
 
+/* Su un pulsante pieno il rosso non si vede con nessuna tavolozza (contrasto
+   fra 1 e 1,3): il cuore prende il colore della scritta (25/12, Alessandro). */
+.btn-primary .icona-cuore {
+    color: inherit;
+}
+
 /* «Dona» in fondo al corso (07/12): staccato dall'ultimo modulo come
    il riquadro delle domande che lo segue. */
 .dona-corso {

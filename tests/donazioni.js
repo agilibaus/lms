@@ -7,6 +7,8 @@
  *   il link che si apre in una nuova scheda; tutor e Amministratore no;
  * - in fondo al corso completato il riquadro, con titolo e testo, e
  *   `{organizzazione}` diventato il nome; nel corso non completato no;
+ * - il cuore si vede sempre: rosso nel menu, bianco come la scritta in
+ *   fondo al corso (25/12), con ogni tavolozza;
  * - titolo e testo rimasti il predefinito non si salvano; cambiati, si
  *   vedono nel riquadro;
  * - spento, lo studente non vede ne' l'uno ne' l'altro.
@@ -106,6 +108,34 @@ async function vede(page, corso) {
     return { menu, riquadro };
 }
 
+/** Il contrasto fra il cuore e il pulsante, nel menu e in fondo al corso, con il colore di ogni tavolozza. */
+async function contrastiDelCuore(page) {
+    const tavolozze = JSON.parse(php('echo json_encode(array_map(fn ($t) => [$t["primary"], $t["hover"]], App\\Core\\Theme::TAVOLOZZE));'));
+    const esiti = [];
+    await page.addStyleTag({ content: '.btn { transition: none !important; }' });
+    for (const [nome, [colore, passaggio]] of Object.entries(tavolozze)) {
+        await page.evaluate(([c, h]) => {
+            document.documentElement.style.setProperty('--color-primary', c);
+            document.documentElement.style.setProperty('--color-primary-hover', h);
+        }, [colore, passaggio]);
+        for (const dove of ['.dona-menu', '.dona-corso']) {
+            for (const sopra of [false, true]) {
+                await (sopra ? page.hover(dove + ' a') : page.mouse.move(0, 0));
+                esiti.push({ nome, dove, sopra, ...await page.evaluate((d) => {
+                    const a = document.querySelector(d + ' a');
+                    const cuore = getComputedStyle(a.querySelector('.icona-cuore')).color;
+                    const luce = (rgb) => rgb.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255)
+                        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+                        .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+                    const [l1, l2] = [luce(cuore), luce(getComputedStyle(a).backgroundColor)].sort((x, y) => y - x);
+                    return { contrasto: Math.round((l1 + 0.05) / (l2 + 0.05) * 100) / 100, comeLaScritta: cuore === getComputedStyle(a).color };
+                }, dove) });
+            }
+        }
+    }
+    return esiti;
+}
+
 (async () => {
     const prima = leggi();
     const [fatto, nonFatto] = corsi();
@@ -158,6 +188,10 @@ async function vede(page, corso) {
             JSON.stringify(visto.riquadro) === JSON.stringify({ titolo: 'Ti è stato utile questo corso?',
                 testo: nome + ' è un’associazione senza scopo di lucro: con una donazione puoi aiutarla a proporre altri corsi.',
                 href: LINK, target: '_blank', pulsante: true, dopoModuli: true }), [JSON.stringify(visto.riquadro)]);
+        const cuori = await contrastiDelCuore(stud);
+        check('il cuore si vede in tutte e due le posizioni, con ogni tavolozza, anche al passaggio del mouse (almeno 3:1)',
+            cuori.length === 32 && cuori.every((c) => c.contrasto >= 3), cuori.filter((c) => c.contrasto < 3).map((c) => JSON.stringify(c)));
+        check('in fondo al corso il cuore ha il colore della scritta', cuori.filter((c) => c.dove === '.dona-corso').every((c) => c.comeLaScritta));
         visto = await vede(stud, nonFatto.course_id);
         check('corso non completato: niente riquadro', visto.riquadro === null, [JSON.stringify(visto.riquadro)]);
 
