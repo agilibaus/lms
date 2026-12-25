@@ -50,7 +50,7 @@ class PrivacyModel
     /**
      * Le versioni precedenti a quella in vigore, dalla piu' recente.
      *
-     * @return list<array{id: int, published_at: string}>
+     * @return array<int, array{id: int, published_at: string}>
      */
     public static function precedenti(): array
     {
@@ -127,7 +127,7 @@ class PrivacyModel
     /**
      * Le richieste in attesa, dalla piu' vecchia: e' la prima da evadere.
      *
-     * @return list<array{id: int, full_name: string, email: string, avatar_path: ?string, deletion_requested_at: string}>
+     * @return array<int, array{id: int, full_name: string, email: string, avatar_path: ?string, deletion_requested_at: string}>
      */
     public static function richieste(): array
     {
@@ -153,7 +153,10 @@ class PrivacyModel
             ->fetchColumn();
     }
 
-    /** @param array<string, mixed> $r */
+    /**
+     * @param array<string, mixed> $r
+     * @return array{id: int, content_html: string, published_at: string, corrected_at: ?string}
+     */
     private static function tipizza(array $r): array
     {
         return [

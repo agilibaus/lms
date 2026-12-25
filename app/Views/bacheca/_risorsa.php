@@ -61,7 +61,7 @@ $torna = '<input type="hidden" name="torna" value="' . htmlspecialchars($qui, EN
         <?php if ($r['gestisce']): ?>
             <?php /* Dalla categoria si torna alla categoria (17/11). */ ?>
             <?php $modifica = '/bacheca/risorse/' . $rid . '/modifica'; ?>
-            <a class="link-btn comando-con-icona" href="<?= htmlspecialchars(isset($categoria) && $categoria !== null ? Ritorno::link($modifica, 'categoria', (int) $categoria['id'], $_GET) : $modifica) ?>"><?= Icona::svg('pencil') ?>Modifica</a>
+            <a class="link-btn comando-con-icona" href="<?= htmlspecialchars(isset($categoria) ? Ritorno::link($modifica, 'categoria', (int) $categoria['id'], $_GET) : $modifica) ?>"><?= Icona::svg('pencil') ?>Modifica</a>
             <form action="/bacheca/risorse/<?= $rid ?>/evidenza" method="post">
                 <?= Csrf::field() ?><?= $torna ?>
                 <input type="hidden" name="si" value="<?= (int) $r['featured'] === 1 ? '0' : '1' ?>">

@@ -87,7 +87,7 @@ $conPresentazione = array_values(array_filter(
 ));
 
 // Dal ramo del corso (18/10): link e moduli portano `?corso=`, cosi' il ramo resta.
-$ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
+$ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
 ?>
 <div class="page-header">
     <?php
@@ -101,7 +101,7 @@ $ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
     }
     if ($ritorno !== null) {
         $indietro = [Ritorno::indirizzo($ritorno), $ritorno['da'] === 'gruppi' ? 'Gruppi' : (string) $group['name']];
-    } elseif (isset($corso) && $corso !== null) {
+    } elseif (isset($corso)) {
         $indietro = ['/courses/' . (int) $corso['id'], (string) $corso['title']];
     } else {
         $indietro = ['/profilo', 'Il mio profilo'];

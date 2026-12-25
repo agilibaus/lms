@@ -134,7 +134,7 @@ final class StudentScope
     /** @var array<string, array<int, list<int>>> */
     private static array $coppie = [];
 
-    /** @var array<string, list<int>> */
+    /** @var array<string, array<int, int>> */
     private static array $studenti = [];
 
     /**

@@ -571,7 +571,7 @@ class BoardController
         return $corsi[0] ?? null;
     }
 
-    /** @return list<int> */
+    /** @return array<int, int> */
     private static function idCategorie(int $courseId): array
     {
         return array_map(static fn (array $c): int => (int) $c['id'], BoardModel::categorie($courseId));
@@ -592,7 +592,7 @@ class BoardController
      * Le categorie, con il numero delle pubblicate che chi guarda vede: per
      * lo studente solo quelle dei moduli aperti per lui.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     private static function categorieVisibili(int $courseId): array
     {

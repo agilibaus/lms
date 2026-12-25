@@ -94,7 +94,7 @@ final class BachecaScope
      * Gli studenti di cui si moderano i contributi in questo corso: null
      * vuol dire tutti.
      *
-     * @return list<int>|null
+     * @return array<int, int>|null
      */
     public static function moderati(int $courseId): ?array
     {
@@ -111,7 +111,7 @@ final class BachecaScope
         return self::$moderati[$chiave] ??= BoardModel::studentiDelTutor((int) Auth::id(), $courseId);
     }
 
-    /** @var array<string, list<int>> letti una volta per richiesta */
+    /** @var array<string, array<int, int>> letti una volta per richiesta */
     private static array $moderati = [];
 
     /**
@@ -164,7 +164,7 @@ final class BachecaScope
      * I moduli del corso chiusi per chi guarda: le loro risorse non le vede.
      * Per lo staff nessuno (`CourseAccess::locks`).
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function moduliChiusi(int $courseId): array
     {
@@ -232,7 +232,7 @@ final class BachecaScope
             || in_array($studente, self::$compagni[$chi . ':' . $courseId], true);
     }
 
-    /** @var array<string, list<int>> */
+    /** @var array<string, array<int, int>> */
     private static array $compagni = [];
 
     /**

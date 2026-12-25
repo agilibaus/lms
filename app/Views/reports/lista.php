@@ -27,7 +27,10 @@ use App\Core\Icona;
 
 $esc = static fn (?string $v): string => htmlspecialchars((string) $v);
 
-/** @var array<string, list<array{0: string, 1: string, 2: callable(array): string}>> $tutteLeColonne */
+/**
+ * @var array<string, list<array{etichetta: string, tipo: string, cella: callable(array): string,
+ *                               chiave: ?string, campo: ?string, spareggio: ?string}>> $tutteLeColonne
+ */
 $tutteLeColonne = require __DIR__ . '/_colonne.php';
 $colonne = $tutteLeColonne[$chiave];
 

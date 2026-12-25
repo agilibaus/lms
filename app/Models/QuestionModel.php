@@ -63,7 +63,7 @@ final class QuestionModel
      * Le domande di uno studente in un corso, dalla piu' recente, con lo
      * stato: e' «Le tue domande».
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function ofStudent(int $courseId, int $studentId): array
     {
@@ -87,7 +87,7 @@ final class QuestionModel
      * Con l'autore nei campi che servono a `PersonName::shown()`: il nome
      * da mostrare lo decide chi guarda.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function published(int $courseId, string $cerca = ''): array
     {
@@ -126,7 +126,7 @@ final class QuestionModel
      * gruppo attraverso cui lo studente ha quel tutor, e il tutor assegnato,
      * che l'admin deve vedere (Elena).
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function pending(int $viewerId, bool $tutte): array
     {
@@ -163,7 +163,7 @@ final class QuestionModel
      * il tutor, come per le domande in attesa. Divise per corso e, dentro un
      * corso, nell'ordine dell'archivio.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function publishedFor(int $viewerId, bool $tutte): array
     {
@@ -275,7 +275,7 @@ final class QuestionModel
      * Chi riceve la notifica di una domanda senza tutor: gli amministratori
      * attivi.
      *
-     * @return list<array{email: string, full_name: string}>
+     * @return array<int, array{email: string, full_name: string}>
      */
     public static function adminRecipients(): array
     {

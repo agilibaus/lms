@@ -6,7 +6,7 @@ use App\Auth\Auth;
 use App\Core\Csrf;
 use App\Core\PersonName;
 
-/*
+/**
  * La pagina «Primo accesso» (08/10), nell'aspetto delle pagine di accesso:
  * senza menu, perche' in quel momento lo studente fa una cosa sola.
  *

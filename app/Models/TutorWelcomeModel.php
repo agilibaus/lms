@@ -22,7 +22,7 @@ final class TutorWelcomeModel
      * La foto e' quella del profilo del tutor (09/10): `avatar_path`, non un
      * campo del benvenuto.
      *
-     * @return list<array{tutor_id:int, tutor_name:string, contact_email:?string, avatar_path:?string, groups:string,
+     * @return array<int, array{tutor_id:int, tutor_name:string, contact_email:?string, avatar_path:?string, groups:string,
      *                    welcome_id:?int, audio_path:?string, transcript:?string, updated_at:?string}>
      */
     public static function tutorsForCourse(int $courseId): array
@@ -56,7 +56,7 @@ final class TutorWelcomeModel
      *
      * @return array{id:int, course_id:int, tutor_id:int, tutor_name:string, contact_email:?string,
      *               avatar_path:?string, audio_path:string, transcript:string,
-     *               group_name:string, whatsapp_url:?string}|null
+     *               group_id:int, group_name:string, whatsapp_url:?string}|null
      */
     public static function forStudent(int $courseId, int $userId): ?array
     {

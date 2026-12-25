@@ -441,6 +441,12 @@ class UserModel
         return $segno;
     }
 
+    /**
+     * Lo stato che la sessione controlla a ogni richiesta (`Auth::guardSession()`).
+     *
+     * @return array{password_changed_at: ?string, must_change_password: int, welcome_seen_at: ?string, name_display: ?string,
+     *     is_active: int, role: string, deletion_requested_at: ?string, session_token: ?string}|null
+     */
     public static function passwordState(int $id): ?array
     {
         // `welcome_seen_at` viaggia con le altre due: `guardSession()` le
@@ -822,7 +828,7 @@ class UserModel
      * Gli amministratori attivi (uno solo, dalla 0305): chi riceve l'avviso
      * di un corso inviato dal supervisore (14/11).
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function amministratoriAttivi(): array
     {

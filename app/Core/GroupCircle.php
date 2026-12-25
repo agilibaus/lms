@@ -120,7 +120,7 @@ final class GroupCircle
      * l'anello interno, ciascun anello dall'alto in senso orario.
      *
      * @return array{anelli: int, foto: float, nome: float, larghezza: float, altezza: float,
-     *               tutor: array{x: float, y: float}, raggi: list<float>, quanti: list<int>,
+     *               tutor: array{x: float, y: float}, raggi: list<float>, quanti: array<int, int>,
      *               posizioni: list<array{x: float, y: float}>}|null
      */
     public static function anelli(int $partecipanti): ?array
@@ -145,6 +145,9 @@ final class GroupCircle
 
             $metaLarghezza = $raggi[$k - 1] + $misure['nome'] / 2;
 
+            // PHPStan calcola il raggio come se fosse sempre il minimo: con piu'
+            // persone cresce, e il confronto serve.
+            // @phpstan-ignore greater.alwaysFalse
             if ($interno > $minimo + $passo || 2 * $metaLarghezza > $misure['larghezza']) {
                 continue;
             }
@@ -158,7 +161,7 @@ final class GroupCircle
     /**
      * @param list<float> $raggi
      * @return array{anelli: int, foto: float, nome: float, larghezza: float, altezza: float,
-     *               tutor: array{x: float, y: float}, raggi: list<float>, quanti: list<int>,
+     *               tutor: array{x: float, y: float}, raggi: list<float>, quanti: array<int, int>,
      *               posizioni: list<array{x: float, y: float}>}
      */
     private static function disponi(int $n, int $k, array $raggi, float $foto, float $nome, float $metaLarghezza): array

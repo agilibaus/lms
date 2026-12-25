@@ -47,7 +47,7 @@ class GroupQuestionModel
     /**
      * Le domande passate: tutte tranne l'aperta, dalla piu' recente.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function archive(int $groupId): array
     {
@@ -96,7 +96,7 @@ class GroupQuestionModel
      * a mostrare il nome come ciascuno ha scelto, e la foto). Dalla piu'
      * recente; la vista mette la propria per prima.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function answers(int $questionId): array
     {

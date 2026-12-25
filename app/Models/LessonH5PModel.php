@@ -13,7 +13,7 @@ use App\Core\Database;
  */
 class LessonH5PModel
 {
-    /** @return list<array<string, mixed>> nell'ordine in cui sono stati aggiunti */
+    /** @return array<int, array<string, mixed>> nell'ordine in cui sono stati aggiunti */
     public static function forLesson(int $lessonId): array
     {
         $stmt = Database::connection()->prepare(

@@ -129,10 +129,10 @@ class RegistrationController
         // comunicata. Anche quando l'indirizzo era gia' registrato e non
         // lo diciamo: segnarla non rivela niente, e la frase l'ha letta.
         $privacy = Privacy::inVigore();
-        $registrato = $existing === null ? ($userId ?? null) : (int) $existing['id'];
+        $registrato = $existing === null ? $userId : (int) $existing['id'];
 
-        if ($privacy !== null && $registrato !== null && ($existing === null || ($existing['email_verified_at'] ?? null) === null)) {
-            PrivacyModel::segnaComunicata((int) $registrato, $privacy);
+        if ($privacy !== null && ($existing === null || ($existing['email_verified_at'] ?? null) === null)) {
+            PrivacyModel::segnaComunicata($registrato, $privacy);
         }
 
         unset($_SESSION['register_old']);

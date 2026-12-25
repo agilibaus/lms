@@ -15,7 +15,7 @@ use App\Models\CourseModel;
 /** @var bool $canDelete */
 /** @var int $pendingRequests */
 /** @var bool $tutor il tutor (26/10): i corsi dei suoi gruppi, per il benvenuto e i suoi studenti */
-/** @var bool $supervisore il supervisore (30/10): i corsi in bozza, solo i contenuti */
+/** @var bool|null $supervisore il supervisore (30/10): i corsi in bozza, solo i contenuti */
 $supervisore ??= false;
 
 $ordine = Ordinamento::daRichiesta([

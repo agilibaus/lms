@@ -48,7 +48,11 @@ class DatiPersonaliModel
         ];
     }
 
-    /** Il profilo e i gruppi: una riga per dato, perche' sono dati di tipi diversi. */
+    /**
+     * Il profilo e i gruppi: una riga per dato, perche' sono dati di tipi diversi.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
+     */
     private static function profilo(int $userId): array
     {
         $u = self::righe(
@@ -96,6 +100,8 @@ class DatiPersonaliModel
      * Una riga per corso, con tutto quello che lo riguarda: richiesta,
      * pagamento, iscrizione, certificato, avvisi di apertura dei moduli.
      * Un corso compare se c'e' almeno una di queste cose.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
      */
     private static function corsi(int $userId): array
     {
@@ -189,6 +195,8 @@ class DatiPersonaliModel
      * Una riga per lezione toccata: completata, video avviato o guardato,
      * materiali scaricati. I tratti guardati e i materiali stanno in una
      * cella sola.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
      */
     private static function lezioni(int $userId): array
     {
@@ -240,6 +248,8 @@ class DatiPersonaliModel
      * Una riga per risposta, con i dati del tentativo accanto. Una scelta
      * multipla ha una riga per opzione scelta nel database: qui diventano
      * una riga per domanda. Un tentativo senza domande (H5P) ha una riga sola.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
      */
     private static function questionari(int $userId): array
     {
@@ -287,7 +297,11 @@ class DatiPersonaliModel
         ], ['testo', 'testo', 'testo', 'data', 'numero', 'testo', 'testo', 'testo', 'testo'], array_values($righe));
     }
 
-    /** Gli incontri dal vivo con un «Ci sarò», una presenza o un promemoria. */
+    /**
+     * Gli incontri dal vivo con un «Ci sarò», una presenza o un promemoria.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
+     */
     private static function incontri(int $userId): array
     {
         $righe = [];
@@ -323,6 +337,8 @@ class DatiPersonaliModel
      * Quello che lo studente ha scritto o scelto: giro del cerchio, Tre
      * parole, domande all'esperto, Bacheca. Una riga per contributo, in
      * ordine di data.
+     *
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
      */
     private static function scritti(int $userId): array
     {
@@ -408,6 +424,7 @@ class DatiPersonaliModel
      * @param string[] $intestazione
      * @param array<int, string> $tipi
      * @param array<int, array<int, mixed>> $righe
+     * @return array{nome: string, intestazione: string[], righe: array<int, array<int, mixed>>, tipi: array<int, string>}
      */
     private static function foglio(string $nome, array $intestazione, array $tipi, array $righe): array
     {

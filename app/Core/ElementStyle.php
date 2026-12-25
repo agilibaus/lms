@@ -97,7 +97,7 @@ class ElementStyle
      * pagina che nessuno ha toccato resta identica, e il blocco CSS contiene
      * solo quello che e' stato davvero cambiato.
      *
-     * @var array<string, array{nome: string, css: string, valori: array<string, string>}>
+     * @var array<string, array{nome: string, css: string, valori: array<int|string, string>}>
      */
     public const PROPRIETA = [
         'peso' => [

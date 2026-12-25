@@ -10,7 +10,7 @@ use App\Models\CourseModel;
 /** @var array $courses */
 /** @var string $heading */
 /** @var bool $isStaff */
-/** @var bool $pagamentoInAttesa tornando da Stripe, il pagamento non ancora confermato (06/11) */
+/** @var bool|null $pagamentoInAttesa tornando da Stripe, il pagamento non ancora confermato (06/11) */
 /** @var array<int, array{disponibili: int, fatte: int, prossima: ?string}> $availability */
 ?>
 <div class="page-header">

@@ -1018,7 +1018,7 @@ class ReportController
      * Gli incontri di uno studente che chi guarda segue: quelli dei gruppi
      * del perimetro (26/10).
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     private function incontriVisibili(int $studentId): array
     {
@@ -1136,7 +1136,7 @@ class ReportController
      * sugli stessi studenti della tabella degli iscritti.
      *
      * @param list<array<string, mixed>> $iscritti le righe di `courseRows`
-     * @return list<array{id: int, file_name: string, lesson_title: string, scaricati: list<array<string, mixed>>, su: int}>
+     * @return array<int, array{id: int, file_name: string, lesson_title: string, scaricati: list<array<string, mixed>>, su: int}>
      */
     private static function materialiScaricati(int $courseId, array $iscritti): array
     {

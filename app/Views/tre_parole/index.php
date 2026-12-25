@@ -71,6 +71,7 @@ $attivo = !empty($corso['three_words_since']);
 <?php elseif ($gruppo === null): ?>
     <p class="empty-state">Il corso non è assegnato a nessun gruppo: le tre parole si leggono per gruppo.</p>
 <?php else: ?>
+    <?php /** @var array<string, mixed> $modulo c'e' sempre, se il corso ha moduli */ ?>
     <?php /* Gruppo e modulo in due menu (30/10, Alessandro, proposta A),
              dentro un modulo che li manda con GET: l'indirizzo dice ancora
              che cosa si sta guardando, come quando erano collegamenti. Con
@@ -115,9 +116,7 @@ $attivo = !empty($corso['three_words_since']);
     <section class="card tre-parole-lettura" aria-labelledby="tp-titolo">
         <h2 id="tp-titolo">
             Modulo <?= $numero ?> · <?= $esc((string) $modulo['title']) ?>
-            <?php if ($gruppo !== null): ?>
-                · Gruppo <?= $esc($gruppi[$gruppo]) ?>
-            <?php endif; ?>
+            · Gruppo <?= $esc($gruppi[$gruppo]) ?>
         </h2>
 
         <?php if ($righe === []): ?>

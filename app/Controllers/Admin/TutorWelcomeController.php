@@ -159,7 +159,7 @@ class TutorWelcomeController extends AdminController
             }
         }
 
-        if (!$puo || !is_file(Upload::absolutePath((string) $welcome[$campo]))) {
+        if ($welcome === null || !$puo || !is_file(Upload::absolutePath((string) $welcome[$campo]))) {
             Errore::pagina(404, 'Benvenuto non trovato.');
             return null;
         }

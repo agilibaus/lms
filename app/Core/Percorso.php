@@ -44,7 +44,7 @@ final class Percorso
      * Lo stato di ogni modulo, per id.
      *
      * @param list<array<string, mixed>> $modules
-     * @param array<int, list<array<string, mixed>>> $lessonsByModule
+     * @param array<int, array<int, array<string, mixed>>> $lessonsByModule
      * @param list<int> $completedLessonIds
      * @param array<int, array<string, mixed>|null> $quizByModule
      * @param array<int, bool> $quizPassedByModule
@@ -142,7 +142,7 @@ final class Percorso
      * un'altra regola (`CourseAccess::locks`), e vale in piu'.
      *
      * @param list<array<string, mixed>> $modules nell'ordine del corso, con `is_final`
-     * @param array<int, list<array<string, mixed>>> $lessonsByModule
+     * @param array<int, array<int, array<string, mixed>>> $lessonsByModule
      * @param list<int> $completedLessonIds
      * @param array<int, array<string, mixed>|null> $quizByModule
      * @param array<int, bool> $quizPassedByModule
@@ -220,7 +220,7 @@ final class Percorso
      * al corso».
      *
      * @param list<array<string, mixed>> $modules nell'ordine del corso, con `is_final`
-     * @param array<int, list<array<string, mixed>>> $lessonsByModule
+     * @param array<int, array<int, array<string, mixed>>> $lessonsByModule
      * @param list<int> $completedLessonIds
      * @param array<int, array<string, mixed>|null> $quizByModule
      * @param array<int, bool> $quizPassedByModule
@@ -349,7 +349,7 @@ final class Percorso
     }
 
     /**
-     * @param array<int, list<array<string, mixed>>> $lessonsByModule
+     * @param array<int, array<int, array<string, mixed>>> $lessonsByModule
      * @param list<int> $completedLessonIds
      * @param array<int, array<string, mixed>|null> $quizByModule
      * @param array<int, bool> $quizPassedByModule

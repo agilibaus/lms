@@ -20,7 +20,7 @@ use App\Core\QuizScoring;
  * @var array $options  opzioni esistenti (vuoto per una nuova domanda)
  * @var int $maxOptions
  * @var string $formId  prefisso per gli id, evita collisioni quando i form coesistono
- * @var int $tentativi  i tentativi del questionario (solo nella modifica)
+ * @var int|null $tentativi  i tentativi del questionario (solo nella modifica)
  *
  * CON DEI TENTATIVI (16/11, Alessandro) la domanda si corregge ma non si
  * trasforma: il tipo e' scritto e non si sceglie, compaiono solo le opzioni

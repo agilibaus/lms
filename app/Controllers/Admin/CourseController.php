@@ -745,8 +745,8 @@ class CourseController extends AdminController
             }
         }
 
-        if ($problema !== null || $prezzo === null) {
-            $this->riproponi($data, $id, $redirect, (string) $problema);
+        if ($problema !== null) {
+            $this->riproponi($data, $id, $redirect, $problema);
         }
 
         return ['prezzo' => $prezzo, 'link' => $data['link'], 'plink' => $data['plink']];

@@ -10,8 +10,8 @@ use App\Core\Icona;
 
 /** @var array $groups */
 /** @var bool $canManageAll */
-/** @var bool $canDelete solo l'admin elimina i gruppi (06/11) */
-/** @var list<int> $pagineApribili i gruppi di cui si apre la pagina dei partecipanti (06/11) */
+/** @var bool|null $canDelete solo l'admin elimina i gruppi (06/11) */
+/** @var list<int>|null $pagineApribili i gruppi di cui si apre la pagina dei partecipanti (06/11) */
 
 $ordine = Ordinamento::daRichiesta([
     'gruppo' => ['name', Ordinamento::TESTO],

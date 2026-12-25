@@ -23,7 +23,7 @@ final class GrigliaCorsoModel
      * ordine, poi gli incontri per data, poi il questionario — come nella
      * pagina del corso, dove il questionario chiude il modulo.
      *
-     * @return list<array{id: int, titolo: string, voci: list<array{chiave: string, tipo: string, id: int, titolo: string, futuro: bool, gruppo_id: ?int}>}>
+     * @return array<int, array{id: int, titolo: string, voci: list<array{chiave: string, tipo: string, id: int, titolo: string, futuro: bool, gruppo_id: ?int}>}>
      */
     public static function moduli(int $courseId, ?\DateTimeImmutable $adesso = null): array
     {
@@ -73,6 +73,8 @@ final class GrigliaCorsoModel
             $moduli[(int) $r['module_id']]['voci'][] = $voce(GrigliaCorso::QUESTIONARIO, $r);
         }
 
+        // Le tre letture chiedono solo questi moduli: `id` e `titolo` ci sono sempre.
+        // @phpstan-ignore return.type
         return array_values($moduli);
     }
 

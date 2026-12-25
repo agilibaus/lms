@@ -20,6 +20,7 @@ use App\Core\FileType;
  * (25/10): la risorsa si vede da quando il modulo e' aperto. Lo studente
  * sceglie fra i moduli aperti per lui, lo staff fra tutti.
  *
+ * @var string $pageTitle
  * @var array<string, mixed> $corso
  * @var list<array<string, mixed>> $moduli
  * @var list<array<string, mixed>> $categorie

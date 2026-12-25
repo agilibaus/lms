@@ -29,7 +29,7 @@ use App\Core\Icona;
  * @var string $coloreTestoInVigore
  * @var string $misuraScena
  * @var array<string, array<string, string>> $misureScena
- * @var array<string, array<string, string>> $elementi
+ * @var array<string, array<string, string|null>> $elementi
  * @var array<string, array<string, mixed>> $proprieta
  * @var array<string, array<string, string>> $ritocchi
  * @var string[] $catalogoFont

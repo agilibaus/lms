@@ -798,7 +798,7 @@ final class Modelli
         return array_merge(
             array_keys(self::segnapostoComuni()),
             array_keys($voce['segnaposto']),
-            ($voce['gruppo'] ?? '') === 'incontri' ? [LiveSessionMail::LINK_MEET] : []
+            $voce['gruppo'] === 'incontri' ? [LiveSessionMail::LINK_MEET] : []
         );
     }
 }

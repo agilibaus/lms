@@ -109,7 +109,7 @@ final class TreParoleModel
      * Le parole di un modulo, con chi le ha scritte, per i gruppi indicati.
      *
      * @param int[]|null $groupIds  null: tutti, anche chi non ha un gruppo (l'admin)
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function delModulo(int $moduleId, ?array $groupIds): array
     {

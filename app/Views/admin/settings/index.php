@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /**
- * @var int $comandiDaControllare comandi pianificati fermi o mai partiti (17/11)
- * @var int $richiestePrivacy richieste di cancellazione dei dati in attesa (18/11)
+ * @var int|null $comandiDaControllare comandi pianificati fermi o mai partiti (17/11)
+ * @var int|null $richiestePrivacy richieste di cancellazione dei dati in attesa (18/11)
  * @var bool $canSettings
  * @var bool $canPermissions
- * @var bool $canWelcome «Video di benvenuto»: anche il supervisore (30/10)
+ * @var bool|null $canWelcome «Video di benvenuto»: anche il supervisore (30/10)
  */
 
 /*

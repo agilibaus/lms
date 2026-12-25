@@ -97,7 +97,7 @@ class EnrollmentRequestModel
      * Le richieste in attesa, di tutti i corsi (`null`) o solo di quelli
      * indicati: i corsi che chi guarda puo' gestire (13/10).
      *
-     * @param list<int>|null $courseIds
+     * @param array<int, int>|null $courseIds
      */
     public static function countPending(?array $courseIds = null): int
     {

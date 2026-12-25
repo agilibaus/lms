@@ -16,7 +16,7 @@ use App\Core\Upload;
 /** @var array $module */
 /** @var array|null $lesson */
 /** @var array $materials */
-/** @var array $h5p i contenuti H5P della lezione (23/10) */
+/** @var array|null $h5p i contenuti H5P della lezione (23/10) */
 /** @var array|null $precompilata i campi di una lezione nuova non creata, perche' un materiale non andava (20/11) */
 $h5p ??= [];
 $isEdit = $lesson !== null;

@@ -10,10 +10,10 @@ use App\Core\DataApertura;
 /** @var array $course */
 /** @var array|null $module */
 /** @var array|null $riprendi */
-/** @var bool $quizH5P il questionario del modulo e' un contenuto H5P */
+/** @var bool|null $quizH5P il questionario del modulo e' un contenuto H5P */
 $quizH5P ??= false;
 /** @var array{dopo: string, prima: string} $vicine le aperture piu' vicine prima e dopo questo modulo, per l'avviso sull'ordine (15/12) */
-/** @var bool $senzaQuestionario il modulo non ha ancora un questionario (30/10) */
+/** @var bool|null $senzaQuestionario il modulo non ha ancora un questionario (30/10) */
 $senzaQuestionario ??= false;
 $isEdit = $module !== null;
 // I valori dei campi: quelli del modulo, o quelli appena scritti se il

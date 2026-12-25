@@ -360,7 +360,7 @@ class UserImport
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s) ?? $s));
     }
 
-    /** @return array{colonne: array<string, int>, righe: list<array<string, mixed>>, errore: string} */
+    /** @return array{colonne: array<string, int>, righe: array{}, errore: string} */
     private static function vuoto(string $errore): array
     {
         return ['colonne' => [], 'righe' => [], 'errore' => $errore];

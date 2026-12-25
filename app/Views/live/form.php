@@ -10,6 +10,7 @@ use App\Core\Csrf;
 /** @var array $modules */
 /** @var array $groups */
 /** @var bool $googleConfigured */
+/** @var bool $soloGruppo il tutor: prima il gruppo, obbligatorio (26/10) */
 
 $isEdit = $session !== null;
 // L'id dell'incontro, 0 quando si sta creando: la vista serve a entrambe le cose,

@@ -53,7 +53,7 @@ class PaymentModel
     /**
      * I pagamenti, dal piu' recente, di tutti i corsi o di uno.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function elenco(?int $courseId): array
     {
@@ -73,7 +73,7 @@ class PaymentModel
     /**
      * I corsi che hanno pagamenti, per il filtro.
      *
-     * @return list<array{id: int, title: string}>
+     * @return array<int, array{id: int, title: string}>
      */
     public static function corsi(): array
     {

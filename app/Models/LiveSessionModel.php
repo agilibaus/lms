@@ -290,7 +290,7 @@ class LiveSessionModel
      * prima: il promemoria parte dalla mezzanotte, perche' arrivi lo stesso
      * giorno.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function daRicordare(): array
     {
@@ -314,7 +314,7 @@ class LiveSessionModel
      * Con `$solo` solo quell'incontro, o quegli incontri (25/12: una serie).
      *
      * @param int|list<int>|null $solo
-     * @return list<array<string, mixed>> session_id, id, full_name, email
+     * @return array<int, array<string, mixed>> session_id, id, full_name, email
      */
     public static function daInvitare(int|array|null $solo = null): array
     {
@@ -362,7 +362,7 @@ class LiveSessionModel
      * vanno il promemoria, il cambio di orario e l'annullamento (06/12). Chi
      * non l'ha ancora ricevuto ricevera' l'invito con l'orario giusto.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array{id: int, full_name: string, email: string}>
      */
     public static function invitati(int $sessionId): array
     {
@@ -422,7 +422,7 @@ class LiveSessionModel
     /**
      * Chi ha detto «Ci sarò», con i campi per il nome e la foto.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function ciSaranno(int $sessionId): array
     {

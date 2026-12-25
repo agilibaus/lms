@@ -67,7 +67,8 @@ class Auth
      * Stato della password per la richiesta in corso: `false` finche' non e'
      * stato letto, poi la riga oppure null se l'utente non esiste piu'.
      *
-     * @var array{password_changed_at: ?string, must_change_password: int, welcome_seen_at: ?string}|null|false
+     * @var array{password_changed_at: ?string, must_change_password: int, welcome_seen_at: ?string, name_display: ?string,
+     *     is_active: int, role: string, deletion_requested_at: ?string, session_token: ?string}|null|false
      */
     private static array|null|false $passwordState = false;
 
@@ -435,7 +436,8 @@ class Auth
      * Stato della password, letto una volta sola per richiesta: la stessa
      * pagina lo chiede al controllo della sessione e poi alla vista.
      *
-     * @return array{password_changed_at: ?string, must_change_password: int, welcome_seen_at: ?string}|null
+     * @return array{password_changed_at: ?string, must_change_password: int, welcome_seen_at: ?string, name_display: ?string,
+     *     is_active: int, role: string, deletion_requested_at: ?string, session_token: ?string}|null
      */
     private static function passwordState(): ?array
     {

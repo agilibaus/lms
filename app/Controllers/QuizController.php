@@ -1002,7 +1002,7 @@ class QuizController
      * e non era obbligatorio; altrimenti si torna a `$indietro` con la frase
      * che dice cosa non va.
      *
-     * @return array{name: string, tmp_name: string}|null
+     * @return ($obbligatorio is true ? array{name: string, tmp_name: string} : array{name: string, tmp_name: string}|null)
      */
     private function fileH5P(string $indietro, bool $obbligatorio): ?array
     {

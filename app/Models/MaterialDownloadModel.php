@@ -25,7 +25,7 @@ class MaterialDownloadModel
     /**
      * I materiali del corso nell'ordine del corso: modulo, lezione, materiale.
      *
-     * @return list<array{id: int, file_name: string, lesson_title: string}>
+     * @return array<int, array{id: int, file_name: string, lesson_title: string}>
      */
     public static function materialiDelCorso(int $courseId): array
     {
@@ -45,7 +45,7 @@ class MaterialDownloadModel
     /**
      * Gli scaricamenti dei materiali del corso, dal piu' vecchio.
      *
-     * @return list<array{material_id: int, user_id: int, full_name: string, first_at: string}>
+     * @return array<int, array{material_id: int, user_id: int, full_name: string, first_at: string}>
      */
     public static function scaricamentiDelCorso(int $courseId): array
     {
@@ -68,7 +68,7 @@ class MaterialDownloadModel
      * I materiali del corso con il primo scaricamento dello studente, null
      * se non l'ha scaricato.
      *
-     * @return list<array{id: int, file_name: string, lesson_title: string, first_at: ?string}>
+     * @return array<int, array{id: int, file_name: string, lesson_title: string, first_at: ?string}>
      */
     public static function delloStudenteNelCorso(int $userId, int $courseId): array
     {

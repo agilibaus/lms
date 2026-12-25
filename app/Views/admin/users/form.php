@@ -196,7 +196,7 @@ $haFoto = !empty($user['avatar_path']);
                     <li>
                         <span class="assign-info">
                             <?php if ($canManageGroups): ?>
-                                <a href="<?= htmlspecialchars(Ritorno::link('/admin/groups/' . (int) $group['id'] . '/edit', 'scheda-utente', (int) $user['id'])) ?>"><?= htmlspecialchars((string) $group['name']) ?></a>
+                                <a href="<?= htmlspecialchars(Ritorno::link('/admin/groups/' . (int) $group['id'] . '/edit', 'scheda-utente', $userId)) ?>"><?= htmlspecialchars((string) $group['name']) ?></a>
                             <?php else: ?>
                                 <?= htmlspecialchars((string) $group['name']) ?>
                             <?php endif; ?>

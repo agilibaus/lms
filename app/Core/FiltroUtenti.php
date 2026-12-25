@@ -114,7 +114,7 @@ final class FiltroUtenti
      * cosi' il menu dice che cosa si sta filtrando.
      *
      * @param list<array> $utenti
-     * @return array{gruppi: list<string>, tutor: list<string>}
+     * @return array{gruppi: array<int, string>, tutor: array<int, string>}
      */
     public function voci(array $utenti): array
     {

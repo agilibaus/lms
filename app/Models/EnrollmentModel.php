@@ -189,7 +189,7 @@ class EnrollmentModel
      * coda inviti, in un corso pubblicato. (Dal 06/11 una bozza non ha
      * iscritti: il filtro sul corso pubblicato resta come difesa.)
      *
-     * @return list<array{id: int, email: string, full_name: string, first_name: ?string, course_id: int, course_title: string}>
+     * @return array<int, array{id: int, email: string, full_name: string, first_name: ?string, course_id: int, course_title: string}>
      */
     public static function conferme(int $quante): array
     {

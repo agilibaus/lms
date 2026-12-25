@@ -14,7 +14,7 @@ use App\Core\Icona;
 /** @var array $course */
 /** @var array $rows */
 /** @var array{lessons: int, quizzes: int} $totals */
-/** @var list<array<string, mixed>> $materiali */
+/** @var list<array<string, mixed>>|null $materiali */
 
 $materiali ??= [];
 

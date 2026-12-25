@@ -927,7 +927,7 @@ class UserController extends AdminController
      * sempre rifiutata sarebbe un comando che non fa quello che dice. Il
      * cambio di admin si fa a mano nel database.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     private function ruoliPer(?int $userId): array
     {
@@ -966,7 +966,7 @@ class UserController extends AdminController
      * `$siSbaglia` con la frase di `PersonName::clean()`.
      *
      * @return array{email: string, first_name: string, last_name: string, full_name: string,
-     *               role: string, tutor_ids: int[], is_active: bool}
+     *               role: string, tutor_ids: int[], is_active: bool, phone: ?string, city: ?string}
      */
     private function dataFromPost(string $siSbaglia): array
     {

@@ -126,7 +126,7 @@ class GroupModel
      * la pagina e' aperta ai compagni, e qui si sceglie che cosa esce dal
      * database invece di fidarsi che la vista non lo stampi.
      *
-     * @return list<array{id: int, full_name: string, avatar_path: ?string, bio: ?string}>
+     * @return array<int, array{id: int, full_name: string, avatar_path: ?string, bio: ?string}>
      */
     public static function peopleForPage(int $groupId): array
     {
@@ -321,7 +321,7 @@ class GroupModel
      *
      * Le date si confrontano nel database, come ovunque.
      *
-     * @return array{in_programma: list<array{id: int, title: string, starts_at: string}>, conclusi: int, domande: int}
+     * @return array{in_programma: array<int, array{id: int, title: string, starts_at: string}>, conclusi: int, domande: int}
      */
     public static function eliminazione(int $id): array
     {
@@ -432,7 +432,7 @@ class GroupModel
      * I nomi dei gruppi a cui un corso e' assegnato, in ordine alfabetico
      * (06/11: un corso assegnato a un gruppo non diventa a pagamento).
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     public static function nomiPerCorso(int $courseId): array
     {
@@ -487,7 +487,7 @@ class GroupModel
      * altro tutor entrava, e il perimetro (membri × corsi del gruppo) dava al
      * tutor anche i suoi dati del corso B (revisione del codice).
      *
-     * @return list<array{id: int, full_name: string, email: string}>
+     * @return array<int, array<string, mixed>> id, full_name, email
      */
     public static function candidati(int $groupId): array
     {

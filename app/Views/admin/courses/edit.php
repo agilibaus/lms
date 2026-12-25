@@ -14,17 +14,17 @@ use App\Core\Ordinamento;
 /** @var array $requests */
 /** @var array $enrollments */
 /** @var array $availableStudents */
-/** @var bool $bozza il corso e' in bozza: nessuno vi e' iscritto (06/11) */
+/** @var bool|null $bozza il corso e' in bozza: nessuno vi e' iscritto (06/11) */
 /** @var bool $canDelete */
-/** @var bool $supervisore il supervisore (30/10): solo i contenuti, niente iscritti, richieste e report */
+/** @var bool|null $supervisore il supervisore (30/10): solo i contenuti, niente iscritti, richieste e report */
 $supervisore ??= false;
 /** @var list<array<string, mixed>>|null $welcomes null se chi guarda non puo' caricare benvenuti */
 /** @var list<array<string, mixed>>|null $bacheca le categorie della bacheca; null se chi guarda non le gestisce */
 /** @var bool $tutor il tutor del corso (26/10): il suo benvenuto e i suoi studenti, in sola lettura */
 /** @var string|null $presso presso chi e' la bozza (14/11): 'supervisore', 'amministratore', null se pubblicato */
-/** @var bool $solaLettura chi guarda non ha la bozza presso di se': la legge soltanto (14/11) */
-/** @var bool $puoInviare il supervisore, con la bozza presso di lui: «Invia all'Amministratore» */
-/** @var bool $puoRiprendere l'Amministratore, con la bozza presso il supervisore: «Riprendi il corso» */
+/** @var bool|null $solaLettura chi guarda non ha la bozza presso di se': la legge soltanto (14/11) */
+/** @var bool|null $puoInviare il supervisore, con la bozza presso di lui: «Invia all'Amministratore» */
+/** @var bool|null $puoRiprendere l'Amministratore, con la bozza presso il supervisore: «Riprendi il corso» */
 $presso ??= null;
 $solaLettura ??= false;
 $puoInviare ??= false;

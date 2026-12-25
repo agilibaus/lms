@@ -7,11 +7,11 @@ use App\Core\Csrf;
 /** @var array $module */
 /** @var array|null $course */
 /** @var array|null $quiz */
-/** @var bool $h5pDisponibile si puo' caricare un contenuto H5P (estensione zip) */
+/** @var bool|null $h5pDisponibile si puo' caricare un contenuto H5P (estensione zip) */
 $h5pDisponibile ??= false;
-/** @var bool $h5pAmmesso il modulo non e' ne' obbligatorio ne' la verifica finale (29/10) */
+/** @var bool|null $h5pAmmesso il modulo non e' ne' obbligatorio ne' la verifica finale (29/10) */
 $h5pAmmesso ??= true;
-/** @var int $maxOptions */
+/** @var int|null $maxOptions */
 $maxOptions ??= 6;
 /** @var array|null $riprendi la pagina rifiutata, con la prima domanda (`PrimaDomanda::riprendi`) */
 $riprendi ??= null;

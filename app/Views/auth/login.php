@@ -9,7 +9,7 @@ use App\Core\Privacy;
 /** @var string|null $notice */
 /** @var bool $unverified */
 /** @var bool $credenziali  email o password sbagliate: i campi sono da correggere */
-/** @var string $emailScritta  l'email del tentativo andato male, che resta nel campo */
+/** @var string|null $emailScritta  l'email del tentativo andato male, che resta nel campo */
 
 ob_start();
 ?>

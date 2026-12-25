@@ -16,7 +16,7 @@ use App\Core\Icona;
 /** @var array $participants */
 /** @var array<int, array{joined_at: string|null, source: string}> $attendance */
 /** @var bool $hasJoined */
-/** @var bool $inBozza il corso dell'incontro e' in bozza: niente inviti (06/11) */
+/** @var bool|null $inBozza il corso dell'incontro e' in bozza: niente inviti (06/11) */
 
 $id = (int) $session['id'];
 $startsAt = new DateTimeImmutable((string) $session['starts_at']);

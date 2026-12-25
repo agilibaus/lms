@@ -465,7 +465,7 @@ class GroupController extends AdminController
     {
         [$group, $course] = $this->groupCourse($params);
 
-        if ($group === null) {
+        if ($group === null || $course === null) {
             return;
         }
 
@@ -482,7 +482,7 @@ class GroupController extends AdminController
     {
         [$group, $course] = $this->groupCourse($params);
 
-        if ($group === null) {
+        if ($group === null || $course === null) {
             return;
         }
 

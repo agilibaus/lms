@@ -77,7 +77,7 @@ $tipoLeggibile = [
  * nel suggerimento al passaggio del mouse.
  */
 $casella = static function (array $c) use ($esc): string {
-    $quando = isset($c['quando']) && $c['quando'] !== null ? date('d/m/Y', (int) strtotime((string) $c['quando'])) : null;
+    $quando = isset($c['quando']) ? date('d/m/Y', (int) strtotime((string) $c['quando'])) : null;
 
     if (isset($c['punteggio'])) {
         $superato = $c['stato'] === GrigliaCorso::FATTO;

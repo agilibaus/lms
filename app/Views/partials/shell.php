@@ -9,8 +9,8 @@ use App\Core\Icona;
 
 /** @var string $content */
 /** @var string|null $pageTitle */
-/** @var bool|null $senzaMenu  la pagina senza menu (06/12): il benvenuto al primo accesso */
 
+// `$senzaMenu` la passa solo il benvenuto al primo accesso (06/12).
 // Una pagina che non lascia andare altrove — il benvenuto, finche' non si
 // preme il suo pulsante — non mostra un menu che non porterebbe da nessuna
 // parte (06/12, Alessandro, A): in alto solo logo, nome ed «Esci».
@@ -131,7 +131,7 @@ $senzaMenu = (bool) ($senzaMenu ?? false);
            sotto «I miei corsi» (o «Corsi») compaiono il nome del corso e, rientrate,
            le sue voci, Bacheca e «L'esperto risponde». Fuori dai corsi non ci
            sono. Il corso lo dicono i dati della pagina (`CorsoCorrente`). */
-        $ramo = isset($corsoCorrente) && $corsoCorrente !== null ? \App\Core\CorsoCorrente::ramo((int) $corsoCorrente) : null;
+        $ramo = isset($corsoCorrente) ? \App\Core\CorsoCorrente::ramo((int) $corsoCorrente) : null;
         $ramoHtml = '';
 
         if ($ramo !== null) {

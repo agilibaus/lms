@@ -42,6 +42,10 @@ parameters:
         -
             message: '#^Cannot call method \w+\(\) on PDOStatement\|false\.$#'
 
+        # Lo stesso, quando le righe si leggono con foreach ($pdo->query(…)).
+        -
+            message: '#^Argument of an invalid type PDOStatement\|false supplied for foreach, only iterables are supported\.$#'
+
         # I test contano gli errori in una variabile globale che check()
         # modifica a ogni asserzione. PHPStan non segue quella scrittura e
         # crede che $fail resti a zero, quindi legge l'ultima riga di ogni

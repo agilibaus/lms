@@ -26,7 +26,7 @@ final class BoardModel
      * pubblicate (`pubblicate`) e di tutte (`tutte`, per sapere se si puo'
      * eliminare).
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function categorie(int $courseId): array
     {
@@ -150,7 +150,7 @@ final class BoardModel
      * solo quelle di questi studenti (null: tutte).
      *
      * @param list<int>|null $autori
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function inAttesa(int $courseId, ?array $autori): array
     {
@@ -216,7 +216,7 @@ final class BoardModel
      * Le proposte di uno studente in un corso, dalla piu' recente, con lo
      * stato: «Le tue proposte».
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function proposteDi(int $userId, int $courseId): array
     {
@@ -330,7 +330,7 @@ final class BoardModel
     /**
      * Le risorse pubblicate di un corso che questa persona si tiene.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function tenute(int $userId, int $courseId): array
     {
@@ -405,7 +405,7 @@ final class BoardModel
      * racconti e nomi nella Bacheca. Chi non ha un gruppo nel corso non ne
      * ha.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function compagni(int $userId, int $courseId): array
     {
@@ -429,7 +429,7 @@ final class BoardModel
      * Gli studenti dei gruppi di questo tutor che hanno accesso al corso:
      * sono quelli di cui modera proposte e racconti.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function studentiDelTutor(int $tutorId, int $courseId): array
     {
@@ -448,7 +448,7 @@ final class BoardModel
      * Chi riceve l'avviso di una proposta: i tutor attivi dei gruppi dello
      * studente in quel corso; se non ce n'e' nessuno, gli amministratori.
      *
-     * @return list<array{email: string, full_name: string}>
+     * @return array<int, array{email: string, full_name: string}>
      */
     public static function destinatari(int $studentId, int $courseId): array
     {

@@ -18,11 +18,11 @@ use App\Models\GroupModel;
 /** @var array $courses */
 /** @var array $availableStudents */
 /** @var array $availableCourses */
-/** @var bool $ciSonoCorsiAPagamento la riga sotto «Assegna corso» (06/11) */
+/** @var bool|null $ciSonoCorsiAPagamento la riga sotto «Assegna corso» (06/11) */
 /** @var bool $gestisceTutto l'admin e, dal 06/11, il supervisore: crea, assegna corsi, gestisce membri */
-/** @var bool $puoEliminare solo l'admin elimina il gruppo (06/11) */
+/** @var bool|null $puoEliminare solo l'admin elimina il gruppo (06/11) */
 /** @var array{in_programma: list<array{id: int, title: string, starts_at: string}>, conclusi: int, domande: int}|null $eliminazione (20/11) */
-/** @var bool $paginaApribile chi guarda apre la pagina del gruppo dei partecipanti (06/11) */
+/** @var bool|null $paginaApribile chi guarda apre la pagina del gruppo dei partecipanti (06/11) */
 /** @var bool $gestisceMembri l'admin, o il tutor con «Membri dei gruppi» acceso */
 
 $groupId = (int) $group['id'];

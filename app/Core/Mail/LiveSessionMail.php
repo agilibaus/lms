@@ -199,7 +199,7 @@ class LiveSessionMail
 
     /**
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      */
     public static function invite(array $session, array $recipient): Message
     {
@@ -263,7 +263,7 @@ class LiveSessionMail
 
     /**
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      * @param array{starts_at: string, ends_at: string} $previous
      */
     public static function change(array $session, array $recipient, array $previous): Message
@@ -273,7 +273,7 @@ class LiveSessionMail
 
     /**
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      */
     public static function cancellation(array $session, array $recipient): Message
     {
@@ -286,7 +286,7 @@ class LiveSessionMail
      * l'invito.
      *
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      */
     public static function reminder(array $session, array $recipient): Message
     {
@@ -297,7 +297,7 @@ class LiveSessionMail
 
     /**
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      * @param array{starts_at: string, ends_at: string}|null $previous
      */
     private static function compose(
@@ -320,7 +320,7 @@ class LiveSessionMail
 
     /**
      * @param array<string, mixed> $session
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      * @return array{filename: string, mimeType: string, content: string}
      */
     private static function calendarAttachment(array $session, array $recipient, bool $cancelled): array

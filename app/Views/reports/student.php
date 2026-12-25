@@ -15,7 +15,7 @@ use App\Core\Quando;
 /** @var array $student */
 /** @var array $courses */
 /** @var array<int, array> $quizzesByCourse */
-/** @var array<int, list<array<string, mixed>>> $materialiByCourse */
+/** @var array<int, list<array<string, mixed>>>|null $materialiByCourse */
 
 $materialiByCourse ??= [];
 /** @var array{attended: int, total: int} $liveAttendance */

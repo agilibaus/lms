@@ -17,7 +17,7 @@ use App\Core\GiroDelCerchio;
  * @var array<string, mixed>|null $corso
  */
 // Dal ramo del corso (18/10): link e moduli portano `?corso=`, cosi' il ramo resta.
-$ramo = isset($corso) && $corso !== null ? '?corso=' . (int) $corso['id'] : '';
+$ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
 ?>
 <div class="page-header">
     <a href="/gruppi/<?= (int) $group['id'] ?><?= $ramo ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars(GroupPageController::titolo((string) $group['name'])) ?></span></a>

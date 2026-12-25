@@ -50,7 +50,7 @@ class RiepilogoPercorsoModel
      * I moduli del corso nell'ordine del corso, con le lezioni fatte dallo
      * studente su quelle del modulo.
      *
-     * @return list<array{title: string, is_final: int, lezioni: int, fatte: int}>
+     * @return array<int, array{title: string, is_final: int, lezioni: int, fatte: int}>
      */
     public static function moduli(int $userId, int $courseId): array
     {
@@ -78,7 +78,7 @@ class RiepilogoPercorsoModel
     /**
      * I gruppi dello studente a cui il corso e' assegnato, con il tutor.
      *
-     * @return list<array{name: string, tutor: string|null}>
+     * @return array<int, array{name: string, tutor: string|null}>
      */
     public static function gruppi(int $userId, int $courseId): array
     {
