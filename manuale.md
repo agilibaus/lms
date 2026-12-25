@@ -3694,25 +3694,22 @@ l'apostrofo no). La scelta ha un riquadro suo, «Come ti vedono gli altri studen
 dai dati anagrafici e con il suo salvataggio (`POST /profilo/come-ti-vedono`, solo per gli
 studenti); il titolo è quello di ogni riquadro, sopra le scelte per misura e per peso. Ogni
 scelta mostra l'anteprima del proprio nome. **Tutor e Amministratore vedono
-sempre nome e cognome**, ognuno vede se stesso per intero, e l'attestato e i report li
-riportano per intero. Oggi la pagina del gruppo è l'unico posto in cui uno studente vede gli
-altri studenti: lì il nome mostrato prende il posto di quello vero anche per le iniziali della
-foto e per la scheda della presentazione, e l'ordine segue il nome mostrato. **La foto è una
-scelta a parte**: chi non la carica compare con le iniziali di quello che ha scelto di mostrare.
+sempre nome e cognome**, ognuno vede se stesso per intero fuori dalla pagina del gruppo, e
+l'attestato e i report li riportano per intero. Oggi la pagina del gruppo è l'unico posto in cui uno studente vede gli
+altri studenti: lì il nome mostrato prende il posto di quello vero anche per la scheda della
+presentazione, e l'ordine segue il nome mostrato. **La foto è una scelta a parte**: chi non la
+carica compare con una sagoma, nel gruppo, nel menu e nel profilo (17/12).
 
 La regola sta in `App\Core\PersonName` (`shown()`), provata da `tests/nome_test.php`. La
 migrazione divide i nomi che c'erano già con la prima parola come nome, e alla fine **stampa
 chi ha più di due parole**, da controllare a mano.
 
-**Ognuno vede se stesso per intero**, in tutta la piattaforma (anche accanto a «Esci»). Per
-poter verificare la propria scelta, **nella pagina del gruppo, sotto il proprio nome e visibile
-solo a lui, lo studente legge «Gli altri ti vedono come «Franco»»** (08/10, Elena), in piccolo.
-Nel cerchio sta su una riga sola, e sporge verso l'esterno, mai sulla foto; nella griglia del
-telefono e del tablet, dove le colonne sono strette, va a capo. I nomi del gruppo sono a 16 px.
+**Nella pagina del gruppo lo studente si vede come lo vedono gli altri**, con «(tu)» accanto al
+nome (17/12, Alessandro): nel cerchio, fra chi ha detto «Ci sarò» e nel giro del cerchio. Così
+verifica la propria scelta. Fuori dal gruppo (menu, profilo, Bacheca) si vede per intero.
+L'Amministratore e il tutor del gruppo vedono tutti per intero. I nomi del gruppo sono a 16 px.
 La foto del tutor è di 104 px, quella degli studenti di 64 (09/10): una misura sola,
 `--foto-tutor`, per la griglia e per il cerchio.
-È testo e non un collegamento: il nome può stare dentro il pulsante della presentazione, e un
-collegamento dentro un pulsante non si raggiunge. Lo staff non la vede: compare sempre intero.
 
 **Una pagina nuova che mostri a uno studente il nome di un altro studente deve passare da
 `PersonName::shown()`.**
@@ -3731,7 +3728,7 @@ vedono le stesse persone che vedono la foto: i compagni di gruppo, il tutor e l'
 ### La pagina del gruppo
 
 In **I miei gruppi**, nel profilo, il nome di ogni gruppo porta a `/gruppi/{id}`: chi ne fa
-parte, con la foto o le iniziali, **senza email**. Ci si arriva anche dal corso (12/10,
+parte, con la foto o una sagoma, **senza email**. Ci si arriva anche dal corso (12/10,
 Alessandro): nel benvenuto del tutor, in «Tutor del **tuo gruppo** in questo corso», le parole
 «tuo gruppo» portano alla pagina del gruppo da cui viene il benvenuto. Un collegamento in una
 frase, quindi verde e sottolineato; c'è solo dove c'è il benvenuto del tutor. E **sotto il
@@ -3797,9 +3794,9 @@ prima che calda, e regge gruppi di qualunque misura):
 - **Tre riquadri bianchi uguali** (13/10, Alessandro, variante A del mockup): anche il cerchio
   (o la griglia) sta in un riquadro come l'incontro e il giro del cerchio, senza un titolo suo —
   «Gruppo Giallo» in cima dice già chi sono. Fra un riquadro e l'altro 20 px. Nel cerchio i nomi
-  sono posizionati e il riquadro non cresce per loro: sopra e sotto c'è lo spazio, misurato, per
-  un nome di tre righe con «Gli altri ti vedono come …», e i nomi in cima e in fondo sono larghi
-10 rem come quelli dei fianchi (prima 7), così un nome lungo va a capo meno volte. Il fumetto, bianco come il fondo, ha il
+  sono posizionati e il riquadro non cresce per loro: sopra e sotto c'è lo spazio per un nome
+  lungo che va a capo, e i nomi in cima e in fondo sono larghi
+  10 rem come quelli dei fianchi (prima 7), così un nome lungo va a capo meno volte. Il fumetto, bianco come il fondo, ha il
   bordo del colore principale come le foto. Dentro il riquadro lo spazio per il cerchio è 42 px
   più stretto: su computer il cerchio si accende con la finestra larga almeno 1.175 px circa
   (prima circa 1.135), sotto resta la griglia. `accessibilita.js` controlla il riquadro, che
