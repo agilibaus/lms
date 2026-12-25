@@ -113,8 +113,12 @@ class H5PController
         return '/lessons/' . (int) $contenuto['lesson_id'] . '/h5p/' . self::chiave($contenuto);
     }
 
-    /** Il file `p1/p2/…` della cartella del contenuto, con il tipo deciso qui. */
-    private function manda(string $dir, array $params): never
+    /**
+     * Il file `p1/p2/…` della cartella del contenuto, con il tipo deciso qui.
+     * Consegnato il file ritorna: `void`, non `never` (25/12), che dopo ogni
+     * file dava un errore fatale.
+     */
+    private function manda(string $dir, array $params): void
     {
         $segmenti = [];
 
