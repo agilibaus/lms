@@ -303,7 +303,7 @@ class LiveSessionController
             // calendario di Google senza un incontro.
             foreach ($eventi as $evento) {
                 try {
-                    $calendario?->deleteEvent($evento['event_id']);
+                    $calendario->deleteEvent($evento['event_id']);
                 } catch (GoogleException $g) {
                     error_log('[Google] ' . $g->getMessage());
                 }

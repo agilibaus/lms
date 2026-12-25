@@ -211,7 +211,7 @@ class LiveSessionMail
      * le date, e un file per il calendario che le contiene tutte.
      *
      * @param non-empty-list<array<string, mixed>> $sessions in ordine di data
-     * @param array{full_name?: string, email: string} $recipient
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
      */
     public static function invites(array $sessions, array $recipient): Message
     {

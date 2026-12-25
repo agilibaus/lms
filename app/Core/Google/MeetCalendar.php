@@ -50,13 +50,6 @@ class MeetCalendar
     }
 
     /**
-     * Crea l'evento con conferenza Meet.
-     *
-     * @param string[] $attendeeEmails
-     * @return array{event_id: string, meet_link: string|null, html_link: string|null}
-     * @throws GoogleException
-     */
-    /**
      * Prova di connessione: legge il calendario configurato senza scrivere
      * niente. Un GET basta a verificare in un colpo solo le credenziali, la
      * delega a livello di dominio e il fatto che quel calendario sia visibile
@@ -75,6 +68,13 @@ class MeetCalendar
         );
     }
 
+    /**
+     * Crea l'evento con conferenza Meet.
+     *
+     * @param string[] $attendeeEmails
+     * @return array{event_id: string, meet_link: string|null, html_link: string|null}
+     * @throws GoogleException
+     */
     public function createEvent(
         string $title,
         ?string $description,
