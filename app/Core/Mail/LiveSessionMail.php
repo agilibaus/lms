@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Mail;
 
 use App\Core\Ics;
+use App\Core\Ricorrenza;
 use App\Core\Settings;
 use App\Core\Url;
 
@@ -46,6 +47,23 @@ class LiveSessionMail
             {link_sessione}
 
             In allegato trovi il file per aggiungere l'incontro al tuo calendario.
+            TESTO,
+
+        'LIVE_INVITES_SUBJECT' => 'Invito: {titolo} — {numero} incontri dal {data}',
+        'LIVE_INVITES_BODY' => <<<'TESTO'
+            Ciao {nome},
+
+            ti aspettiamo agli incontri dal vivo "{titolo}".
+
+            Quando:
+            {elenco_date}
+
+            {descrizione}
+
+            Il giorno di ogni incontro ricevi un promemoria. Si entra da Sessioni live, da 15 minuti prima dell'inizio:
+            {link_sessioni}
+
+            In allegato trovi il file per aggiungere tutti gli incontri al tuo calendario.
             TESTO,
 
         'LIVE_UPDATE_SUBJECT' => 'Cambio di orario: {titolo}',
@@ -94,6 +112,23 @@ class LiveSessionMail
             '{data_precedente}' => 'solo nel cambio di orario: la data di prima',
             '{ora_inizio_precedente}' => 'solo nel cambio di orario: l’ora di inizio di prima',
             '{ora_fine_precedente}' => 'solo nel cambio di orario: l’ora di fine di prima',
+        ];
+    }
+
+    /**
+     * I segnaposto propri dell'invito a piu' incontri (25/12).
+     *
+     * @return array<string, string>
+     */
+    public static function placeholdersPiuIncontri(): array
+    {
+        return [
+            '{titolo}' => 'titolo degli incontri; se sono diversi, i titoli uno dopo l’altro',
+            '{numero}' => 'quanti incontri',
+            '{data}' => 'data del primo incontro (18/09/2026)',
+            '{elenco_date}' => 'le date, una per riga, con gli orari',
+            '{descrizione}' => 'descrizione degli incontri, se è la stessa per tutti',
+            '{link_sessioni}' => 'la pagina Sessioni live',
         ];
     }
 
@@ -169,6 +204,61 @@ class LiveSessionMail
     public static function invite(array $session, array $recipient): Message
     {
         return self::compose($session, $recipient, 'incontro_invito', null, false);
+    }
+
+    /**
+     * L'invito a piu' incontri in una email sola (25/12, Alessandro): tutte
+     * le date, e un file per il calendario che le contiene tutte.
+     *
+     * @param non-empty-list<array<string, mixed>> $sessions in ordine di data
+     * @param array{full_name?: string, email: string} $recipient
+     */
+    public static function invites(array $sessions, array $recipient): Message
+    {
+        $titoli = array_values(array_unique(array_map(static fn (array $s): string => (string) $s['title'], $sessions)));
+        $descrizioni = array_values(array_unique(array_map(static fn (array $s): string => (string) ($s['description'] ?? ''), $sessions)));
+        $righe = [];
+        $eventi = [];
+
+        foreach ($sessions as $s) {
+            $inizio = new \DateTimeImmutable((string) $s['starts_at']);
+            $fine = new \DateTimeImmutable((string) $s['ends_at']);
+            $righe[] = '- ' . Ricorrenza::nomeGiorno((int) $inizio->format('N')) . ' ' . $inizio->format('d/m/Y')
+                . ', dalle ' . $inizio->format('H:i') . ' alle ' . $fine->format('H:i')
+                . (count($titoli) > 1 ? ': ' . $s['title'] : '');
+            $eventi[] = [
+                // Lo stesso identificativo dell'invito singolo: un cambio di
+                // orario aggiorna quell'incontro, non ne aggiunge un altro.
+                'uid' => Ics::uid((int) $s['id']),
+                'titolo' => (string) $s['title'],
+                'inizio' => $inizio,
+                'fine' => $fine,
+                'descrizione' => (string) ($s['description'] ?? ''),
+                'luogo' => Url::to('/live/' . (int) $s['id']),
+            ];
+        }
+
+        return Modelli::messaggio(
+            'incontro_inviti',
+            (string) $recipient['email'],
+            (string) ($recipient['full_name'] ?? ''),
+            [
+                '{titolo}' => implode(', ', array_slice($titoli, 0, 3)) . (count($titoli) > 3 ? ' e altri' : ''),
+                '{numero}' => (string) count($sessions),
+                '{data}' => (new \DateTimeImmutable((string) $sessions[0]['starts_at']))->format('d/m/Y'),
+                '{elenco_date}' => implode("\n", $righe),
+                '{descrizione}' => count($descrizioni) === 1 ? $descrizioni[0] : '',
+                '{link_sessioni}' => Url::to('/live'),
+            ],
+            [[
+                'filename' => 'incontri.ics',
+                // PUBLISH e non REQUEST: un invito a cui rispondere vale per
+                // un evento solo.
+                'mimeType' => 'text/calendar; charset=UTF-8; method=PUBLISH',
+                'content' => Ics::publish($eventi, null),
+            ]],
+            isset($recipient['first_name']) ? (string) $recipient['first_name'] : null
+        );
     }
 
     /**

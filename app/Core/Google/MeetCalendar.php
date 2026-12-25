@@ -104,6 +104,40 @@ class MeetCalendar
     }
 
     /**
+     * Gli eventi di piu' incontri, uno dopo l'altro (25/12): stesso titolo e
+     * descrizione, ognuno con il suo link. Se Google rifiuta una richiesta si
+     * riprova una volta, dopo un secondo (le richieste ravvicinate hanno un
+     * limite); se rifiuta ancora ci si ferma, perche' rifiuterebbe anche le
+     * altre. Gli incontri senza evento si salvano lo stesso, senza link.
+     *
+     * @param list<array{0: \DateTimeInterface, 1: \DateTimeInterface}> $orari inizio e fine di ciascuno
+     * @return array{eventi: list<array{event_id: string, meet_link: string|null, html_link: string|null}>, errore: string|null}
+     */
+    public function createEvents(string $title, ?string $description, array $orari): array
+    {
+        $eventi = [];
+
+        foreach ($orari as [$inizio, $fine]) {
+            for ($tentativo = 1; ; $tentativo++) {
+                try {
+                    $eventi[] = $this->createEvent($title, $description, $inizio, $fine);
+                    break;
+                } catch (GoogleException $e) {
+                    // Senza risposta (rete, tempo scaduto) non si riprova:
+                    // l'evento potrebbe essere stato creato.
+                    if ($tentativo === 2 || !str_contains($e->getMessage(), 'Google ha risposto')) {
+                        return ['eventi' => $eventi, 'errore' => $e->getMessage()];
+                    }
+
+                    sleep(1);
+                }
+            }
+        }
+
+        return ['eventi' => $eventi, 'errore' => null];
+    }
+
+    /**
      * Aggiorna titolo, descrizione, orari e invitati di un evento esistente,
      * conservando la conferenza Meet gia' creata.
      *

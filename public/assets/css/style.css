@@ -4116,6 +4116,120 @@ body.has-focus-video {
 
 /* ---------- Sessioni live ---------- */
 
+/* L'interruttore dista dal campo sopra come un'etichetta. */
+.form .ripeti-interruttore {
+    margin: var(--spazio-normale) 0 0;
+}
+
+/* «Ripeti l'incontro» (25/12): campi come gli altri del modulo, larghi in
+   tutto 520 px. I due in cima affiancati, uno sotto l'altro sul telefono. */
+.form fieldset.ripeti {
+    max-width: 520px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ripeti-riga {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spazio-normale);
+}
+
+.ripeti-riga > div {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+/* Un campo con una parola accanto: «7 incontri», «Entro il …». */
+.ripeti-valore {
+    display: flex;
+    align-items: center;
+    gap: var(--spazio-piccolo);
+    font-size: var(--fs-secondario);
+}
+
+.ripeti-valore + .ripeti-valore {
+    margin-top: var(--spazio-piccolo);
+}
+
+.form .ripeti-valore input[type="number"] {
+    width: 5rem;
+}
+
+.form .ripeti-valore input[type="date"] {
+    width: 11rem;
+}
+
+.form .ripeti-valore :is(input[type="number"], input[type="date"]):disabled {
+    opacity: 0.5;
+}
+
+/* Casella o pallino con la sua parola: testo normale, non il nome di un campo.
+   display: flex batte l'attributo hidden: va ribadito. */
+.form .ripeti-scelta {
+    display: flex;
+    align-items: center;
+    gap: var(--spazio-piccolo);
+    min-height: var(--tap-target);
+    margin: 0;
+    font-weight: 400;
+}
+
+.form .ripeti-scelta[hidden] {
+    display: none;
+}
+
+.ripeti-scelta input {
+    flex: none;
+    min-height: 0;
+    margin: 0;
+}
+
+.ripeti-scelte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spazio-piccolo) var(--spazio-normale);
+}
+
+/* Le parole davanti ai due campi della fine, incolonnate. */
+#ripeti-fine .ripeti-scelta {
+    min-width: 5rem;
+}
+
+.ripeti fieldset.checkbox-group .ripeti-riassunto {
+    margin: 0 0 var(--spazio-piccolo);
+}
+
+/* L'elenco delle date: fino a sessanta, scorre nel suo riquadro. */
+.ripeti-date {
+    max-height: 24rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.ripeti-date[hidden] {
+    display: none;
+}
+
+.ripeti-date li + li {
+    border-top: 1px solid var(--color-border);
+}
+
+.form .ripeti-date .ripeti-scelta {
+    padding: var(--spazio-piccolo) var(--spazio-medio);
+}
+
+.ripeti-esclusa {
+    color: var(--color-text-muted);
+}
+
 .row-past {
     opacity: 0.6;
 }

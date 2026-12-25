@@ -135,10 +135,14 @@ class Ics
      * durano mezz'ora: un evento di durata zero alcuni calendari non lo
      * disegnano affatto.
      *
+     * Senza nome (null) e' il file con piu' incontri allegato all'invito
+     * (25/12): va dentro un calendario che c'e' gia', e un nome farebbe
+     * proporre a certi programmi un calendario nuovo.
+     *
      * @param list<array{uid: string, titolo: string, inizio: \DateTimeInterface,
      *                   fine: ?\DateTimeInterface, descrizione?: string, luogo?: string}> $eventi
      */
-    public static function publish(array $eventi, string $nomeCalendario): string
+    public static function publish(array $eventi, ?string $nomeCalendario): string
     {
         $lines = [
             'BEGIN:VCALENDAR',
@@ -146,14 +150,17 @@ class Ics
             'PRODID:-//Pistacchio LMS//Agenda//IT',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
+        ];
+
+        if ($nomeCalendario !== null) {
             // Le due righe che fanno comparire un nome invece di «Senza
             // titolo» nell'elenco dei calendari sottoscritti. Non sono
             // standard — X-WR-CALNAME e' una convenzione di Apple — ma le
             // leggono Google, Apple e Outlook, e senza il calendario
             // arriva anonimo.
-            'X-WR-CALNAME:' . self::escape($nomeCalendario),
-            'NAME:' . self::escape($nomeCalendario),
-        ];
+            $lines[] = 'X-WR-CALNAME:' . self::escape($nomeCalendario);
+            $lines[] = 'NAME:' . self::escape($nomeCalendario);
+        }
 
         $adesso = new \DateTimeImmutable('now');
 

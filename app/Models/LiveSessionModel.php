@@ -311,22 +311,30 @@ class LiveSessionModel
      * `live_session_invites`. Gli inviti partono da soli: quando l'incontro
      * viene creato, e a ogni giro di `bin/avvisi` per chi e' diventato
      * atteso dopo — entrato nel gruppo o nel corso, corso pubblicato.
-     * Con `$sessionId` solo quell'incontro.
+     * Con `$solo` solo quell'incontro, o quegli incontri (25/12: una serie).
      *
+     * @param int|list<int>|null $solo
      * @return list<array<string, mixed>> session_id, id, full_name, email
      */
-    public static function daInvitare(?int $sessionId = null): array
+    public static function daInvitare(int|array|null $solo = null): array
     {
+        $ids = $solo === null ? null : array_map('intval', (array) $solo);
+
+        if ($ids === []) {
+            return [];
+        }
+
         $stmt = Database::connection()->prepare(
             'SELECT ls.id AS session_id, u.id, u.full_name, u.email
              FROM live_sessions ls
              INNER JOIN users u ON ' . self::atteso('u.id') . '
-             WHERE ls.ends_at > NOW() AND u.is_active = 1
-               AND (:s1 IS NULL OR ls.id = :s2)
+             WHERE ls.ends_at > NOW() AND u.is_active = 1'
+            // Gli id sono interi: si scrivono nella query, quanti sono.
+            . ($ids === null ? '' : ' AND ls.id IN (' . implode(', ', $ids) . ')') . '
                AND NOT EXISTS (SELECT 1 FROM live_session_invites i WHERE i.session_id = ls.id AND i.user_id = u.id)
              ORDER BY ls.starts_at, ls.id, u.full_name, u.email'
         );
-        $stmt->execute(['s1' => $sessionId, 's2' => $sessionId]);
+        $stmt->execute();
 
         return $stmt->fetchAll();
     }

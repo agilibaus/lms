@@ -482,6 +482,25 @@ final class Modelli
                 'obbligatori' => [],
                 'esempio' => $esempioIncontro,
             ],
+            'incontro_inviti' => [
+                'gruppo' => 'incontri',
+                'titolo' => 'Invito a più incontri',
+                'quando' => 'Al posto dell’invito singolo, quando gli inviti da mandare a una persona sono più di uno: '
+                    . 'un incontro che si ripete, o chi entra nel gruppo o nel corso con più incontri in programma. '
+                    . 'Ha allegato il file per il calendario con tutte le date.',
+                'oggetto' => 'LIVE_INVITES_SUBJECT',
+                'testo' => 'LIVE_INVITES_BODY',
+                'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_INVITES_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_INVITES_BODY']],
+                'segnaposto' => LiveSessionMail::placeholdersPiuIncontri(),
+                'obbligatori' => [],
+                'esempio' => [
+                    '{titolo}' => 'Incontro del giovedì', '{numero}' => '3', '{data}' => '14/01/2027',
+                    '{elenco_date}' => "- giovedì 14/01/2027, dalle 20:30 alle 22:00\n"
+                        . "- giovedì 21/01/2027, dalle 20:30 alle 22:00\n"
+                        . '- giovedì 28/01/2027, dalle 20:30 alle 22:00',
+                    '{descrizione}' => 'Parleremo delle prime settimane.', '{link_sessioni}' => $esempioLink,
+                ],
+            ],
             'incontro_promemoria' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Promemoria dell’incontro',

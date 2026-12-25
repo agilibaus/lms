@@ -84,46 +84,75 @@ final class Avvisi
      * Mette in coda gli inviti agli incontri dal vivo (06/12, Alessandro): a
      * ogni atteso di un incontro non ancora concluso che non l'ha ancora
      * ricevuto. Lo chiama `bin/avvisi` a ogni giro, per chi e' diventato
-     * atteso dopo, e la pagina che crea o modifica un incontro, con
-     * `$sessionId`, perche' i primi partano subito. Con `$prova` li elenca
-     * soltanto.
+     * atteso dopo, e la pagina che crea o modifica un incontro, con `$solo`,
+     * perche' i primi partano subito. Con `$prova` li elenca soltanto.
+     *
+     * UNA REGOLA SOLA (25/12, Alessandro): se gli inviti da mandare a una
+     * persona sono piu' di uno, parte una email sola con tutte le date. Vale
+     * per un incontro che si ripete e per chi entra in un gruppo o in un
+     * corso con piu' incontri in programma. `mandate` conta le email.
      *
      * L'invito non ha il link Meet: si entra dalla pagina dell'incontro, che
      * per lo studente si apre con il suo modulo. Per questo parte anche a chi
      * ha il modulo ancora chiuso.
      *
+     * @param int|list<int>|null $solo un incontro, o quelli di una serie
      * @return array{mandate: int, fallite: list<string>, prova: list<string>}
      */
-    public static function inviti(bool $prova = false, ?int $sessionId = null): array
+    public static function inviti(bool $prova = false, int|array|null $solo = null): array
     {
         $mandate = 0;
         $fallite = [];
         $elenco = [];
         $sessioni = [];
+        $persone = [];
 
-        foreach (LiveSessionModel::daInvitare($sessionId) as $persona) {
-            $id = (int) $persona['session_id'];
+        // Le righe arrivano in ordine di data: lo restano dentro ogni persona.
+        foreach (LiveSessionModel::daInvitare($solo) as $riga) {
+            $id = (int) $riga['session_id'];
             $sessioni[$id] ??= LiveSessionModel::find($id);
-            $sessione = $sessioni[$id];
-            $email = trim((string) $persona['email']);
+            $email = trim((string) $riga['email']);
 
-            if ($sessione === null || $email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            if ($sessioni[$id] === null || $email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 continue;
             }
+
+            $persone[(int) $riga['id']]['persona'] = $riga;
+            $persone[(int) $riga['id']]['incontri'][$id] = $sessioni[$id];
+        }
+
+        foreach ($persone as $userId => $voce) {
+            $email = trim((string) $voce['persona']['email']);
 
             if ($prova) {
-                $elenco[] = $email . ' ← «' . $sessione['title'] . '»';
+                $elenco[] = $email . ' ← ' . implode(', ', array_map(
+                    static fn (array $s): string => '«' . $s['title'] . '»',
+                    $voce['incontri']
+                ));
                 continue;
             }
 
-            if (!LiveSessionModel::prendiInvito($id, (int) $persona['id'])) {
+            // Prima la riga, poi l'email: solo gli inviti presi in carico qui.
+            $presi = array_values(array_filter(
+                $voce['incontri'],
+                static fn (array $s): bool => LiveSessionModel::prendiInvito((int) $s['id'], $userId)
+            ));
+
+            if ($presi === []) {
                 continue;
             }
 
-            if (CodaEmail::aggiungi(LiveSessionMail::invite($sessione, $persona)) === CodaEmail::IN_CODA) {
+            $messaggio = count($presi) === 1
+                ? LiveSessionMail::invite($presi[0], $voce['persona'])
+                : LiveSessionMail::invites($presi, $voce['persona']);
+
+            if (CodaEmail::aggiungi($messaggio) === CodaEmail::IN_CODA) {
                 $mandate++;
-                // Da qui parte il promemoria del giorno (12/10).
-                LiveSessionModel::segnaInvitiMandati($id);
+
+                // Da qui parte il promemoria del giorno (12/10), di ciascuno.
+                foreach ($presi as $s) {
+                    LiveSessionModel::segnaInvitiMandati((int) $s['id']);
+                }
             } else {
                 $fallite[] = $email;
             }

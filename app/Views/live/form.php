@@ -63,6 +63,10 @@ $toInput = static function (?string $value): string {
            data-durata-max-ore="<?= LiveSessionController::MAX_DURATA_ORE ?>"
            data-errore="<?= htmlspecialchars(LiveSessionController::ERRORE_DURATA) ?>">
 
+    <?php if (!$isEdit): ?>
+        <?php require __DIR__ . '/_ripeti.php'; ?>
+    <?php endif; ?>
+
     <?php if ($soloGruppo): ?>
         <?php /* Il tutor (26/10, conflitto 2): prima il gruppo, obbligatorio;
                  il modulo e' il tema, facoltativo. Gli incontri per tutto il
@@ -126,7 +130,9 @@ $toInput = static function (?string $value): string {
            value="<?= htmlspecialchars((string) ($session['meet_link'] ?? '')) ?>">
     <p class="form-hint">
         Se lo compili, viene usato questo link e la sessione non viene sincronizzata con Google Calendar.
-        Lasciandolo vuoto, il link viene creato automaticamente insieme all'evento (se Google è configurato).
+        Lasciandolo vuoto, il link viene creato automaticamente insieme all'evento (se Google è configurato).<?= $isEdit ? '' : '
+        Se l’incontro si ripete, il link che scrivi qui vale per tutti; lasciando vuoto, ogni incontro ha il suo.' ?>
+
     </p>
 
     <div class="form-actions">
@@ -135,3 +141,6 @@ $toInput = static function (?string $value): string {
     </div>
 </form>
 <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-date.js') ?>" defer></script>
+<?php if (!$isEdit): ?>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-ripeti.js') ?>"></script>
+<?php endif; ?>

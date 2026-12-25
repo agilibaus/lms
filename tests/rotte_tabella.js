@@ -283,6 +283,7 @@ const RIGHE = [
     ['GET',  '/calendario/{token}.ics',                                     '/calendario/token-finto.ics',                                      '404', '404', '404', '404', '404', '404'],
     ['GET',  '/live',                                                       '/live',                                                            'L', 'S', 'S', 'S', 'S', 'S'],
     ['GET',  '/live/create',                                                '/live/create',                                                     'L', '403', '403', 'S', '403', 'S'],
+    ['GET',  '/live/ricorrenza',                                            '/live/ricorrenza',                                                 'L', '403', '403', 'S', '403', 'S'],
     ['POST', '/live',                                                       '/live',                                                            'L', '403', '403', '-', '403', '-'],
     ['GET',  '/live/{id}/edit',                                             '/live/{B.incontro}/edit',                                          'L', '403', '403', '403', '403', 'S'],
     ['GET',  '/live/{id}/join',                                             '/live/{B.incontro}/join',                                          'L', '403', '403', '403', '403', 'Rhttps://meet.google.com/prova-permessi'],

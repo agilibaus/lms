@@ -20,6 +20,8 @@ use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
 use App\Core\Agenda;
 use App\Core\Avvisi;
+use App\Core\Database;
+use App\Core\Ricorrenza;
 use App\Core\Mail\CodaEmail;
 use App\Core\Errore;
 
@@ -141,6 +143,10 @@ class LiveSessionController
             $this->fail($error, '/live/create');
         }
 
+        if (($_POST['ripeti'] ?? '') === '1') {
+            $this->storeSerie($data);
+        }
+
         $googleEventId = null;
         $meetLink = $data['meet_link'];
         $warning = null;
@@ -168,6 +174,152 @@ class LiveSessionController
 
         // Gli inviti partono da soli, subito (06/12, Alessandro).
         $this->success('Sessione creata.' . $this->inviaInviti($sessionId), '/live/' . $sessionId);
+    }
+
+    /**
+     * Le date di «Ripeti l'incontro» (25/12, Alessandro), in JSON: la pagina
+     * le mostra prima di creare, e la regola resta scritta una volta sola
+     * (`App\Core\Ricorrenza`), la stessa che usa `storeSerie()`.
+     */
+    public function ricorrenza(array $params = []): void
+    {
+        $this->requireManage();
+
+        $inizio = $this->normalizeDateTime(is_string($_GET['starts_at'] ?? null) ? $_GET['starts_at'] : '');
+        $risposta = ['errore' => null, 'riassunto' => null, 'mensile' => null, 'giorno' => null, 'date' => []];
+
+        if ($inizio !== '') {
+            $primo = new \DateTimeImmutable($inizio);
+            $risposta['giorno'] = (int) $primo->format('N');
+            $risposta['mensile'] = Ricorrenza::vociMensili($primo);
+            $regola = Ricorrenza::daModulo($primo, $_GET);
+            $date = is_string($regola) ? $regola : $regola->date();
+
+            if (is_string($date)) {
+                $risposta['errore'] = $date;
+            } else {
+                $risposta['riassunto'] = $regola->riassunto($date);
+                $risposta['date'] = array_map(static fn (string $d): array => [
+                    'data' => $d,
+                    'testo' => Ricorrenza::nomeGiorno((int) (new \DateTimeImmutable($d))->format('N')) . ' '
+                        . (new \DateTimeImmutable($d))->format('d/m/Y'),
+                ], $date);
+            }
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($risposta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Crea gli incontri di una ripetizione (25/12, Alessandro). Dopo, ognuno
+     * e' un incontro come gli altri: si modifica e si elimina da solo.
+     *
+     * Prima gli eventi su Google, poi le righe tutte insieme in una
+     * transazione: il giro di `bin/avvisi`, che puo' partire nel frattempo,
+     * non vede una serie a meta' e non manda due inviti.
+     *
+     * @param array<string, mixed> $data i dati gia' controllati del primo incontro
+     */
+    private function storeSerie(array $data): never
+    {
+        $inizio = new \DateTimeImmutable($data['starts_at']);
+        $fine = new \DateTimeImmutable($data['ends_at']);
+        $regola = Ricorrenza::daModulo($inizio, $_POST);
+        $date = is_string($regola) ? $regola : $regola->date();
+
+        if (is_string($date)) {
+            $this->fail($date, '/live/create');
+        }
+
+        $escluse = is_array($_POST['escluse'] ?? null) ? $_POST['escluse'] : [];
+        $date = array_values(array_diff($date, array_filter($escluse, 'is_string')));
+
+        if ($date === []) {
+            $this->fail('Hai escluso tutte le date: lasciane almeno una.', '/live/create');
+        }
+
+        // La fine cade lo stesso numero di giorni dopo l'inizio (di solito
+        // zero), alla stessa ora: cosi' l'ora legale non sposta niente.
+        $giorni = (int) $inizio->setTime(0, 0)->diff($fine->setTime(0, 0))->days;
+        $orari = array_map(static fn (string $d): array => [
+            new \DateTimeImmutable($d . ' ' . $inizio->format('H:i:s')),
+            (new \DateTimeImmutable($d . ' ' . $fine->format('H:i:s')))->modify('+' . $giorni . ' days'),
+        ], $date);
+
+        // Fino a sessanta richieste a Google una dopo l'altra: chi chiude la
+        // pagina nel frattempo non deve lasciare il lavoro a meta'.
+        ignore_user_abort(true);
+        set_time_limit(0);
+
+        $calendario = $data['meet_link'] === null ? MeetCalendar::fromEnv() : null;
+        $eventi = [];
+        $avviso = null;
+
+        if ($calendario !== null) {
+            ['eventi' => $eventi, 'errore' => $errore] = $calendario->createEvents($data['title'], $data['description'], $orari);
+
+            if ($errore !== null) {
+                error_log('[Google] ' . $errore);
+                $avviso = sprintf(
+                    'Google ha rifiutato la richiesta (%s): %d %s senza link Meet. Aprili per riprovare la sincronizzazione o inserire un link a mano.',
+                    $errore,
+                    count($orari) - count($eventi),
+                    count($orari) - count($eventi) === 1 ? 'incontro è' : 'incontri sono'
+                );
+            }
+        } elseif ($data['meet_link'] === null) {
+            $avviso = 'Google Calendar non è configurato: gli incontri sono stati salvati senza link Meet, puoi inserirne uno manualmente.';
+        }
+
+        $pdo = Database::connection();
+        $ids = [];
+
+        try {
+            $pdo->beginTransaction();
+
+            foreach ($orari as $i => [$da, $a]) {
+                $ids[] = LiveSessionModel::create(
+                    $data['module_id'],
+                    $data['group_id'],
+                    $data['title'],
+                    $data['description'],
+                    $da->format('Y-m-d H:i:s'),
+                    $a->format('Y-m-d H:i:s'),
+                    $eventi[$i]['event_id'] ?? null,
+                    $data['meet_link'] ?? $eventi[$i]['meet_link'] ?? null,
+                    (int) Auth::id()
+                );
+            }
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            // Niente salvato: via anche gli eventi, o resterebbero nel
+            // calendario di Google senza un incontro.
+            foreach ($eventi as $evento) {
+                try {
+                    $calendario?->deleteEvent($evento['event_id']);
+                } catch (GoogleException $g) {
+                    error_log('[Google] ' . $g->getMessage());
+                }
+            }
+
+            throw $e;
+        }
+
+        if ($avviso !== null) {
+            $_SESSION['flash_error'] = $avviso;
+        }
+
+        $this->success(
+            (count($ids) === 1 ? 'Sessione creata.' : count($ids) . ' sessioni create.') . $this->inviaInviti($ids),
+            '/live'
+        );
     }
 
     public function editForm(array $params): void
@@ -710,9 +862,12 @@ class LiveSessionController
      * Mette subito in coda gli inviti di un incontro appena creato o
      * modificato (06/12, Alessandro): a chi e' atteso e non l'ha ancora
      * ricevuto. Gli altri, che diventano attesi dopo, li prende `bin/avvisi`.
-     * Restituisce la frase da aggiungere al messaggio di conferma.
+     * Restituisce la frase da aggiungere al messaggio di conferma. Per una
+     * serie (25/12) ognuno riceve un invito solo, con tutte le date.
+     *
+     * @param int|list<int> $id
      */
-    private function inviaInviti(int $id): string
+    private function inviaInviti(int|array $id): string
     {
         $esito = Avvisi::inviti(false, $id);
 
@@ -721,9 +876,10 @@ class LiveSessionController
         }
 
         return sprintf(
-            ' Inviti in coda per %d %s: partono al prossimo giro della posta, entro %d minuti.',
+            ' Inviti in coda per %d %s%s: partono al prossimo giro della posta, entro %d minuti.',
             $esito['mandate'],
             $esito['mandate'] === 1 ? 'partecipante' : 'partecipanti',
+            is_array($id) && count($id) > 1 ? ', uno solo a testa con tutte le date' : '',
             CodaEmail::MINUTI_DEL_GIRO
         );
     }

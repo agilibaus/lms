@@ -388,6 +388,8 @@ $router->get('/calendario/{token}.ics', [AgendaController::class, 'feed']);
 // --- Sessioni live (Google Meet) --------------------------------------
 $router->get('/live', [LiveSessionController::class, 'index']);
 $router->get('/live/create', [LiveSessionController::class, 'createForm']);
+// Le date di «Ripeti l'incontro» (25/12), in JSON: prima di `/live/{id}`.
+$router->get('/live/ricorrenza', [LiveSessionController::class, 'ricorrenza']);
 $router->post('/live', [LiveSessionController::class, 'store']);
 $router->get('/live/{id}/edit', [LiveSessionController::class, 'editForm']);
 $router->get('/live/{id}/join', [LiveSessionController::class, 'join']);

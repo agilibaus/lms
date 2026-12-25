@@ -50,6 +50,8 @@ class Settings
     public const LIVE_MAIL_KEYS = [
         'LIVE_INVITE_SUBJECT',
         'LIVE_INVITE_BODY',
+        'LIVE_INVITES_SUBJECT',
+        'LIVE_INVITES_BODY',
         'LIVE_UPDATE_SUBJECT',
         'LIVE_UPDATE_BODY',
         'LIVE_CANCEL_SUBJECT',
