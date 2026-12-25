@@ -4,6 +4,9 @@
  * la sua; allo staff nessuna, perche' non e' mai membro di un gruppo e la
  * frase («compariranno nella pagina dei tuoi gruppi») per lui non era vera.
  *
+ * E la frase sotto «Come ti vedono gli altri studenti» (25/12, Alessandro),
+ * solo allo studente: senza foto c'e' una sagoma, non le iniziali (0616).
+ *
  * Esecuzione:  node tests/profilo_nota.js   (server di sviluppo acceso)
  */
 'use strict';
@@ -31,6 +34,8 @@ const ATTESE = {
     'admin@test.it': null,
 };
 
+const COME_TI_VEDONO = 'Il tutor e l\'Amministratore vedono sempre nome e cognome, e l\'attestato li riporta per intero. La foto è una scelta a parte: se non la carichi, al suo posto compare una sagoma.';
+
 (async () => {
     const browser = await chromium.launch();
     try {
@@ -45,7 +50,9 @@ const ATTESE = {
                 const riquadro = [...document.querySelectorAll('section.card')].find((c) => c.querySelector('h2')?.textContent.trim() === 'Immagine');
                 const prima = riquadro?.previousElementSibling;
                 const testo = (e) => e.textContent.replace(/\s+/g, ' ').trim();
+                const vedono = [...document.querySelectorAll('section.card')].find((c) => c.querySelector('h2')?.textContent.trim() === 'Come ti vedono gli altri studenti');
                 return {
+                    vedono: vedono ? [...vedono.querySelectorAll('.form-hint')].map(testo) : null,
                     prima: prima && prima.matches('p.form-hint') ? testo(prima) : null,
                     // Dentro il riquadro restano solo le note sul file, non chi la vede.
                     dentro: riquadro ? [...riquadro.querySelectorAll('.form-hint')].map(testo).filter((t) => /pagina dei tuoi gruppi/.test(t)) : ['riquadro mancante'],
@@ -54,6 +61,9 @@ const ATTESE = {
             const nome = email.split('@')[0];
             check(nome + ': ' + (attesa === null ? 'nessuna frase prima del riquadro «Immagine»' : 'la sua frase prima del riquadro «Immagine»'), r.prima === attesa, [JSON.stringify(r.prima)]);
             check(nome + ': dentro il riquadro la frase non c\'e\' piu\'', r.dentro.length === 0, r.dentro);
+            const vedonoAttese = email === 'stud@test.it' ? [COME_TI_VEDONO] : null;
+            check(nome + ': ' + (vedonoAttese === null ? 'nessun riquadro «Come ti vedono gli altri studenti»' : 'la frase sotto «Come ti vedono gli altri studenti»'),
+                JSON.stringify(r.vedono) === JSON.stringify(vedonoAttese), [JSON.stringify(r.vedono)]);
             await page.close();
         }
     } finally {

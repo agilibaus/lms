@@ -37,7 +37,7 @@ $anelli = GroupCircle::anelli($quanti);
 $rem = static fn (float $v): string => sprintf('%.3Frem', $v);
 
 /*
- * La foto, o le iniziali quando manca. `alt` vuoto perche' il nome e' scritto
+ * La foto, o la sagoma quando manca. `alt` vuoto perche' il nome e' scritto
  * subito accanto: ripeterlo farebbe dire ogni nome due volte a un lettore di
  * schermo.
  */

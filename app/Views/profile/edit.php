@@ -59,7 +59,7 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
 
     <div class="avatar-editor">
         <?php /* L'anteprima dell'immagine scelta prende il posto di quella
-                 attuale, o delle iniziali (anteprima-immagine.js, 14/12). */ ?>
+                 attuale, o della sagoma (anteprima-immagine.js, 14/12). */ ?>
         <?php if ($hasAvatar): ?>
             <img class="avatar avatar-lg" src="/utenti/<?= $userId ?>/immagine" alt="La tua immagine del profilo"
                  data-anteprima-di="profilo-avatar">
@@ -225,9 +225,8 @@ $fotoObbligatoria = AvatarImage::obbligatoria((string) $user['role']);
                 <?php endforeach; ?>
             </fieldset>
             <p class="form-hint">
-                Vale per gli altri studenti, per esempio nella pagina del gruppo. Il tutor e
-                l'Amministratore vedono sempre nome e cognome, e l'attestato li riporta per intero.
-                La foto è una scelta a parte: se non la carichi, al suo posto compaiono le iniziali.
+                Il tutor e l'Amministratore vedono sempre nome e cognome, e l'attestato li riporta per
+                intero. La foto è una scelta a parte: se non la carichi, al suo posto compare una sagoma.
             </p>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Salva</button>

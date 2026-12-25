@@ -12,8 +12,7 @@ namespace App\Core;
  * nome e cognome (il predefinito), con il solo nome, o con le sole
  * iniziali. **Tutor e admin vedono sempre nome e cognome**, e ognuno vede
  * se stesso per intero. La scelta riguarda solo il nome: la foto resta una
- * scelta a parte, e chi non la carica compare con le iniziali di quello che
- * ha scelto di mostrare.
+ * scelta a parte, e chi non la carica compare con una sagoma.
  *
  * Restano sempre completi i documenti ufficiali (certificato, report per la
  * Regione) e tutto cio' che vede lo staff.
