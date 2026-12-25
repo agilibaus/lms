@@ -114,6 +114,8 @@ final class Raccolta implements Transport
 
 $raccolta = new Raccolta();
 Mailer::setTransport($raccolta);
+// I messaggi arrivati finora: si rileggono ogni volta, perche' il giro li cambia.
+$arrivati = static fn (): array => $raccolta->messaggi;
 
 $utente = static function (string $chi, string $ruolo, int $attivo = 1, int $invito = 0) use ($pdo): int {
     $pdo->prepare("INSERT INTO users (email, password_hash, first_name, last_name, role, is_active, invite_pending)
@@ -179,7 +181,7 @@ try {
 
     $prova = Avvisi::conferme(500, true);
     check('in prova le elenca', (bool) array_filter($prova['prova'], static fn ($r) => str_starts_with($r, 'anna' . DOMINIO)));
-    check('e non manda niente, e la coda resta', $raccolta->messaggi === [] && $pendente($anna, $pubblicato) === 1);
+    check('e non manda niente, e la coda resta', $arrivati() === [] && $pendente($anna, $pubblicato) === 1);
 
     // Dal 30/10 la conferma e' segnata partita solo a invio riuscito: con il
     // server di posta guasto resta in coda, con il tentativo, e riparte al
@@ -195,20 +197,20 @@ try {
         return array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
     };
     check('con la posta guasta la conferma non si perde: resta in coda, con il tentativo',
-        $raccolta->messaggi === [] && $inCodaAnna() === [1], json_encode($inCodaAnna()));
+        $arrivati() === [] && $inCodaAnna() === [1], json_encode($inCodaAnna()));
 
     $giro();
-    $adAnna = array_values(array_filter($raccolta->messaggi, static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
+    $adAnna = array_values(array_filter($arrivati(), static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
     check('ad Anna parte una conferma', count($adAnna) === 1);
     check('del corso giusto, con il solo nome', isset($adAnna[0])
         && str_contains($adAnna[0]->subject, 'pubblicato') && str_starts_with($adAnna[0]->body, "Ciao Anna,\n"));
-    check('a Bruno, che aspetta l\'invito, niente', !array_filter($raccolta->messaggi, static fn (Message $m) => $m->toEmail === 'bruno' . DOMINIO));
+    check('a Bruno, che aspetta l\'invito, niente', !array_filter($arrivati(), static fn (Message $m) => $m->toEmail === 'bruno' . DOMINIO));
     check('la sua conferma esce dalla coda', $pendente($anna, $pubblicato) === 0);
 
     $raccolta->messaggi = [];
     Avvisi::conferme(500);
     $giro();
-    check('al giro dopo non riparte', !array_filter($raccolta->messaggi, static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
+    check('al giro dopo non riparte', !array_filter($arrivati(), static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
 
     EnrollmentModel::enroll($anna, $pubblicato, true);
     check('iscriverla di nuovo non rimette la conferma in coda', $pendente($anna, $pubblicato) === 0);
@@ -219,8 +221,14 @@ try {
         EnrollmentModel::enroll($anna, $bozza, true);
         $riga = array_values(array_filter(EnrollmentModel::conferme(500), static fn ($r) => (int) $r['course_id'] === $bozza));
 
-        return isset($riga[0]) && EnrollmentModel::prendiConferma((int) $riga[0]['id'])
-            && !EnrollmentModel::prendiConferma((int) $riga[0]['id']);
+        if (!isset($riga[0])) {
+            return false;
+        }
+
+        $prima = EnrollmentModel::prendiConferma((int) $riga[0]['id']);
+        $seconda = EnrollmentModel::prendiConferma((int) $riga[0]['id']);
+
+        return $prima && !$seconda;
     })());
 
     // ---------------------------------------------------------------
@@ -285,47 +293,41 @@ try {
 
         echo PHP_EOL . 'Gli inviti degli incontri' . PHP_EOL;
 
-        // Sul codice di prima del 06/12 non c'e' niente da provare: si dice
-        // rosso invece di fermarsi.
-        $ciSono = method_exists(Avvisi::class, 'inviti') && method_exists(LiveSessionModel::class, 'invitati');
-        check('ci sono gli inviti automatici (Avvisi::inviti, LiveSessionModel::invitati)', $ciSono);
-        if ($ciSono) {
-            // Solo gli incontri creati qui: senza `$sessionId` il giro
-            // inviterebbe anche gli incontri del database di sviluppo.
-            $raccolta->messaggi = [];
-            $provaInviti = Avvisi::inviti(true, $fraPoco);
-            check('in prova elenca l\'invito ad Anna, senza mandare', (bool) array_filter($provaInviti['prova'], static fn ($r) => str_contains($r, 'anna' . DOMINIO))
-                && $raccolta->messaggi === [] && LiveSessionModel::invitati($fraPoco) === []);
-            check('prima dell\'invito Anna non riceve il promemoria', !in_array('anna' . DOMINIO, array_column(LiveSessionModel::invitati($fraPoco), 'email'), true));
-            Avvisi::inviti(false, $fraPoco);
-            $giro();
-            $inviti = array_values(array_filter(
-                $raccolta->messaggi,
-                static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO && str_starts_with($m->subject, 'Invito:')
-            ));
-            check('ad Anna parte l\'invito, con la pagina dell\'incontro e senza il link Meet', count($inviti) === 1
-                && str_contains($inviti[0]->body, '/live/' . $fraPoco) && !str_contains($inviti[0]->body, 'meet.google.com')
-                && !str_contains($inviti[0]->attachments[0]['content'] ?? '', 'meet.google.com'));
-            $raccolta->messaggi = [];
-            Avvisi::inviti(false, $fraPoco);
-            $giro();
-            check('al giro dopo non riparte', !array_filter($raccolta->messaggi, static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
-            $ettore = $utente('ettore', 'studente');
-            $pdo->prepare('INSERT INTO group_members (group_id, user_id) VALUES (:g, :u)')->execute(['g' => $gruppo, 'u' => $ettore]);
-            Avvisi::inviti(false, $fraPoco);
-            $giro();
-            $aChi = array_map(static fn (Message $m) => $m->toEmail, array_filter($raccolta->messaggi, static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
-            check('chi entra nel gruppo dopo lo riceve, gli altri no', array_values($aChi) === ['ettore' . DOMINIO], json_encode(array_values($aChi)));
+        // Solo gli incontri creati qui: senza `$sessionId` il giro
+        // inviterebbe anche gli incontri del database di sviluppo.
+        $raccolta->messaggi = [];
+        $provaInviti = Avvisi::inviti(true, $fraPoco);
+        check('in prova elenca l\'invito ad Anna, senza mandare', (bool) array_filter($provaInviti['prova'], static fn ($r) => str_contains($r, 'anna' . DOMINIO))
+            && $arrivati() === [] && LiveSessionModel::invitati($fraPoco) === []);
+        check('prima dell\'invito Anna non riceve il promemoria', !in_array('anna' . DOMINIO, array_column(LiveSessionModel::invitati($fraPoco), 'email'), true));
+        Avvisi::inviti(false, $fraPoco);
+        $giro();
+        $inviti = array_values(array_filter(
+            $arrivati(),
+            static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO && str_starts_with($m->subject, 'Invito:')
+        ));
+        check('ad Anna parte l\'invito, con la pagina dell\'incontro e senza il link Meet', count($inviti) === 1
+            && str_contains($inviti[0]->body, '/live/' . $fraPoco) && !str_contains($inviti[0]->body, 'meet.google.com')
+            && !str_contains($inviti[0]->attachments[0]['content'] ?? '', 'meet.google.com'));
+        $raccolta->messaggi = [];
+        Avvisi::inviti(false, $fraPoco);
+        $giro();
+        check('al giro dopo non riparte', !array_filter($arrivati(), static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
+        $ettore = $utente('ettore', 'studente');
+        $pdo->prepare('INSERT INTO group_members (group_id, user_id) VALUES (:g, :u)')->execute(['g' => $gruppo, 'u' => $ettore]);
+        Avvisi::inviti(false, $fraPoco);
+        $giro();
+        $aChi = array_map(static fn (Message $m) => $m->toEmail, array_filter($arrivati(), static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
+        check('chi entra nel gruppo dopo lo riceve, gli altri no', array_values($aChi) === ['ettore' . DOMINIO], json_encode(array_values($aChi)));
 
-            // La migrazione (06/12): chi era atteso da un incontro gia' invitato
-            // con il pulsante risulta invitato, e il primo giro non lo rinvita.
-            $conPulsante = $incontro('invitato col pulsante', 'DATE_ADD(NOW(), INTERVAL 3 HOUR)', true);
-            $pdo->exec((string) file_get_contents(__DIR__ . '/../database/migrations/2026_12_06_inviti_incontri.sql'));
-            $segnati = array_column(LiveSessionModel::invitati($conPulsante), 'email');
-            sort($segnati);
-            check('migrazione: gli attesi di un incontro gia\' invitato risultano invitati, e il giro non li rinvita',
-                $segnati === ['anna' . DOMINIO, 'ettore' . DOMINIO] && LiveSessionModel::daInvitare($conPulsante) === [], json_encode($segnati));
-        }
+        // La migrazione (06/12): chi era atteso da un incontro gia' invitato
+        // con il pulsante risulta invitato, e il primo giro non lo rinvita.
+        $conPulsante = $incontro('invitato col pulsante', 'DATE_ADD(NOW(), INTERVAL 3 HOUR)', true);
+        $pdo->exec((string) file_get_contents(__DIR__ . '/../database/migrations/2026_12_06_inviti_incontri.sql'));
+        $segnati = array_column(LiveSessionModel::invitati($conPulsante), 'email');
+        sort($segnati);
+        check('migrazione: gli attesi di un incontro gia\' invitato risultano invitati, e il giro non li rinvita',
+            $segnati === ['anna' . DOMINIO, 'ettore' . DOMINIO] && LiveSessionModel::daInvitare($conPulsante) === [], json_encode($segnati));
 
         $daRicordare = LiveSessionModel::daRicordare();
         check('un incontro invitato che comincia fra poco, oggi: si ricorda', in_array($fraPoco, $daRicordare, true));
@@ -337,12 +339,12 @@ try {
         $raccolta->messaggi = [];
         $prova = Avvisi::promemoria(true);
         check('in prova lo elenca, senza mandare', (bool) array_filter($prova['prova'], static fn ($r) => str_contains($r, 'fra poco'))
-            && $raccolta->messaggi === []);
+            && $arrivati() === []);
 
         Avvisi::promemoria();
         $giro();
         $promemoria = array_values(array_filter(
-            $raccolta->messaggi,
+            $arrivati(),
             static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO && str_contains($m->subject, 'fra poco')
         ));
         check('ad Anna parte il promemoria', count($promemoria) === 1);
@@ -354,7 +356,7 @@ try {
         $raccolta->messaggi = [];
         Avvisi::promemoria();
         $giro();
-        check('al giro dopo non riparte', !array_filter($raccolta->messaggi, static fn (Message $m) => str_contains($m->subject, 'fra poco')));
+        check('al giro dopo non riparte', !array_filter($arrivati(), static fn (Message $m) => str_contains($m->subject, 'fra poco')));
     }
 
     // ---------------------------------------------------------------
@@ -365,7 +367,7 @@ try {
     } else {
         $raccolta->messaggi = [];
         $certificato = CertificateService::issueManually($anna, $pubblicato, $tutorDelCorso);
-        $completato = array_values(array_filter($raccolta->messaggi, static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
+        $completato = array_values(array_filter($arrivati(), static fn (Message $m) => $m->toEmail === 'anna' . DOMINIO));
         check('all\'emissione del certificato parte «Corso completato»', count($completato) === 1
             && str_contains($completato[0]->subject, 'Corso completato'));
         check('con il collegamento al certificato', isset($completato[0])
@@ -373,7 +375,7 @@ try {
 
         $raccolta->messaggi = [];
         CertificateService::issueManually($anna, $pubblicato, $tutorDelCorso);
-        check('un certificato gia\' valido non lo rimanda', $raccolta->messaggi === []);
+        check('un certificato gia\' valido non lo rimanda', $arrivati() === []);
 
         @unlink(Upload::absolutePath((string) $certificato['file_path']));
     }

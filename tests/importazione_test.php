@@ -53,10 +53,10 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 /** @param list<array<string, mixed>> $righe */
 function errori(array $righe): array
 {
-    return array_values(array_map(
+    return array_map(
         static fn (array $r): ?string => $r['errore'],
         $righe
-    ));
+    );
 }
 
 $GRUPPI = ['Classe A', 'Marzo 2027'];
@@ -123,7 +123,7 @@ check(
     'un file col punto e virgola si legge per intero',
     $puntoEVirgola['errore'] === null
         && ($puntoEVirgola['righe'][0]['nome'] ?? '') === 'Mario Rossi'
-        && ($puntoEVirgola['righe'][0]['gruppo'] ?? '') === 'Classe A',
+        && $puntoEVirgola['righe'][0]['gruppo'] === 'Classe A',
     'nome: ' . ($puntoEVirgola['righe'][0]['nome'] ?? '—')
         . ', gruppo: ' . ($puntoEVirgola['righe'][0]['gruppo'] ?? '—')
 );
@@ -253,7 +253,7 @@ echo PHP_EOL . 'Telefono e città' . PHP_EOL;
 $contatti = UserImport::leggi("Email;Nome;Cognome;Cellulare;Città\nn@x.it;Nuovo;Utente;  333   1234567 ;Bergamo\n", $GRUPPI);
 check(
     'le colonne «cellulare» e «città» si leggono, con gli spazi in più tolti',
-    ($contatti['righe'][0]['telefono'] ?? null) === '333 1234567' && ($contatti['righe'][0]['citta'] ?? null) === 'Bergamo',
+    ($contatti['righe'][0]['telefono'] ?? null) === '333 1234567' && $contatti['righe'][0]['citta'] === 'Bergamo',
     json_encode($contatti['righe'][0] ?? null)
 );
 
@@ -274,9 +274,7 @@ $esistenti = [
     'staff@x.it' => ['role' => 'tutor', 'phone' => null, 'city' => null, 'deletion_requested_at' => null],
     'via@x.it' => ['role' => 'studente', 'phone' => null, 'city' => null, 'deletion_requested_at' => '2026-12-01 10:00:00'],
 ];
-$r = method_exists(UserImport::class, 'confronta')
-    ? UserImport::confronta(UserImport::leggi($file, $GRUPPI)['righe'], $esistenti)
-    : [];
+$r = UserImport::confronta(UserImport::leggi($file, $GRUPPI)['righe'], $esistenti);
 $per = [];
 foreach ($r as $riga) {
     $per[$riga['email']] = $riga;

@@ -48,13 +48,16 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 
 echo "1. Il pulsante della barra\n";
 
-foreach ([
+/** @var list<array{string, bool, string, string, bool}> $casi */
+$casi = [
     ['registrazione', false, '/register', 'Torna alla registrazione', true],
     ['accesso', false, '/login', 'Torna all’accesso', true],
     ['email', false, '/login', 'Vai all’accesso', false],
     ['profilo', true, '/profilo', 'Torna al profilo', true],
     ['avviso', true, '/', 'Torna a Pistacchio', true],
-] as [$da, $collegato, $href, $testo, $indietro]) {
+];
+
+foreach ($casi as [$da, $collegato, $href, $testo, $indietro]) {
     check("da={$da}: «{$testo}» verso {$href}" . ($indietro ? ', con il triangolo' : ', senza'), P::ritorno($da, $collegato) === [$href, $testo, $indietro]);
 }
 

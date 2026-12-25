@@ -127,7 +127,7 @@ const misure = (page) => page.evaluate(() => {
 
         console.log('\nSalvare testi e firma');
         const valori = {
-            '#attestato-ente': ['CERT_ENTE', 'MoviMente   APS', 'MoviMente APS'],
+            '#attestato-ente': ['CERT_ENTE', 'Ente   di prova APS', 'Ente di prova APS'],
             '#attestato-indirizzo': ['CERT_INDIRIZZO', 'Via Roma 12, 40121 Bologna (BO)', 'Via Roma 12, 40121 Bologna (BO)'],
             '#attestato-piva': ['CERT_PIVA', '01234567890', '01234567890'],
             '#attestato-cf': ['CERT_CF', '91234567890', '91234567890'],
@@ -160,7 +160,7 @@ const misure = (page) => page.evaluate(() => {
         await page.setInputFiles('#attestato-firma', immagine('webp'));
         await Promise.all([page.waitForNavigation(), page.click('button.btn-primary')]);
         check('rifiutata, con il motivo', ((await page.textContent('.alert-error')) || '').includes('PNG, JPG o GIF'));
-        check('e niente salvato', leggi('CERT_ENTE') === 'MoviMente APS' && leggi('CERT_FIRMA') === firma);
+        check('e niente salvato', leggi('CERT_ENTE') === 'Ente di prova APS' && leggi('CERT_FIRMA') === firma);
 
         console.log('\nLe misure come in Pagamenti');
         for (const [nome, vp] of [['computer', { width: 1280, height: 900 }], ['telefono', { width: 390, height: 844 }]]) {
@@ -182,7 +182,7 @@ const misure = (page) => page.evaluate(() => {
         check('avviso', ((await page.textContent('.alert-success')) || '').includes('Firma rimossa'));
         check('impostazione vuota e file cancellato', leggi('CERT_FIRMA') === '' && !esiste(firma));
         check('niente anteprima', (await page.$$('.firma-anteprima:not([hidden])')).length === 0);
-        check('i testi restano', leggi('CERT_ENTE') === 'MoviMente APS');
+        check('i testi restano', leggi('CERT_ENTE') === 'Ente di prova APS');
     } finally {
         await browser.close();
         const ora = leggi('CERT_FIRMA');

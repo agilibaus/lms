@@ -166,7 +166,7 @@ try {
     echo PHP_EOL . 'Tutto impostato' . PHP_EOL;
     Settings::set(Marchio::KEY_NOME, 'Nome di Aspetto', null);
     imposta([
-        Attestato::KEY_ENTE => 'MoviMente APS',
+        Attestato::KEY_ENTE => 'Ente di prova APS',
         Attestato::KEY_INDIRIZZO => 'Via Roma 12, 40121 Bologna (BO)',
         Attestato::KEY_PIVA => '01234567890',
         Attestato::KEY_CF => '91234567890',
@@ -175,7 +175,7 @@ try {
     ]);
     Attestato::assegnaFirma($creati[0]);
     $html = modello();
-    check('intestazione: l’ente', str_contains($html, '<div class="brand">MoviMente APS</div>'));
+    check('intestazione: l’ente', str_contains($html, '<div class="brand">Ente di prova APS</div>'));
     check('il nome di Aspetto non c’è', !str_contains($html, 'Nome di Aspetto'));
     check('piede su una riga', str_contains($html,
         '<div class="piede">Via Roma 12, 40121 Bologna (BO) · P. IVA 01234567890 · C.F. 91234567890</div>'));

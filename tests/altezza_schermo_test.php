@@ -33,7 +33,7 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 }
 
 $radice = dirname(__DIR__);
-$righe = file($radice . '/public/assets/css/style.css', FILE_IGNORE_NEW_LINES);
+$righe = file($radice . '/public/assets/css/style.css', FILE_IGNORE_NEW_LINES) ?: [];
 $trovate = 0;
 $senza = [];
 
@@ -62,7 +62,7 @@ check('la pagina: min-height 100dvh', (bool) preg_match('/\.app-shell \{\s*displ
 echo PHP_EOL . 'style.min.css' . PHP_EOL;
 $min = (string) file_get_contents($radice . '/public/assets/css/style.min.css');
 // Solo le dichiarazioni, non i commenti.
-$conta = static fn (string $testo, string $unita): int => preg_match_all('/height:\s*(?:calc\()?100' . $unita . '\b/', $testo);
+$conta = static fn (string $testo, string $unita): int => (int) preg_match_all('/height:\s*(?:calc\()?100' . $unita . '\b/', $testo);
 foreach (['dvh', 'vh'] as $unita) {
     check('rifatto: ha tutte le ' . $unita, $conta($min, $unita) === $conta($css, $unita),
         $conta($min, $unita) . ' contro ' . $conta($css, $unita));

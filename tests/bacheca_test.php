@@ -84,7 +84,7 @@ echo PHP_EOL . 'I tipi e i link' . PHP_EOL;
 
 check('i sei tipi', array_keys(Bacheca::TIPI) === ['scheda', 'checklist', 'video', 'podcast', 'articolo', 'altro']);
 check('«Scheda pratica» e «Promemoria» (17/10): cambiano i nomi, non le chiavi salvate',
-    Bacheca::TIPI['scheda'] === 'Scheda pratica' && Bacheca::TIPI['checklist'] === 'Promemoria');
+    [Bacheca::TIPI['scheda'], Bacheca::TIPI['checklist']] === ['Scheda pratica', 'Promemoria']);
 check('il video si apre come video', Bacheca::etichettaLink('video') === 'Apri il video');
 check('il podcast come podcast', Bacheca::etichettaLink('podcast') === 'Apri il podcast');
 check('l\'articolo come articolo', Bacheca::etichettaLink('articolo') === 'Apri l’articolo');

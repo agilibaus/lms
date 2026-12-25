@@ -37,12 +37,6 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
     }
 }
 
-if (!class_exists(RiepilogoPercorso::class) || !method_exists(LiveSessionModel::class, 'delCorso')) {
-    check('ci sono RiepilogoPercorso e LiveSessionModel::delCorso', false);
-    echo PHP_EOL . "Totale: $ok superati, $fail falliti" . PHP_EOL;
-    exit(1);
-}
-
 echo "1. I nomi dei file\n";
 $usati = [];
 $nomi = [];

@@ -52,6 +52,7 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 
 echo PHP_EOL . 'Le sezioni' . PHP_EOL;
 
+/** @var array<string, array<string, mixed>> $sezioni */
 $sezioni = ReportSections::tutte();
 
 check('sono cinque', count($sezioni) === 5, 'trovate: ' . implode(', ', array_keys($sezioni)));
@@ -88,7 +89,7 @@ check('la chiave vuota non esiste', !ReportSections::esiste(''));
 // Le colonne stanno in una vista, non in una classe: si leggono qui perche'
 // l'indice e l'elenco devono parlare delle stesse sezioni.
 $esc = static fn (?string $v): string => htmlspecialchars((string) $v);
-/** @var array<string, array<int, array{0: string, 1: string, 2: callable}>> $colonne */
+/** @var array<string, list<array<string, mixed>>> $colonne */
 $colonne = require __DIR__ . '/../app/Views/reports/_colonne.php';
 
 check(

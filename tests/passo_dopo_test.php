@@ -40,7 +40,7 @@ $passo = static fn (int $lezione, array $fatte, array $superati = [], array $chi
     => Percorso::passoDopo($lezione, 5, $m ?? $moduli, $lezioni, $fatte, $q ?? $quiz, $superati, $chiusi);
 $e = static fn (array $p, string $comando, string $indirizzo, ?string $frase = null): bool
     => $p === ['comando' => $comando, 'indirizzo' => $indirizzo, 'frase' => $frase];
-$mostra = static fn (array $p): string => json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$mostra = static fn (array $p): string => (string) json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
 // ---------------------------------------------------------------
 echo 'Dentro il modulo' . PHP_EOL;

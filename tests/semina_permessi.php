@@ -611,6 +611,7 @@ function bachecaDiProva(PDO $pdo, array $mondo, int $studente, int $tutor, strin
             'Una scheda che lo studente vedrà quando il modulo si apre.',
             'bacheca/prova-permessi.pdf', 'modulo-chiuso.pdf', filesize($file), 'published', 0, 1],
     ];
+    /** @var array<string, int> $ids */
     $ids = [];
 
     foreach ($righe as $chiave => [$k, $a, $t, $ki, $u, $d, $fp, $fn, $fs, $st, $f, $giorni]) {

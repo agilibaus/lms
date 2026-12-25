@@ -34,7 +34,7 @@ $lezioni = [1 => [['id' => 10], ['id' => 11]], 2 => [['id' => 20]], 3 => [['id' 
 $quiz = [1 => ['id' => 9]];
 $stati = static fn (array $fatte, array $superati = []): array
     => Percorso::stati($moduli, $lezioni, $fatte, $quiz, $superati);
-$mostra = static fn (array $s): string => json_encode($s);
+$mostra = static fn (array $s): string => (string) json_encode($s);
 
 // ---------------------------------------------------------------
 echo 'Gli stati' . PHP_EOL;

@@ -154,7 +154,7 @@ try {
     check('anche nella pagina di modifica del corso', ($nellElenco[$aldi] ?? null) === 'avatars/x/aldi.jpg');
     check('arriva il link del gruppo dello studente con quel tutor, non di un altro gruppo',
         ($sente['whatsapp_url'] ?? null) === 'https://chat.whatsapp.com/GruppoAldi'
-        && ($sente['group_name'] ?? null) === 'Gruppo di prova ' . $gruppoAldi,
+        && $sente['group_name'] === 'Gruppo di prova ' . $gruppoAldi,
         json_encode([$sente['whatsapp_url'] ?? null, $sente['group_name'] ?? null]));
 
         TutorWelcomeModel::save($corso, $bianchi, 'welcomes/x/b2.mp3', 'Testo nuovo');

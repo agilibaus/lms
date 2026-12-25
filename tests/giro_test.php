@@ -142,13 +142,15 @@ try {
 
     GroupQuestionModel::saveAnswer($seconda, $bruno, 'Risposta di Bruno');
     $risposta = GroupQuestionModel::answerOf($seconda, $bruno);
-    GroupQuestionModel::setHidden((int) $risposta['id'], $tutor);
-    $nascosta = GroupQuestionModel::findAnswer((int) $risposta['id']);
+    $rispostaId = (int) ($risposta['id'] ?? 0);
+    GroupQuestionModel::setHidden($rispostaId, $tutor);
+    $nascosta = GroupQuestionModel::findAnswer($rispostaId);
     check('nascondere segna quando e chi, senza cancellare',
         $nascosta !== null && $nascosta['hidden_at'] !== null && (int) $nascosta['hidden_by'] === $tutor
             && (int) $nascosta['group_id'] === $g);
-    GroupQuestionModel::setHidden((int) $risposta['id'], null);
-    check('rimettere la toglie dalle nascoste', GroupQuestionModel::findAnswer((int) $risposta['id'])['hidden_at'] === null);
+    GroupQuestionModel::setHidden($rispostaId, null);
+    $rimessa = GroupQuestionModel::findAnswer($rispostaId) ?? [];
+    check('rimettere la toglie dalle nascoste', array_key_exists('hidden_at', $rimessa) && $rimessa['hidden_at'] === null);
 
     GroupQuestionModel::deleteAnswer($seconda, $bruno);
     check('togliere la propria risposta', GroupQuestionModel::answerOf($seconda, $bruno) === null);

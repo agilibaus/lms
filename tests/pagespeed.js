@@ -29,7 +29,7 @@ const path = require('node:path');
 const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const RADICE = path.join(__dirname, '..');
 const PASSWORD = process.env.LMS_PASS || 'Password1!';
-const FRASE = 'Corsi online di benessere per ogni età. Ritrova equilibrio tra corpo e mente con MoviMente. Scopri i percorsi e inizia oggi!';
+const FRASE = 'Corsi online di benessere per ogni età. Ritrova equilibrio tra corpo e mente con Ente di prova. Scopri i percorsi e inizia oggi!';
 const UN_ANNO = 'public, max-age=31536000, immutable';
 
 let ok = 0;
@@ -152,7 +152,7 @@ function mainDellaPagina(html) {
         await page.goto(BASE + '/admin/settings/aspetto');
         check('il campo la mostra', (await page.inputValue('#AUTH_DESCRIPTION')) === FRASE);
         check('il campo accetta al massimo 160 caratteri', (await page.getAttribute('#AUTH_DESCRIPTION', 'maxlength')) === '160');
-        check('contatore: 36 caratteri rimasti', (await page.textContent('#AUTH_DESCRIPTION-resta')).trim() === '36 caratteri rimasti',
+        check('contatore: 32 caratteri rimasti', (await page.textContent('#AUTH_DESCRIPTION-resta')).trim() === '32 caratteri rimasti',
             [await page.textContent('#AUTH_DESCRIPTION-resta')]);
         check('contatore: sotto i 100 in evidenza, come gli altri', await page.$eval('#AUTH_DESCRIPTION-resta', (c) => c.classList.contains('quiz-open-count-basso')));
         await page.fill('#AUTH_DESCRIPTION', '');
@@ -163,7 +163,7 @@ function mainDellaPagina(html) {
         for (const [nome, vp] of [['computer', { width: 1280, height: 900 }], ['telefono', { width: 390, height: 844 }]]) {
             await page.setViewportSize(vp);
             await page.goto(BASE + '/admin/settings/aspetto');
-            // Con la frase restano 36 caratteri e il contatore e' «quasi
+            // Con la frase restano 32 caratteri e il contatore e' «quasi
             // pieno» (in evidenza, come ovunque sotto i 100): a confronto
             // con l'altro va messo nello stato normale, a campo vuoto.
             await page.$eval('#AUTH_DESCRIPTION', (c) => { c.value = ''; c.dispatchEvent(new Event('input')); });

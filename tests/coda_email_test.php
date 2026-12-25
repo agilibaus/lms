@@ -103,6 +103,8 @@ $messaggio = static fn (string $chi, string $oggetto = 'Prova della coda', array
 
 $pulisci();
 Mailer::setTransport($trasporto);
+// I messaggi arrivati finora: si rileggono ogni volta, perche' il giro li cambia.
+$arrivati = static fn (): array => $trasporto->messaggi;
 
 try {
     // --- in coda, e il giro la manda -------------------------------------
@@ -113,11 +115,11 @@ try {
     check('e nell\'elenco «in coda» del pannello', in_array('anna' . DOMINIO, array_column(CodaEmail::elenco()['in_coda'], 'to_email'), true));
 
     $g = $giro();
-    $arrivato = $trasporto->messaggi[0] ?? null;
+    $arrivato = $arrivati()[0] ?? null;
     check('il giro la manda e la riga si cancella', $g['mandate'] === 1 && $righe() === [] && $arrivato !== null, json_encode($g));
     check('arriva uguale, allegato compreso', $arrivato !== null && $arrivato->toEmail === 'anna' . DOMINIO
         && $arrivato->subject === 'Con allegato' && $arrivato->body === "Corpo dell'email di prova."
-        && ($arrivato->attachments[0]['content'] ?? '') === $ics && ($arrivato->attachments[0]['filename'] ?? '') === 'invito.ics');
+        && ($arrivato->attachments[0]['content'] ?? '') === $ics && $arrivato->attachments[0]['filename'] === 'invito.ics');
 
     // --- non parte: resta, con il tentativo e l'errore -------------------
     $trasporto->messaggi = [];
@@ -144,7 +146,7 @@ try {
     check('«Riprova»: torna in coda per altre 24 ore', CodaEmail::riprova($id)
         && (int) $pdo->query('SELECT TIMESTAMPDIFF(MINUTE, NOW(), retry_until) FROM email_queue WHERE id = ' . $id)->fetchColumn() >= 24 * 60 - 1);
     $giro();
-    check('e al giro parte', $righe() === [] && count($trasporto->messaggi) === 1);
+    check('e al giro parte', $righe() === [] && count($arrivati()) === 1);
 
     CodaEmail::aggiungi($messaggio('carla'));
     CodaEmail::aggiungi($messaggio('dario'));
@@ -155,7 +157,10 @@ try {
 
     // --- «Rimuovi» --------------------------------------------------------
     $id = (int) $righe()[0]['id'];
-    check('«Rimuovi»: la riga se ne va, e l\'email non parte piu\'', CodaEmail::rimuovi($id) && count($righe()) === 1 && !CodaEmail::rimuovi($id));
+    $tolta = CodaEmail::rimuovi($id);
+    $restano = count($righe());
+    $diNuovo = CodaEmail::rimuovi($id);
+    check('«Rimuovi»: la riga se ne va, e l\'email non parte piu\'', $tolta && $restano === 1 && !$diNuovo);
     $pulisci();
 
     // --- la stessa chiave non si rimette in coda ------------------------
@@ -173,15 +178,15 @@ try {
     CodaEmail::aggiungi($messaggio('gino'));
     $pdo->exec("UPDATE email_queue SET locked_until = NOW() + INTERVAL 5 MINUTE WHERE to_email = 'gino" . DOMINIO . "'");
     $giro();
-    check('un\'email presa da un altro giro non si manda', $trasporto->messaggi === [] && count($righe()) === 1);
+    check('un\'email presa da un altro giro non si manda', $arrivati() === [] && count($righe()) === 1);
     $pdo->exec("UPDATE email_queue SET locked_until = NOW() - INTERVAL 1 MINUTE WHERE to_email = 'gino" . DOMINIO . "'");
     $giro();
-    check('controprova: scaduta la presa, parte', count($trasporto->messaggi) === 1 && $righe() === []);
+    check('controprova: scaduta la presa, parte', count($arrivati()) === 1 && $righe() === []);
 
     // --- subito, con la coda come riserva -------------------------------
     $trasporto->messaggi = [];
     $partita = Mailer::subitoOInCoda($messaggio('ivo', 'Password cambiata'));
-    check('subito: partita, e niente in coda', $partita && count($trasporto->messaggi) === 1 && $righe() === []);
+    check('subito: partita, e niente in coda', $partita && count($arrivati()) === 1 && $righe() === []);
     $trasporto->guasto = true;
     $partita = Mailer::subitoOInCoda($messaggio('ivo', 'Password cambiata'));
     $r = $righe();

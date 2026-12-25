@@ -34,7 +34,7 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($radice . 
         continue;
     }
 
-    foreach (file($file->getPathname()) as $n => $riga) {
+    foreach (file($file->getPathname()) ?: [] as $n => $riga) {
         $righe[] = [substr($file->getPathname(), strlen($radice) + 1) . ':' . ($n + 1), $riga];
     }
 }

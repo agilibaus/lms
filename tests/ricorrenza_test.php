@@ -86,7 +86,7 @@ echo PHP_EOL . 'La frase' . PHP_EOL;
 $frase = static function (DateTimeImmutable $i, array $c) use ($campi): string {
     $r = Ricorrenza::daModulo($i, $campi($c));
 
-    return is_string($r) ? $r : preg_replace('/, fino .*/', '', $r->riassunto((array) $r->date()));
+    return is_string($r) ? $r : (string) preg_replace('/, fino .*/', '', $r->riassunto((array) $r->date()));
 };
 check('settimanale, giornaliera, mensile', $frase($secondo, []) === 'Ogni settimana il giovedì'
     && $frase($secondo, ['ogni' => '2', 'giorni' => ['1', '7']]) === 'Ogni 2 settimane il lunedì, il giovedì e la domenica'
@@ -122,7 +122,7 @@ echo PHP_EOL . 'Google' . PHP_EOL;
 $chiave = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
 openssl_pkey_export($chiave, $pem);
 $finto = new class () implements HttpTransport {
-    /** @var list<int> gli stati da rispondere, uno per evento; poi 200 */
+    /** @var array<int> gli stati da rispondere, uno per evento; poi 200 */
     public array $stati = [];
     public int $eventi = 0;
     public int $gettoni = 0;
@@ -145,13 +145,13 @@ $finto = new class () implements HttpTransport {
         $stato = array_shift($this->stati) ?? 200;
 
         return ['status' => $stato, 'body' => $stato === 200
-            ? json_encode(['id' => 'ev' . $this->eventi, 'hangoutLink' => 'https://meet.google.com/' . $this->eventi])
+            ? (string) json_encode(['id' => 'ev' . $this->eventi, 'hangoutLink' => 'https://meet.google.com/' . $this->eventi])
             : '{"error":{"message":"limite"}}'];
     }
 };
 $costruttore = new ReflectionClass(ServiceAccountClient::class);
 $parametri = [];
-foreach ($costruttore->getConstructor()->getParameters() as $p) {
+foreach ($costruttore->getConstructor()?->getParameters() ?? [] as $p) {
     $parametri[] = match (true) {
         $p->getName() === 'clientEmail' => 'prova@prova.invalid',
         $p->getName() === 'privateKey' => $pem,
@@ -162,7 +162,9 @@ foreach ($costruttore->getConstructor()->getParameters() as $p) {
 $orari = array_map(static fn (int $s): array => [$secondo->modify("+$s weeks"), $secondo->modify("+$s weeks +90 minutes")], [0, 1, 2]);
 $calendario = new MeetCalendar($costruttore->newInstanceArgs($parametri));
 $prova = static function (array $stati, bool $muto = false) use ($calendario, $finto, $orari): array {
-    [$finto->stati, $finto->eventi, $finto->muto] = [$stati, 0, $muto];
+    $finto->stati = $stati;
+    $finto->eventi = 0;
+    $finto->muto = $muto;
 
     return $calendario->createEvents('Prova', null, $orari);
 };

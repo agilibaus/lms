@@ -93,10 +93,10 @@ try {
     check('pubblicare con il testo corretto e il modulo cambiato',
         Q::publish($d1, 'Domanda corretta dal tutor?', $modulo2, 'Risposta con il 50% di sconto.', $tutorA));
     $riga = Q::find($d1);
-    check('il testo e il modulo sono quelli corretti', $riga['question'] === 'Domanda corretta dal tutor?' && (int) $riga['module_id'] === $modulo2);
+    check('il testo e il modulo sono quelli corretti', $riga !== null && $riga['question'] === 'Domanda corretta dal tutor?' && (int) $riga['module_id'] === $modulo2);
     check('una domanda già pubblicata non si pubblica una seconda volta', !Q::publish($d1, 'Altro', null, 'Altro', $tutorB));
     check('né si scarta dopo', !Q::discard($d1, $tutorB));
-    check('scartare una domanda in attesa', Q::discard($d3, $admin) && Q::find($d3)['status'] === 'discarded');
+    check('scartare una domanda in attesa', Q::discard($d3, $admin) && (Q::find($d3)['status'] ?? '') === 'discarded');
     check('lo studente vede le sue con lo stato',
         array_column(Q::ofStudent($corso, $studente1), 'status') === ['published']);
 
@@ -134,16 +134,16 @@ try {
     check('correggere testo, modulo e risposta di una pubblicata', Q::update($d4, 'Domanda corretta dopo?', null, 'Risposta corretta dopo.'));
     $riga = Q::find($d4);
     check('la correzione è salvata, e chi aveva risposto resta lo stesso',
-        $riga['question'] === 'Domanda corretta dopo?' && $riga['module_id'] === null && $riga['answer'] === 'Risposta corretta dopo.'
+        $riga !== null && $riga['question'] === 'Domanda corretta dopo?' && $riga['module_id'] === null && $riga['answer'] === 'Risposta corretta dopo.'
         && (int) $riga['answered_by'] === $tutorA);
     check('salvare senza cambiare niente non è un errore', Q::update($d4, 'Domanda corretta dopo?', null, 'Risposta corretta dopo.'));
     $attesa = Q::create($corso, null, $studente1, $tutorA, 'Ancora in attesa?');
-    check('una domanda in attesa non si «corregge»: si pubblica', !Q::update($attesa, 'x', null, 'y') && Q::find($attesa)['status'] === 'pending');
+    check('una domanda in attesa non si «corregge»: si pubblica', !Q::update($attesa, 'x', null, 'y') && (Q::find($attesa)['status'] ?? '') === 'pending');
 
     check('togliere dall\'archivio', Q::withdraw($d4));
     $riga = Q::find($d4);
     check('torna «Non pubblicata», con la risposta e chi l\'aveva data',
-        $riga['status'] === 'discarded' && $riga['answer'] === 'Risposta corretta dopo.' && (int) $riga['answered_by'] === $tutorA);
+        $riga !== null && $riga['status'] === 'discarded' && $riga['answer'] === 'Risposta corretta dopo.' && (int) $riga['answered_by'] === $tutorA);
     check('non è più nell\'archivio', !in_array($d4, array_map(static fn (array $q): int => (int) $q['id'], Q::published($corso)), true));
     check('lo studente la vede ancora fra le sue, «Non pubblicata» (Elena)',
         in_array('discarded', array_column(array_values(array_filter(Q::ofStudent($corso, $studente1),

@@ -130,7 +130,7 @@ try {
         $uguali = $uguali && $lezioni[$m] === LessonModel::forModule($m) && $questionari[$m] === QuizModel::forModule($m);
     }
     check('lezioni e questionario di ogni modulo come letti uno per uno', $uguali);
-    check('con due questionari, il primo', $questionari[$moduli[1]]['title'] === 'Questionario 2');
+    check('con due questionari, il primo', ($questionari[$moduli[1]]['title'] ?? '') === 'Questionario 2');
     check('il modulo vuoto c e, senza lezioni e senza questionario', $lezioni[end($moduli)] === [] && $questionari[end($moduli)] === null);
 } finally {
     pulisci($pdo);

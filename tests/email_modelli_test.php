@@ -67,6 +67,8 @@ foreach ($elenco as $chiave => $voce) {
 check('le chiavi di settings sono tutte diverse', count($chiaviSettings) === count(array_unique($chiaviSettings)));
 check('i testi degli incontri restano sulle chiavi di prima',
     array_diff(Settings::LIVE_MAIL_KEYS, Modelli::chiaviSettings()) === []);
+// Vero con i valori di oggi: fallisce se uno dei due cambia.
+// @phpstan-ignore smallerOrEqual.alwaysTrue
 check('la chiusura predefinita sta nel suo limite', mb_strlen(Modelli::CHIUSURA_PREDEFINITA) <= Modelli::MAX_CHIUSURA);
 check('la chiusura predefinita usa solo segnaposto comuni',
     Modelli::controlla(Modelli::CHIUSURA_PREDEFINITA, array_keys(Modelli::segnapostoComuni()), [])['sconosciuti'] === []);

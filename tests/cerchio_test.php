@@ -146,17 +146,17 @@ check('l\'anello interno lascia libero il tutor con il suo nome', $tutorLibero);
 check('con piu\' persone gli anelli non si stringono', $crescono);
 
 // Il tutor al centro del riquadro, e il riquadro contiene tutti.
-$a = GroupCircle::anelli(50);
-$dentro = true;
-foreach ($a['posizioni'] as $q) {
+$a = GroupCircle::anelli(50) ?? [];
+$dentro = $a !== [];
+foreach ($a['posizioni'] ?? [] as $q) {
     $dentro = $dentro && $q['x'] - $a['nome'] / 2 >= -0.01 && $q['x'] + $a['nome'] / 2 <= $a['larghezza'] + 0.01
         && $q['y'] - $a['foto'] / 2 >= 0 && $q['y'] + $a['foto'] / 2 + 3.125 <= $a['altezza'];
 }
-check('con cinquanta: il tutor al centro, e nomi e foto dentro il riquadro', vicino($a['tutor']['x'], $a['larghezza'] / 2) && $dentro);
+check('con cinquanta: il tutor al centro, e nomi e foto dentro il riquadro', $dentro && $a !== [] && vicino($a['tutor']['x'], $a['larghezza'] / 2));
 
 // Nessun raggio fisso: con 25 l'anello interno e' piu' largo che con 21.
 check('nessun raggio fisso: con 25 l\'anello interno e\' piu\' largo che con 21',
-    GroupCircle::anelli(25)['raggi'][0] > GroupCircle::anelli(21)['raggi'][0] + 0.5);
+    (GroupCircle::anelli(25)['raggi'][0] ?? 0) > (GroupCircle::anelli(21)['raggi'][0] ?? 0) + 0.5);
 
 echo PHP_EOL . "Totale: $ok superati, $fail falliti" . PHP_EOL;
 exit($fail === 0 ? 0 : 1);

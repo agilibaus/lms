@@ -42,7 +42,7 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 }
 
 /** Il collegamento come lo legge la pagina dello studente. */
-function letto(string $link): ?array
+function lettoDalLink(string $link): ?array
 {
     parse_str((string) parse_url($link, PHP_URL_QUERY), $get);
 
@@ -62,14 +62,14 @@ $partenze = [
 
 foreach ($partenze as [$da, $id, $parametri, $atteso]) {
     $link = ContestoStudente::link(5, $da, $id, $parametri);
-    $c = letto($link);
+    $c = lettoDalLink($link);
     $indietro = $c === null ? null : ContestoStudente::indietro($c);
     check("da «{$da}» si torna a {$atteso}", $indietro === $atteso, $link . ' → ' . var_export($indietro, true));
 }
 
-$c = letto(ContestoStudente::link(5, 'corso', 7));
+$c = lettoDalLink(ContestoStudente::link(5, 'corso', 7));
 check('dal corso il contesto e\' il corso', $c !== null && $c['tipo'] === 'corso' && $c['id'] === 7);
-$c = letto(ContestoStudente::link(5, 'scheda-gruppo', 4));
+$c = lettoDalLink(ContestoStudente::link(5, 'scheda-gruppo', 4));
 check('dalla gestione del gruppo il contesto e\' il gruppo', $c !== null && $c['tipo'] === 'gruppo' && $c['id'] === 4);
 check('il collegamento resta sulla pagina dello studente', str_starts_with(ContestoStudente::link(5, 'corso', 7), '/reports/students/5?'));
 
@@ -93,7 +93,7 @@ check('un `torna` troppo lungo si lascia', ContestoStudente::indietro($c) === '/
 $c = ContestoStudente::daRichiesta(['corso' => '7', 'da' => 'corso', 'torna' => ['giorni' => '30']]);
 check('un `torna` che non e\' un testo si lascia', ContestoStudente::indietro($c) === '/reports/courses/7');
 $link = ContestoStudente::link(5, 'fermi', 7, ['giorni' => '30', 'x' => ['a'], 'Strano!' => '1']);
-check('dalla pagina di partenza passano solo i parametri semplici', ContestoStudente::indietro(letto($link)) === '/reports/fermi?giorni=30', $link);
+check('dalla pagina di partenza passano solo i parametri semplici', ContestoStudente::indietro(lettoDalLink($link)) === '/reports/fermi?giorni=30', $link);
 
 echo "\n3. Un contesto storto non c'e'\n";
 
@@ -110,9 +110,9 @@ check('un `da` del corso con un gruppo torna al gruppo', ContestoStudente::indie
 
 echo "\n4. I file scaricati\n";
 
-$c = letto(ContestoStudente::link(5, 'griglia', 7, ['gruppo' => '3']));
+$c = lettoDalLink(ContestoStudente::link(5, 'griglia', 7, ['gruppo' => '3']));
 check('dal corso, solo il corso', ContestoStudente::perScaricare($c) === '?corso=7', ContestoStudente::perScaricare($c));
-$c = letto(ContestoStudente::link(5, 'scheda-gruppo', 4));
+$c = lettoDalLink(ContestoStudente::link(5, 'scheda-gruppo', 4));
 check('dal gruppo, solo il gruppo', ContestoStudente::perScaricare($c) === '?gruppo=4');
 check('senza contesto, niente', ContestoStudente::perScaricare(null) === '');
 

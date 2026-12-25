@@ -41,7 +41,7 @@ $file = ['README.md', 'manuale.md', 'bin/avvisi', 'app/Core/Avvisi.php', 'app/Co
 $diverse = [];
 
 foreach ($file as $nome) {
-    foreach (file($radice . '/' . $nome) as $i => $riga) {
+    foreach (file($radice . '/' . $nome) ?: [] as $i => $riga) {
         if (!preg_match('~\\bavvisi\\b~', $riga)) {
             continue;
         }
@@ -60,11 +60,8 @@ check('bin/avvisi: ogni quarto d\'ora in tutti i testi', $diverse === [], implod
 
 // 3. La tabella di Impostazioni › «Comandi pianificati» dice lo stesso.
 require_once $radice . '/app/Core/ComandiPianificati.php';
-$avvisi = array_values(array_filter(
-    \App\Core\ComandiPianificati::COMANDI,
-    static fn (array $c): bool => $c['file'] === 'bin/avvisi'
-))[0] ?? [];
-check('Comandi pianificati: Avvisi «ogni 15 minuti»', ($avvisi['frequenza'] ?? '') === 'ogni 15 minuti', 'dice: ' . ($avvisi['frequenza'] ?? 'niente'));
+$frequenza = array_column(\App\Core\ComandiPianificati::COMANDI, 'frequenza', 'file')['bin/avvisi'];
+check('Comandi pianificati: Avvisi «ogni 15 minuti»', $frequenza === 'ogni 15 minuti', 'dice: ' . $frequenza);
 
 echo PHP_EOL . "Totale: {$ok} superati, {$fail} falliti" . PHP_EOL;
 exit($fail > 0 ? 1 : 0);

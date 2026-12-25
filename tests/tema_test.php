@@ -29,6 +29,7 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../config/config.php';
 
 use App\Core\ElementStyle;
+use App\Core\Settings;
 use App\Core\Theme;
 
 $ok = 0;
@@ -97,14 +98,25 @@ try {
 
     echo '  --   tavolozza attiva qui: ' . $scelta . PHP_EOL;
 
-    if ($scelta === Theme::PREDEFINITA && Theme::valori()['primary'] === Theme::TAVOLOZZE[Theme::PREDEFINITA]['primary']) {
+    // Non solo i colori: il blocco porta anche gli angoli, le misure e i
+    // caratteri, e basta una di queste scelte perche' si stampi.
+    $tuttoPredefinito = $scelta === Theme::PREDEFINITA
+        && Theme::coloreValido((string) Settings::get(Theme::KEY_PRIMARY, '')) === null
+        && Theme::coloreValido((string) Settings::get(Theme::KEY_TEXT_COLOR, '')) === null
+        && Theme::raggioCorrente() === Theme::RAGGIO_PREDEFINITO
+        && Theme::misuraTestoCorrente() === Theme::MISURA_TESTO_PREDEFINITA
+        && Theme::misuraScenaCorrente() === Theme::MISURA_SCENA_PREDEFINITA
+        && Theme::fontScelto(Theme::KEY_FONT_AUTH) === null
+        && Theme::fontScelto(Theme::KEY_FONT_APP) === null;
+
+    if ($tuttoPredefinito) {
         check(
-            'con la tavolozza predefinita non si stampa niente',
+            'con l aspetto predefinito non si stampa niente',
             $blocco === '',
             'e gia quello del foglio di stile: stamparlo di nuovo e solo peso in piu'
         );
     } else {
-        check('con una tavolozza scelta si stampa qualcosa', $blocco !== '');
+        check('con una scelta diversa si stampa qualcosa', $blocco !== '');
     }
 
     if ($blocco !== '') {

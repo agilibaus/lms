@@ -77,7 +77,7 @@ function letture(PDO $pdo, callable $codice): int
     return $conta() - $prima - 1;
 }
 
-function utente(string $nome, string $ruolo, bool $attivo = true): int
+function creaUtente(string $nome, string $ruolo, bool $attivo = true): int
 {
     $id = UserModel::create("prova-report-volume-$nome@esempio.invalid", 'Password1!', 'Prova', $nome, $ruolo, $attivo);
 
@@ -160,15 +160,15 @@ function attesiDiPrima(PDO $pdo, array $incontri, ?string $perimetro): array
 pulisci($pdo);
 try {
     $admin = (int) $pdo->query("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")->fetchColumn();
-    $tutor = utente('tutor', 'tutor');
-    $altroTutor = utente('altro-tutor', 'tutor');
-    $a = utente('a', 'studente');
-    $b = utente('b', 'studente');
-    $c = utente('c', 'studente');
-    $spento = utente('spento', 'studente', false);
+    $tutor = creaUtente('tutor', 'tutor');
+    $altroTutor = creaUtente('altro-tutor', 'tutor');
+    $a = creaUtente('a', 'studente');
+    $b = creaUtente('b', 'studente');
+    $c = creaUtente('c', 'studente');
+    $spento = creaUtente('spento', 'studente', false);
     $corso = CourseModel::create(MARCHIO . ' corso', 'prova-report-volume-' . time(), null, true, $admin);
     $bozza = CourseModel::create(MARCHIO . ' bozza', 'prova-report-volume-bozza-' . time(), null, false, $admin);
-    $gruppi = [];
+    $gruppi = ['uno' => 0, 'due' => 0];
     foreach ([[$tutor, 'uno', [$a, $b, $spento]], [$altroTutor, 'due', [$c]]] as [$t, $nome, $membri]) {
         $pdo->prepare('INSERT INTO `groups` (name, tutor_id) VALUES (:n, :t)')->execute(['n' => MARCHIO . " $nome", 't' => $t]);
         $gruppi[$nome] = (int) $pdo->lastInsertId();
@@ -217,7 +217,7 @@ try {
     $ora = ultimeDiOra([$a, $b, $c]);
     check('la stessa di prima, per data, tipo e titolo', $ora === $prima, json_encode([$ora, $prima]));
     check('per a il questionario, per b la domanda', ($ora["$a-$corso"]['tipo'] ?? '') === 'questionario' && ($ora["$b-$corso"]['tipo'] ?? '') === 'domanda');
-    check('lezione e video alla stessa ora: la lezione, come prima', ultimeDiOra([$a]) !== [] && (function () use ($pdo, $a, $l1, $corso): bool {
+    check('lezione e video alla stessa ora: la lezione, come prima', ultimeDiOra([$a]) !== [] && (function () use ($pdo, $a, $corso): bool {
         $pdo->prepare('DELETE FROM quiz_attempts WHERE user_id = :u')->execute(['u' => $a]);
         $pdo->prepare('DELETE FROM live_session_attendance WHERE user_id = :u')->execute(['u' => $a]);
         return (ultimeDiOra([$a])["$a-$corso"]['tipo'] ?? '') === 'lezione' && ultimeDiPrima($pdo, [$a]) === ultimeDiOra([$a]);
@@ -272,7 +272,7 @@ try {
 
     $delGruppo = static fn (array $righe): array => array_values(array_map(static fn (array $s): int => (int) $s['id'], array_filter($righe, static fn (array $s): bool => (int) ($s['group_id'] ?? 0) === $gruppi['uno'])));
     $tutti = LiveSessionModel::all();
-    $diUnGruppo = method_exists(LiveSessionModel::class, 'forGroups') ? LiveSessionModel::forGroups([$gruppi['uno']]) : [];
+    $diUnGruppo = LiveSessionModel::forGroups([$gruppi['uno']]);
     check('gli incontri di un gruppo: quelli di tutti filtrati, nello stesso ordine', array_map(static fn (array $s): int => (int) $s['id'], $diUnGruppo) === $delGruppo($tutti));
     $panoramica = array_map(static fn (array $s): int => (int) $s['id'], LiveSessionModel::overview(null, [$gruppi['uno']]));
     $tuttaFiltrata = array_values(array_intersect(array_map(static fn (array $s): int => (int) $s['id'], LiveSessionModel::overview(null)), $delGruppo($tutti)));

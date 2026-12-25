@@ -79,7 +79,7 @@ $leggi = static fn (string $csv): array => UserImport::leggi($csv);
 
 $r = $leggi("email;nome;cognome\nmario@example.it;Maria Grazia;Rossi\n")['righe'][0] ?? [];
 check('colonne «nome» e «cognome»: prese come sono',
-    ($r['first_name'] ?? '') === 'Maria Grazia' && ($r['last_name'] ?? '') === 'Rossi', json_encode($r));
+    ($r['first_name'] ?? '') === 'Maria Grazia' && $r['last_name'] === 'Rossi', json_encode($r));
 
 $e = $leggi("email;nome completo\nmario@example.it;Mario Rossi\n");
 check('colonna unica «nome completo»: il file si rifiuta (deciso da Elena)',

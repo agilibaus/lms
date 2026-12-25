@@ -187,9 +187,8 @@ try {
     $ids4 = array_keys($q4['domande']);
     $unaPerUna = array_map(static fn (int $d): array => QuizOptionModel::forQuestion($d), array_combine($ids4, $ids4));
     $senza = array_map(static fn (int $d): array => QuizOptionModel::forQuestionWithoutAnswers($d), array_combine($ids4, $ids4));
-    $insieme = method_exists(QuizOptionModel::class, 'forQuestions');
-    check('le opzioni lette insieme sono quelle lette domanda per domanda', $insieme && QuizOptionModel::forQuestions($ids4, true) === $unaPerUna);
-    check('anche senza le risposte giuste', $insieme && QuizOptionModel::forQuestions($ids4, false) === $senza);
+    check('le opzioni lette insieme sono quelle lette domanda per domanda', QuizOptionModel::forQuestions($ids4, true) === $unaPerUna);
+    check('anche senza le risposte giuste', QuizOptionModel::forQuestions($ids4, false) === $senza);
 
     come($studente, 'studente');
     $due = contaQuery(pagina(QuizController::class, 'show', ['id' => (string) $q2['id']]));
@@ -238,7 +237,7 @@ try {
                 $corsoPerCorso[$c] = $n;
             }
         }
-        $contate[$ruolo] = method_exists(BachecaScope::class, 'daValutare') ? BachecaScope::daValutare($corsi) : null;
+        $contate[$ruolo] = BachecaScope::daValutare($corsi);
         check("per $ruolo, le stesse proposte contate corso per corso", $contate[$ruolo] === $corsoPerCorso, json_encode([$contate[$ruolo], $corsoPerCorso]));
     }
     check('il tutor conta solo le proposte dei suoi gruppi', ($contate['tutor'][$corsi[0]] ?? 0) === 2 && ($contate['admin'][$corsi[0]] ?? 0) === 3, json_encode($contate));
@@ -254,7 +253,7 @@ try {
 
     $ids = array_map('intval', $pdo->query('SELECT id FROM courses ORDER BY id DESC LIMIT 6')->fetchAll(PDO::FETCH_COLUMN));
     $corsoPerCorso = array_combine($ids, array_map(static fn (int $c): array => ModuleModel::contenuti($c), $ids));
-    $insieme = method_exists(ModuleModel::class, 'contenutiDeiCorsi') ? ModuleModel::contenutiDeiCorsi($ids) : null;
+    $insieme = ModuleModel::contenutiDeiCorsi($ids);
     check('gli stessi moduli letti corso per corso, senza la verifica finale', $insieme === $corsoPerCorso);
     come($admin, 'admin');
     $prima = contaQuery(pagina(LiveSessionController::class, 'createForm', []));

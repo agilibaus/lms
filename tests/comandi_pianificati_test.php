@@ -75,7 +75,7 @@ $leggi = static fn (string $k): ?string => $valori[$k] ?? null;
 check('uno regolare, uno fermo, uno mai partito: 2', C::daControllare($leggi, $adesso) === 2);
 $elenco = C::elenco($leggi, $adesso);
 check('l\'elenco dice i tre stati, nell\'ordine', array_column($elenco, 'stato') === [C::REGOLARE, C::FERMO, C::MAI]);
-check('tutti regolari: 0', C::daControllare(static fn (string $k): ?string => $fa(60), $adesso) === 0);
+check('tutti regolari: 0', C::daControllare(static fn (string $k): string => $fa(60), $adesso) === 0);
 
 echo "\n4. Quanto tempo fa\n";
 

@@ -53,3 +53,30 @@ parameters:
         -
             identifier: identical.alwaysTrue
             path: tests/*
+
+        # Lo stesso conteggio, nell'altra forma: exit($fail > 0 ? 1 : 0).
+        -
+            identifier: greater.alwaysFalse
+            path: tests/*
+
+        # Ogni test ha la sua check(), alcune con un terzo parametro per il
+        # dettaglio e altre senza. I test girano uno per volta, ma PHPStan li
+        # legge insieme, e misura tutte le chiamate sulla prima che trova.
+        -
+            message: '#^Function check invoked with 3 parameters, 2 required\.$#'
+            path: tests/*
+
+        # Le prove sulle costanti (le tavolozze, le misure, i testi) dicono
+        # quello che deve restare vero: con i valori di oggi lo e' sempre, ed
+        # e' il loro mestiere. Falliscono il giorno che un valore cambia.
+        -
+            identifiers:
+                - booleanAnd.alwaysTrue
+                - booleanOr.alwaysTrue
+                - function.impossibleType
+                - greater.alwaysTrue
+                - greaterOrEqual.alwaysTrue
+                - isset.offset
+                - notIdentical.alwaysTrue
+                - smallerOrEqual.alwaysTrue
+            path: tests/tema_test.php

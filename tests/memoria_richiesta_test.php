@@ -48,7 +48,7 @@ function check(string $label, bool $condition, string $dettaglio = ''): void
 }
 
 /** Svuota le memorie statiche di una classe, come all'inizio di una richiesta. */
-function nuovaRichiesta(string $classe): void
+function azzeraMemoria(string $classe): void
 {
     $r = new ReflectionClass($classe);
     foreach ($r->getProperties(ReflectionProperty::IS_STATIC) as $p) {
@@ -76,8 +76,8 @@ try {
     echo PHP_EOL . 'Chiesti 5 volte, letti una' . PHP_EOL;
 
     $volte = static fn (int $n, callable $f): callable => static function () use ($n, $f): void {
-        nuovaRichiesta(CourseModel::class);
-        nuovaRichiesta(UserModel::class);
+        azzeraMemoria(CourseModel::class);
+        azzeraMemoria(UserModel::class);
         for ($i = 0; $i < $n; $i++) {
             $f();
         }
@@ -91,18 +91,18 @@ try {
 
     echo PHP_EOL . 'Dopo una scrittura si rilegge' . PHP_EOL;
 
-    nuovaRichiesta(CourseModel::class);
+    azzeraMemoria(CourseModel::class);
     CourseModel::find($corso);
     CourseModel::update($corso, MARCHIO . ' nuovo', 'prova-memoria-nuovo-' . time(), null, false);
-    check('il corso modificato', CourseModel::find($corso)['title'] === MARCHIO . ' nuovo');
+    check('il corso modificato', (CourseModel::find($corso)['title'] ?? '') === MARCHIO . ' nuovo');
     CourseModel::updateCover($corso, 'copertina.jpg', 'Prova');
-    check('la copertina', CourseModel::find($corso)['cover_image'] === 'copertina.jpg');
+    check('la copertina', (CourseModel::find($corso)['cover_image'] ?? '') === 'copertina.jpg');
     TreParoleModel::imposta($corso, true);
-    check('Tre parole', CourseModel::find($corso)['three_words_since'] !== null);
+    check('Tre parole', (CourseModel::find($corso)['three_words_since'] ?? null) !== null);
     CourseModel::delete($corso);
     check('il corso eliminato', CourseModel::find($corso) === null);
 
-    nuovaRichiesta(UserModel::class);
+    azzeraMemoria(UserModel::class);
     UserModel::tutorIdsForAssistant($assistente);
     UserModel::setAssistantTutors($assistente, 'assistente', [$tutor1, $tutor2]);
     check('i tutor cambiati', UserModel::tutorIdsForAssistant($assistente) === [$tutor1, $tutor2]);

@@ -214,18 +214,18 @@ $oggi = new DateTimeImmutable('2026-10-14 10:00:00');
 $corrente = '2026-10';
 
 foreach ([
-    null => $corrente,
-    '' => $corrente,
-    'next tuesday' => $corrente,
-    '+30 years' => $corrente,
-    '2026-13' => $corrente,
-    '2026-00' => $corrente,
-    '9999-01' => $corrente,
-    '1900-01' => $corrente,
-    '2026-1' => $corrente,
-    '2026-11' => '2026-11',
-    '2025-01' => '2025-01',
-] as $dato => $atteso) {
+    [null, $corrente],
+    ['', $corrente],
+    ['next tuesday', $corrente],
+    ['+30 years', $corrente],
+    ['2026-13', $corrente],
+    ['2026-00', $corrente],
+    ['9999-01', $corrente],
+    ['1900-01', $corrente],
+    ['2026-1', $corrente],
+    ['2026-11', '2026-11'],
+    ['2025-01', '2025-01'],
+] as [$dato, $atteso]) {
     $avuto = Agenda::meseChiesto($dato === '' ? '' : (string) $dato, $oggi)->format('Y-m');
 
     check(

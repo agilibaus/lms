@@ -213,8 +213,8 @@ try {
 
     check(
         'i moduli chiusi dalla catena si tolgono dal conto',
-        ($riepilogo['disponibili'] - $tolti['lezioni']) === 1,
-        'corretto: ' . ($riepilogo['disponibili'] - $tolti['lezioni']) . ' invece di 1'
+        (($riepilogo['disponibili'] ?? 0) - $tolti['lezioni']) === 1,
+        'corretto: ' . (($riepilogo['disponibili'] ?? 0) - $tolti['lezioni']) . ' invece di 1'
     );
 
     $pdo->prepare('INSERT IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (:u, :l)')
