@@ -143,6 +143,7 @@ class ReportModel
                        INNER JOIN quizzes q ON q.id = qa.quiz_id
                        INNER JOIN modules m ON m.id = q.module_id
                       WHERE m.course_id = c.id AND qa.user_id = e.user_id AND qa.passed = 1) AS quizzes_passed,
+                    ' . EnrollmentModel::requisiti() . ' AS ha_i_requisiti,
                     cert.certificate_code, cert.issued_at AS certificate_issued_at, cert.revoked_at AS certificate_revoked_at
              FROM enrollments e
              INNER JOIN courses c ON c.id = e.course_id

@@ -362,7 +362,7 @@ const VALIDI = { price: '49,00', payment_link_url: LINK, payment_link_id: 'plink
         c = corso(C.bozzaPagata);
         check('supervisore: salvando la bozza a pagamento, modalita\', prezzo e link restano',
             c.enrollment_mode === 'paid' && Number(c.price_cents) === 3000 && c.payment_link_url === LINK && c.payment_link_id === 'plink_bozza1', [JSON.stringify(c)]);
-        await posta(sup, '/admin/courses', [['title', '[prova-pagamenti] nuovo del supervisore'], ['enrollment_mode', 'paid'],
+        await posta(sup, '/admin/courses', [['title', '[prova-pagamenti] nuovo del supervisore'], ['enrollment_mode', 'paid'], ['completato_con', 'questionari'],
             ['price', '10'], ['payment_link_url', LINK], ['payment_link_id', 'plink_sup3']], '/admin/courses/create');
         const nuovo = riga('SELECT enrollment_mode, price_cents FROM courses WHERE title = ?', '[prova-pagamenti] nuovo del supervisore');
         check('supervisore: un corso nuovo con «paid» nasce «Chiuso», senza prezzo',

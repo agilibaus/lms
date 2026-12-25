@@ -546,6 +546,8 @@ class QuizController
         try {
             $salva();
             QuizAttemptModel::applicaRicalcolo($esiti);
+            // Un voto che diventa sufficiente puo' completare il corso (25/12).
+            EnrollmentModel::segnaCompletato((int) (ModuleModel::find((int) $quiz['module_id'])['course_id'] ?? 0));
             $db->commit();
         } catch (\Throwable $e) {
             $db->rollBack();
@@ -877,6 +879,8 @@ class QuizController
         $attemptId = QuizAttemptModel::create((int) Auth::id(), (int) $quiz['id'], $scorePct, $passed, $answers);
 
         if ($passed) {
+            EnrollmentModel::segnaCompletato((int) $module['course_id'], (int) Auth::id());
+
             // Superare l'ultimo quiz mancante puo' completare i requisiti del
             // certificato. Un certificato che non si riesce a generare (per
             // esempio senza Dompdf) non deve far perdere allo studente la

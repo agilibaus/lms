@@ -5775,6 +5775,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 .quiz-tipo legend {
+    padding: 0;
     margin-bottom: var(--spazio-piccolo);
     font-weight: 500;
 }

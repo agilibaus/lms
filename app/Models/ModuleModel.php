@@ -221,6 +221,9 @@ class ModuleModel
 
         if ($module !== null) {
             self::verificaInFondo((int) $module['course_id']);
+            // Un questionario che smette di essere obbligatorio puo' essere
+            // quello che mancava a qualcuno per completare il corso (25/12).
+            EnrollmentModel::segnaCompletato((int) $module['course_id']);
         }
     }
 

@@ -107,6 +107,12 @@ class CourseController extends AdminController
 
         $this->rifiutaOltreIlLimite($data, 0, '/admin/courses/create');
 
+        // Nessuna delle due e' gia' scelta: una regola che non si e' vista non
+        // si scopre a corso avviato (25/12).
+        if ($data['completato_con'] === null) {
+            $this->riproponi($data, 0, '/admin/courses/create', 'Scegli quando il corso è completato.');
+        }
+
         $pagamento = $this->pagamentoDaSalvare($data, $modalita, null, '/admin/courses/create');
 
         $courseId = CourseModel::create(
@@ -127,6 +133,7 @@ class CourseController extends AdminController
             CourseModel::impostaPagamento($courseId, $pagamento['prezzo'], $pagamento['link'], $pagamento['plink']);
         }
 
+        CourseModel::impostaCompletatoCon($courseId, $data['completato_con']);
         TreParoleModel::imposta($courseId, $data['three_words']);
 
         $this->success('Corso creato.', '/admin/courses/' . $courseId . '/edit');
@@ -176,6 +183,9 @@ class CourseController extends AdminController
                 UserModel::byRoles(['studente']),
                 static fn (array $u): bool => !in_array((int) $u['id'], $enrolledIds, true)
             )),
+            // Dal primo iscritto non si cambia piu' quando il corso e'
+            // completato (25/12).
+            'completatoBloccato' => $enrolledIds !== [],
             'canDelete' => Auth::can('course.delete'),
             // Dal database, non dal modulo riproposto: a una bozza non si
             // iscrive nessuno (06/11).
@@ -224,6 +234,16 @@ class CourseController extends AdminController
 
         $this->rifiutaOltreIlLimite($data, $id, $redirect);
 
+        // Quando il corso e' completato si sceglie finche' non ha iscritti
+        // (25/12): dal primo, le voci sono spente e non arrivano, e resta
+        // com'era. Una scelta diversa arriva solo se qualcuno si e' iscritto
+        // mentre la pagina era aperta, o a mano.
+        if ($data['completato_con'] !== null && $data['completato_con'] !== $course['completato_con']
+            && EnrollmentModel::quantiNelCorso($id) > 0) {
+            $data['completato_con'] = null;
+            $this->riproponi($data, $id, $redirect, 'Il corso ha già degli iscritti: non si può più cambiare quando è completato.');
+        }
+
         $pagamento = $this->pagamentoDaSalvare($data, $modalita, $course, $redirect);
 
         // Pubblicato o bozza (06/11): il supervisore non lo cambia. Un corso
@@ -257,6 +277,10 @@ class CourseController extends AdminController
 
         if ($pagamento !== null) {
             CourseModel::impostaPagamento($id, $pagamento['prezzo'], $pagamento['link'], $pagamento['plink']);
+        }
+
+        if ($data['completato_con'] !== null) {
+            CourseModel::impostaCompletatoCon($id, $data['completato_con']);
         }
 
         TreParoleModel::imposta($id, $data['three_words']);
@@ -645,7 +669,7 @@ class CourseController extends AdminController
     // ---------------------------------------------------------------
 
     /**
-     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, prezzo: string, link: string, plink: string}
+     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string}
      */
     private function dataFromPost(): array
     {
@@ -665,6 +689,7 @@ class CourseController extends AdminController
             'is_published' => isset($_POST['is_published']),
             'enrollment_mode' => in_array($mode, ['open', 'request', 'closed', CorsiAPagamento::MODALITA], true) ? $mode : 'closed',
             'three_words' => isset($_POST['three_words']),
+            'completato_con' => in_array($_POST['completato_con'] ?? null, ['lezioni', 'questionari'], true) ? $_POST['completato_con'] : null,
             // I tre campi del pagamento, come sono stati scritti: contano solo
             // con «A pagamento» (`pagamentoDaSalvare()`).
             'prezzo' => trim((string) ($_POST['price'] ?? '')),
@@ -706,7 +731,7 @@ class CourseController extends AdminController
      * assegnato a un gruppo o ha richieste in attesa, il salvataggio si
      * rifiuta e il modulo torna con quello che era stato scritto.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
      * @param array<string, mixed>|null $corso
      * @return array{prezzo: int, link: string, plink: string}|null
      */
@@ -759,7 +784,7 @@ class CourseController extends AdminController
      * Un salvataggio rifiutato per un'altra ragione, come il titolo
      * mancante, il testo non lo tiene: e' il comportamento di prima.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
      */
     private function rifiutaOltreIlLimite(array $data, int $courseId, string $redirect): void
     {
@@ -779,7 +804,7 @@ class CourseController extends AdminController
      * Rifiuta il salvataggio e ripropone il modulo con quello che era stato
      * scritto, una volta sola (`riprendi()`).
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
      */
     private function riproponi(array $data, int $courseId, string $redirect, string $messaggio): never
     {
@@ -797,7 +822,8 @@ class CourseController extends AdminController
                 'prezzo_testo' => $data['prezzo'],
                 'payment_link_url' => $data['link'],
                 'payment_link_id' => $data['plink'],
-            ],
+                // Spenta, la scelta non arriva: resta quella del corso.
+            ] + ($data['completato_con'] === null ? [] : ['completato_con' => $data['completato_con']]),
         ];
 
         $this->fail($messaggio, $redirect);

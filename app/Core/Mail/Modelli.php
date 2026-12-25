@@ -295,8 +295,8 @@ final class Modelli
             'corso_completato' => [
                 'gruppo' => 'corso',
                 'titolo' => 'Corso completato',
-                'quando' => 'Quando si emette l’attestato di un corso: da solo, a lezioni completate e questionari '
-                    . 'superati, o a mano dallo staff.',
+                'quando' => 'Quando si emette l’attestato di un corso: da solo, quando lo studente completa '
+                    . 'il corso, o a mano dallo staff.',
                 'oggetto' => 'EMAIL_COMPLETATO_OGGETTO',
                 'testo' => 'EMAIL_COMPLETATO_TESTO',
                 'predefinito' => [

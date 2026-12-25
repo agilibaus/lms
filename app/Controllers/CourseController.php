@@ -175,8 +175,9 @@ class CourseController
             ? LessonProgressModel::completedLessonIdsForCourse($userId, $courseId)
             : [];
 
-        // Il certificato puo' maturare anche solo completando le lezioni (se il corso
-        // non ha quiz): la verifica qui copre quel caso, l'altro e' in QuizController.
+        // L'attestato si emette alla lezione o al questionario che completa il
+        // corso; la verifica qui copre chi ha i requisiti perche' il corso e'
+        // cambiato dopo.
         if ($isStudent) {
             try {
                 CertificateService::issueIfEligible($userId, $courseId);

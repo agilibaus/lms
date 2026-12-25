@@ -229,6 +229,22 @@ class CourseModel
     }
 
     /**
+     * Quando il corso e' completato (25/12, Alessandro): 'lezioni' o
+     * 'questionari' (`EnrollmentModel::requisiti`). Si sceglie finche' il
+     * corso non ha iscritti: la condizione sta nella query, cosi' uno
+     * studente che si iscrive nello stesso momento non si vede cambiare la
+     * regola.
+     */
+    public static function impostaCompletatoCon(int $id, string $regola): void
+    {
+        self::dimentica();
+        Database::connection()->prepare(
+            'UPDATE courses SET completato_con = :regola
+             WHERE id = :id AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = :corso)'
+        )->execute(['regola' => $regola === 'lezioni' ? 'lezioni' : 'questionari', 'id' => $id, 'corso' => $id]);
+    }
+
+    /**
      * Registra una visita dello studente alla pagina di un corso con un
      * obiettivo e restituisce quante sono, compresa questa (11/10). Una
      * scrittura e una lettura; il conto lo fa il database.

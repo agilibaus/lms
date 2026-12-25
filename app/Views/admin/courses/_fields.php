@@ -11,6 +11,7 @@ use App\Core\TestoBreve;
  * Campi condivisi fra creazione e modifica del corso.
  *
  * @var array|null $course
+ * @var bool|null $completatoBloccato il corso ha degli iscritti: la scelta su quando e' completato resta com'e' (25/12)
  */
 
 // Obiettivo e descrizione (11/10) accettano qualche tag HTML scritto a mano,
@@ -131,3 +132,27 @@ $conPagamento = CorsiAPagamento::nelModulo($admin, $mode);
         <script src="<?= App\Core\Risorsa::url('/assets/js/modalita-iscrizione.js') ?>"></script>
     <?php endif; ?>
 <?php endif; ?>
+
+<?php /* Quando il corso e' completato (25/12, Alessandro), e con lui
+         l'attestato: si sceglie finche' non ha iscritti. In un corso nuovo
+         nessuna delle due e' gia' scelta. */ ?>
+<?php
+$completato = (string) ($course['completato_con'] ?? '');
+$bloccato = (bool) ($completatoBloccato ?? false);
+?>
+<fieldset class="quiz-tipo" id="corso-completato" aria-describedby="completato-hint" <?= $bloccato ? 'disabled' : '' ?>>
+    <legend>Il corso è completato quando lo studente ha</legend>
+    <label class="quiz-tipo-scelta">
+        <input type="radio" name="completato_con" value="lezioni" required <?= $completato === 'lezioni' ? 'checked' : '' ?>>
+        <span><strong>Completato tutte le lezioni</strong> <span class="form-hint">Per completare il corso non serve superare i questionari, tranne quelli obbligatori.</span></span>
+    </label>
+    <label class="quiz-tipo-scelta">
+        <input type="radio" name="completato_con" value="questionari" required <?= $completato === 'questionari' ? 'checked' : '' ?>>
+        <span><strong>Completato tutte le lezioni e superato tutti i questionari</strong> <span class="form-hint">Compresa la verifica finale, se c’è.</span></span>
+    </label>
+    <p class="form-hint" id="completato-hint">
+        <?= $bloccato
+            ? 'Il corso ha già degli iscritti: la scelta non si può più cambiare.'
+            : 'Vale anche per l’attestato. Dal primo iscritto la scelta non si può più cambiare.' ?>
+    </p>
+</fieldset>

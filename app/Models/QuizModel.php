@@ -138,9 +138,19 @@ class QuizModel
 
     public static function delete(int $id): void
     {
+        $corso = Database::connection()->prepare(
+            'SELECT m.course_id FROM quizzes q INNER JOIN modules m ON m.id = q.module_id WHERE q.id = :id'
+        );
+        $corso->execute(['id' => $id]);
+        $courseId = (int) $corso->fetchColumn();
+
         // Domande, opzioni e tentativi seguono via FK ON DELETE CASCADE.
         $stmt = Database::connection()->prepare('DELETE FROM quizzes WHERE id = :id');
         $stmt->execute(['id' => $id]);
+
+        // Un questionario in meno: chi aveva solo quello da superare ha
+        // completato il corso (25/12).
+        EnrollmentModel::segnaCompletato($courseId);
     }
 
     public static function countQuestions(int $quizId): int
@@ -151,23 +161,5 @@ class QuizModel
         $stmt->execute(['quiz_id' => $quizId]);
 
         return (int) $stmt->fetchColumn();
-    }
-
-    /**
-     * Id di tutti i quiz di un corso (usati per verificare l'idoneita' al certificato).
-     *
-     * @return int[]
-     */
-    public static function idsForCourse(int $courseId): array
-    {
-        $stmt = Database::connection()->prepare(
-            'SELECT q.id
-             FROM quizzes q
-             INNER JOIN modules m ON m.id = q.module_id
-             WHERE m.course_id = :course_id'
-        );
-        $stmt->execute(['course_id' => $courseId]);
-
-        return array_map('intval', array_column($stmt->fetchAll(), 'id'));
     }
 }

@@ -210,6 +210,11 @@ CREATE TABLE courses (
     -- 'request' richiesta da approvare, 'closed' solo admin/tutor o gruppi,
     -- 'paid' a pagamento su Stripe (2026_11_06_corsi_a_pagamento.sql)
     enrollment_mode ENUM('open','request','closed','paid') NOT NULL DEFAULT 'closed',
+    -- Quando il corso e' completato, e con lui l'attestato
+    -- (2026_12_25_corso_completato.sql): 'lezioni' = le lezioni e i soli
+    -- questionari obbligatori, 'questionari' = le lezioni e tutti i
+    -- questionari. Si sceglie finche' il corso non ha iscritti.
+    completato_con  ENUM('lezioni','questionari') NOT NULL DEFAULT 'questionari',
     -- Solo per i corsi a pagamento: il prezzo in centesimi di euro, prima degli
     -- sconti; il link di pagamento di Stripe e il suo identificativo (plink_...).
     price_cents     INT UNSIGNED NULL DEFAULT NULL,

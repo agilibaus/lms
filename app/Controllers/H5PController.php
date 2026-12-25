@@ -200,10 +200,11 @@ class H5PController
         QuizAttemptModel::create($userId, (int) $quiz['id'], $punteggio['pct'], $superato, [], $punteggio);
 
         if ($superato) {
-            $module = ModuleModel::find((int) $quiz['module_id']);
+            $courseId = (int) (ModuleModel::find((int) $quiz['module_id'])['course_id'] ?? 0);
+            EnrollmentModel::segnaCompletato($courseId, $userId);
 
             try {
-                CertificateService::issueIfEligible($userId, (int) ($module['course_id'] ?? 0));
+                CertificateService::issueIfEligible($userId, $courseId);
             } catch (\RuntimeException $e) {
                 error_log('[Certificati] ' . $e->getMessage());
             }

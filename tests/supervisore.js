@@ -346,7 +346,7 @@ async function posta(page, url, campi, paginaToken) {
             scheda.pubblica === true && scheda.frase === 'Il corso lo pubblica l’Amministratore.' && !scheda.iscritti && !scheda.report, [JSON.stringify(scheda)]);
 
         // --- le azioni sul corso in bozza: si fanno -------------------------
-        const campiCorso = (titolo) => [['title', titolo], ['slug', ''], ['description', ''], ['objective', ''], ['enrollment_mode', 'closed'], ['is_published', '1']];
+        const campiCorso = (titolo) => [['title', titolo], ['slug', ''], ['description', ''], ['objective', ''], ['enrollment_mode', 'closed'], ['completato_con', 'questionari'], ['is_published', '1']];
         await posta(page, '/admin/courses/' + bozza.corso, campiCorso('[prova-supervisore] corso in bozza rinominato'), '/admin/courses/' + bozza.corso + '/edit');
         const dopo = json('$s = $pdo->prepare("SELECT title, is_published FROM courses WHERE id = ?"); $s->execute([$argv[1]]); echo json_encode($s->fetch(PDO::FETCH_ASSOC));', bozza.corso);
         check('salva la scheda del corso in bozza, ma «Pubblicato» mandato a mano non pubblica', dopo.title === '[prova-supervisore] corso in bozza rinominato' && Number(dopo.is_published) === 0, [JSON.stringify(dopo)]);

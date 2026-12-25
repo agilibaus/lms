@@ -23,8 +23,8 @@ class EnrollmentModel
     }
 
     /**
-     * Aggiorna la percentuale di completamento; imposta completed_at la prima
-     * volta che si raggiunge il 100%, senza sovrascriverlo se c'e' gia'.
+     * Aggiorna la percentuale delle lezioni fatte, e segna il corso come
+     * completato se adesso lo e' (`segnaCompletato`).
      *
      * IL «COMPLETATO» RESTA (17/11, Alessandro, come nella maggior parte
      * degli LMS): chi ha finito il corso resta completato anche se dopo si
@@ -35,16 +35,71 @@ class EnrollmentModel
     {
         $stmt = Database::connection()->prepare(
             'UPDATE enrollments
-             SET progress_pct = :progress_pct,
-                 completed_at = CASE WHEN :is_complete THEN COALESCE(completed_at, NOW()) ELSE completed_at END
+             SET progress_pct = :progress_pct
              WHERE user_id = :user_id AND course_id = :course_id'
         );
         $stmt->execute([
             'progress_pct' => $progressPct,
-            'is_complete' => $progressPct >= 100 ? 1 : 0,
             'user_id' => $userId,
             'course_id' => $courseId,
         ]);
+
+        self::segnaCompletato($courseId, $userId);
+    }
+
+    /**
+     * Che cosa serve per aver completato un corso (25/12, Alessandro), come
+     * condizione SQL sull'iscrizione `$e`. Una regola sola, per il
+     * «completato» e per l'attestato:
+     *
+     *   - il corso ha delle lezioni, e lo studente le ha fatte tutte;
+     *   - ha superato i questionari che contano: tutti, verifica finale
+     *     compresa, se il corso e' completato con i 'questionari'; solo gli
+     *     obbligatori se bastano le 'lezioni' (`courses.completato_con`).
+     */
+    public static function requisiti(string $e = 'e'): string
+    {
+        return "(EXISTS (SELECT 1 FROM lessons l_r INNER JOIN modules m_r ON m_r.id = l_r.module_id
+                          WHERE m_r.course_id = {$e}.course_id)
+                 AND NOT EXISTS (SELECT 1 FROM lessons l_r INNER JOIN modules m_r ON m_r.id = l_r.module_id
+                                  WHERE m_r.course_id = {$e}.course_id
+                                    AND NOT EXISTS (SELECT 1 FROM lesson_progress p_r
+                                                     WHERE p_r.lesson_id = l_r.id AND p_r.user_id = {$e}.user_id))
+                 AND NOT EXISTS (SELECT 1 FROM quizzes q_r INNER JOIN modules m_r ON m_r.id = q_r.module_id
+                                  INNER JOIN courses c_r ON c_r.id = m_r.course_id
+                                  WHERE m_r.course_id = {$e}.course_id
+                                    AND (c_r.completato_con = 'questionari' OR m_r.quiz_required = 1)
+                                    AND NOT EXISTS (SELECT 1 FROM quiz_attempts a_r
+                                                     WHERE a_r.quiz_id = q_r.id AND a_r.user_id = {$e}.user_id
+                                                       AND a_r.passed = 1)))";
+    }
+
+    /** Vero se l'iscritto ha adesso quello che serve per completare il corso. */
+    public static function haIRequisiti(int $userId, int $courseId): bool
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = :course_id AND ' . self::requisiti()
+        );
+        $stmt->execute(['user_id' => $userId, 'course_id' => $courseId]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /**
+     * Segna come completato il corso a chi adesso ha i requisiti: a uno
+     * studente, dopo una lezione o un questionario, o a tutti gli iscritti
+     * quando cambia il corso o cambiano i voti. Chi l'ha gia' completato
+     * tiene la sua data.
+     */
+    public static function segnaCompletato(int $courseId, ?int $userId = null): void
+    {
+        $stmt = Database::connection()->prepare(
+            'UPDATE enrollments e SET e.completed_at = NOW()
+             WHERE e.course_id = :course_id AND e.completed_at IS NULL'
+            . ($userId === null ? '' : ' AND e.user_id = :user_id')
+            . ' AND ' . self::requisiti()
+        );
+        $stmt->execute(['course_id' => $courseId] + ($userId === null ? [] : ['user_id' => $userId]));
     }
 
     /**
@@ -57,8 +112,8 @@ class EnrollmentModel
      *
      * Lo stesso conto di `LessonController::complete`: lezioni fatte su
      * lezioni del corso, due decimali, 0 se il corso non ha lezioni. Il
-     * «completato» resta a chi l'aveva (vedi `updateProgress`); chi arriva al
-     * 100% perche' si e' tolta la lezione che gli mancava lo diventa adesso.
+     * «completato» resta a chi l'aveva (vedi `updateProgress`); chi ha tutto
+     * perche' si e' tolta la lezione che gli mancava lo diventa adesso.
      * I certificati non si toccano: quelli emessi restano, e quello di chi
      * diventa idoneo lo emette la pagina del corso alla prossima visita.
      */
@@ -80,19 +135,17 @@ class EnrollmentModel
                           INNER JOIN modules m ON m.id = l.module_id
                          WHERE m.course_id = :corso_fatte
                          GROUP BY lp.user_id) f ON f.user_id = e.user_id
-             SET e.progress_pct = IF(:lezioni > 0, ROUND(100 * COALESCE(f.fatte, 0) / :lezioni_div, 2), 0),
-                 e.completed_at = CASE WHEN :lezioni_fine > 0 AND COALESCE(f.fatte, 0) >= :lezioni_tutte
-                                       THEN COALESCE(e.completed_at, NOW()) ELSE e.completed_at END
+             SET e.progress_pct = IF(:lezioni > 0, ROUND(100 * COALESCE(f.fatte, 0) / :lezioni_div, 2), 0)
              WHERE e.course_id = :course_id'
         );
         $stmt->execute([
             'corso_fatte' => $courseId,
             'lezioni' => $lezioni,
             'lezioni_div' => $lezioni,
-            'lezioni_fine' => $lezioni,
-            'lezioni_tutte' => $lezioni,
             'course_id' => $courseId,
         ]);
+
+        self::segnaCompletato($courseId);
     }
 
     /**

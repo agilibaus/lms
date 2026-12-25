@@ -104,7 +104,7 @@ async function posta(page, url, campi, paginaToken) {
     }, [url, campi]);
 }
 
-const campiCorso = (titolo, pubblicato = false) => [['title', titolo], ['slug', ''], ['description', ''], ['objective', ''], ['enrollment_mode', 'closed']]
+const campiCorso = (titolo, pubblicato = false) => [['title', titolo], ['slug', ''], ['description', ''], ['objective', ''], ['enrollment_mode', 'closed'], ['completato_con', 'questionari']]
     .concat(pubblicato ? [['is_published', '1']] : []);
 
 /** Come si presenta la scheda del corso a chi e' entrato. */

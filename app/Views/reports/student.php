@@ -186,9 +186,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                      strada b): se dopo il completamento il corso ha avuto
                      lezioni o questionari nuovi, percentuale e certificato
                      restano, e una nota dice perche' i conti non tornano. */ ?>
-            <?php if ($course['completed_at'] !== null
-                && ((int) $course['lessons_completed'] < (int) $course['lessons_total']
-                    || (int) $course['quizzes_passed'] < (int) $course['quizzes_total'])): ?>
+            <?php if ($course['completed_at'] !== null && (int) $course['ha_i_requisiti'] === 0): ?>
                 <p class="riquadro-intro">
                     Completato il <?= htmlspecialchars($quando((string) $course['completed_at'])) ?>, prima che il corso cambiasse.
                 </p>

@@ -8,53 +8,22 @@ use App\Core\Mail\Mailer;
 use App\Models\CertificateModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
-use App\Models\LessonModel;
-use App\Models\LessonProgressModel;
-use App\Models\QuizAttemptModel;
-use App\Models\QuizModel;
 use App\Models\UserModel;
 
 /**
  * Idoneita' ed emissione dei certificati.
  *
- * Regola di idoneita' (scelta in fase di progetto): lo studente deve aver
- * completato tutte le lezioni del corso E superato tutti i quiz presenti.
+ * Regola di idoneita': la stessa del corso completato, che ogni corso sceglie
+ * (25/12, `EnrollmentModel::requisiti`).
  * Admin/tutor possono comunque emettere o revocare manualmente.
  */
 class CertificateService
 {
     private const STORAGE_SUBDIR = 'certificates';
 
-    /**
-     * @return array{eligible: bool, lessons_total: int, lessons_done: int, quizzes_total: int, quizzes_passed: int}
-     */
-    public static function eligibility(int $userId, int $courseId): array
-    {
-        $lessonsTotal = LessonModel::countForCourse($courseId);
-        $lessonsDone = LessonProgressModel::countCompletedForCourse($userId, $courseId);
-        $quizIds = QuizModel::idsForCourse($courseId);
-        $quizzesPassed = count(array_intersect(
-            $quizIds,
-            QuizAttemptModel::passedQuizIdsForCourse($userId, $courseId)
-        ));
-
-        $enrolled = EnrollmentModel::find($userId, $courseId) !== null;
-
-        return [
-            'eligible' => $enrolled
-                && $lessonsTotal > 0
-                && $lessonsDone >= $lessonsTotal
-                && $quizzesPassed >= count($quizIds),
-            'lessons_total' => $lessonsTotal,
-            'lessons_done' => $lessonsDone,
-            'quizzes_total' => count($quizIds),
-            'quizzes_passed' => $quizzesPassed,
-        ];
-    }
-
     public static function isEligible(int $userId, int $courseId): bool
     {
-        return self::eligibility($userId, $courseId)['eligible'];
+        return EnrollmentModel::haIRequisiti($userId, $courseId);
     }
 
     /**
