@@ -155,7 +155,7 @@ $stati = [
                 <?php if (!$inAttesa): ?>
                     <label class="checkbox-label">
                         <input type="checkbox" name="featured" value="1" <?= (int) ($risorsa['featured'] ?? 0) === 1 ? 'checked' : '' ?>>
-                        In evidenza: sta in cima alla sua categoria
+                        In evidenza: sta in cima al suo modulo
                     </label>
                 <?php endif; ?>
             <?php endif; ?>

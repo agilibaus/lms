@@ -16,6 +16,7 @@ use App\Models\GroupModel;
 /** @var bool $canChooseTutor */
 /** @var array $members */
 /** @var array $courses */
+/** @var array<int, int> $giaAperti per corso, i moduli gia' aperti per una data del corso passata (26/12) */
 /** @var array $availableStudents */
 /** @var array $availableCourses */
 /** @var bool|null $ciSonoCorsiAPagamento la riga sotto «Assegna corso» (06/11) */
@@ -110,6 +111,17 @@ $members = $ordineMembri->applica($members);
                         </form>
                     <?php endif; ?>
                 </li>
+                <?php $aperti = $giaAperti[(int) $course['id']] ?? 0; ?>
+                <?php if ($aperti > 0): ?>
+                    <li class="assign-avviso">
+                        <div class="alert alert-warning"><p>
+                            <?= $aperti === 1
+                                ? '1 modulo ha una data del corso già passata: per questo gruppo risulta già aperto.'
+                                : $aperti . ' moduli hanno una data del corso già passata: per questo gruppo risultano già aperti.' ?>
+                            <a href="/admin/groups/<?= $groupId ?>/courses/<?= (int) $course['id'] ?>/date">Imposta le date del gruppo</a>.
+                        </p></div>
+                    </li>
+                <?php endif; ?>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>

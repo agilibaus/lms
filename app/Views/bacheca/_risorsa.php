@@ -25,7 +25,7 @@ $torna = '<input type="hidden" name="torna" value="' . htmlspecialchars($qui, EN
 ?>
 <li class="bacheca-risorsa<?= (int) $r['featured'] === 1 ? ' in-evidenza' : '' ?>" id="risorsa-<?= $rid ?>">
     <div class="bacheca-testa">
-        <h2 class="bacheca-titolo"><?= htmlspecialchars((string) $r['title']) ?></h2>
+        <h3 class="bacheca-titolo"><?= htmlspecialchars((string) $r['title']) ?></h3>
         <span class="badge badge-muted"><?= htmlspecialchars(Bacheca::TIPI[(string) $r['kind']] ?? 'Altro') ?></span>
         <?php if ((int) $r['featured'] === 1): ?>
             <span class="badge badge-success">In evidenza</span>

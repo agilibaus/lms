@@ -17,6 +17,7 @@ use App\Core\View;
 use App\Models\BoardModel;
 use App\Models\CourseModel;
 use App\Models\GroupModel;
+use App\Models\ModuleModel;
 use App\Models\UserModel;
 use App\Core\Errore;
 
@@ -87,7 +88,7 @@ class BoardController
             'categoria' => $categoria,
             'mie' => $mie,
             'conteggi' => ['tutte' => count($tutte), 'mie' => count($mieQui)],
-            'risorse' => self::prepara($mie ? $mieQui : $tutte, $courseId, $tenute),
+            'moduli' => Bacheca::perModulo(self::prepara($mie ? $mieQui : $tutte, $courseId, $tenute), ModuleModel::forCourse($courseId)),
             'qui' => '/bacheca/categorie/' . (int) $categoria['id'] . ($mie ? '?mie=1' : ''),
         ]);
     }
@@ -116,7 +117,7 @@ class BoardController
             'categoria' => null,
             'mie' => true,
             'conteggi' => ['tutte' => 0, 'mie' => count($mie)],
-            'risorse' => self::prepara($mie, $courseId, $tenute),
+            'moduli' => Bacheca::perModulo(self::prepara($mie, $courseId, $tenute), ModuleModel::forCourse($courseId)),
             'qui' => '/bacheca/mie?corso=' . $courseId,
         ]);
     }

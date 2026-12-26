@@ -16,7 +16,7 @@ use App\Core\Icona;
  * @var array<string, mixed>|null $categoria
  * @var bool $mie
  * @var array{tutte: int, mie: int} $conteggi
- * @var list<array<string, mixed>> $risorse
+ * @var list<array{titolo: string, risorse: list<array<string, mixed>>}> $moduli le risorse per modulo (26/12, `Bacheca::perModulo`)
  * @var string $qui
  */
 
@@ -54,7 +54,7 @@ $conCategoria = $categoria === null;
     </div>
 <?php endif; ?>
 
-<?php if ($risorse === []): ?>
+<?php if ($moduli === []): ?>
     <p class="empty-state">
         <?= $mie
             ? 'Non hai ancora tenuto nessuna risorsa' . ($conCategoria ? '' : ' di questa categoria') . '. Premi «Questa me la tengo» sotto quelle che vuoi ritrovare.'
@@ -62,11 +62,14 @@ $conCategoria = $categoria === null;
     </p>
 <?php else: ?>
     <div class="card bacheca-sezione">
-        <ul class="bacheca-elenco" role="list">
-            <?php foreach ($risorse as $r): ?>
-                <?php require __DIR__ . '/_risorsa.php'; ?>
-            <?php endforeach; ?>
-        </ul>
+        <?php foreach ($moduli as $modulo): ?>
+            <h2 class="bacheca-modulo"><?= htmlspecialchars($modulo['titolo']) ?></h2>
+            <ul class="bacheca-elenco" role="list">
+                <?php foreach ($modulo['risorse'] as $r): ?>
+                    <?php require __DIR__ . '/_risorsa.php'; ?>
+                <?php endforeach; ?>
+            </ul>
+        <?php endforeach; ?>
     </div>
 <?php endif; ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>

@@ -38,6 +38,33 @@ final class GroupModuleDateModel
     }
 
     /**
+     * Quanti moduli di ogni corso del gruppo sono gia' aperti per una data
+     * del corso pensata per altri (26/12, Alessandro): passata, senza una
+     * data del gruppo, e gia' passata quando il corso e' stato assegnato. E'
+     * il gruppo di una nuova edizione che eredita le date della precedente.
+     * Un gruppo che segue le date del corso mentre arrivano non conta: i
+     * suoi moduli si aprono quando devono. Fuori la verifica finale, che si
+     * apre a moduli completati.
+     *
+     * @return array<int, int> chiave: id del corso; solo quelli con almeno uno
+     */
+    public static function giaAperti(int $groupId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT m.course_id, COUNT(*) AS quanti
+             FROM group_course_access gca
+             INNER JOIN modules m ON m.course_id = gca.course_id AND m.is_final = 0
+             LEFT JOIN group_module_dates d ON d.module_id = m.id AND d.group_id = gca.group_id
+             WHERE gca.group_id = :g AND d.module_id IS NULL
+               AND m.available_from <= NOW() AND m.available_from <= gca.granted_at
+             GROUP BY m.course_id'
+        );
+        $stmt->execute(['g' => $groupId]);
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_KEY_PAIR));
+    }
+
+    /**
      * Salva le date del gruppo per i moduli del corso: quelle date si
      * scrivono, quelle vuote (null) si tolgono, e il gruppo torna a seguire
      * il corso. Un id che non e' un modulo del corso si ignora.

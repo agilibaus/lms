@@ -4064,6 +4064,18 @@ body.has-focus-video {
     margin-bottom: var(--spazio-piccolo);
 }
 
+/* Un avviso sulla voce di sopra: solo il suo riquadro. */
+.assign-list .assign-avviso {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.assign-avviso .alert {
+    margin: 0;
+}
+
 /* Voce su due righe: nome sopra, dettagli sotto. */
 .assign-info {
     min-width: 0;
@@ -8879,6 +8891,15 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 /* Le risorse. */
+/* Le risorse per modulo: il titolo vicino alle sue, lontano dalle altre. */
+.card .bacheca-modulo {
+    margin: 0 0 var(--spazio-piccolo);
+}
+
+.card .bacheca-elenco + .bacheca-modulo {
+    margin-top: var(--spazio-ampio);
+}
+
 .bacheca-elenco {
     list-style: none;
     margin: 0;

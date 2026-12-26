@@ -16,7 +16,8 @@ namespace App\Core;
  *     regole dei materiali delle lezioni); gli studenti propongono, senza
  *     file, e la proposta aspetta il tutor del loro gruppo o l'admin;
  *   - video e podcast sono solo link, mai incorporati;
- *   - dentro una categoria, prima quelle in evidenza, poi dalla piu' recente.
+ *   - dentro una categoria, per modulo nell'ordine del corso (26/12) e, dentro
+ *     un modulo, prima quelle in evidenza, poi dalla piu' recente.
  */
 final class Bacheca
 {
@@ -197,6 +198,50 @@ final class Bacheca
             <=> [(int) $a['featured'], (string) $a['published_at'], (int) $a['id']]);
 
         return $risorse;
+    }
+
+    /**
+     * Le risorse divise per modulo, nell'ordine del corso (26/12, Alessandro):
+     * con piu' edizioni dello stesso corso la Bacheca e' piena dal primo
+     * giorno, e dalla piu' recente chi comincia trovava in cima le risorse
+     * degli ultimi moduli. Dentro un modulo resta l'ordine in cui arrivano
+     * (`ordina()`). Un modulo senza risorse non compare.
+     *
+     * Il numero conta i moduli del corso senza la verifica finale; un titolo
+     * che comincia gia' con «Modulo 3» non lo ripete.
+     *
+     * @param list<array<string, mixed>> $risorse
+     * @param list<array<string, mixed>> $moduli tutti quelli del corso, in ordine
+     * @return list<array{titolo: string, risorse: list<array<string, mixed>>}>
+     */
+    public static function perModulo(array $risorse, array $moduli): array
+    {
+        $per = [];
+
+        foreach ($risorse as $r) {
+            $per[(int) $r['module_id']][] = $r;
+        }
+
+        $gruppi = [];
+        $numero = 0;
+
+        foreach ($moduli as $m) {
+            $titolo = trim((string) $m['title']);
+
+            if (empty($m['is_final'])) {
+                $numero++;
+
+                if (preg_match('/^modulo\s+\d/iu', $titolo) !== 1) {
+                    $titolo = 'Modulo ' . $numero . ' · ' . $titolo;
+                }
+            }
+
+            if (isset($per[(int) $m['id']])) {
+                $gruppi[] = ['titolo' => $titolo, 'risorse' => $per[(int) $m['id']]];
+            }
+        }
+
+        return $gruppi;
     }
 
     /**

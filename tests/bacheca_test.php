@@ -140,6 +140,23 @@ $ids = array_map(static fn (array $r): int => $r['id'], $ordinate);
 check('in evidenza sopra, poi dalla più recente', $ids === [5, 3, 4, 2, 1], implode(', ', $ids));
 
 // ---------------------------------------------------------------
+echo PHP_EOL . 'Per modulo, nell\'ordine del corso (26/12)' . PHP_EOL;
+
+$moduli = [
+    ['id' => 30, 'title' => 'Le emozioni', 'is_final' => 0],
+    ['id' => 10, 'title' => 'Vuoto', 'is_final' => 0],
+    ['id' => 20, 'title' => 'Modulo 3: le regole', 'is_final' => 0],
+    ['id' => 40, 'title' => 'Verifica finale', 'is_final' => 1],
+];
+$per = Bacheca::perModulo([
+    ['id' => 1, 'module_id' => 20], ['id' => 2, 'module_id' => 30], ['id' => 3, 'module_id' => 20], ['id' => 4, 'module_id' => 40],
+], $moduli);
+check('l\'ordine dei moduli, non quello delle risorse; un modulo vuoto non compare',
+    array_column($per, 'titolo') === ['Modulo 1 · Le emozioni', 'Modulo 3: le regole', 'Verifica finale'], implode(', ', array_column($per, 'titolo')));
+check('dentro un modulo resta l\'ordine in cui arrivano', array_column($per[1]['risorse'] ?? [], 'id') === [1, 3]);
+check('nessuna risorsa, nessun modulo', Bacheca::perModulo([], $moduli) === []);
+
+// ---------------------------------------------------------------
 echo PHP_EOL . 'I campi di una risorsa' . PHP_EOL;
 
 $buona = ['title' => ' Dieci domande ', 'kind' => 'scheda', 'module_id' => '3', 'category_id' => '7', 'url' => '', 'description' => "Riga uno\r\nriga due"];

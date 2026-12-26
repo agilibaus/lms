@@ -122,6 +122,7 @@ class GroupController extends AdminController
             'canChooseTutor' => Auth::can('group.manage'),
             'members' => GroupModel::members((int) $group['id']),
             'courses' => GroupModel::courses((int) $group['id']),
+            'giaAperti' => GroupModuleDateModel::giaAperti((int) $group['id']),
             // Dal 26/10: crea, elimina e assegna corsi solo l'admin; i membri
             // l'admin e, con «Membri dei gruppi» acceso, il tutor.
             'gestisceTutto' => Auth::can('group.manage'),
