@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\FiltroGruppo;
 
 /**
  * Accesso dati per `groups`, `group_members` e `group_course_access`.
@@ -440,6 +441,72 @@ class GroupModel
             'DELETE FROM group_members WHERE group_id = :group_id AND user_id = :user_id'
         );
         $stmt->execute(['group_id' => $groupId, 'user_id' => $userId]);
+    }
+
+    /**
+     * I gruppi a cui un corso e' assegnato, per il menu «Gruppo» dei suoi
+     * report (26/12, `FiltroGruppo`).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function delCorso(int $courseId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT g.id, g.code, ' . self::NOME_STAFF . ' AS nome_staff
+             FROM group_course_access gca
+             INNER JOIN `groups` g ON g.id = gca.group_id
+             WHERE gca.course_id = :c
+             ORDER BY g.name, g.code, g.id'
+        );
+        $stmt->execute(['c' => $courseId]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Gli studenti iscritti a un corso che non sono in nessuno dei suoi
+     * gruppi: chi si e' iscritto da solo, o e' stato iscritto a mano.
+     *
+     * @return array<int, int>
+     */
+    public static function iscrittiSenzaGruppo(int $courseId): array
+    {
+        $stmt = Database::connection()->prepare(
+            "SELECT e.user_id
+             FROM enrollments e
+             INNER JOIN users u ON u.id = e.user_id AND u.role = 'studente'
+             WHERE e.course_id = :c AND NOT EXISTS (
+                   SELECT 1 FROM group_members gm
+                   INNER JOIN group_course_access gca ON gca.group_id = gm.group_id AND gca.course_id = e.course_id
+                   WHERE gm.user_id = e.user_id)"
+        );
+        $stmt->execute(['c' => $courseId]);
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Gli studenti della scelta fatta nel menu «Gruppo»; null = tutti.
+     *
+     * @return int[]|null
+     */
+    public static function studentiDelFiltro(FiltroGruppo $filtro, int $courseId): ?array
+    {
+        if ($filtro->scelta() === null) {
+            return null;
+        }
+
+        if ($filtro->senzaGruppo()) {
+            return self::iscrittiSenzaGruppo($courseId);
+        }
+
+        $gruppi = $filtro->gruppiScelti();
+        $stmt = Database::connection()->prepare(
+            'SELECT DISTINCT user_id FROM group_members WHERE group_id IN (' . implode(',', array_fill(0, count($gruppi), '?')) . ')'
+        );
+        $stmt->execute($gruppi);
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     /**

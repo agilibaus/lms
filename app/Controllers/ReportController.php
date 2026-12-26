@@ -8,6 +8,7 @@ use App\Auth\Auth;
 use App\Auth\StudentScope;
 use App\Core\ContestoStudente;
 use App\Core\Csv;
+use App\Core\FiltroGruppo;
 use App\Core\GrigliaCorso;
 use App\Core\LiveScope;
 use App\Core\Ordinamento;
@@ -317,11 +318,13 @@ class ReportController
             return;
         }
 
-        $rows = $this->courseRows((int) $course['id']);
+        $filtro = $this->filtroGruppo((int) $course['id']);
+        $rows = $this->courseRows((int) $course['id'], $filtro);
 
         View::render('reports/course', [
             'pageTitle' => 'Report · ' . $course['title'],
             'course' => $course,
+            'filtro' => $filtro,
             'rows' => $rows,
             'totals' => ReportModel::courseTotals((int) $course['id']),
             'materiali' => self::materialiScaricati((int) $course['id'], $rows),
@@ -351,10 +354,13 @@ class ReportController
             return;
         }
 
+        $filtro = $this->filtroGruppo((int) $course['id']);
+
         View::render('reports/questionari', [
             'pageTitle' => 'Questionari · ' . $course['title'],
             'course' => $course,
-            'questionari' => ErroriQuestionariModel::delCorso((int) $course['id'], StudentScope::studentiNelCorso((int) $course['id'])),
+            'filtro' => $filtro,
+            'questionari' => ErroriQuestionariModel::delCorso((int) $course['id'], self::studentiScelti((int) $course['id'], $filtro)),
             'restricted' => $this->allowedStudentIds() !== null,
         ]);
     }
@@ -380,7 +386,8 @@ class ReportController
         $totals = ReportModel::courseTotals((int) $course['id']);
         $rows = [];
 
-        $iscritti = $this->courseRows((int) $course['id']);
+        $filtro = $this->filtroGruppo((int) $course['id']);
+        $iscritti = $this->courseRows((int) $course['id'], $filtro);
 
         foreach ($iscritti as $row) {
             $rows[] = [
@@ -413,7 +420,7 @@ class ReportController
 
         $this->inviaReport(
             $formato,
-            'report-corso-' . Csv::slug((string) $course['title']),
+            'report-corso-' . Csv::slug((string) $course['title']) . self::nelNome($filtro),
             ['Studente', 'Email', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             [2 => 'data', 3 => 'numero', 6 => 'data'],
@@ -532,7 +539,7 @@ class ReportController
 
         $this->inviaReport(
             $formato,
-            'griglia-' . Csv::slug((string) $dati['course']['title']) . '-' . date('Y-m-d'),
+            'griglia-' . Csv::slug((string) $dati['course']['title']) . self::nelNome($dati['filtro']) . '-' . date('Y-m-d'),
             $intestazioni,
             $righe,
             $tipi,
@@ -542,8 +549,8 @@ class ReportController
 
     /**
      * Quello che serve alla griglia, a schermo e nel file: il corso, i
-     * moduli con le attivita', i gruppi fra cui scegliere, gli studenti del
-     * perimetro (del gruppo scelto) nell'ordine scelto. Null se il corso non
+     * moduli con le attivita', il menu «Gruppo», gli studenti del perimetro
+     * (della scelta fatta) nell'ordine scelto. Null se il corso non
      * c'e' (la risposta e' gia' partita).
      *
      * @return array<string, mixed>|null
@@ -562,28 +569,16 @@ class ReportController
 
         $this->requireVisibleCourse((int) $course['id']);
 
-        // Fra i gruppi del corso, quelli che chi guarda segue: il tutor
-        // sceglie fra i suoi, l'admin fra tutti.
-        $gruppi = GrigliaCorsoModel::gruppi((int) $course['id']);
-
-        if ($this->scopeTutorIds() !== null) {
-            $suoi = array_map(static fn (array $g): int => (int) $g['id'], $this->visibleGroups());
-            $gruppi = array_filter($gruppi, static fn (int $id): bool => in_array($id, $suoi, true), ARRAY_FILTER_USE_KEY);
-        }
-
-        $chiesto = filter_var($_GET['gruppo'] ?? null, FILTER_VALIDATE_INT);
-        $gruppo = $chiesto !== false && isset($gruppi[$chiesto]) ? (int) $chiesto : null;
-
+        $filtro = $this->filtroGruppo((int) $course['id']);
         $moduli = GrigliaCorsoModel::moduli((int) $course['id']);
         $ordine = Ordinamento::daRichiesta(self::GRIGLIA_ORDINABILI);
 
         return [
             'course' => $course,
             'moduli' => $moduli,
-            'gruppi' => $gruppi,
-            'gruppo' => $gruppo,
+            'filtro' => $filtro,
             'ordine' => $ordine,
-            'studenti' => $ordine->applica(GrigliaCorsoModel::studenti((int) $course['id'], $moduli, StudentScope::studentiNelCorso((int) $course['id']), $gruppo)),
+            'studenti' => $ordine->applica(GrigliaCorsoModel::studenti((int) $course['id'], $moduli, self::studentiScelti((int) $course['id'], $filtro))),
             'restricted' => $this->allowedStudentIds() !== null,
         ];
     }
@@ -603,11 +598,12 @@ class ReportController
      */
     public function videoCourse(array $params): void
     {
-        [$course, $lezioni, $righe] = $this->videoCourseData((int) $params['id']);
+        [$course, $lezioni, $righe, $filtro] = $this->videoCourseData((int) $params['id']);
 
         View::render('reports/fruizione', [
             'pageTitle' => 'Fruizione video · ' . $course['title'],
             'course' => $course,
+            'filtro' => $filtro,
             'lezioni' => $lezioni,
             'righe' => $righe,
             // Il titolo della lezione porta al suo dettaglio solo se chi
@@ -622,7 +618,7 @@ class ReportController
      */
     public function videoCourseDownload(array $params): void
     {
-        [$course, $lezioni, $righe] = $this->videoCourseData((int) $params['id']);
+        [$course, $lezioni, $righe, $filtro] = $this->videoCourseData((int) $params['id']);
 
         $intestazioni = ['Studente', 'Email', 'Corso'];
         $tipi = [];
@@ -659,7 +655,7 @@ class ReportController
 
         $this->inviaReport(
             self::formato($params),
-            'fruizione-video-' . Csv::slug((string) $course['title']) . '-' . date('Y-m-d'),
+            'fruizione-video-' . Csv::slug((string) $course['title']) . self::nelNome($filtro) . '-' . date('Y-m-d'),
             $intestazioni,
             $dati,
             $tipi,
@@ -670,9 +666,9 @@ class ReportController
     /**
      * Corso, lezioni con video e matrice, con i controlli di sempre: accesso
      * ai report, corso dentro il perimetro, righe ristrette agli studenti
-     * che chi guarda puo' vedere.
+     * che chi guarda puo' vedere, e alla scelta del menu «Gruppo».
      *
-     * @return array{0: array, 1: list<array<string, mixed>>, 2: list<array<string, mixed>>}
+     * @return array{0: array, 1: list<array<string, mixed>>, 2: list<array<string, mixed>>, 3: FiltroGruppo}
      */
     private function videoCourseData(int $courseId): array
     {
@@ -690,7 +686,8 @@ class ReportController
         $lezioni = VideoProgressModel::videoLessonsForCourse($courseId);
         $righe = VideoProgressModel::courseMatrix($courseId, $lezioni);
 
-        $allowed = StudentScope::studentiNelCorso($courseId);
+        $filtro = $this->filtroGruppo($courseId);
+        $allowed = self::studentiScelti($courseId, $filtro);
 
         if ($allowed !== null) {
             $righe = array_values(array_filter(
@@ -699,7 +696,7 @@ class ReportController
             ));
         }
 
-        return [$course, $lezioni, $righe];
+        return [$course, $lezioni, $righe, $filtro];
     }
 
     // ---------------------------------------------------------------
@@ -1293,10 +1290,54 @@ class ReportController
         ));
     }
 
-    private function courseRows(int $courseId): array
+    /**
+     * Il menu «Gruppo» dei report di un corso (26/12): i gruppi del corso che
+     * chi guarda segue, e «Senza gruppo» per chi vede tutti gli iscritti, se
+     * ce n'e'.
+     */
+    private function filtroGruppo(int $courseId): FiltroGruppo
+    {
+        $gruppi = GroupModel::delCorso($courseId);
+        $tutti = $this->scopeTutorIds() === null;
+
+        if (!$tutti) {
+            $suoi = array_map(static fn (array $g): int => (int) $g['id'], $this->visibleGroups());
+            $gruppi = array_values(array_filter($gruppi, static fn (array $g): bool => in_array((int) $g['id'], $suoi, true)));
+        }
+
+        return new FiltroGruppo($gruppi, $tutti && GroupModel::iscrittiSenzaGruppo($courseId) !== [], $_GET);
+    }
+
+    /**
+     * Gli studenti del corso che chi guarda segue e che stanno nella scelta
+     * del menu «Gruppo»; null = tutti.
+     *
+     * @return int[]|null
+     */
+    private static function studentiScelti(int $courseId, FiltroGruppo $filtro): ?array
+    {
+        $perimetro = StudentScope::studentiNelCorso($courseId);
+        $scelti = GroupModel::studentiDelFiltro($filtro, $courseId);
+
+        if ($perimetro === null || $scelti === null) {
+            return $perimetro ?? $scelti;
+        }
+
+        return array_values(array_intersect($perimetro, $scelti));
+    }
+
+    /** La scelta nel nome del file scaricato: «report-corso-genitori-giallo-2027». */
+    private static function nelNome(FiltroGruppo $filtro): string
+    {
+        $etichetta = $filtro->etichetta();
+
+        return $etichetta === null ? '' : '-' . Csv::slug($etichetta);
+    }
+
+    private function courseRows(int $courseId, FiltroGruppo $filtro): array
     {
         $rows = ReportModel::courseDetail($courseId);
-        $allowed = StudentScope::studentiNelCorso($courseId);
+        $allowed = self::studentiScelti($courseId, $filtro);
 
         if ($allowed === null) {
             return $rows;

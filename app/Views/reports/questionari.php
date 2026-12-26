@@ -11,6 +11,7 @@ use App\Core\ReportSections;
  *
  * @var array<string, mixed> $course
  * @var array<int, array{titolo: string, h5p: bool, svolti: int, superati: int, aperte: int, domande: array<int, array{numero: int, testo: string, corrette: array<int, string>, risposte: int, errori: int, frequente: ?string, quanti: int}>}> $questionari
+ * @var App\Core\FiltroGruppo $filtro il menu «Gruppo»
  * @var bool $restricted
  */
 
@@ -19,7 +20,7 @@ $studenti = static fn (int $n): string => $n . ' ' . ($n === 1 ? 'studente' : 's
 $percento = static fn (int $parte, int $tutto): string => $tutto === 0 ? '—' : number_format($parte / $tutto * 100, 0) . '%';
 ?>
 <div class="page-header">
-    <a href="/reports/courses/<?= (int) $course['id'] ?>" class="back-link"><span class="back-link-testo"><?= $esc((string) $course['title']) ?></span></a>
+    <a href="<?= $esc($filtro->indirizzo('/reports/courses/' . (int) $course['id'])) ?>" class="back-link"><span class="back-link-testo"><?= $esc((string) $course['title']) ?></span></a>
     <h1>Questionari del corso</h1>
     <p class="page-subtitle">
         <?= $esc((string) $course['title']) ?> ·
@@ -34,6 +35,7 @@ $percento = static fn (int $parte, int $tutto): string => $tutto === 0 ? '—' :
 <?php if ($questionari === []): ?>
     <p class="empty-state">Il corso non ha questionari.</p>
 <?php else: ?>
+<?php require __DIR__ . '/_filtro_gruppo.php'; ?>
 <div class="module-list">
     <?php foreach ($questionari as $q): ?>
         <?php

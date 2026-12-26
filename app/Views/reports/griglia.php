@@ -17,8 +17,7 @@ use App\Core\Xlsx;
  *
  * @var array<string, mixed> $course
  * @var list<array{id: int, titolo: string, voci: list<array<string, mixed>>}> $moduli
- * @var array<int, string> $gruppi
- * @var int|null $gruppo
+ * @var App\Core\FiltroGruppo $filtro il menu «Gruppo» (26/12: prima un pulsante per gruppo)
  * @var int|null $modulo
  * @var Ordinamento $ordine
  * @var list<array<string, mixed>> $studenti
@@ -39,10 +38,10 @@ $base = '/reports/courses/' . $corsoId . '/griglia';
 // all'elenco. Nei file scaricati non serve.
 $partenza = Ritorno::daRichiesta($_GET, ['elenco-corsi']) === null ? []
     : array_intersect_key($_GET, ['da' => 1, 'torna' => 1]);
-$indirizzo = static function (array $cambia, string $percorso = '') use ($base, $modulo, $gruppo, $ordine, $partenza): string {
+$indirizzo = static function (array $cambia, string $percorso = '') use ($base, $modulo, $filtro, $ordine, $partenza): string {
     $q = array_filter([
         'modulo' => $modulo,
-        'gruppo' => $gruppo,
+        'gruppo' => $filtro->scelta(),
         'ordina' => $ordine->chiave(),
         'verso' => $ordine->chiave() === null ? null : $ordine->verso(),
     ] + ($percorso === '' ? $partenza : []), static fn ($v): bool => $v !== null);
@@ -104,7 +103,7 @@ $casella = static function (array $c) use ($esc): string {
     <?php if ($ritorno !== null): ?>
         <a href="<?= $esc(Ritorno::indirizzo($ritorno)) ?>" class="back-link"><span class="back-link-testo"><?= $esc((string) ReportSections::tutte()['courses']['titolo']) ?></span></a>
     <?php else: ?>
-        <a href="/reports/courses/<?= $corsoId ?>" class="back-link"><span class="back-link-testo"><?= $esc((string) $course['title']) ?></span></a>
+        <a href="<?= $esc($filtro->indirizzo('/reports/courses/' . $corsoId)) ?>" class="back-link"><span class="back-link-testo"><?= $esc((string) $course['title']) ?></span></a>
     <?php endif; ?>
     <h1>Griglia del corso</h1>
     <p class="page-subtitle">
@@ -137,8 +136,7 @@ $casella = static function (array $c) use ($esc): string {
 
 <?php if ($moduli !== []): ?>
     <?php /* Collegamenti e non tendine, come le soglie di «Studenti fermi»:
-             l'indirizzo dice che cosa si sta guardando. Il gruppo si sceglie
-             solo se ce n'e' piu' d'uno. */ ?>
+             l'indirizzo dice che cosa si sta guardando. */ ?>
     <div class="griglia-filtri">
         <span class="nota" id="griglia-modulo">Modulo</span>
         <nav class="agenda-viste" aria-labelledby="griglia-modulo">
@@ -151,25 +149,15 @@ $casella = static function (array $c) use ($esc): string {
                 </a>
             <?php endforeach; ?>
         </nav>
-        <?php if (count($gruppi) > 1): ?>
-            <span class="nota" id="griglia-gruppo">Gruppo</span>
-            <nav class="agenda-viste" aria-labelledby="griglia-gruppo">
-                <a href="<?= $esc($indirizzo(['gruppo' => null])) ?>" class="<?= $gruppo === null ? 'attiva' : '' ?>"
-                   <?= $gruppo === null ? 'aria-current="page"' : '' ?>>Tutti</a>
-                <?php foreach ($gruppi as $id => $nome): ?>
-                    <a href="<?= $esc($indirizzo(['gruppo' => $id])) ?>" class="<?= $gruppo === $id ? 'attiva' : '' ?>"
-                       <?= $gruppo === $id ? 'aria-current="page"' : '' ?>><?= $esc($nome) ?></a>
-                <?php endforeach; ?>
-            </nav>
-        <?php endif; ?>
     </div>
+    <?php require __DIR__ . '/_filtro_gruppo.php'; ?>
 <?php endif; ?>
 
 <section class="card">
     <?php if ($moduli === []): ?>
         <p class="empty-state">Il corso non ha ancora moduli.</p>
     <?php elseif ($studenti === []): ?>
-        <p class="empty-state">Nessuno studente iscritto<?= $gruppo !== null ? ' in questo gruppo' : '' ?>.</p>
+        <p class="empty-state">Nessuno studente iscritto<?= $filtro->scelta() !== null ? ' in questa scelta' : '' ?>.</p>
     <?php else: ?>
         <?php
         $aperto = $modulo === null ? null : $moduli[$modulo - 1];
@@ -224,7 +212,11 @@ $casella = static function (array $c) use ($esc): string {
                                 <a href="<?= $esc(ContestoStudente::link((int) $s['user_id'], 'griglia', (int) $course['id'], $_GET)) ?>"><?= $esc($s['full_name']) ?></a>
                             </th>
                             <td class="griglia-testo">
-                                <?= $s['gruppi'] === [] ? '<span class="valore-assente">—</span>' : $esc(implode(', ', $s['gruppi'])) ?>
+                                <?php if ($s['gruppi_celle'] === []): ?><span class="valore-assente">—</span><?php endif; ?>
+                                <?php foreach ($s['gruppi_celle'] as $g): ?>
+                                    <div><?= $esc($g['nome']) ?><?php if ($g['codice'] !== ''): ?>
+                                        <span class="cell-sub griglia-codice"><?= $esc($g['codice']) ?></span><?php endif; ?></div>
+                                <?php endforeach; ?>
                             </td>
                             <?php if ($aperto === null): ?>
                                 <?php foreach ($moduli as $n => $m): ?>

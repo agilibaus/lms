@@ -5871,6 +5871,17 @@ fieldset.checkbox-group .form-hint {
     margin: 0;
 }
 
+/* Il menu «Gruppo» dei report di un corso: fra la testata e il riquadro. */
+.report-filtro {
+    margin-bottom: var(--spazio-normale);
+}
+
+.report-filtro select {
+    width: auto;
+    min-width: min(20rem, 100%);
+    max-width: 100%;
+}
+
 /* ---------- Questionari H5P ----------
    L'esercizio vive nell'iframe del riproduttore: qui solo il contorno. */
 .quiz-tipo {
@@ -6378,6 +6389,13 @@ fieldset.checkbox-group .form-hint {
 
 .griglia .griglia-testo {
     text-align: left;
+}
+
+/* Il codice sotto il nome del gruppo, a capo se e' lungo: sulla stessa riga
+   la colonna occupava tutto lo schermo del telefono. */
+.griglia-codice {
+    max-width: 11rem;
+    white-space: normal;
 }
 
 .griglia .griglia-separa {

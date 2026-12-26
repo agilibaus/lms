@@ -14,6 +14,7 @@ use App\Core\Icona;
 /** @var array $course */
 /** @var array $rows */
 /** @var array{lessons: int, quizzes: int} $totals */
+/** @var App\Core\FiltroGruppo $filtro il menu «Gruppo» (26/12) */
 /** @var list<array<string, mixed>>|null $materiali */
 
 $materiali ??= [];
@@ -69,16 +70,16 @@ $materiali = $ordineMateriali->applica(array_map(
             <summary class="btn btn-secondary btn-con-icona"><?= Icona::svg('download') ?>Scarica</summary>
             <div class="dropdown-menu">
                 <?php if (App\Core\Xlsx::disponibile()): ?>
-                    <a href="/reports/courses/<?= (int) $course['id'] ?>/xlsx">XLSX</a>
+                    <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/courses/' . (int) $course['id'] . '/xlsx')) ?>">XLSX</a>
                 <?php endif; ?>
-                <a href="/reports/courses/<?= (int) $course['id'] ?>/csv">CSV</a>
+                <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/courses/' . (int) $course['id'] . '/csv')) ?>">CSV</a>
             </div>
         </details>
         <?php /* Un collegamento a un'altra pagina, senza icona (vocabolario
                  delle icone in `Icona`). */ ?>
-        <a href="/reports/courses/<?= (int) $course['id'] ?>/griglia" class="btn btn-secondary">Griglia del corso</a>
+        <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/courses/' . (int) $course['id'] . '/griglia')) ?>" class="btn btn-secondary">Griglia del corso</a>
         <?php if ((int) $totals['quizzes'] > 0 && \App\Auth\StudentScope::vedeITentativi()): ?>
-            <a href="/reports/courses/<?= (int) $course['id'] ?>/questionari" class="btn btn-secondary">Questionari del corso</a>
+            <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/courses/' . (int) $course['id'] . '/questionari')) ?>" class="btn btn-secondary">Questionari del corso</a>
         <?php endif; ?>
     </div>
 </div>
@@ -93,8 +94,10 @@ $materiali = $ordineMateriali->applica(array_map(
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
 
+<?php require __DIR__ . '/_filtro_gruppo.php'; ?>
+
 <?php if ($rows === []): ?>
-    <p class="empty-state">Nessuno studente iscritto a questo corso.</p>
+    <p class="empty-state">Nessuno studente iscritto<?= $filtro->scelta() === null ? ' a questo corso' : ' in questa scelta' ?>.</p>
 <?php else: ?>
     <?php /* Sei colonne su un telefono non ci stanno: sotto i 50 rem di
              spazio la tabella diventa un elenco di schede. I `role` espliciti
@@ -128,12 +131,14 @@ $materiali = $ordineMateriali->applica(array_map(
                 </td>
                 <?php /* L'etichetta prima del numero: a destra, le cifre
                          restano incolonnate (23/11). */ ?>
-                <td role="cell" data-label="Progresso" class="col-numero">
+                <?php /* In un elemento solo: sul telefono la percentuale finiva
+                         sotto «Progresso» (26/12). */ ?>
+                <td role="cell" data-label="Progresso" class="col-numero"><span>
                     <?php if ($row['completed_at'] !== null): ?>
                         <span class="badge badge-success">Completato</span>
                     <?php endif; ?>
                     <?= number_format((float) $row['progress_pct'], 0) ?>%
-                </td>
+                </span></td>
                 <td role="cell" data-label="Lezioni" class="col-numero"><?= (int) $row['lessons_completed'] ?>/<?= (int) $totals['lessons'] ?></td>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $totals['quizzes'] ?></td>
                 <td role="cell" data-label="Attestato">
@@ -152,7 +157,7 @@ $materiali = $ordineMateriali->applica(array_map(
     <?= Csrf::field() ?>
                             <input type="hidden" name="user_id" value="<?= (int) $row['user_id'] ?>">
                             <input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
-                            <input type="hidden" name="redirect_to" value="/reports/courses/<?= (int) $course['id'] ?>">
+                            <input type="hidden" name="redirect_to" value="<?= htmlspecialchars($filtro->indirizzo('/reports/courses/' . (int) $course['id'])) ?>">
                             <button type="submit" class="link-btn">Emetti attestato</button>
                         </form>
                     <?php endif; ?>

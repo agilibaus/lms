@@ -79,36 +79,14 @@ final class GrigliaCorsoModel
     }
 
     /**
-     * I gruppi a cui il corso e' assegnato: id => nome.
-     *
-     * @return array<int, string>
-     */
-    public static function gruppi(int $courseId): array
-    {
-        $stmt = Database::connection()->prepare(
-            'SELECT g.id, ' . GroupModel::NOME_STAFF . ' AS name FROM group_course_access a JOIN `groups` g ON g.id = a.group_id
-              WHERE a.course_id = ? ORDER BY g.name, g.code, g.id'
-        );
-        $stmt->execute([$courseId]);
-        $gruppi = [];
-
-        foreach ($stmt->fetchAll() as $g) {
-            $gruppi[(int) $g['id']] = (string) $g['name'];
-        }
-
-        return $gruppi;
-    }
-
-    /**
      * Gli iscritti, compresi quelli che hanno completato il corso (21/10:
      * servono come confronto), con lo stato di ogni attivita'.
      *
      * @param list<array{voci: list<array>}> $moduli    da `moduli()`
-     * @param int[]|null                      $studentIds il perimetro di chi guarda (null = tutti)
-     * @param int|null                        $gruppoId   solo i membri di questo gruppo
+     * @param int[]|null                      $studentIds il perimetro di chi guarda e la scelta del menu «Gruppo» (null = tutti)
      * @return list<array<string, mixed>>
      */
-    public static function studenti(int $courseId, array $moduli, ?array $studentIds, ?int $gruppoId): array
+    public static function studenti(int $courseId, array $moduli, ?array $studentIds): array
     {
         if ($studentIds === []) {
             return [];
@@ -116,10 +94,6 @@ final class GrigliaCorsoModel
 
         $pdo = Database::connection();
         $filtro = $studentIds === null ? '' : ' AND u.id IN (' . implode(',', array_map('intval', $studentIds)) . ')';
-
-        if ($gruppoId !== null) {
-            $filtro .= ' AND EXISTS (SELECT 1 FROM group_members gm WHERE gm.user_id = u.id AND gm.group_id = ' . $gruppoId . ')';
-        }
 
         $stmt = $pdo->prepare(
             "SELECT u.id AS user_id, u.full_name, u.email, e.progress_pct, e.completed_at,
@@ -171,11 +145,11 @@ final class GrigliaCorsoModel
 
         $membri = [];
 
-        foreach ($pdo->query("SELECT gm.user_id, g.id, " . GroupModel::NOME_STAFF . " AS name FROM group_members gm
+        foreach ($pdo->query("SELECT gm.user_id, g.id, g.name, g.code, " . GroupModel::NOME_STAFF . " AS nome_staff FROM group_members gm
                                 JOIN group_course_access a ON a.group_id = gm.group_id AND a.course_id = " . $courseId . "
                                 JOIN `groups` g ON g.id = gm.group_id
                                WHERE gm.user_id IN ($utenti) ORDER BY g.name, g.code, g.id") as $r) {
-            $membri[(int) $r['user_id']][(int) $r['id']] = (string) $r['name'];
+            $membri[(int) $r['user_id']][] = ['nome' => (string) $r['name'], 'codice' => (string) $r['code'], 'intero' => (string) $r['nome_staff']];
         }
 
         // Chi e' atteso a ciascun incontro: la regola degli incontri, una sola
@@ -223,7 +197,9 @@ final class GrigliaCorsoModel
                 'progress_pct' => (float) $i['progress_pct'],
                 'completed_at' => $i['completed_at'],
                 'certificato' => (bool) $i['certificato'],
-                'gruppi' => array_values($membri[$u] ?? []),
+                'gruppi' => array_column($membri[$u] ?? [], 'intero'),
+                // Nella pagina il codice sta sotto il nome (26/12).
+                'gruppi_celle' => $membri[$u] ?? [],
                 'caselle' => $caselle,
             ];
         }

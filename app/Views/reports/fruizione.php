@@ -13,6 +13,7 @@ use App\Core\Icona;
 /** @var list<array{id: int, title: string, module_title: string}> $lezioni */
 /** @var list<array<string, mixed>> $righe */
 /** @var bool $dettaglioApribile */
+/** @var App\Core\FiltroGruppo $filtro il menu «Gruppo» (26/12) */
 
 /*
  * Qui si ordina per studente, per media e per tempo totale, non per
@@ -39,18 +40,22 @@ $righe = $ordine->applica($righe);
             <summary class="btn btn-secondary btn-con-icona"><?= Icona::svg('download') ?>Scarica</summary>
             <div class="dropdown-menu">
                 <?php if (Xlsx::disponibile()): ?>
-                    <a href="/reports/fruizione/<?= (int) $course['id'] ?>/xlsx">XLSX</a>
+                    <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/fruizione/' . (int) $course['id'] . '/xlsx')) ?>">XLSX</a>
                 <?php endif; ?>
-                <a href="/reports/fruizione/<?= (int) $course['id'] ?>/csv">CSV</a>
+                <a href="<?= htmlspecialchars($filtro->indirizzo('/reports/fruizione/' . (int) $course['id'] . '/csv')) ?>">CSV</a>
             </div>
         </details>
     </div>
 </div>
 
+<?php if ($lezioni !== []): ?>
+    <?php require __DIR__ . '/_filtro_gruppo.php'; ?>
+<?php endif; ?>
+
 <?php if ($lezioni === []): ?>
     <p class="empty-state">Questo corso non ha lezioni con video.</p>
 <?php elseif ($righe === []): ?>
-    <p class="empty-state">Nessuno studente è iscritto a questo corso.</p>
+    <p class="empty-state">Nessuno studente iscritto<?= $filtro->scelta() === null ? ' a questo corso' : ' in questa scelta' ?>.</p>
 <?php else: ?>
     <?php /* Con molte lezioni la tabella diventa più larga dello schermo:
              scorre in orizzontale invece di stringere le colonne fino a
