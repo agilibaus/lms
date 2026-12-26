@@ -3,7 +3,9 @@
  * per l'esito positivo, rosso per il negativo, grigio per il neutro, in ogni
  * tavolozza e con qualunque colore principale. Vale per le etichette
  * (`.badge`) e per i messaggi di esito positivo (`.alert-success`, come
- * «Salvato» in cima alla pagina).
+ * «Salvato» in cima alla pagina). Dal 26/12 anche per il riquadro
+ * dell'esito di un questionario, la frase dopo un questionario H5P e le
+ * spunte di «fatto»: con il rosso un 100% sembrava un esito negativo.
  *
  * Prima la verde era la tinta tenue e il colore scurito della tavolozza: con
  * «Bordeaux» «Attivo» diventava bordeaux, quasi il rosso di «Disattivato».
@@ -94,6 +96,10 @@ async function misuraUtenti(page) {
             rosso: prova('badge badge-danger'),
             grigio: prova('badge'),
             messaggio: prova('alert alert-success', 'div'),
+            superato: prova('result-panel result-passed', 'div'),
+            nonSuperato: prova('result-panel result-failed', 'div'),
+            // Senza fondo: conta il solo colore del testo.
+            spunte: ['h5p-esito h5p-esito-superato', 'griglia-fatto', 'icona-fatta'].map((c) => prova(c).split(' / ')[1]),
         };
     }, coloriDi.toString());
 }
@@ -137,6 +143,8 @@ async function misuraVerifica(page, codice) {
             check(`${p.nome}: l'etichetta rossa e' rossa`, u.rosso === ATTESI.rosso, [u.rosso]);
             check(`${p.nome}: l'etichetta grigia e' grigia`, u.grigio === ATTESI.grigio, [u.grigio]);
             check(`${p.nome}: il messaggio di esito positivo e' verde`, u.messaggio === ATTESI.verde, [u.messaggio]);
+            check(`${p.nome}: il riquadro «superato» e' verde, «non superato» rosso`, u.superato === ATTESI.verde && u.nonSuperato === ATTESI.rosso, [u.superato, u.nonSuperato]);
+            check(`${p.nome}: la frase H5P «superato» e le spunte di «fatto» sono verdi`, u.spunte.every((c) => c === ATTESI.verde.split(' / ')[1]), u.spunte);
             check(`${p.nome}: «certificato valido» nella verifica pubblica e' verde`, v === ATTESI.verde, [String(v)]);
         }
     } finally {

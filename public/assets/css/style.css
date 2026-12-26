@@ -3922,9 +3922,11 @@ body.has-focus-video {
     margin-bottom: var(--spazio-largo);
 }
 
+/* I colori dell'esito, fissi in ogni tavolozza (04/12): con il rosso della
+   tavolozza un 100% sembrava «non superato» (26/12, Alessandro). */
 .result-passed {
-    background: var(--color-primary-soft);
-    color: var(--color-primary-hover);
+    background: var(--color-success-soft);
+    color: var(--color-success);
 }
 
 .result-failed {
@@ -5890,7 +5892,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 .h5p-esito-superato {
-    color: var(--color-primary);
+    color: var(--color-success);
     font-weight: 600;
 }
 
@@ -6325,7 +6327,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 .griglia-fatto {
-    color: var(--color-primary);
+    color: var(--color-success);
     font-weight: 700;
 }
 
@@ -6381,7 +6383,7 @@ fieldset.checkbox-group .form-hint {
 }
 
 .griglia-legenda strong.griglia-fatto {
-    color: var(--color-primary);
+    color: var(--color-success);
 }
 
 .griglia-legenda strong.griglia-assente {
@@ -9523,7 +9525,7 @@ details[open] > summary .obiettivo-se-aperto {
 }
 
 .icona-fatta {
-    color: var(--color-primary);
+    color: var(--color-success);
 }
 
 .option-preview .icona-fatta {
