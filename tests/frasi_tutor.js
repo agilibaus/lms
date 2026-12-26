@@ -83,7 +83,7 @@ async function testo(page, url) {
         }
 
         console.log('\n--- 3. Attestati');
-        const COMUNE = ' L\'emissione è automatica quando lo studente completa lezioni e questionari del corso.';
+        const COMUNE = ' L\'emissione è automatica quando lo studente completa il corso.';
         for (const [chi, ruolo, atteso] of [[tutor, 'tutor', 'Gli attestati degli studenti che segui.'], [assistente, 'assistente', 'Gli attestati degli studenti che segui.'], [admin, 'admin', 'Tutti gli attestati emessi.']]) {
             await chi.page.goto(BASE + '/certificates');
             const s = await chi.page.evaluate(() => (document.querySelector('.page-subtitle')?.textContent || '').replace(/\s+/g, ' ').trim());

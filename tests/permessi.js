@@ -4745,6 +4745,10 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                 const r2 = await vede('assist@test.it', '/attempts/' + A.tentativo);
                 check('«Report» acceso e «Tentativi» spento → il report sì, il tentativo no, e nel report nessun collegamento ai tentativi',
                     r1.esito === 'consentito' && r2.esito === 'negato' && !r1.html.includes('/attempts/'), [r1.esito, r2.esito]);
+                const r3 = await vede('assist@test.it', '/reports/courses/' + A.corso);
+                const r4 = await vede('assist@test.it', '/reports/courses/' + A.corso + '/questionari');
+                check('… e «Questionari del corso», che mostra le risposte, no: ne\' il pulsante ne\' la pagina',
+                    r3.esito === 'consentito' && !r3.html.includes('/questionari"') && r4.esito === 'negato', [r3.esito, r4.esito]);
             }
             await imposta(['ROLE_ASSISTENTE_TENTATIVI']);
             {

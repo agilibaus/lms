@@ -77,6 +77,9 @@ $materiali = $ordineMateriali->applica(array_map(
         <?php /* Un collegamento a un'altra pagina, senza icona (vocabolario
                  delle icone in `Icona`). */ ?>
         <a href="/reports/courses/<?= (int) $course['id'] ?>/griglia" class="btn btn-secondary">Griglia del corso</a>
+        <?php if ((int) $totals['quizzes'] > 0 && \App\Auth\StudentScope::vedeITentativi()): ?>
+            <a href="/reports/courses/<?= (int) $course['id'] ?>/questionari" class="btn btn-secondary">Questionari del corso</a>
+        <?php endif; ?>
     </div>
 </div>
 

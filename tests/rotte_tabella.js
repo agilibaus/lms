@@ -161,6 +161,7 @@ const RIGHE = [
     ['GET',  '/reports/elenco/{sezione}',                                   '/reports/elenco/students',                                         'L', '403', 'S', 'S', 'S', 'S'],
     ['GET',  '/reports/courses/{id}/griglia',                               '/reports/courses/{B.corso}/griglia',                               'L', '403', '403', '403', 'S', 'S'],
     ['GET',  '/reports/courses/{id}/griglia/{formato}',                     '/reports/courses/{B.corso}/griglia/csv',                           'L', '403', '403', '403', 'S', 'S'],
+    ['GET',  '/reports/courses/{id}/questionari',                           '/reports/courses/{B.corso}/questionari',                           'L', '403', '403', '403', 'S', 'S'],
     ['GET',  '/reports/courses/{id}',                                       '/reports/courses/{B.corso}',                                       'L', '403', '403', '403', 'S', 'S'],
     ['GET',  '/reports/courses/{id}/{formato}',                             '/reports/courses/{B.corso}/csv',                                   'L', '403', '403', '403', 'S', 'S'],
     ['GET',  '/reports/students/{id}',                                      '/reports/students/{B.studente}',                                   'L', '403', '403', '403', 'S', 'S'],

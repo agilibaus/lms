@@ -185,11 +185,17 @@ final class StudentScope
      */
     public static function puoAprireTentativo(int $studentId, int $courseId): bool
     {
-        if (Auth::hasRole('assistente') && !Auth::can('quiz.grade_assigned')) {
-            return false;
-        }
+        return self::vedeITentativi() && self::puoVedereNelCorso($studentId, $courseId);
+    }
 
-        return self::puoVedereNelCorso($studentId, $courseId);
+    /**
+     * Vero se chi guarda puo' leggere le risposte ai questionari: l'assistente
+     * solo con «Tentativi dei questionari» acceso. Quali studenti, lo dicono
+     * le altre regole.
+     */
+    public static function vedeITentativi(): bool
+    {
+        return !Auth::hasRole('assistente') || Auth::can('quiz.grade_assigned');
     }
 
     /**

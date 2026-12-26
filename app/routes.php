@@ -221,6 +221,8 @@ $router->get('/reports/elenco/{sezione}', [ReportController::class, 'lista']);
 // formato e finirebbe in un CSV del report del corso.
 $router->get('/reports/courses/{id}/griglia', [ReportController::class, 'griglia']);
 $router->get('/reports/courses/{id}/griglia/{formato}', [ReportController::class, 'grigliaDownload']);
+// I questionari come la griglia: prima di `{formato}`.
+$router->get('/reports/courses/{id}/questionari', [ReportController::class, 'questionari']);
 $router->get('/reports/courses/{id}', [ReportController::class, 'course']);
 $router->get('/reports/courses/{id}/{formato}', [ReportController::class, 'courseDownload']);
 $router->get('/reports/students/{id}', [ReportController::class, 'student']);

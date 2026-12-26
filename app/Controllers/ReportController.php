@@ -16,6 +16,7 @@ use App\Core\StudentiFermi;
 use App\Core\View;
 use App\Core\Xlsx;
 use App\Models\CourseModel;
+use App\Models\ErroriQuestionariModel;
 use App\Models\GrigliaCorsoModel;
 use App\Models\GroupModel;
 use App\Models\LiveSessionModel;
@@ -324,6 +325,37 @@ class ReportController
             'rows' => $rows,
             'totals' => ReportModel::courseTotals((int) $course['id']),
             'materiali' => self::materialiScaricati((int) $course['id'], $rows),
+        ]);
+    }
+
+    /**
+     * «Questionari del corso» (26/12): le domande piu' sbagliate. Mostra le
+     * risposte, quindi la vede chi puo' aprire i tentativi, e solo con i
+     * propri studenti.
+     */
+    public function questionari(array $params): void
+    {
+        $this->requireReportAccess();
+
+        $course = CourseModel::find((int) $params['id']);
+
+        if (!$course) {
+            Errore::pagina(404, 'Corso non trovato.');
+            return;
+        }
+
+        $this->requireVisibleCourse((int) $course['id']);
+
+        if (!StudentScope::vedeITentativi()) {
+            Errore::pagina(403, 'Non puoi consultare i tentativi dei questionari.');
+            return;
+        }
+
+        View::render('reports/questionari', [
+            'pageTitle' => 'Questionari · ' . $course['title'],
+            'course' => $course,
+            'questionari' => ErroriQuestionariModel::delCorso((int) $course['id'], StudentScope::studentiNelCorso((int) $course['id'])),
+            'restricted' => $this->allowedStudentIds() !== null,
         ]);
     }
 

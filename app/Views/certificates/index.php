@@ -35,8 +35,8 @@ $certificates = $ordine->applica($certificates);
     <p class="page-subtitle">
         <?= $isStaff
             ? (App\Auth\Auth::hasRole('tutor', 'assistente') ? 'Gli attestati degli studenti che segui.' : 'Tutti gli attestati emessi.')
-              . ' L\'emissione è automatica quando lo studente completa lezioni e questionari del corso.'
-            : 'Gli attestati che hai ottenuto completando lezioni e questionari dei tuoi corsi.' ?>
+              . ' L\'emissione è automatica quando lo studente completa il corso.'
+            : 'Gli attestati che hai ottenuto completando i tuoi corsi.' ?>
     </p>
 </div>
 
