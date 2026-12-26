@@ -4,6 +4,8 @@
  *
  * - dalla pagina: lo stesso nome si rifiuta senza codice o con lo stesso
  *   codice, si accetta con uno diverso; un codice troppo lungo si rifiuta;
+ * - scrivendo si suggeriscono i codici gia' usati, al tutor solo i suoi, e la
+ *   pagina e l'importazione dicono la misura massima;
  * - lo staff legge «nome · codice» in elenchi, menu, sessioni live, agenda e
  *   calendario, report e file scaricati; «Gruppi» si ordina per codice;
  * - **lo studente non legge il codice da nessuna parte**: pagine, calendario
@@ -47,7 +49,7 @@ const php = (codice, ...argomenti) => execFileSync('php', ['-r', 'require "vendo
 const togli = () => php(`
     $db->prepare("DELETE FROM live_sessions WHERE title = ?")->execute([$argv[1]]);
     $db->prepare("DELETE FROM courses WHERE title = ?")->execute([$argv[1]]);
-    $db->prepare("DELETE FROM \`groups\` WHERE name = ?")->execute([$argv[1]]);
+    $db->prepare("DELETE FROM \`groups\` WHERE name IN (?, CONCAT(?, ' bis'))")->execute([$argv[1], $argv[1]]);
     $db->prepare("DELETE FROM users WHERE email IN (?, ?, ?)")->execute([$argv[2], $argv[3], $argv[4]]);
 `, NOME, TUTOR, STUDENTE, IMPORTATO);
 
@@ -139,6 +141,26 @@ async function entra(browser, email) {
         const g = gruppi();
         const S = semina(g, u);
         const intero = `${NOME} · ${DUE}`;
+
+        // I codici suggeriti: quelli usati, ognuno una volta, maiuscole a parte.
+        php('$db->prepare("INSERT INTO `groups` (name, code) VALUES (?, ?)")->execute([$argv[1], $argv[2]]);', NOME + ' bis', UNO.toUpperCase());
+        const suggeriti = async (page, url) => {
+            await page.goto(BASE + url);
+            return page.locator('#code').evaluate((c) => [...c.list.options].map((o) => o.value).filter((v) => /^codice (zeta|alfa)/i.test(v)).map((v) => v.toLowerCase()));
+        };
+        const tutti = JSON.stringify([DUE, UNO].map((c) => c.toLowerCase()));
+        let s1 = await suggeriti(a, '/admin/groups/create');
+        let s2 = await suggeriti(a, `/admin/groups/${g[0].id}/edit`);
+        check('il campo suggerisce i codici gia\' usati, ognuno una volta', JSON.stringify(s1) === tutti && JSON.stringify(s2) === tutti, [s1, s2]);
+        php('$db->prepare("UPDATE `groups` SET code = ? WHERE name = ?")->execute([$argv[2], $argv[1]]);', NOME + ' bis', 'Codice Zeta di altri');
+        const st = await entra(browser, TUTOR);
+        s1 = await suggeriti(st, `/admin/groups/${g[0].id}/edit`);
+        check('al tutor solo quelli dei suoi gruppi', JSON.stringify(s1) === tutti, [s1]);
+        php('$db->prepare("DELETE FROM `groups` WHERE name = ?")->execute([$argv[1]]);', NOME + ' bis');
+        const aiuto = (await a.locator('#code-aiuto').textContent()).trim();
+        await a.goto(BASE + '/admin/users/importa');
+        const nota = await a.locator('tr', { has: a.locator('code:text-is("codice identificativo")') }).locator('td').last().textContent();
+        check('la misura massima sotto il campo e nella pagina dell\'importazione', aiuto.startsWith('Massimo 60 caratteri.') && nota.includes('massimo 60 caratteri'), [aiuto, nota]);
 
         // Lo staff: ogni pagina e ogni file con il nome del gruppo.
         const t = await entra(browser, TUTOR);

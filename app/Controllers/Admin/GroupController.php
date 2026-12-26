@@ -64,6 +64,7 @@ class GroupController extends AdminController
             'pageTitle' => 'Nuovo gruppo',
             'group' => null,
             'tutors' => UserModel::byRoles(['tutor']),
+            'codici' => GroupModel::codiciUsati(Auth::can('group.manage') ? null : (int) Auth::id()),
             'canChooseTutor' => Auth::can('group.manage'),
         ]);
     }
@@ -119,6 +120,7 @@ class GroupController extends AdminController
             'pageTitle' => $group['nome_staff'],
             'group' => $group,
             'tutors' => UserModel::byRoles(['tutor']),
+            'codici' => GroupModel::codiciUsati(Auth::can('group.manage') ? null : (int) Auth::id()),
             'canChooseTutor' => Auth::can('group.manage'),
             'members' => GroupModel::members((int) $group['id']),
             'courses' => GroupModel::courses((int) $group['id']),

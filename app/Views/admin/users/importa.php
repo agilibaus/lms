@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Csrf;
 use App\Core\Invites;
 use App\Core\UserImport;
+use App\Models\GroupModel;
 
 /**
  * @var array<int, array<string, mixed>> $gruppi
@@ -73,7 +74,7 @@ use App\Core\UserImport;
         <tr role="row">
             <td role="cell" data-label="Colonna"><code>codice identificativo</code></td>
             <td role="cell" data-label="Serve?">No</td>
-            <td role="cell" data-label="Note">Quello del gruppo. Serve quando più gruppi hanno lo stesso nome.</td>
+            <td role="cell" data-label="Note">Quello del gruppo, massimo <?= GroupModel::MAX_CODICE ?> caratteri. Serve quando più gruppi hanno lo stesso nome.</td>
         </tr>
         <tr role="row">
             <td role="cell" data-label="Colonna"><code>telefono</code></td>

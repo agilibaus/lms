@@ -13,18 +13,26 @@ use App\Models\GroupModel;
  * @var array|null $group
  * @var array $tutors
  * @var bool $canChooseTutor
+ * @var array<int, string> $codici i codici gia' usati (26/12)
  */
 ?>
 <label for="name">Nome del gruppo</label>
 <input type="text" id="name" name="name" maxlength="150" required
        value="<?= htmlspecialchars((string) ($group['name'] ?? '')) ?>">
 
-<?php /* Il codice (26/12, Alessandro): distingue i «Giallo» di edizioni diverse. */ ?>
+<?php /* Il codice (26/12, Alessandro): distingue i «Giallo» di edizioni diverse.
+         Il `datalist` suggerisce quelli gia' usati e lascia scriverne uno
+         nuovo; senza la cronologia del browser, che ne suggerirebbe altri. */ ?>
 <label for="code">Codice identificativo (facoltativo)</label>
-<input type="text" id="code" name="code" maxlength="<?= GroupModel::MAX_CODICE ?>" aria-describedby="code-aiuto"
+<input type="text" id="code" name="code" maxlength="<?= GroupModel::MAX_CODICE ?>" list="codici-usati" autocomplete="off" aria-describedby="code-aiuto"
        value="<?= htmlspecialchars((string) ($group['code'] ?? '')) ?>">
+<datalist id="codici-usati">
+    <?php foreach ($codici as $codice): ?>
+        <option value="<?= htmlspecialchars($codice) ?>"></option>
+    <?php endforeach; ?>
+</datalist>
 <p class="form-hint" id="code-aiuto">
-    Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo
+    Massimo <?= GroupModel::MAX_CODICE ?> caratteri. Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo
     staff: gli studenti leggono solo il nome.
 </p>
 

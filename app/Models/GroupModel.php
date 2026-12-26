@@ -280,6 +280,26 @@ class GroupModel
         return $nome === false ? null : (string) $nome;
     }
 
+    /**
+     * I codici identificativi gia' usati, per suggerirli mentre si scrive
+     * (26/12, Alessandro): scritti allo stesso modo riuniscono i gruppi nei
+     * report. Per il tutor solo quelli dei suoi gruppi. Maiuscole a parte,
+     * ognuno una volta.
+     *
+     * @return array<int, string>
+     */
+    public static function codiciUsati(?int $tutorId = null): array
+    {
+        $stmt = Database::connection()->prepare(
+            "SELECT MIN(code) FROM `groups`
+              WHERE COALESCE(code, '') <> ''" . ($tutorId === null ? '' : ' AND tutor_id = :tutor') . '
+              GROUP BY code ORDER BY code'
+        );
+        $stmt->execute($tutorId === null ? [] : ['tutor' => $tutorId]);
+
+        return array_map('strval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public static function create(string $name, ?string $description, ?int $tutorId, ?string $code = null): int
     {
         $db = Database::connection();
