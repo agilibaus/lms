@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\UserModel;
+use App\Core\Quando;
 use App\Core\Ritorno;
 /** @var array $attempt */
 /** @var array $quiz */
@@ -12,6 +13,9 @@ use App\Core\Ritorno;
 /** @var int $scoredCount domande che fanno punteggio (le aperte non ci sono) */
 /** @var list<array{question_text: string, answer_text: string}> $openAnswers */
 /** @var array|null $best */
+/** @var bool $perStaff chi guarda non e' lo studente del tentativo (26/12) */
+/** @var array<int, array{domanda: string, tipo: string, giusta: bool, date: array<int, string>, corrette: array<int, string>}> $risposte solo per lo staff */
+/** @var array<int, array<string, mixed>> $tentativi dal piu' recente, solo per lo staff */
 
 $passed = (int) $attempt['passed'] === 1;
 $scorePct = (float) $attempt['score_pct'];
@@ -42,6 +46,10 @@ $soloAperte = $scoredCount === 0 && !$h5p;
         <a href="/courses/<?= (int) $module['course_id'] ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars($course['title'] ?? 'Corso') ?></span></a>
     <?php endif; ?>
     <h1>Esito: <?= htmlspecialchars($quiz['title']) ?></h1>
+    <?php if ($perStaff): ?>
+        <?php $posto = array_search((int) $attempt['id'], array_map('intval', array_column($tentativi, 'id')), true); ?>
+        <p class="page-subtitle">Tentativo <?= count($tentativi) - (int) $posto ?> di <?= count($tentativi) ?> · <?= htmlspecialchars(Quando::dataOra((string) $attempt['attempted_at'])) ?></p>
+    <?php endif; ?>
 </div>
 
 <?php if ($soloAperte): ?>
@@ -78,7 +86,9 @@ $soloAperte = $scoredCount === 0 && !$h5p;
     </div>
 <?php endif; ?>
 
-<?php if ($openAnswers !== []): ?>
+<?php if ($perStaff): ?>
+    <?php require __DIR__ . '/_tentativo_staff.php'; ?>
+<?php elseif ($openAnswers !== []): ?>
     <section class="card">
         <h2>Le risposte aperte</h2>
         <p class="riquadro-intro">
@@ -95,6 +105,9 @@ $soloAperte = $scoredCount === 0 && !$h5p;
     </section>
 <?php endif; ?>
 
+<?php /* Lo staff legge soltanto: niente «Riprova» (26/12), e per tornare
+         c'e' il nome dello studente in alto. */ ?>
+<?php if (!$perStaff): ?>
 <?php if ($best !== null && !$passed): ?>
     <p class="form-hint">
         Miglior risultato finora: <?= number_format($best['score_pct'], 0) ?>%
@@ -108,3 +121,4 @@ $soloAperte = $scoredCount === 0 && !$h5p;
     <?php endif; ?>
     <a href="/courses/<?= (int) $module['course_id'] ?>" class="btn btn-secondary">Torna al corso</a>
 </div>
+<?php endif; ?>

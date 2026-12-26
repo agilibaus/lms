@@ -314,6 +314,50 @@ class QuizAttemptModel
     }
 
     /**
+     * Le risposte di un tentativo domanda per domanda, per lo staff (26/12,
+     * Alessandro): che cosa ha risposto lo studente, se era giusto e, dove ha
+     * sbagliato, che cosa lo era. Con le soluzioni dentro, non va mai mandato
+     * allo studente: i tentativi sono illimitati.
+     *
+     * @return array<int, array{domanda: string, tipo: string, giusta: bool, date: array<int, string>, corrette: array<int, string>}>
+     */
+    public static function risposteConSoluzione(int $attemptId): array
+    {
+        $domande = [];
+
+        // Una riga per opzione scelta: la scelta multipla ne ha piu' d'una,
+        // tutte con l'esito della domanda.
+        foreach (self::answersForAttempt($attemptId) as $riga) {
+            $domande[$riga['question_id']] ??= [
+                'domanda' => $riga['question_text'],
+                'tipo' => $riga['question_type'],
+                'giusta' => $riga['is_correct'],
+                'date' => [],
+                'corrette' => [],
+            ];
+            $data = $riga['question_type'] === 'open' ? $riga['answer_text'] : $riga['option_text'];
+
+            if ($data !== null) {
+                $domande[$riga['question_id']]['date'][] = $data;
+            }
+        }
+
+        foreach (QuizOptionModel::forQuestions(array_keys($domande), true) as $id => $opzioni) {
+            if ($domande[$id]['giusta']) {
+                continue;
+            }
+
+            foreach ($opzioni as $opzione) {
+                if ((int) $opzione['is_correct'] === 1) {
+                    $domande[$id]['corrette'][] = (string) $opzione['option_text'];
+                }
+            }
+        }
+
+        return array_values($domande);
+    }
+
+    /**
      * Sintesi dei tentativi di un utente su tutti i quiz di un corso (per i report).
      */
     public static function summaryForUserAndCourse(int $userId, int $courseId): array

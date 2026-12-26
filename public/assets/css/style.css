@@ -5492,6 +5492,25 @@ fieldset.checkbox-group .form-hint {
     overflow-wrap: anywhere;
 }
 
+/* La risposta a una domanda a scelta, per lo staff (26/12): quella data e,
+   se sbagliata, quella giusta. */
+.risposte-aperte .risposta-data {
+    white-space: normal;
+}
+
+.risposta-data p,
+.risposta-data ul {
+    margin: 0;
+}
+
+.risposta-data ul {
+    padding-left: var(--spazio-largo);
+}
+
+.risposta-data > * + p {
+    margin-top: var(--spazio-piccolo);
+}
+
 /* Tre bersagli del percorso quiz: lo spazio dentro il comando. */
 
 /* Il questionario ancora chiuso: il nome in grigio, senza collegamento. */

@@ -944,7 +944,16 @@ class QuizController
          */
         $domande = QuizQuestionModel::forQuiz((int) $quiz['id']);
 
+        // Chi guarda il tentativo di un altro e' lo staff (26/12): vede le
+        // risposte con quelle giuste e tutti i tentativi. Allo studente le
+        // soluzioni non arrivano nemmeno: potrebbe rifare il questionario
+        // copiandole.
+        $perStaff = (int) $attempt['user_id'] !== (int) Auth::id();
+
         View::render('quizzes/result', [
+            'perStaff' => $perStaff,
+            'risposte' => $perStaff ? QuizAttemptModel::risposteConSoluzione((int) $attempt['id']) : [],
+            'tentativi' => $perStaff ? QuizAttemptModel::forUserAndQuiz((int) $attempt['user_id'], (int) $quiz['id']) : [],
             'pageTitle' => 'Esito del questionario',
             'attempt' => $attempt,
             'quiz' => $quiz,

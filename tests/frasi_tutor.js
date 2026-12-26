@@ -11,7 +11,9 @@
  *      segui.»; all'admin «Tutti gli attestati emessi.».
  *   4. Modifica corso › Benvenuto: al tutor «Quello che dici nell'audio.»;
  *      all'admin «Quello che il tutor dice nell'audio.».
- *   5. Esito di un tentativo: «su 1 tentativo».
+ *
+ * «Su 1 tentativo» nell'esito di un tentativo e' passata in
+ * `tentativo_staff.js` (26/12): la frase la legge solo lo studente.
  *
  * Esecuzione:  node tests/frasi_tutor.js   (server di sviluppo acceso, con la
  * semina di permessi.js)
@@ -59,8 +61,6 @@ async function testo(page, url) {
 (async () => {
     // Un corso di un gruppo di tutor1, con il riquadro del benvenuto.
     const corso = php('echo $db->query("SELECT gca.course_id FROM group_course_access gca JOIN `groups` g ON g.id = gca.group_id JOIN users u ON u.id = g.tutor_id WHERE u.email = \'tutor1@test.it\' ORDER BY gca.course_id LIMIT 1")->fetchColumn();');
-    // Un tentativo non superato, unico di quello studente su quel questionario.
-    const tentativo = php('echo $db->query("SELECT MIN(a.id) FROM quiz_attempts a WHERE a.passed = 0 AND (SELECT COUNT(*) FROM quiz_attempts b WHERE b.user_id = a.user_id AND b.quiz_id = a.quiz_id) = 1 AND NOT EXISTS (SELECT 1 FROM quiz_attempts c WHERE c.user_id = a.user_id AND c.quiz_id = a.quiz_id AND c.passed = 1)")->fetchColumn();');
     const browser = await chromium.launch();
     try {
         const tutor = await entra(browser, 'tutor1@test.it');
@@ -90,13 +90,6 @@ async function testo(page, url) {
             check(`${ruolo}: «${atteso}…»`, s === atteso + COMUNE, [s]);
         }
 
-        console.log('\n--- 5. Esito di un tentativo');
-        if (tentativo === '') {
-            check('un tentativo non superato, unico per quello studente', false);
-        } else {
-            const esito = await testo(admin.page, '/attempts/' + tentativo);
-            check('«su 1 tentativo»', /su 1 tentativo\. I tentativi sono illimitati\./.test(esito), [(esito.match(/Miglior risultato finora[^.]*\./) || [''])[0]]);
-        }
         for (const c of [tutor, admin, assistente]) await c.ctx.close();
     } finally {
         await browser.close();
