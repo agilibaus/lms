@@ -4762,12 +4762,34 @@ fieldset.checkbox-group .form-hint {
     white-space: normal;
 }
 
-/* Nelle schede niente larghezza fissa. */
+/* La freccia dell'ordine subito prima del nome, nel margine: il margine
+   negativo le toglie lo spazio che occupa, e il nome finisce sopra l'ultima
+   cifra. */
+.ordina-nome .ordina-freccia {
+    width: 1em;
+    margin-left: calc(-1em - var(--spazio-minimo));
+    margin-right: var(--spazio-minimo);
+}
+
+/* Nelle schede niente larghezza fissa, e la freccia dopo il nome come nelle
+   altre voci. */
 @container tabella (max-width: 50rem) {
     .data-table .col-numero,
     .data-table .col-azioni {
         width: auto;
         text-align: left;
+    }
+
+    .ordina-nome {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spazio-minimo);
+    }
+
+    .ordina-nome .ordina-freccia {
+        order: 1;
+        width: 0.7em;
+        margin: 0;
     }
 }
 
@@ -4813,20 +4835,6 @@ fieldset.checkbox-group .form-hint {
 
     .colonne-domande th:nth-child(2) {
         width: 13%;
-    }
-
-    /* La freccia dell'ordine subito a sinistra del nome, senza occupare
-       spazio: il nome finisce sopra l'ultima cifra. Il collegamento e' largo
-       quanto il nome, o la freccia sembrerebbe della colonna prima. */
-    .colonne-fisse th.col-numero .ordina {
-        position: relative;
-        width: min-content;
-    }
-
-    .colonne-fisse th.col-numero .ordina-freccia {
-        position: absolute;
-        right: 100%;
-        margin-right: var(--spazio-minimo);
     }
 }
 

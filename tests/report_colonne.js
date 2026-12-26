@@ -11,7 +11,10 @@
  *      compresa;
  *   2. una colonna a destra contiene numeri: niente testo a destra per caso;
  *   3. l'intestazione e' allineata come le sue celle;
- *   4. la colonna dei comandi e' l'ultima ed e' a destra.
+ *   4. la colonna dei comandi e' l'ultima ed e' a destra;
+ *   5. il nome di una colonna di numeri finisce sopra l'ultima cifra, anche
+ *      quando la colonna e' ordinata, e la freccia sta accanto al suo nome
+ *      senza toccare la colonna prima (26/12).
  *
  * La griglia del corso fa eccezione: e' una mappa di stati, centrata.
  * Le tabelle si misurano a 1600 px, dove sono tabelle e non schede.
@@ -47,12 +50,50 @@ const forma = (u) => u.split('#')[0].split('?')[0].replace(/\d+/g, 'N');
 const DA_SEGUIRE = /^\/(reports|lessons\/\d+\/fruizione)/;
 const NON_SEGUIRE = /csv|xlsx|pdf|scarica|download/;
 
+// Fine del nome e fine del numero, colonna per colonna. Si misura il testo e
+// non la cella: la cella era gia' a destra.
+const misura = (page) => page.evaluate(() => {
+    const bordi = (nodo) => {
+        const r = document.createRange();
+        r.selectNodeContents(nodo);
+        const q = [...r.getClientRects()].filter((x) => x.width > 0);
+        return q.length === 0 ? null : [Math.min(...q.map((x) => x.left)), Math.max(...q.map((x) => x.right)), q[0].left];
+    };
+    const out = [];
+    document.querySelectorAll('.data-table thead th.col-numero').forEach((h) => {
+        const dove = h.querySelector('.ordina-nome') || h.querySelector('a') || h;
+        const testo = [...dove.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+        const nome = testo ? bordi(testo) : null;
+        const numeri = [...h.closest('table').querySelectorAll('tbody tr')].map((r) => r.children[h.cellIndex])
+            .filter((c) => c && c.textContent.trim() !== '').map((c) => bordi(c)).filter(Boolean);
+        if (!nome || numeri.length === 0) {
+            return;
+        }
+        const etichetta = testo.textContent.trim();
+        const scarto = Math.max(...numeri.map((n) => Math.abs(n[1] - nome[1])));
+        if (scarto > 1.5) {
+            out.push(`${etichetta}: ${scarto.toFixed(1)} px fra il nome e il numero`);
+        }
+        const f = h.querySelector('.ordina-freccia');
+        if (f && f.textContent !== '') {
+            const [sinistra, destra] = bordi(f);
+            const prima = h.previousElementSibling;
+            const limite = prima.getBoundingClientRect().right - parseFloat(getComputedStyle(prima).paddingRight);
+            if (destra > nome[2] + 0.5 || nome[2] - destra > 10 || sinistra < limite - 0.5) {
+                out.push(`${etichetta}: la freccia non e' accanto al suo nome (${sinistra.toFixed(1)}–${destra.toFixed(1)}, nome da ${nome[2].toFixed(1)}, colonna prima fino a ${limite.toFixed(1)})`);
+            }
+        }
+    });
+    return { sbagli: out, ordini: [...document.querySelectorAll('.data-table thead th.col-numero a.ordina')].map((a) => a.getAttribute('href')) };
+});
+
 (async () => {
     const browser = await chromium.launch();
     const page = await (await browser.newContext({ viewport: { width: 1600, height: 1000 } })).newPage();
-    const sbagli = { numeri: [], testo: [], intestazioni: [], comandi: [] };
+    const sbagli = { numeri: [], testo: [], intestazioni: [], comandi: [], sopra: [] };
     const viste = new Set();
     const aperte = new Set();
+    const ordinate = new Set();
     const conteggio = {};
     let tabelle = 0;
 
@@ -108,6 +149,16 @@ const NON_SEGUIRE = /csv|xlsx|pdf|scarica|download/;
             });
 
             const pagina = forma(indirizzo);
+            // Senza ordine, e poi ordinata per ognuna delle colonne di numeri.
+            const m = await misura(page);
+            m.sbagli.forEach((s) => sbagli.sopra.push(`${pagina} · ${s}`));
+            if (!ordinate.has(f)) {
+                for (const o of m.ordini) {
+                    ordinate.add(f);
+                    await page.goto(BASE + o);
+                    (await misura(page)).sbagli.forEach((s) => sbagli.sopra.push(`${pagina} ordinata · ${s}`));
+                }
+            }
             tabelle += new Set(esito.colonne.map((c) => c.tabella)).size;
             for (const c of esito.colonne) {
                 const dove = `${pagina} · ${c.nome}`;
@@ -132,6 +183,7 @@ const NON_SEGUIRE = /csv|xlsx|pdf|scarica|download/;
         check('a destra ci sono solo numeri', sbagli.testo.length === 0, sbagli.testo);
         check('ogni intestazione è allineata come le sue celle', sbagli.intestazioni.length === 0, sbagli.intestazioni);
         check('i comandi stanno nell\'ultima colonna, a destra', sbagli.comandi.length === 0, sbagli.comandi);
+        check(`il nome di una colonna di numeri finisce sopra il numero, anche ordinata (${ordinate.size} tipi di pagina)`, sbagli.sopra.length === 0 && ordinate.size > 0, sbagli.sopra);
         check('le pagine di dettaglio ci sono tutte', ['/reports/courses/N', '/reports/groups/N', '/reports/students/N', '/reports/live/N', '/reports/fruizione/N', '/reports/fermi', '/lessons/N/fruizione'].every((p) => viste.has(p)), [...viste]);
     } finally {
         await browser.close();

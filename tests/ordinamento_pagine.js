@@ -179,7 +179,8 @@ const totale = (page) => page.evaluate(() => {
 const dichiarate = (page) => page.evaluate(() =>
     [...document.querySelectorAll('.data-table th[aria-sort]')]
         .filter((th) => th.getAttribute('aria-sort') !== 'none')
-        .map((th) => th.textContent.replace(/\s+/g, ' ').replace(/:.*$/, '').trim()));
+        // La freccia e' `aria-hidden`: un lettore di schermo non la dice.
+        .map((th) => th.textContent.replace(/[↑↓]/g, '').replace(/\s+/g, ' ').replace(/:.*$/, '').trim()));
 
 (async () => {
     studentiDiProva('crea');

@@ -105,7 +105,7 @@ const numeri = (page) => page.evaluate(() => {
     const inizio = (nodo) => {
         const r = document.createRange();
         r.selectNodeContents(nodo);
-        return Math.min(...[...r.getClientRects()].map((x) => x.left));
+        return r.getClientRects()[0].left; // la prima riga: li' sta la freccia
     };
     const fine = (nodo) => {
         const r = document.createRange();
@@ -114,7 +114,7 @@ const numeri = (page) => page.evaluate(() => {
     };
     return [...document.querySelectorAll('.data-table')].flatMap((t) => [...t.querySelectorAll('thead th.col-numero')].map((h) => {
         const a = h.querySelector('.ordina');
-        const nome = [...(a || h).childNodes].find((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+        const nome = [...(h.querySelector('.ordina-nome') || a || h).childNodes].find((n) => n.nodeType === 3 && n.textContent.trim() !== '');
         const f = h.querySelector('.ordina-freccia');
         return {
             nome: nome.textContent, titolo: fine(nome), numero: fine(t.querySelector('tbody tr').cells[h.cellIndex]),

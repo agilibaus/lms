@@ -234,6 +234,12 @@ class Ordinamento
             . ($attiva ? ($crescente ? '↑' : '↓') : '')
             . '</span>';
 
+        // In una colonna di numeri la freccia sta prima del nome e non occupa
+        // spazio (vedi `.ordina-nome`): dopo, il nome non finiva sopra
+        // l'ultima cifra (26/12, Alessandro).
+        $numeri = in_array('col-numero', explode(' ', $classe), true);
+        $nome = htmlspecialchars($etichetta);
+
         // Il testo nascosto dice che cosa fa il collegamento: «Nome» da
         // solo, letto ad alta voce, non si distingue da un'intestazione
         // qualunque.
@@ -244,9 +250,9 @@ class Ordinamento
         return '<th' . $attributi . ' aria-sort="' . $stato . '">'
             . '<a class="ordina' . ($attiva ? ' ordina-attiva' : '') . '"'
             . ' href="' . htmlspecialchars($this->indirizzo($chiave, $prossimo)) . '">'
-            . htmlspecialchars($etichetta)
+            . ($numeri ? '<span class="ordina-nome">' . $freccia . $nome . '</span>' : $nome)
             . '<span class="sr-only">' . htmlspecialchars($dice) . '</span>'
-            . $freccia
+            . ($numeri ? '' : $freccia)
             . '</a></th>';
     }
 
