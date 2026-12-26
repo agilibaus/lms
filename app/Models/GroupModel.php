@@ -11,10 +11,22 @@ use App\Core\Database;
  */
 class GroupModel
 {
+    public const MAX_CODICE = 60;
+
+    /**
+     * Il nome come lo legge lo staff, «Giallo · 2027» (26/12, Alessandro):
+     * il codice identificativo distingue i gruppi con lo stesso nome. In SQL,
+     * con `g` come alias del gruppo; senza codice e' il nome e basta.
+     *
+     * Allo studente il codice non si mostra mai: per questo il nome da solo
+     * resta `name` (o `group_name`), e chi scrive per lo staff chiede questo.
+     */
+    public const NOME_STAFF = "CONCAT_WS(' · ', g.name, NULLIF(g.code, ''))";
+
     public static function find(int $id): ?array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.*, u.full_name AS tutor_name
+            'SELECT g.*, ' . self::NOME_STAFF . ' AS nome_staff, u.full_name AS tutor_name
              FROM `groups` g
              LEFT JOIN users u ON u.id = g.tutor_id
              WHERE g.id = :id LIMIT 1'
@@ -28,11 +40,11 @@ class GroupModel
     public static function all(): array
     {
         return Database::connection()->query(
-            'SELECT g.id, g.name, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
+            'SELECT g.id, g.name, g.code, ' . self::NOME_STAFF . ' AS nome_staff, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
                     (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
              FROM `groups` g
              LEFT JOIN users u ON u.id = g.tutor_id
-             ORDER BY g.name'
+             ORDER BY g.name, g.code, g.id'
         )->fetchAll();
     }
 
@@ -42,12 +54,12 @@ class GroupModel
     public static function forTutor(int $tutorId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.id, g.name, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
+            'SELECT g.id, g.name, g.code, ' . self::NOME_STAFF . ' AS nome_staff, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
                     (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
              FROM `groups` g
              LEFT JOIN users u ON u.id = g.tutor_id
              WHERE g.tutor_id = :tutor_id
-             ORDER BY g.name'
+             ORDER BY g.name, g.code, g.id'
         );
         $stmt->execute(['tutor_id' => $tutorId]);
 
@@ -69,12 +81,12 @@ class GroupModel
         }
         $segnaposti = implode(',', array_fill(0, count($tutorIds), '?'));
         $stmt = Database::connection()->prepare(
-            "SELECT g.id, g.name, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
+            "SELECT g.id, g.name, g.code, " . self::NOME_STAFF . " AS nome_staff, g.logo_path, g.tutor_id, u.full_name AS tutor_name,
                     (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
              FROM `groups` g
              LEFT JOIN users u ON u.id = g.tutor_id
              WHERE g.tutor_id IN ($segnaposti)
-             ORDER BY g.name"
+             ORDER BY g.name, g.code, g.id"
         );
         $stmt->execute($tutorIds);
         $perTutor = array_fill_keys($tutorIds, []);
@@ -184,13 +196,13 @@ class GroupModel
     public static function forUser(int $userId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.id, g.name, g.logo_path, g.tutor_id, u.full_name AS tutor_name, gm.joined_at,
+            'SELECT g.id, g.name, ' . self::NOME_STAFF . ' AS nome_staff, g.logo_path, g.tutor_id, u.full_name AS tutor_name, gm.joined_at,
                     (SELECT COUNT(*) FROM group_course_access gca WHERE gca.group_id = g.id) AS course_count
              FROM group_members gm
              INNER JOIN `groups` g ON g.id = gm.group_id
              LEFT JOIN users u ON u.id = g.tutor_id
              WHERE gm.user_id = :user_id
-             ORDER BY g.name'
+             ORDER BY g.name, g.code, g.id'
         );
         $stmt->execute(['user_id' => $userId]);
 
@@ -249,40 +261,42 @@ class GroupModel
     // -----------------------------------------------------------------
 
     /**
-     * Il nome di un altro gruppo uguale a `$name`, o null (30/10, Alessandro:
-     * i nomi dei gruppi sono unici, cosi' un «Giallo» nuovo non si confonde
-     * con quello di un anno prima). Il confronto ignora maiuscole e spazi ai
-     * lati (la collation del database ignora gia' le maiuscole).
+     * Il nome per lo staff di un altro gruppo uguale a questo, o null. Unica
+     * e' la coppia nome e codice (26/12, Alessandro): due «Giallo» convivono
+     * con codici diversi. Dal 30/10 era unico il nome. Il confronto ignora
+     * maiuscole e spazi ai lati (la collation ignora gia' le maiuscole).
      */
-    public static function nomeUsato(string $name, ?int $exceptId = null): ?string
+    public static function nomeUsato(string $name, ?string $code, ?int $exceptId = null): ?string
     {
         $stmt = Database::connection()->prepare(
-            'SELECT name FROM `groups` WHERE TRIM(name) = TRIM(:nome) AND id <> :escluso LIMIT 1'
+            'SELECT ' . self::NOME_STAFF . " FROM `groups` g
+              WHERE TRIM(g.name) = TRIM(:nome) AND COALESCE(TRIM(g.code), '') = TRIM(:codice) AND g.id <> :escluso
+              LIMIT 1"
         );
-        $stmt->execute(['nome' => $name, 'escluso' => $exceptId ?? 0]);
+        $stmt->execute(['nome' => $name, 'codice' => $code ?? '', 'escluso' => $exceptId ?? 0]);
         $nome = $stmt->fetchColumn();
 
         return $nome === false ? null : (string) $nome;
     }
 
-    public static function create(string $name, ?string $description, ?int $tutorId): int
+    public static function create(string $name, ?string $description, ?int $tutorId, ?string $code = null): int
     {
         $db = Database::connection();
 
         $stmt = $db->prepare(
-            'INSERT INTO `groups` (name, description, tutor_id) VALUES (:name, :description, :tutor_id)'
+            'INSERT INTO `groups` (name, code, description, tutor_id) VALUES (:name, :code, :description, :tutor_id)'
         );
-        $stmt->execute(['name' => $name, 'description' => $description, 'tutor_id' => $tutorId]);
+        $stmt->execute(['name' => $name, 'code' => $code, 'description' => $description, 'tutor_id' => $tutorId]);
 
         return (int) $db->lastInsertId();
     }
 
-    public static function update(int $id, string $name, ?string $description, ?int $tutorId): void
+    public static function update(int $id, string $name, ?string $description, ?int $tutorId, ?string $code): void
     {
         $stmt = Database::connection()->prepare(
-            'UPDATE `groups` SET name = :name, description = :description, tutor_id = :tutor_id WHERE id = :id'
+            'UPDATE `groups` SET name = :name, code = :code, description = :description, tutor_id = :tutor_id WHERE id = :id'
         );
-        $stmt->execute(['name' => $name, 'description' => $description, 'tutor_id' => $tutorId, 'id' => $id]);
+        $stmt->execute(['name' => $name, 'code' => $code, 'description' => $description, 'tutor_id' => $tutorId, 'id' => $id]);
     }
 
     /**
@@ -437,11 +451,11 @@ class GroupModel
     public static function nomiPerCorso(int $courseId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.name
+            'SELECT ' . self::NOME_STAFF . '
              FROM group_course_access gca
              INNER JOIN `groups` g ON g.id = gca.group_id
              WHERE gca.course_id = :c
-             ORDER BY g.name, g.id'
+             ORDER BY g.name, g.code, g.id'
         );
         $stmt->execute(['c' => $courseId]);
 

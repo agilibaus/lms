@@ -20,7 +20,7 @@ use App\Core\GiroDelCerchio;
 $ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
 ?>
 <div class="page-header">
-    <a href="/gruppi/<?= (int) $group['id'] ?><?= $ramo ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars(GroupPageController::titolo((string) $group['name'])) ?></span></a>
+    <a href="/gruppi/<?= (int) $group['id'] ?><?= $ramo ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars(GroupPageController::titoloPerChiGuarda($group)) ?></span></a>
     <h1>Domande passate</h1>
     <p class="page-subtitle">Le domande del giro del cerchio a cui il gruppo ha già risposto, dalla più recente.</p>
 </div>

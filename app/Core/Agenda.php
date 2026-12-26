@@ -70,6 +70,11 @@ class Agenda
     public static function eventiDi(int $userId): array
     {
         $eventi = [];
+        // Dal database, non dalla sessione: il calendario sottoscritto non ne
+        // ha una (`LiveScope::elencoDiUtente`). Lo studente legge il nome del
+        // gruppo senza il codice (26/12).
+        $ruolo = (string) (UserModel::find($userId)['role'] ?? '');
+        $nomeGruppo = $ruolo === 'studente' || $ruolo === '' ? 'group_name' : 'group_name_staff';
         // L'ora del database, con cui si scartano le cose passate delle bozze.
         $adesso = AgendaModel::adesso();
 
@@ -102,7 +107,7 @@ class Agenda
                 // finestra: il modulo puo' aprirsi dopo l'inizio.
                 'apribile' => !$chiuso && (bool) ($incontro['joinable'] ?? false),
                 'in_corso' => (bool) ($incontro['started'] ?? false),
-                'contesto' => (string) ($incontro['course_title'] ?? $incontro['group_name'] ?? ''),
+                'contesto' => (string) ($incontro['course_title'] ?? $incontro[$nomeGruppo] ?? ''),
                 'url' => '/live/' . (int) $incontro['id'],
                 'bozza' => $bozza,
                 'per' => null,
@@ -114,11 +119,7 @@ class Agenda
 
         // L'Amministratore vede tutte le aperture, e per chi; il tutor quelle
         // dei suoi gruppi, l'assistente quelle dei gruppi dei suoi tutor, solo
-        // con l'interruttore «Incontri e aperture moduli» acceso (27/11). Il
-        // ruolo si legge dal database, perche' il calendario sottoscritto non
-        // ha una sessione (`LiveScope::elencoDiUtente`, lo stesso motivo).
-        $ruolo = (string) (UserModel::find($userId)['role'] ?? '');
-
+        // con l'interruttore «Incontri e aperture moduli» acceso (27/11).
         if (in_array($ruolo, ['admin', 'tutor', 'assistente'], true)) {
             $gruppi = null;
 

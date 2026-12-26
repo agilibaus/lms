@@ -22,9 +22,9 @@ $courseId = (int) $course['id'];
 $campo = static fn (?string $d): string => $d === null ? '' : str_replace(' ', 'T', substr($d, 0, 16));
 ?>
 <div class="page-header">
-    <a href="/admin/groups/<?= $groupId ?>/edit" class="back-link"><span class="back-link-testo"><?= htmlspecialchars((string) $group['name']) ?></span></a>
+    <a href="/admin/groups/<?= $groupId ?>/edit" class="back-link"><span class="back-link-testo"><?= htmlspecialchars((string) $group['nome_staff']) ?></span></a>
     <h1>Date dei moduli</h1>
-    <p class="page-subtitle"><?= htmlspecialchars((string) $course['title']) ?> · gruppo <?= htmlspecialchars((string) $group['name']) ?></p>
+    <p class="page-subtitle"><?= htmlspecialchars((string) $course['title']) ?> · gruppo <?= htmlspecialchars((string) $group['nome_staff']) ?></p>
 </div>
 
 <?php require __DIR__ . '/../_flash.php'; ?>

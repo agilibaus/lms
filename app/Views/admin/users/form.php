@@ -196,9 +196,9 @@ $haFoto = !empty($user['avatar_path']);
                     <li>
                         <span class="assign-info">
                             <?php if ($canManageGroups): ?>
-                                <a href="<?= htmlspecialchars(Ritorno::link('/admin/groups/' . (int) $group['id'] . '/edit', 'scheda-utente', $userId)) ?>"><?= htmlspecialchars((string) $group['name']) ?></a>
+                                <a href="<?= htmlspecialchars(Ritorno::link('/admin/groups/' . (int) $group['id'] . '/edit', 'scheda-utente', $userId)) ?>"><?= htmlspecialchars((string) $group['nome_staff']) ?></a>
                             <?php else: ?>
-                                <?= htmlspecialchars((string) $group['name']) ?>
+                                <?= htmlspecialchars((string) $group['nome_staff']) ?>
                             <?php endif; ?>
                             <span class="cell-sub">
                                 <?= $group['tutor_name'] !== null
@@ -228,7 +228,7 @@ $haFoto = !empty($user['avatar_path']);
                 <?= Csrf::field() ?>
                 <select name="group_id" aria-label="Gruppo a cui aggiungere l'utente">
                     <?php foreach ($availableGroups as $group): ?>
-                        <option value="<?= (int) $group['id'] ?>"><?= htmlspecialchars((string) $group['name']) ?></option>
+                        <option value="<?= (int) $group['id'] ?>"><?= htmlspecialchars((string) $group['nome_staff']) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <button type="submit" class="btn btn-secondary">Aggiungi al gruppo</button>

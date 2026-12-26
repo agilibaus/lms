@@ -86,8 +86,8 @@ final class GrigliaCorsoModel
     public static function gruppi(int $courseId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.id, g.name FROM group_course_access a JOIN `groups` g ON g.id = a.group_id
-              WHERE a.course_id = ? ORDER BY g.name, g.id'
+            'SELECT g.id, ' . GroupModel::NOME_STAFF . ' AS name FROM group_course_access a JOIN `groups` g ON g.id = a.group_id
+              WHERE a.course_id = ? ORDER BY g.name, g.code, g.id'
         );
         $stmt->execute([$courseId]);
         $gruppi = [];
@@ -171,10 +171,10 @@ final class GrigliaCorsoModel
 
         $membri = [];
 
-        foreach ($pdo->query("SELECT gm.user_id, g.id, g.name FROM group_members gm
+        foreach ($pdo->query("SELECT gm.user_id, g.id, " . GroupModel::NOME_STAFF . " AS name FROM group_members gm
                                 JOIN group_course_access a ON a.group_id = gm.group_id AND a.course_id = " . $courseId . "
                                 JOIN `groups` g ON g.id = gm.group_id
-                               WHERE gm.user_id IN ($utenti) ORDER BY g.name") as $r) {
+                               WHERE gm.user_id IN ($utenti) ORDER BY g.name, g.code, g.id") as $r) {
             $membri[(int) $r['user_id']][(int) $r['id']] = (string) $r['name'];
         }
 

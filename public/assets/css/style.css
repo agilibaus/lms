@@ -2769,6 +2769,11 @@ form.form + form {
     display: none;
 }
 
+/* I comandi su una riga: a stringersi sono il nome e il codice (26/12). */
+.gruppi-tabella .row-actions {
+    white-space: nowrap;
+}
+
 @container gruppi (max-width: 50rem) {
     .gruppi-tabella {
         display: none;

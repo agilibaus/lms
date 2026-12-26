@@ -47,6 +47,9 @@ class UserImport
         'nome' => ['nome'],
         'cognome' => ['cognome'],
         'gruppo' => ['gruppo', 'classe'],
+        // Il codice del gruppo (26/12, Alessandro). «Codice» da solo no: in
+        // un elenco di persone puo' essere quello fiscale.
+        'codice' => ['codice identificativo'],
         // Telefono e citta' (10/12, Alessandro): facoltativi, come nel profilo.
         'telefono' => ['telefono', 'tel', 'cellulare', 'cell', 'numero di telefono'],
         'citta' => ['città', 'citta', 'comune'],
@@ -59,12 +62,13 @@ class UserImport
     /**
      * Interpreta il contenuto di un file.
      *
-     * @param list<string> $gruppiEsistenti nomi dei gruppi, per dire subito
-     *        quando il file ne nomina uno che non c'e'
+     * @param list<array{id: int|string, name: string, code: ?string}> $gruppiEsistenti
+     *        per dire subito quando il file ne nomina uno che non c'e', o un
+     *        nome che hanno in piu' d'uno
      * @return array{
      *     colonne: array<string, int>,
      *     righe: list<array{numero: int, email: string, nome: string, first_name: string, last_name: string,
-     *                       gruppo: string, telefono: string, citta: string, errore: ?string}>,
+     *                       gruppo: string, gruppo_id: ?int, telefono: string, citta: string, errore: ?string}>,
      *     errore: ?string
      * }
      */
@@ -110,7 +114,7 @@ class UserImport
         $gruppi = [];
 
         foreach ($gruppiEsistenti as $g) {
-            $gruppi[self::normalizza($g)] = $g;
+            $gruppi[self::normalizza((string) $g['name'])][] = $g;
         }
 
         $righe = [];
@@ -121,7 +125,11 @@ class UserImport
             $email = mb_strtolower(trim(self::campo($campi, $colonne, 'email')));
             [$primo, $cognome] = self::nome($campi, $colonne);
             $nome = trim($primo . ' ' . $cognome);
-            $gruppo = trim(self::campo($campi, $colonne, 'gruppo'));
+            [$gruppo, $gruppoId, $erroreGruppo] = self::gruppo(
+                trim(self::campo($campi, $colonne, 'gruppo')),
+                trim(self::campo($campi, $colonne, 'codice')),
+                $gruppi
+            );
             $telefono = self::contatto($campi, $colonne, 'telefono', self::MAX_TELEFONO);
             $citta = self::contatto($campi, $colonne, 'citta', self::MAX_CITTA);
             $errore = null;
@@ -141,12 +149,8 @@ class UserImport
                 // Il cognome serve (07/10): da lui si ricavano le iniziali
                 // per chi sceglie di comparire cosi'.
                 $errore = 'manca il cognome';
-            } elseif ($gruppo !== '' && !isset($gruppi[self::normalizza($gruppo)])) {
-                // Il gruppo non si crea al volo: un refuso creerebbe un
-                // gruppo nuovo invece di segnalare l'errore, e nessuno se ne
-                // accorgerebbe fino a quando qualcuno non si ritrova solo
-                // dentro «Clssse A».
-                $errore = 'il gruppo «' . $gruppo . '» non esiste';
+            } else {
+                $errore = $erroreGruppo;
             }
 
             if ($errore === null) {
@@ -161,7 +165,8 @@ class UserImport
                 'nome' => $nome,
                 'first_name' => $primo,
                 'last_name' => $cognome,
-                'gruppo' => $gruppo === '' ? '' : ($gruppi[self::normalizza($gruppo)] ?? $gruppo),
+                'gruppo' => $gruppo,
+                'gruppo_id' => $gruppoId,
                 'telefono' => $telefono,
                 'citta' => $citta,
                 'errore' => $errore,
@@ -342,6 +347,47 @@ class UserImport
             trim((string) preg_replace('/\s+/u', ' ', self::campo($campi, $colonne, 'nome'))),
             trim((string) preg_replace('/\s+/u', ' ', self::campo($campi, $colonne, 'cognome'))),
         ];
+    }
+
+    /**
+     * Il gruppo di una riga, dal nome e dal codice identificativo (26/12).
+     *
+     * Il gruppo non si crea al volo: un refuso creerebbe un gruppo nuovo
+     * invece di segnalare l'errore, e nessuno se ne accorgerebbe fino a
+     * quando qualcuno non si ritrova solo dentro «Clssse A». Per lo stesso
+     * motivo, fra piu' gruppi con quel nome non se ne sceglie uno: senza il
+     * codice la riga si ferma.
+     *
+     * @param array<string, list<array{id: int|string, name: string, code: ?string}>> $gruppi per nome normalizzato
+     * @return array{0: string, 1: ?int, 2: ?string} il nome per lo staff, l'id, l'errore
+     */
+    private static function gruppo(string $nome, string $codice, array $gruppi): array
+    {
+        if ($nome === '') {
+            return ['', null, $codice === '' ? null : 'c\'è il codice identificativo ma manca il gruppo'];
+        }
+
+        $scritto = $nome . ($codice === '' ? '' : ' · ' . $codice);
+        $trovati = $gruppi[self::normalizza($nome)] ?? [];
+
+        if ($codice !== '') {
+            $trovati = array_values(array_filter(
+                $trovati,
+                static fn (array $g): bool => self::normalizza((string) $g['code']) === self::normalizza($codice)
+            ));
+        }
+
+        if ($trovati === []) {
+            return [$scritto, null, 'il gruppo «' . $scritto . '» non esiste'];
+        }
+
+        if (count($trovati) > 1) {
+            return [$scritto, null, 'i gruppi «' . $nome . '» sono più di uno: indica il codice identificativo'];
+        }
+
+        $g = $trovati[0];
+
+        return [$g['name'] . ((string) $g['code'] === '' ? '' : ' · ' . $g['code']), (int) $g['id'], null];
     }
 
     /**

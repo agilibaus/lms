@@ -133,7 +133,7 @@ final class QuestionModel
         $sql = "SELECT q.id, q.course_id, q.module_id, q.question, q.created_at, q.tutor_id,
                        c.title AS course_title, s.full_name AS student_name,
                        t.full_name AS tutor_name,
-                       (SELECT GROUP_CONCAT(DISTINCT g.name ORDER BY g.name SEPARATOR ', ')
+                       (SELECT GROUP_CONCAT(DISTINCT " . GroupModel::NOME_STAFF . " ORDER BY g.name, g.code SEPARATOR ', ')
                         FROM group_members gm
                         INNER JOIN `groups` g ON g.id = gm.group_id
                         INNER JOIN group_course_access gca ON gca.group_id = g.id AND gca.course_id = q.course_id

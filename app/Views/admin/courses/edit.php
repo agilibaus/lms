@@ -54,7 +54,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
     $gruppoRitorno = $ritorno !== null ? \App\Models\GroupModel::find($ritorno['id']) : null;
     ?>
     <?php if ($gruppoRitorno !== null): ?>
-        <a href="<?= htmlspecialchars(Ritorno::indirizzo($ritorno)) ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars((string) $gruppoRitorno['name']) ?></span></a>
+        <a href="<?= htmlspecialchars(Ritorno::indirizzo($ritorno)) ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars((string) $gruppoRitorno['nome_staff']) ?></span></a>
     <?php else: ?>
         <a href="/admin/courses" class="back-link"><span class="back-link-testo">Gestione corsi</span></a>
     <?php endif; ?>

@@ -36,50 +36,58 @@ use App\Core\UserImport;
         nemmeno. Il separatore può essere virgola o punto e virgola.
     </p>
 
-    <table class="data-table">
-        <thead>
-        <tr>
-            <th scope="col">Colonna</th>
-            <th scope="col">Serve?</th>
-            <th scope="col">Note</th>
+    <?php /* Sul telefono schede, come le altre tabelle (26/12). */ ?>
+    <div class="tabella-schede">
+    <table class="data-table" role="table">
+        <thead role="rowgroup">
+        <tr role="row">
+            <th scope="col" role="columnheader">Colonna</th>
+            <th scope="col" role="columnheader">Serve?</th>
+            <th scope="col" role="columnheader">Note</th>
         </tr>
         </thead>
-        <tbody>
-        <tr>
-            <td data-label="Colonna"><code>email</code></td>
-            <td data-label="Serve?">Sì</td>
-            <td data-label="Note">È l'account: lì arriva la password. Si accetta anche «e-mail».</td>
+        <tbody role="rowgroup">
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>email</code></td>
+            <td role="cell" data-label="Serve?">Sì</td>
+            <td role="cell" data-label="Note">È l'account: lì arriva la password. Si accetta anche «e-mail».</td>
         </tr>
-        <tr>
-            <td data-label="Colonna"><code>nome</code></td>
-            <td data-label="Serve?">Sì</td>
-            <td data-label="Note">—</td>
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>nome</code></td>
+            <td role="cell" data-label="Serve?">Sì</td>
+            <td role="cell" data-label="Note">—</td>
         </tr>
-        <tr>
-            <td data-label="Colonna"><code>cognome</code></td>
-            <td data-label="Serve?">Sì</td>
-            <td data-label="Note">In una colonna separata dal nome.</td>
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>cognome</code></td>
+            <td role="cell" data-label="Serve?">Sì</td>
+            <td role="cell" data-label="Note">In una colonna separata dal nome.</td>
         </tr>
-        <tr>
-            <td data-label="Colonna"><code>gruppo</code></td>
-            <td data-label="Serve?">No</td>
-            <td data-label="Note">
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>gruppo</code></td>
+            <td role="cell" data-label="Serve?">No</td>
+            <td role="cell" data-label="Note">
                 Il nome esatto di un gruppo che esiste già. Chi entra in un gruppo viene
                 iscritto anche ai suoi corsi.
             </td>
         </tr>
-        <tr>
-            <td data-label="Colonna"><code>telefono</code></td>
-            <td data-label="Serve?">No</td>
-            <td data-label="Note">Si accetta anche «cellulare».</td>
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>codice identificativo</code></td>
+            <td role="cell" data-label="Serve?">No</td>
+            <td role="cell" data-label="Note">Quello del gruppo. Serve quando più gruppi hanno lo stesso nome.</td>
         </tr>
-        <tr>
-            <td data-label="Colonna"><code>città</code></td>
-            <td data-label="Serve?">No</td>
-            <td data-label="Note">Si accetta anche «citta» o «comune».</td>
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>telefono</code></td>
+            <td role="cell" data-label="Serve?">No</td>
+            <td role="cell" data-label="Note">Si accetta anche «cellulare».</td>
+        </tr>
+        <tr role="row">
+            <td role="cell" data-label="Colonna"><code>città</code></td>
+            <td role="cell" data-label="Serve?">No</td>
+            <td role="cell" data-label="Note">Si accetta anche «citta» o «comune».</td>
         </tr>
         </tbody>
     </table>
+    </div>
 
     <p class="form-hint">
         Chi esiste già su Pistacchio non si crea di nuovo: riceve il telefono e la città che gli
@@ -94,8 +102,8 @@ use App\Core\UserImport;
     <?php if ($gruppi !== []): ?>
         <p class="form-hint">
             Gruppi che puoi nominare nel file:
-            <?= htmlspecialchars(implode(' · ', array_map(
-                static fn (array $g): string => (string) $g['name'],
+            <?= htmlspecialchars(implode(', ', array_map(
+                static fn (array $g): string => (string) $g['nome_staff'],
                 $gruppi
             ))) ?>
         </p>

@@ -54,7 +54,7 @@ $ordineIncontri = Ordinamento::daRichiesta([
     // «Corso» e «Gruppo» in due colonne ordinabili (24/11), come nell'elenco
     // degli incontri: il trattino, dove manca, in fondo nei due versi.
     'corso' => ['course_title', Ordinamento::TESTO],
-    'gruppo' => ['group_name', Ordinamento::TESTO],
+    'gruppo' => ['group_name_staff', Ordinamento::TESTO],
 ]);
 
 $liveSessions = $ordineIncontri->applica(array_map(
@@ -343,7 +343,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                     <td role="cell" data-label="Quando"><?= htmlspecialchars(ReportController::dateTimeLabel((string) $incontro['starts_at'])) ?></td>
                     <?php if ($conColonnaCorso): ?>
                         <td role="cell" data-label="Corso"><?= $valoreOTrattino($incontro['course_title'] ?? null) ?></td>
-                        <td role="cell" data-label="Gruppo"><?= $valoreOTrattino($incontro['group_name'] ?? null) ?></td>
+                        <td role="cell" data-label="Gruppo"><?= $valoreOTrattino($incontro['group_name_staff'] ?? null) ?></td>
                     <?php endif; ?>
                     <td role="cell" data-label="Presenza">
                         <?php if ($presente): ?>

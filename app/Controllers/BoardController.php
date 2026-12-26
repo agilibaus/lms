@@ -193,7 +193,7 @@ class BoardController
 
             return $r + [
                 'autore' => (string) ($r['full_name'] ?? 'uno studente'),
-                'gruppo' => $gruppo === null ? null : (string) (GroupModel::find($gruppo)['name'] ?? ''),
+                'gruppo' => $gruppo === null ? null : (string) (GroupModel::find($gruppo)['nome_staff'] ?? ''),
             ];
         }, BoardModel::inAttesa($courseId, $moderati));
 

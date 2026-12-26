@@ -77,7 +77,7 @@ $toInput = static function (?string $value): string {
             <?php foreach ($groups as $group): ?>
                 <option value="<?= (int) $group['id'] ?>"
                     <?= (int) ($session['group_id'] ?? 0) === (int) $group['id'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars((string) $group['name']) ?>
+                    <?= htmlspecialchars((string) $group['nome_staff']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -114,7 +114,7 @@ $toInput = static function (?string $value): string {
             <?php foreach ($groups as $group): ?>
                 <option value="<?= (int) $group['id'] ?>"
                     <?= (int) ($session['group_id'] ?? 0) === (int) $group['id'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars((string) $group['name']) ?>
+                    <?= htmlspecialchars((string) $group['nome_staff']) ?>
                 </option>
             <?php endforeach; ?>
         </select>

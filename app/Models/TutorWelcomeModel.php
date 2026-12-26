@@ -29,7 +29,7 @@ final class TutorWelcomeModel
     {
         $stmt = Database::connection()->prepare(
             "SELECT t.id AS tutor_id, t.full_name AS tutor_name, t.contact_email, t.avatar_path,
-                    GROUP_CONCAT(DISTINCT g.name ORDER BY g.name SEPARATOR ', ') AS `groups`,
+                    GROUP_CONCAT(DISTINCT " . GroupModel::NOME_STAFF . " ORDER BY g.name, g.code SEPARATOR ', ') AS `groups`,
                     w.id AS welcome_id, w.audio_path, w.transcript, w.updated_at
              FROM group_course_access gca
              INNER JOIN `groups` g ON g.id = gca.group_id

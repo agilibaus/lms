@@ -37,7 +37,7 @@ $ordine = Ordinamento::daRichiesta([
     // in due colonne non mischiano piu' due campi diversi. Le sessioni
     // senza quel dato, col trattino, stanno in fondo in tutti e due i versi.
     'corso' => ['course_title', Ordinamento::TESTO, 'module_title'],
-    'gruppo' => ['group_name', Ordinamento::TESTO],
+    'gruppo' => ['group_name_staff', Ordinamento::TESTO],
 ]);
 $sessions = $ordine->applica($sessions);
 
@@ -146,7 +146,7 @@ $elimina = static function (array $session) use ($now): string {
                     <?php endif; ?>
                 </td>
                 <td role="cell" data-label="Gruppo">
-                    <?= !empty($session['group_name']) ? htmlspecialchars((string) $session['group_name']) : '<span class="valore-assente">—</span>' ?>
+                    <?= !empty($session['group_name_staff']) ? htmlspecialchars((string) $session['group_name_staff']) : '<span class="valore-assente">—</span>' ?>
                 </td>
                 <td role="cell" data-label="Link Meet">
                     <?php if (!empty($session['meet_link'])): ?>
@@ -228,7 +228,7 @@ $elimina = static function (array $session) use ($now): string {
         $corso = !empty($session['course_title'])
             ? '<span class="cell-line">' . $e((string) $session['course_title']) . '</span><span class="cell-line">' . $e((string) $session['module_title']) . '</span>'
             : $assente;
-        $gruppo = !empty($session['group_name']) ? $e((string) $session['group_name']) : $assente;
+        $gruppo = !empty($session['group_name_staff']) ? $e((string) $session['group_name_staff']) : $assente;
 
         $html = '<tr role="row" class="' . ($isPast ? 'row-past' : '') . '">'
             . '<td role="cell" data-label="Quando" class="live-quando"><span class="cell-line">' . $e($startsAt->format('d/m/Y')) . '</span><span class="cell-line">' . $e($startsAt->format('H:i')) . '–' . $e($endsAt->format('H:i')) . '</span>' . $fineAltroGiorno($startsAt, $endsAt) . '</td>'

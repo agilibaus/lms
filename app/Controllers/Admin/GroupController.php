@@ -78,7 +78,7 @@ class GroupController extends AdminController
             $this->fail('Il nome del gruppo è obbligatorio.', '/admin/groups/create');
         }
 
-        $this->rifiutaNomeUsato($data['name'], null, '/admin/groups/create');
+        $this->rifiutaNomeUsato($data['name'], $data['code'], null, '/admin/groups/create');
         $this->rifiutaTutorSenzaRuolo($data['tutor_id'], '/admin/groups/create');
 
         try {
@@ -87,7 +87,7 @@ class GroupController extends AdminController
             $this->fail($e->getMessage(), '/admin/groups/create');
         }
 
-        $groupId = GroupModel::create($data['name'], $data['description'], $data['tutor_id']);
+        $groupId = GroupModel::create($data['name'], $data['description'], $data['tutor_id'], $data['code']);
         GroupModel::updateWhatsapp($groupId, $whatsapp);
 
         // Il logo si salva dopo la creazione: il percorso contiene l'id, che
@@ -116,7 +116,7 @@ class GroupController extends AdminController
         $courseIds = GroupModel::courseIds((int) $group['id']);
 
         View::render('admin/groups/edit', [
-            'pageTitle' => $group['name'],
+            'pageTitle' => $group['nome_staff'],
             'group' => $group,
             'tutors' => UserModel::byRoles(['tutor']),
             'canChooseTutor' => Auth::can('group.manage'),
@@ -167,7 +167,7 @@ class GroupController extends AdminController
             $this->fail('Il nome del gruppo è obbligatorio.', $redirect);
         }
 
-        $this->rifiutaNomeUsato($data['name'], (int) $group['id'], $redirect);
+        $this->rifiutaNomeUsato($data['name'], $data['code'], (int) $group['id'], $redirect);
 
         // Chi gestisce solo i propri gruppi non puo' cederne la titolarita'.
         $tutorId = Auth::can('group.manage') ? $data['tutor_id'] : (int) $group['tutor_id'];
@@ -182,7 +182,7 @@ class GroupController extends AdminController
             $this->fail($e->getMessage(), $redirect);
         }
 
-        GroupModel::update((int) $group['id'], $data['name'], $data['description'], $tutorId);
+        GroupModel::update((int) $group['id'], $data['name'], $data['description'], $tutorId, $data['code']);
         GroupModel::updateWhatsapp((int) $group['id'], $whatsapp);
 
         $errore = $this->storeLogo((int) $group['id'], $group['logo_path'] ?? null);
@@ -603,12 +603,13 @@ class GroupController extends AdminController
     }
 
     /**
-     * @return array{name: string, description: string|null, tutor_id: int|null}
+     * @return array{name: string, code: ?string, description: string|null, tutor_id: int|null}
      */
     private function dataFromPost(): array
     {
         $description = CampoContato::taglia((string) ($_POST['description'] ?? ''), self::MAX_DESCRIPTION_CHARS);
         $tutorId = (int) ($_POST['tutor_id'] ?? 0);
+        $codice = trim((string) preg_replace('/\s+/u', ' ', (string) ($_POST['code'] ?? '')));
 
         // Un tutor che crea un gruppo ne diventa automaticamente responsabile.
         if (!Auth::can('group.manage')) {
@@ -617,22 +618,29 @@ class GroupController extends AdminController
 
         return [
             'name' => trim((string) ($_POST['name'] ?? '')),
+            'code' => $codice === '' ? null : $codice,
             'description' => $description === '' ? null : $description,
             'tutor_id' => $tutorId > 0 ? $tutorId : null,
         ];
     }
 
     /**
-     * I nomi dei gruppi sono unici (30/10, Alessandro): un nome gia' usato da
-     * un altro gruppo si rifiuta, con un suggerimento.
+     * Unica e' la coppia nome e codice identificativo (26/12, Alessandro; dal
+     * 30/10 il nome): la stessa di un altro gruppo si rifiuta, dicendo che
+     * cosa cambiare. Con lei la misura del codice.
      */
-    private function rifiutaNomeUsato(string $nome, ?int $groupId, string $redirect): void
+    private function rifiutaNomeUsato(string $nome, ?string $codice, ?int $groupId, string $redirect): void
     {
-        $usato = GroupModel::nomeUsato($nome, $groupId);
+        if (mb_strlen((string) $codice) > GroupModel::MAX_CODICE) {
+            $this->fail('Il codice identificativo può avere al massimo ' . GroupModel::MAX_CODICE . ' caratteri.', $redirect);
+        }
+
+        $usato = GroupModel::nomeUsato($nome, $codice, $groupId);
 
         if ($usato !== null) {
-            $this->fail('Esiste già un gruppo che si chiama «' . $usato . '»: scegli un nome diverso, per esempio «'
-                . $usato . ' ' . ((int) date('Y') + 1) . '».', $redirect);
+            $this->fail('Esiste già un gruppo che si chiama «' . $usato . '»: '
+                . ($codice === null ? 'aggiungi un codice identificativo' : 'cambia il codice identificativo')
+                . ' o scegli un nome diverso.', $redirect);
         }
     }
 }

@@ -63,7 +63,7 @@ $rows = $ordine->applica($rows);
             · <?= htmlspecialchars((string) $session['course_title']) ?> / <?= htmlspecialchars((string) $session['module_title']) ?>
         <?php endif; ?>
         <?php if (!empty($session['group_name'])): ?>
-            · Gruppo <?= htmlspecialchars((string) $session['group_name']) ?>
+            · Gruppo <?= htmlspecialchars((string) $session['group_name_staff']) ?>
         <?php endif; ?>
     </p>
     <?php /* Stessa tendina dell'elenco dei report: XLSX prima perche' si apre

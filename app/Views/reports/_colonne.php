@@ -86,7 +86,7 @@ $gruppoConLogo = static function (array $riga) use ($esc): string {
             . ' style="--logo-hue: ' . GroupLogo::hue($id) . ';">'
             . $esc(GroupLogo::initials($nome)) . '</span>';
 
-    return '<span class="group-name">' . $simbolo . $esc($nome) . '</span>';
+    return '<span class="group-name">' . $simbolo . $esc((string) $riga['nome_staff']) . '</span>';
 };
 
 $bozza = static function (array $riga) use ($esc): string {
@@ -105,7 +105,7 @@ return [
             => (string) (int) $r['certificate_count'], 'certificati', 'certificate_count'),
     ],
     'groups' => [
-        $colonna('Gruppo', 'testo', $gruppoConLogo, 'gruppo', 'name'),
+        $colonna('Gruppo', 'testo', $gruppoConLogo, 'gruppo', 'nome_staff'),
         $colonna('Tutor', 'testo', static fn (array $r): string
             => $esc((string) ($r['tutor_name'] ?? '—')), 'tutor', 'tutor_name'),
         $colonna('Membri', 'numero', static fn (array $r): string

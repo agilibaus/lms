@@ -59,7 +59,7 @@ function errori(array $righe): array
     );
 }
 
-$GRUPPI = ['Classe A', 'Marzo 2027'];
+$GRUPPI = [['id' => 1, 'name' => 'Classe A', 'code' => null], ['id' => 2, 'name' => 'Marzo 2027', 'code' => null]];
 
 // ---------------------------------------------------------------
 // Le codifiche che Excel produce
@@ -233,6 +233,26 @@ check(
 // ---------------------------------------------------------------
 
 echo PHP_EOL . 'I limiti' . PHP_EOL;
+
+// Il codice identificativo (26/12): due gruppi con lo stesso nome.
+$omonimi = [['id' => 7, 'name' => 'Giallo', 'code' => '2026'], ['id' => 8, 'name' => 'Giallo', 'code' => 'Fondazione Aurora'], ['id' => 9, 'name' => 'Viola', 'code' => '2027']];
+$r = UserImport::leggi("email;nome;cognome;gruppo;Codice Identificativo\n"
+    . "a@x.it;A;A;giallo;fondazione  aurora\n"
+    . "b@x.it;B;B;Giallo;\n"
+    . "c@x.it;C;C;Giallo;2030\n"
+    . "d@x.it;D;D;Viola;\n"
+    . "e@x.it;E;E;;2026\n"
+    . "f@x.it;F;F;;\n", $omonimi)['righe'];
+check('nome e codice trovano il gruppo giusto, senza badare a maiuscole e spazi',
+    $r[0]['errore'] === null && $r[0]['gruppo_id'] === 8 && $r[0]['gruppo'] === 'Giallo · Fondazione Aurora', (string) json_encode($r[0]));
+check('un nome che hanno in più d\'uno, senza codice, ferma la riga',
+    $r[1]['errore'] === 'i gruppi «Giallo» sono più di uno: indica il codice identificativo' && $r[1]['gruppo_id'] === null, (string) $r[1]['errore']);
+check('un codice che non c\'è ferma la riga', $r[2]['errore'] === 'il gruppo «Giallo · 2030» non esiste', (string) $r[2]['errore']);
+check('un nome di un gruppo solo basta, anche se ha un codice', $r[3]['errore'] === null && $r[3]['gruppo_id'] === 9 && $r[3]['gruppo'] === 'Viola · 2027');
+check('il codice senza il gruppo ferma la riga', $r[4]['errore'] === 'c\'è il codice identificativo ma manca il gruppo', (string) $r[4]['errore']);
+check('senza gruppo e senza codice la riga passa', $r[5]['errore'] === null && $r[5]['gruppo_id'] === null && $r[5]['gruppo'] === '');
+$soloNome = UserImport::leggi("email;nome;cognome;gruppo\nb@x.it;B;B;Giallo\n", $omonimi)['righe'][0];
+check('anche in un file senza la colonna del codice', $soloNome['errore'] === 'i gruppi «Giallo» sono più di uno: indica il codice identificativo');
 
 check('un file vuoto si rifiuta con una frase', UserImport::leggi('', $GRUPPI)['errore'] !== null);
 

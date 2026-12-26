@@ -153,12 +153,12 @@ final class StudentiFermiModel
      */
     private static function gruppi(string $filtro): array
     {
-        $sql = 'SELECT gm.user_id, gca.course_id, g.name
+        $sql = 'SELECT gm.user_id, gca.course_id, ' . GroupModel::NOME_STAFF . ' AS name
                   FROM group_members gm
                   JOIN group_course_access gca ON gca.group_id = gm.group_id
                   JOIN `groups` g ON g.id = gm.group_id
                   JOIN users u ON u.id = gm.user_id
-                 WHERE 1' . $filtro . ' ORDER BY g.name';
+                 WHERE 1' . $filtro . ' ORDER BY g.name, g.code, g.id';
         $gruppi = [];
 
         foreach (Database::connection()->query($sql) as $r) {

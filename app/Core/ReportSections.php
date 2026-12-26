@@ -75,7 +75,7 @@ class ReportSections
                 'base' => '/reports/groups',
                 'vuoto' => 'Nessun gruppo visibile.',
                 'occhiello' => 'I membri di ogni gruppo con i corrispondenti corsi assegnati.',
-                'cerca' => ['name' => 'Gruppo', 'tutor_name' => 'Tutor'],
+                'cerca' => ['nome_staff' => 'Gruppo', 'tutor_name' => 'Tutor'],
             ],
             'students' => [
                 'titolo' => 'Studenti',

@@ -111,7 +111,7 @@ class AgendaModel
 
         $righe = Database::connection()->query(
             "SELECT m.id, m.title, m.course_id, c.title AS course_title, c.is_published,
-                    g.name AS gruppo,
+                    " . GroupModel::NOME_STAFF . " AS gruppo,
                     COALESCE(gmd.available_from, m.available_from) AS data,
                     COALESCE(gmd.available_from, m.available_from) < NOW() AS passata
                FROM modules m

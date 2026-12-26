@@ -14,7 +14,8 @@ use App\Core\Icona;
 /** @var list<int>|null $pagineApribili i gruppi di cui si apre la pagina dei partecipanti (06/11) */
 
 $ordine = Ordinamento::daRichiesta([
-    'gruppo' => ['name', Ordinamento::TESTO],
+    'gruppo' => ['name', Ordinamento::TESTO, 'nome_staff'],
+    'codice' => ['code', Ordinamento::TESTO, 'nome_staff'],
     'tutor' => ['tutor_name', Ordinamento::TESTO],
     'membri' => ['member_count', Ordinamento::NUMERO],
 ]);
@@ -39,7 +40,7 @@ $groups = $ordine->applica($groups);
 <?php if ($groups === []): ?>
     <p class="empty-state">Nessun gruppo.</p>
 <?php else: ?>
-    <?php /* Quattro colonne e un logo: a 320 px non ci sta. Sopra i 50 rem
+    <?php /* Cinque colonne e un logo: a 320 px non ci sta. Sopra i 50 rem
              di spazio la tabella, ordinabile. Sotto (il telefono, 30/10,
              Alessandro, variante C) un elenco a parte, `gruppi-righe`, piu'
              sotto: una riga per gruppo, come una rubrica, e i comandi nel
@@ -51,6 +52,7 @@ $groups = $ordine->applica($groups);
         <thead role="rowgroup">
         <tr role="row">
             <?= $ordine->th('Gruppo', 'gruppo') ?>
+            <?= $ordine->th('Codice', 'codice') ?>
             <?= $ordine->th('Tutor', 'tutor') ?>
             <?= $ordine->th('Membri', 'membri') ?>
             <th scope="col" role="columnheader" class="col-azioni"><span class="sr-only">Azioni</span></th>
@@ -73,6 +75,7 @@ $groups = $ordine->applica($groups);
                         <?= htmlspecialchars((string) $group['name']) ?>
                     </a>
                 </td>
+                <td role="cell" data-label="Codice"><?= ($group['code'] ?? '') !== '' ? htmlspecialchars((string) $group['code']) : '<span class="valore-assente">—</span>' ?></td>
                 <td role="cell" data-label="Tutor"><?= htmlspecialchars((string) ($group['tutor_name'] ?? '—')) ?></td>
                 <td role="cell" data-label="Membri"><?= (int) $group['member_count'] ?></td>
                 <td role="cell" class="row-actions col-azioni">
@@ -101,8 +104,8 @@ $groups = $ordine->applica($groups);
     // Il telefono: in ordine alfabetico, senza i comandi per ordinare.
     $alfabetico = $groups;
     usort($alfabetico, static fn (array $a, array $b): int => strcmp(
-        mb_strtolower((string) $a['name']),
-        mb_strtolower((string) $b['name'])
+        mb_strtolower((string) $a['nome_staff']),
+        mb_strtolower((string) $b['nome_staff'])
     ));
     ?>
     <div class="gruppi-righe">
@@ -124,6 +127,7 @@ $groups = $ordine->applica($groups);
                 <?php
                 $id = (int) $group['id'];
                 $nome = (string) $group['name'];
+                $nomeStaff = (string) $group['nome_staff'];
                 $membri = (int) $group['member_count'];
                 $tutor = $group['tutor_name'] ?? null;
                 $logo = GroupLogo::url($group);
@@ -139,7 +143,7 @@ $groups = $ordine->applica($groups);
                             </span>
                         <?php endif; ?>
                         <span>
-                            <span class="gruppi-riga-titolo"><?= htmlspecialchars($nome) ?></span>
+                            <span class="gruppi-riga-titolo"><?= htmlspecialchars($nomeStaff) ?></span>
                             <span class="card-meta gruppi-riga-dati">
                                 <?= $tutor === null || $tutor === '' ? 'Senza tutor' : 'Tutor: ' . htmlspecialchars((string) $tutor) ?>
                                 · <?= $membri === 1 ? '1 membro' : $membri . ' membri' ?>
@@ -147,7 +151,7 @@ $groups = $ordine->applica($groups);
                         </span>
                     </a>
                     <details class="dropdown gruppi-azioni">
-                        <summary class="btn btn-secondary" aria-label="Altre azioni per <?= htmlspecialchars($nome) ?>"><span aria-hidden="true">⋯</span></summary>
+                        <summary class="btn btn-secondary" aria-label="Altre azioni per <?= htmlspecialchars($nomeStaff) ?>"><span aria-hidden="true">⋯</span></summary>
                         <div class="dropdown-menu dropdown-menu-destra">
                             <?php if (in_array((int) $id, $pagineApribili ?? [], true)): ?>
                                 <a href="<?= htmlspecialchars(Ritorno::link('/gruppi/' . $id, 'gruppi', 0, $_GET)) ?>" class="comando-con-icona"><?= Icona::svg('box-arrow-up-right') ?>Pagina del gruppo</a>

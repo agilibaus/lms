@@ -109,7 +109,7 @@ class TreParoleController
 
         foreach ($admin ? array_map(static fn (int $id): ?array => GroupModel::find($id), $delCorso) : GroupModel::forTutor((int) Auth::id()) as $g) {
             if ($g !== null && in_array((int) $g['id'], $delCorso, true)) {
-                $gruppi[(int) $g['id']] = (string) $g['name'];
+                $gruppi[(int) $g['id']] = (string) $g['nome_staff'];
             }
         }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\Auth;
 use App\Controllers\GroupPageController;
 use App\Models\GroupModel;
 use App\Core\Ritorno;
@@ -64,7 +65,7 @@ $apribile = (bool) ($session['joinable'] ?? false);
     } elseif ($ritorno !== null && $ritorno['da'] === 'report-incontro' && $ritorno['id'] === (int) $session['id']) {
         $indietro = [Ritorno::indirizzo($ritorno), (string) $session['title']];
     } elseif ($ritorno !== null && $ritorno['da'] === 'gruppo' && ($gruppoRitorno = GroupModel::find($ritorno['id'])) !== null) {
-        $indietro = [Ritorno::indirizzo($ritorno), GroupPageController::titolo((string) $gruppoRitorno['name'])];
+        $indietro = [Ritorno::indirizzo($ritorno), GroupPageController::titoloPerChiGuarda($gruppoRitorno)];
     }
     ?>
     <a href="<?= htmlspecialchars($indietro[0]) ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars($indietro[1]) ?></span></a>
@@ -75,7 +76,7 @@ $apribile = (bool) ($session['joinable'] ?? false);
             · <?= htmlspecialchars((string) $session['course_title']) ?> / <?= htmlspecialchars((string) $session['module_title']) ?>
         <?php endif; ?>
         <?php if (!empty($session['group_name'])): ?>
-            · Gruppo <?= htmlspecialchars((string) $session['group_name']) ?>
+            · Gruppo <?= htmlspecialchars((string) $session[Auth::hasRole('studente') ? 'group_name' : 'group_name_staff']) ?>
         <?php endif; ?>
     </p>
 </div>

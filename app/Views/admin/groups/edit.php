@@ -44,7 +44,7 @@ $members = $ordineMembri->applica($members);
         : ['/admin/groups', 'Gruppi'];
     ?>
     <a href="<?= htmlspecialchars($indietro[0]) ?>" class="back-link"><span class="back-link-testo"><?= htmlspecialchars($indietro[1]) ?></span></a>
-    <h1><?= htmlspecialchars((string) $group['name']) ?></h1>
+    <h1><?= htmlspecialchars((string) $group['nome_staff']) ?></h1>
     <p class="page-subtitle">
         <?php /* Al singolare con uno (24/11): «1 corso assegnato», non «1 corsi assegnati». */ ?>
         <?= count($members) === 1 ? '1 membro' : count($members) . ' membri' ?> ·
@@ -253,7 +253,7 @@ $members = $ordineMembri->applica($members);
     <?php else: ?>
         <?php $sparisce = GroupModel::cosaSparisce($eliminazione); ?>
         <form action="/admin/groups/<?= $groupId ?>/delete" method="post" class="elimina-gruppo"
-              onsubmit="return confirm(<?= htmlspecialchars((string) json_encode('Eliminare il gruppo «' . $group['name'] . '»? ' . $sparisce, JSON_UNESCAPED_UNICODE)) ?>);">
+              onsubmit="return confirm(<?= htmlspecialchars((string) json_encode('Eliminare il gruppo «' . $group['nome_staff'] . '»? ' . $sparisce, JSON_UNESCAPED_UNICODE)) ?>);">
             <?= Csrf::field() ?>
             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina gruppo</button>
             <p class="form-hint"><?= htmlspecialchars($sparisce) ?></p>

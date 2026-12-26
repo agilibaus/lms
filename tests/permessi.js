@@ -3422,7 +3422,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                     [JSON.stringify(salvato), erroreAdmin]);
             }
 
-            // I nomi dei gruppi sono unici (30/10, Alessandro): un «Giallo»
+            // Nome e codice insieme sono unici (26/12; dal 30/10 il nome): un «Giallo»
             // nuovo non si confonde con quello di un anno prima.
             {
                 const q = (sql, ...a) => execFileSync('php', ['-r', 'require "vendor/autoload.php"; require "config/config.php";'

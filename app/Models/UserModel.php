@@ -142,7 +142,7 @@ class UserModel
      *
      * Due frammenti, perche' la colonna si mostra in un modo e si ordina in
      * un altro:
-     *   - `GRUPPI`, i nomi in ordine alfabetico separati da virgola: il
+     *   - `GRUPPI`, i nomi (con il codice, 26/12) in ordine alfabetico separati da virgola: il
      *     valore su cui si ordina la colonna Gruppi;
      *   - `GRUPPI_E_TUTOR`, le coppie gruppo e tutor di quel gruppo, nello
      *     stesso ordine: quello che si vede, una riga per gruppo con il suo
@@ -165,7 +165,7 @@ class UserModel
      */
     private const GRUPPI = "CASE u.role
             WHEN 'studente' THEN (
-                SELECT GROUP_CONCAT(DISTINCT g.name ORDER BY g.name SEPARATOR ', ')
+                SELECT GROUP_CONCAT(DISTINCT " . GroupModel::NOME_STAFF . " ORDER BY g.name, g.code SEPARATOR ', ')
                 FROM group_members gm
                 INNER JOIN `groups` g ON g.id = gm.group_id
                 WHERE gm.user_id = u.id
@@ -175,8 +175,8 @@ class UserModel
     private const GRUPPI_E_TUTOR = "CASE u.role
             WHEN 'studente' THEN (
                 SELECT GROUP_CONCAT(
-                           CONCAT(g.name, '\x1F', COALESCE(t.full_name, ''))
-                           ORDER BY g.name, g.id SEPARATOR '\x1E'
+                           CONCAT(" . GroupModel::NOME_STAFF . ", '\x1F', COALESCE(t.full_name, ''))
+                           ORDER BY g.name, g.code, g.id SEPARATOR '\x1E'
                        )
                 FROM group_members gm
                 INNER JOIN `groups` g ON g.id = gm.group_id

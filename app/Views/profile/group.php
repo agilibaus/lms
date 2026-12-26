@@ -100,7 +100,7 @@ $ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
         $ritorno = null;
     }
     if ($ritorno !== null) {
-        $indietro = [Ritorno::indirizzo($ritorno), $ritorno['da'] === 'gruppi' ? 'Gruppi' : (string) $group['name']];
+        $indietro = [Ritorno::indirizzo($ritorno), $ritorno['da'] === 'gruppi' ? 'Gruppi' : (string) $group['nome_staff']];
     } elseif (isset($corso)) {
         $indietro = ['/courses/' . (int) $corso['id'], (string) $corso['title']];
     } else {
@@ -121,7 +121,7 @@ $ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
             <span class="group-logo group-logo-placeholder gruppo-titolo-logo"
                   style="--logo-hue: <?= GroupLogo::hue((int) $group['id']) ?>;" aria-hidden="true"><?= htmlspecialchars(GroupLogo::initials((string) $group['name'])) ?></span>
         <?php endif; ?>
-        <h1><?= htmlspecialchars(GroupPageController::titolo((string) $group['name'])) ?></h1>
+        <h1><?= htmlspecialchars(GroupPageController::titoloPerChiGuarda($group)) ?></h1>
     </div>
     <p class="page-subtitle">
         <?= $quanti === 1 ? '1 partecipante' : $quanti . ' partecipanti' ?>

@@ -126,7 +126,7 @@ class GroupPageController
         unset($_SESSION['gruppo_da_riprendere']);
 
         View::render('profile/group', [
-            'pageTitle' => self::titolo((string) $group['name']),
+            'pageTitle' => self::titoloPerChiGuarda($group),
             'group' => $group,
             'tutor' => GroupModel::tutorForPage($groupId),
             'people' => $people,
@@ -162,7 +162,7 @@ class GroupPageController
         );
 
         View::render('profile/group_archive', [
-            'pageTitle' => 'Domande passate · ' . self::titolo((string) $group['name']),
+            'pageTitle' => 'Domande passate · ' . self::titoloPerChiGuarda($group),
             'group' => $group,
             'domande' => $domande,
             'modera' => $modera,
@@ -412,5 +412,16 @@ class GroupPageController
     public static function titolo(string $nome): string
     {
         return preg_match('/^gruppo\b/iu', $nome) === 1 ? $nome : 'Gruppo ' . $nome;
+    }
+
+    /**
+     * Il titolo per chi guarda: allo staff con il codice identificativo, allo
+     * studente senza (26/12).
+     *
+     * @param array<string, mixed> $group una riga di `GroupModel::find`
+     */
+    public static function titoloPerChiGuarda(array $group): string
+    {
+        return self::titolo((string) $group[Auth::hasRole('studente') ? 'name' : 'nome_staff']);
     }
 }

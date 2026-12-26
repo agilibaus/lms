@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\GroupController;
 use App\Core\CampoContato;
 use App\Core\GroupLogo;
+use App\Models\GroupModel;
 
 /**
  * Campi condivisi fra creazione e modifica del gruppo.
@@ -17,6 +18,15 @@ use App\Core\GroupLogo;
 <label for="name">Nome del gruppo</label>
 <input type="text" id="name" name="name" maxlength="150" required
        value="<?= htmlspecialchars((string) ($group['name'] ?? '')) ?>">
+
+<?php /* Il codice (26/12, Alessandro): distingue i «Giallo» di edizioni diverse. */ ?>
+<label for="code">Codice identificativo (facoltativo)</label>
+<input type="text" id="code" name="code" maxlength="<?= GroupModel::MAX_CODICE ?>" aria-describedby="code-aiuto"
+       value="<?= htmlspecialchars((string) ($group['code'] ?? '')) ?>">
+<p class="form-hint" id="code-aiuto">
+    Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo
+    staff: gli studenti leggono solo il nome.
+</p>
 
 <?php $logo = isset($group) ? GroupLogo::url($group) : null; ?>
 <?php /* Scelta un'immagine, qui compare l'anteprima (anteprima-immagine.js, 14/12). */ ?>

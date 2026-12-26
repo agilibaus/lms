@@ -121,6 +121,9 @@ CREATE TABLE assistant_tutors (
 CREATE TABLE `groups` (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name            VARCHAR(150) NOT NULL,
+    -- Distingue i gruppi con lo stesso nome (2026_12_26_codice_gruppo.sql):
+    -- testo libero, facoltativo, solo per lo staff.
+    code            VARCHAR(60) NULL DEFAULT NULL,
     description     TEXT,
     whatsapp_url    VARCHAR(255) NULL,       -- link di invito al gruppo WhatsApp (benvenuto del corso)
     -- Logo del gruppo: PNG quadrato in /storage/group-logos, servito da

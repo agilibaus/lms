@@ -70,8 +70,7 @@ class UserImportController extends AdminController
         }
 
         $contenuto = (string) file_get_contents((string) $file['tmp_name']);
-        $gruppi = array_map(static fn (array $g): string => (string) $g['name'], GroupModel::all());
-        $esito = UserImport::leggi($contenuto, $gruppi);
+        $esito = UserImport::leggi($contenuto, GroupModel::all());
 
         if ($esito['errore'] !== null) {
             $this->fail($esito['errore'], self::PAGINA);
@@ -119,11 +118,8 @@ class UserImportController extends AdminController
             );
         }
 
-        $gruppi = [];
-
-        foreach (GroupModel::all() as $g) {
-            $gruppi[mb_strtolower((string) $g['name'])] = (int) $g['id'];
-        }
+        // Per id (26/12): due gruppi possono avere lo stesso nome.
+        $gruppi = array_map(static fn (array $g): int => (int) $g['id'], GroupModel::all());
 
         $creati = 0;
         $aggiornati = 0;
@@ -178,15 +174,15 @@ class UserImportController extends AdminController
             }
 
             $creati++;
-            $gruppo = mb_strtolower((string) $riga['gruppo']);
+            $gruppo = (int) ($riga['gruppo_id'] ?? 0);
 
-            if ($gruppo !== '' && isset($gruppi[$gruppo])) {
+            if (in_array($gruppo, $gruppi, true)) {
                 // Entrare nel gruppo iscrive anche ai corsi del gruppo: e'
                 // il comportamento che i gruppi hanno sempre avuto, e qui
                 // vale la pena saperlo perche' con un file si fa duecento
                 // volte in un colpo.
-                GroupModel::addMember($gruppi[$gruppo], $id);
-                EnrollmentModel::enrollMany([$id], GroupModel::courseIds($gruppi[$gruppo]));
+                GroupModel::addMember($gruppo, $id);
+                EnrollmentModel::enrollMany([$id], GroupModel::courseIds($gruppo));
             }
         }
 

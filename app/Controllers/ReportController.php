@@ -802,7 +802,7 @@ class ReportController
                     $session['title'],
                     $session['starts_at'],
                     $session['course_title'] ?? '',
-                    $session['group_name'] ?? '',
+                    $session['group_name_staff'] ?? '',
                     $session['joined_at'] === null ? 'assente' : 'presente',
                     $session['joined_at'] ?? '',
                     self::delayLabel($session),
@@ -862,7 +862,7 @@ class ReportController
         }
 
         View::render('reports/group', [
-            'pageTitle' => 'Report · ' . $group['name'],
+            'pageTitle' => 'Report · ' . $group['nome_staff'],
             'group' => $group,
             'courses' => GroupModel::courses((int) $group['id']),
             'members' => GroupModel::members((int) $group['id']),
@@ -904,7 +904,7 @@ class ReportController
         // un'informazione, non uno zero.
         $this->inviaReport(
             $formato,
-            'report-gruppo-' . Csv::slug((string) $group['name']),
+            'report-gruppo-' . Csv::slug((string) $group['nome_staff']),
             ['Studente', 'Email', 'Corso', 'Progresso %', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             [5 => 'data'],
@@ -1124,7 +1124,7 @@ class ReportController
 
         return $contesto + [
             'indietro' => ContestoStudente::indietro($contesto),
-            'etichetta' => (string) $gruppo['name'],
+            'etichetta' => (string) $gruppo['nome_staff'],
             'corsi' => GroupModel::courseIds($contesto['id']),
         ];
     }
