@@ -58,7 +58,7 @@ $percento = static fn (int $parte, int $tutto): string => $tutto === 0 ? '—' :
                     <p class="form-hint">Nessuno studente l’ha ancora svolto.</p>
                 <?php elseif ($q['domande'] !== []): ?>
                     <div class="tabella-schede">
-                    <table class="data-table" role="table">
+                    <table class="data-table colonne-fisse colonne-domande" role="table">
                         <thead role="rowgroup">
                         <tr role="row">
                             <th scope="col" role="columnheader">Domanda</th>

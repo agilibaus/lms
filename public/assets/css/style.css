@@ -4771,6 +4771,65 @@ fieldset.checkbox-group .form-hint {
     }
 }
 
+/* ---------- Tabelle uguali una sotto l'altra ----------
+   Larghezze fisse: decise dal contenuto, le colonne cambiavano posto da un
+   corso all'altro. Un testo lungo va a capo. I materiali si allineano ai
+   questionari: la seconda colonna sotto «Modulo», la terza sotto «Ultimo
+   tentativo». Nelle schede niente larghezze. tests/colonne_fisse.js le misura. */
+@container tabella (min-width: 50.01rem) {
+    .colonne-fisse {
+        table-layout: fixed;
+    }
+
+    .colonne-questionari th:nth-child(1),
+    .colonne-materiali th:nth-child(1) {
+        width: 25%;
+    }
+
+    .colonne-questionari th:nth-child(2) {
+        width: 18%;
+    }
+
+    .colonne-questionari th:nth-child(3) {
+        width: 11%;
+    }
+
+    .colonne-questionari th:nth-child(4) {
+        width: 13%;
+    }
+
+    .colonne-questionari th:nth-child(5) {
+        width: 15%;
+    }
+
+    .colonne-questionari th:nth-child(6),
+    .colonne-materiali th:nth-child(3) {
+        width: 18%;
+    }
+
+    .colonne-domande th:nth-child(1) {
+        width: 55%;
+    }
+
+    .colonne-domande th:nth-child(2) {
+        width: 13%;
+    }
+
+    /* La freccia dell'ordine subito a sinistra del nome, senza occupare
+       spazio: il nome finisce sopra l'ultima cifra. Il collegamento e' largo
+       quanto il nome, o la freccia sembrerebbe della colonna prima. */
+    .colonne-fisse th.col-numero .ordina {
+        position: relative;
+        width: min-content;
+    }
+
+    .colonne-fisse th.col-numero .ordina-freccia {
+        position: absolute;
+        right: 100%;
+        margin-right: var(--spazio-minimo);
+    }
+}
+
 /* ---------- Indice dei report: i cinque tagli ---------- */
 
 .report-scelta {

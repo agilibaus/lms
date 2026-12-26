@@ -216,9 +216,10 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
 
             <?php if ($quizzes !== []): ?>
                 <?php /* Sei colonne: sotto i 50 rem di spazio diventa un
-                         elenco di schede (vedi `.tabella-schede`). */ ?>
+                         elenco di schede (vedi `.tabella-schede`). Larghezze
+                         fisse, uguali in ogni corso (`.colonne-fisse`). */ ?>
                 <div class="tabella-schede">
-                <table class="data-table" role="table">
+                <table class="data-table colonne-fisse colonne-questionari" role="table">
                     <thead role="rowgroup">
                     <tr role="row">
                         <?= $ordineQuiz->th('Questionario', 'quiz') ?>
@@ -272,7 +273,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
             <?php $materiali = $materialiByCourse[$course['course_id']] ?? []; ?>
             <?php if ($materiali !== []): ?>
                 <div class="tabella-schede report-studente-materiali">
-                <table class="data-table" role="table">
+                <table class="data-table colonne-fisse colonne-materiali" role="table">
                     <thead role="rowgroup">
                     <tr role="row">
                         <th scope="col" role="columnheader">Materiale</th>
@@ -283,7 +284,8 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                     <tbody role="rowgroup">
                     <?php foreach ($materiali as $m): ?>
                         <tr role="row">
-                            <td role="cell" data-label="Materiale"><?= htmlspecialchars((string) $m['file_name']) ?></td>
+                            <?php /* Un nome lungo va a capo dopo un trattino basso. */ ?>
+                            <td role="cell" data-label="Materiale"><span><?= str_replace('_', '_<wbr>', htmlspecialchars((string) $m['file_name'])) ?></span></td>
                             <td role="cell" data-label="Lezione"><?= htmlspecialchars((string) $m['lesson_title']) ?></td>
                             <td role="cell" data-label="Scaricato la prima volta"><?= $m['first_at'] === null
                                 ? '<span class="valore-assente">non ancora</span>'
