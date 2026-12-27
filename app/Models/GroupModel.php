@@ -12,7 +12,14 @@ use App\Core\FiltroGruppo;
  */
 class GroupModel
 {
-    public const MAX_CODICE = 60;
+    /**
+     * Il codice identificativo (27/12, Alessandro; il 26/12 era un testo
+     * libero di 60): lettere senza accento, numeri e trattini, senza spazi. La colonna resta piu' larga: i codici scritti prima si
+     * leggono come sono, e si correggono salvando il gruppo.
+     */
+    public const MAX_CODICE = 40;
+    public const FORMATO_CODICE = '[A-Za-z0-9\-]{1,40}';
+
 
     /**
      * Il nome come lo legge lo staff, «Giallo · 2027» (26/12, Alessandro):
@@ -284,7 +291,7 @@ class GroupModel
      * I codici identificativi gia' usati, per suggerirli mentre si scrive
      * (26/12, Alessandro): scritti allo stesso modo riuniscono i gruppi nei
      * report. Per il tutor solo quelli dei suoi gruppi. Maiuscole a parte,
-     * ognuno una volta.
+     * ognuno una volta; non quelli nel formato di prima, che si rifiutano.
      *
      * @return array<int, string>
      */
@@ -297,7 +304,15 @@ class GroupModel
         );
         $stmt->execute($tutorId === null ? [] : ['tutor' => $tutorId]);
 
-        return array_map('strval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        return array_values(array_filter(
+            array_map('strval', $stmt->fetchAll(\PDO::FETCH_COLUMN)),
+            self::codiceValido(...)
+        ));
+    }
+
+    public static function codiceValido(string $codice): bool
+    {
+        return preg_match('/^' . self::FORMATO_CODICE . '$/D', $codice) === 1;
     }
 
     public static function create(string $name, ?string $description, ?int $tutorId, ?string $code = null): int

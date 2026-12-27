@@ -195,12 +195,15 @@ $quantiScaricati = count($users) === 1 ? '1 utente' : count($users) . ' utenti';
                     <?php else: ?>
                         <td role="cell" data-label="Gruppi" class="celle-appaiate">
                             <?php foreach ($coppie as $coppia): ?>
-                                <span class="cell-line"><?= htmlspecialchars($coppia['gruppo']) ?></span>
+                                <span class="cell-line" title="<?= htmlspecialchars($coppia['gruppo']) ?>"><?= htmlspecialchars($coppia['nome']) ?><?php if ($coppia['codice'] !== ''): ?>
+                                    <span class="cell-sub"><?= htmlspecialchars($coppia['codice']) ?></span><?php endif; ?></span>
                             <?php endforeach; ?>
                         </td>
                         <td role="cell" data-label="Tutor" class="celle-appaiate">
                             <?php foreach ($coppie as $coppia): ?>
-                                <span class="cell-line"><?= htmlspecialchars($coppia['tutor'] ?? '—') ?></span>
+                                <?php /* Una riga vuota alta quanto il codice: il tutor resta accanto al suo gruppo. */ ?>
+                                <span class="cell-line"><?= htmlspecialchars($coppia['tutor'] ?? '—') ?><?php if ($coppia['codice'] !== ''): ?>
+                                    <span class="cell-sub cella-pari" aria-hidden="true">&nbsp;</span><?php endif; ?></span>
                             <?php endforeach; ?>
                         </td>
                     <?php endif; ?>

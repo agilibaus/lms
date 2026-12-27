@@ -477,6 +477,9 @@ h3,
 
 .main-content {
     flex-grow: 1;
+    /* Una parola piu' larga dello spazio si spezza invece di uscire (il
+       codice di un gruppo, fino a 40 caratteri senza spazi, 27/12). */
+    overflow-wrap: break-word;
     /* Fuori dalla scala: misura di impaginazione. In fondo la distanza
        comune a tutte le pagine (13/12). */
     padding: 1.75rem var(--spazio-ampio) var(--fondo-pagina);
@@ -872,6 +875,7 @@ h3,
     font-size: var(--fs-secondario);
     color: var(--color-text-muted);
     margin-bottom: 0.2rem;
+    overflow-wrap: anywhere;
 }
 
 .back-link:hover {
@@ -2859,6 +2863,7 @@ form.form + form {
 }
 
 .gruppo-titolo h1 {
+    min-width: 0;
     margin: 0;
 }
 
@@ -4084,6 +4089,7 @@ body.has-focus-video {
 /* Voce su due righe: nome sopra, dettagli sotto. */
 .assign-info {
     min-width: 0;
+    overflow-wrap: anywhere;
     /* Il nome prende lo spazio che resta. */
     flex: 1 1 auto;
 }
@@ -5115,9 +5121,20 @@ fieldset.checkbox-group .form-hint {
     background: color-mix(in srgb, var(--color-primary-soft) 45%, var(--color-surface));
 }
 
-/* Gruppi e tutor appaiati, una riga per gruppo; nelle schede vanno a capo. */
-.data-table .celle-appaiate .cell-line {
+/* In «Utenti» il ruolo e' una parola sola e non si spezza. */
+.tabella-schede.schede-senza-titolo .data-table td[data-label="Ruolo"] {
+    overflow-wrap: normal;
+}
+
+/* Gruppi e tutor appaiati, una riga per gruppo; nelle schede vanno a capo.
+   Il codice sta sotto il nome, e uno lungo si accorcia con i puntini
+   (27/12): a capo, il tutor non starebbe piu' accanto al suo gruppo. */
+.data-table .celle-appaiate .cell-line,
+.data-table .celle-appaiate .cell-sub {
+    max-width: 11rem;
+    overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .barra-selezione {
@@ -5264,8 +5281,14 @@ fieldset.checkbox-group .form-hint {
         padding-right: 2.5rem;
     }
 
-    .data-table .celle-appaiate .cell-line {
+    .data-table .celle-appaiate .cell-line,
+    .data-table .celle-appaiate .cell-sub {
+        max-width: none;
         white-space: normal;
+    }
+
+    .data-table .celle-appaiate .cella-pari {
+        display: none;
     }
 }
 
@@ -6395,6 +6418,7 @@ fieldset.checkbox-group .form-hint {
    la colonna occupava tutto lo schermo del telefono. */
 .griglia-codice {
     max-width: 11rem;
+    overflow-wrap: anywhere;
     white-space: normal;
 }
 

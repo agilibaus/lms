@@ -3,7 +3,9 @@
  * edizioni diverse convivono con codici diversi, e lo staff li distingue.
  *
  * - dalla pagina: lo stesso nome si rifiuta senza codice o con lo stesso
- *   codice, si accetta con uno diverso; un codice troppo lungo si rifiuta;
+ *   codice, si accetta con uno diverso; un codice fuori formato si rifiuta,
+ *   nel browser e sul server; uno scritto nel formato di prima (26/12) si
+ *   legge ancora e si corregge salvando;
  * - scrivendo si suggeriscono i codici gia' usati, al tutor solo i suoi, e la
  *   pagina e l'importazione dicono la misura massima;
  * - lo staff legge «nome · codice» in elenchi, menu, sessioni live, agenda e
@@ -26,8 +28,8 @@ const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const PASSWORD = process.env.LMS_PASS || 'Password1!';
 const RADICE = path.join(__dirname, '..');
 const NOME = 'Giallo prova codice';
-const UNO = 'Codice Zeta 2026';
-const DUE = 'Codice Alfa 2027';
+const UNO = 'Codice-Zeta-2026';
+const DUE = 'Codice-Alfa-2027';
 const TUTOR = 'codice-tutor@esempio.invalid';
 const STUDENTE = 'codice-studente@esempio.invalid';
 const IMPORTATO = 'codice-importato@esempio.invalid';
@@ -112,7 +114,7 @@ async function entra(browser, email) {
         const a = await entra(browser, 'admin@test.it');
         const crea = async (codice) => {
             await a.goto(BASE + '/admin/groups/create');
-            await a.locator('#code').evaluate((e) => e.removeAttribute('maxlength'));
+            await a.locator('#code').evaluate((e) => { e.removeAttribute('maxlength'); e.removeAttribute('pattern'); });
             await a.fill('#name', NOME);
             await a.fill('#code', codice);
             await a.click('.form-actions button[type="submit"]');
@@ -120,12 +122,19 @@ async function entra(browser, email) {
             return a.evaluate(() => ((document.querySelector('.alert-error') || {}).textContent || '').replace(/\s+/g, ' ').trim());
         };
 
-        let e = await crea('  ' + UNO.replace(' ', '   ') + ' ');
-        check('il primo si crea, e il codice perde gli spazi in piu\'', e === '' && gruppi()[0]?.code === UNO, [e, gruppi()]);
+        let e = await crea('  ' + UNO + ' ');
+        check('il primo si crea, e il codice perde gli spazi ai lati', e === '' && gruppi()[0]?.code === UNO, [e, gruppi()]);
         e = await crea(UNO.toUpperCase());
         check('stesso nome e stesso codice: rifiutato', gruppi().length === 1 && e === `Esiste già un gruppo che si chiama «${NOME} · ${UNO}»: cambia il codice identificativo o scegli un nome diverso.`, [e]);
-        e = await crea('x'.repeat(61));
-        check('un codice di 61 caratteri: rifiutato', gruppi().length === 1 && e === 'Il codice identificativo può avere al massimo 60 caratteri.', [e]);
+        const accettati = [];
+        for (const codice of ['x'.repeat(41), 'Aurora_2027', 'Aurora 2027', 'Città2027', 'FSE/2027', '2027.1']) {
+            e = await crea(codice);
+            if (gruppi().length !== 1 || e !== 'Il codice identificativo può avere al massimo 40 caratteri: lettere senza accento, numeri e trattini, senza spazi.') accettati.push([codice, e]);
+        }
+        check('troppo lungo, con spazi, accenti o altri segni: rifiutato', accettati.length === 0, accettati);
+        await a.goto(BASE + '/admin/groups/create');
+        const browserDice = await a.locator('#code').evaluate((c) => ['Aurora 2027', 'Città', 'a/b', 'a_b', 'FSE-2027-b', 'x'.repeat(40), ''].map((v) => { c.value = v; return c.checkValidity(); }));
+        check('il browser lo dice prima di mandare', JSON.stringify(browserDice) === '[false,false,false,false,true,true,true]', [browserDice]);
         e = await crea('');
         check('senza codice, accanto a uno che ce l\'ha: si crea', e === '' && gruppi().length === 2 && gruppi()[1].code === null, [e, gruppi()]);
         e = await crea('');
@@ -144,23 +153,40 @@ async function entra(browser, email) {
 
         // I codici suggeriti: quelli usati, ognuno una volta, maiuscole a parte.
         php('$db->prepare("INSERT INTO `groups` (name, code) VALUES (?, ?)")->execute([$argv[1], $argv[2]]);', NOME + ' bis', UNO.toUpperCase());
+        // «Utenti»: il codice sotto il nome, il tutor sulla riga del suo gruppo.
+        php('App\\Models\\GroupModel::addMember((int) $argv[1], (int) $argv[2]);', g[0].id, u.studente);
+        await a.goto(BASE + '/admin/users');
+        const coppie = await a.locator('tr', { hasText: STUDENTE }).evaluate((r) => [...r.querySelectorAll('[data-label="Gruppi"] > .cell-line')].map((c, i) =>
+            [c.title, Math.abs(c.getBoundingClientRect().top - r.querySelectorAll('[data-label="Tutor"] > .cell-line')[i].getBoundingClientRect().top)]));
+        check('in «Utenti» ogni tutor sta sulla riga del suo gruppo', coppie.length === 2 && coppie[0][0] === intero && coppie.every((c) => c[1] < 1), coppie);
+        php('$db->prepare("DELETE FROM group_members WHERE group_id = ? AND user_id = ?")->execute([$argv[1], $argv[2]]);', g[0].id, u.studente);
+
         const suggeriti = async (page, url) => {
             await page.goto(BASE + url);
-            return page.locator('#code').evaluate((c) => [...c.list.options].map((o) => o.value).filter((v) => /^codice (zeta|alfa)/i.test(v)).map((v) => v.toLowerCase()));
+            return page.locator('#code').evaluate((c) => [...c.list.options].map((o) => o.value).filter((v) => /^codice[ -](zeta|alfa)/i.test(v)).map((v) => v.toLowerCase()));
         };
         const tutti = JSON.stringify([DUE, UNO].map((c) => c.toLowerCase()));
         let s1 = await suggeriti(a, '/admin/groups/create');
         let s2 = await suggeriti(a, `/admin/groups/${g[0].id}/edit`);
         check('il campo suggerisce i codici gia\' usati, ognuno una volta', JSON.stringify(s1) === tutti && JSON.stringify(s2) === tutti, [s1, s2]);
-        php('$db->prepare("UPDATE `groups` SET code = ? WHERE name = ?")->execute([$argv[2], $argv[1]]);', NOME + ' bis', 'Codice Zeta di altri');
+        php('$db->prepare("UPDATE `groups` SET code = ? WHERE name = ?")->execute([$argv[2], $argv[1]]);', NOME + ' bis', 'Codice-Zeta-altri');
         const st = await entra(browser, TUTOR);
         s1 = await suggeriti(st, `/admin/groups/${g[0].id}/edit`);
         check('al tutor solo quelli dei suoi gruppi', JSON.stringify(s1) === tutti, [s1]);
+        // Un codice del 26/12, libero: si legge, non si suggerisce, si corregge salvando.
+        php('$db->prepare("UPDATE `groups` SET code = ? WHERE name = ?")->execute([$argv[2], $argv[1]]);', NOME + ' bis', 'Codice Zeta di prima');
+        s1 = await suggeriti(a, '/admin/groups/create');
+        await a.goto(BASE + '/admin/groups');
+        await a.locator('.gruppi-tabella tr', { hasText: 'Codice Zeta di prima' }).locator('a').first().click();
+        await a.waitForLoadState('networkidle');
+        const prima = [await a.locator('h1').innerText(), await a.locator('#code').evaluate((c) => c.checkValidity())];
+        check('un codice nel formato di prima si legge, non si suggerisce, e salvando va corretto',
+            JSON.stringify(s1) === tutti && prima[0] === `${NOME} bis · Codice Zeta di prima` && prima[1] === false, [s1, prima]);
         php('$db->prepare("DELETE FROM `groups` WHERE name = ?")->execute([$argv[1]]);', NOME + ' bis');
         const aiuto = (await a.locator('#code-aiuto').textContent()).trim();
         await a.goto(BASE + '/admin/users/importa');
         const nota = await a.locator('tr', { has: a.locator('code:text-is("codice identificativo")') }).locator('td').last().textContent();
-        check('la misura massima sotto il campo e nella pagina dell\'importazione', aiuto.startsWith('Massimo 60 caratteri.') && nota.includes('massimo 60 caratteri'), [aiuto, nota]);
+        check('il formato sotto il campo e nella pagina dell\'importazione', aiuto.startsWith('Massimo 40 caratteri: lettere senza accento, numeri e trattini, senza spazi.') && nota.includes('massimo 40 caratteri senza spazi'), [aiuto, nota]);
 
         // Lo staff: ogni pagina e ogni file con il nome del gruppo.
         const t = await entra(browser, TUTOR);
@@ -204,6 +230,40 @@ async function entra(browser, email) {
             });
             check(`a ${w} px i comandi di «Gruppi» stanno su una riga e la tabella non esce`, m.comandi < 4 && m.esce <= 0, [m]);
         }
+        await a.setViewportSize({ width: 1280, height: 900 });
+
+        // Quaranta caratteri che non possono andare a capo da soli.
+        const INTERO = 'W'.repeat(40);
+        php('$db->prepare("UPDATE `groups` SET code = ? WHERE id = ?")->execute([$argv[2], $argv[1]]);', g[1].id, INTERO);
+        const escono = [];
+        for (const w of [1280, cornice + 802, 375]) {
+            await a.setViewportSize({ width: w, height: 900 });
+            for (const url of ['/admin/groups', `/admin/groups/${g[1].id}/edit`, `/admin/groups/${g[1].id}/courses/${S.corso}/date`, '/gruppi/' + g[1].id, '/admin/users', `/admin/users/${u.studente}/edit`,
+                '/live', '/live/' + S.live, '/live/create', '/agenda', '/reports/elenco/groups', '/reports/elenco/live', '/reports/groups/' + g[1].id, '/reports/live/' + S.live,
+                '/reports/students/' + u.studente + '?scheda=incontri', '/reports/fermi', `/reports/courses/${S.corso}`, `/reports/courses/${S.corso}/griglia`, '/tre-parole?corso=' + S.corso, '/admin/users/importa']) {
+                await a.goto(BASE + url);
+                const m = await a.evaluate((codice) => {
+                    const fuori = [];
+                    const giro = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+                    while (giro.nextNode()) {
+                        const p = giro.currentNode.parentElement;
+                        if (!giro.currentNode.textContent.includes(codice) || p.closest('option, script, .sr-only') || getComputedStyle(p).textOverflow === 'ellipsis') continue;
+                        const r = document.createRange();
+                        r.selectNodeContents(giro.currentNode);
+                        const scatola = (p.closest('td, th, .card, li') || document.documentElement).getBoundingClientRect();
+                        if ([...r.getClientRects()].some((q) => q.width > 0 && (q.right > scatola.right + 1 || q.right > innerWidth + 1))) fuori.push(p.className || p.tagName);
+                    }
+                    return { pagina: document.documentElement.scrollWidth - innerWidth, fuori };
+                }, INTERO);
+                if (m.pagina > 0 || m.fuori.length > 0) escono.push([w, url, m]);
+            }
+        }
+        check('un codice di 40 caratteri senza trattini non esce da nessuna parte', escono.length === 0, escono);
+        await a.setViewportSize({ width: 375, height: 900 });
+        await a.goto(BASE + `/reports/courses/${S.corso}/griglia`);
+        const larga = await a.locator('.griglia-codice').first().evaluate((c) => c.closest('td').getBoundingClientRect().width);
+        check('e nella Griglia non allarga la colonna', larga < 200, [larga]);
+        php('$db->prepare("UPDATE `groups` SET code = ? WHERE id = ?")->execute([$argv[2], $argv[1]]);', g[1].id, DUE);
         await a.setViewportSize({ width: 1280, height: 900 });
 
         // Lo studente: mai.

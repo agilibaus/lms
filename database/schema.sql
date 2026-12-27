@@ -122,7 +122,7 @@ CREATE TABLE `groups` (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name            VARCHAR(150) NOT NULL,
     -- Distingue i gruppi con lo stesso nome (2026_12_26_codice_gruppo.sql):
-    -- testo libero, facoltativo, solo per lo staff.
+    -- facoltativo, solo per lo staff; il formato e' in GroupModel.
     code            VARCHAR(60) NULL DEFAULT NULL,
     description     TEXT,
     whatsapp_url    VARCHAR(255) NULL,       -- link di invito al gruppo WhatsApp (benvenuto del corso)

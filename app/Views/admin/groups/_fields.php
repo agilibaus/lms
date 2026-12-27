@@ -25,6 +25,7 @@ use App\Models\GroupModel;
          nuovo; senza la cronologia del browser, che ne suggerirebbe altri. */ ?>
 <label for="code">Codice identificativo (facoltativo)</label>
 <input type="text" id="code" name="code" maxlength="<?= GroupModel::MAX_CODICE ?>" list="codici-usati" autocomplete="off" aria-describedby="code-aiuto"
+       pattern="<?= GroupModel::FORMATO_CODICE ?>" title="Massimo <?= GroupModel::MAX_CODICE ?> caratteri: lettere senza accento, numeri e trattini, senza spazi"
        value="<?= htmlspecialchars((string) ($group['code'] ?? '')) ?>">
 <datalist id="codici-usati">
     <?php foreach ($codici as $codice): ?>
@@ -32,8 +33,9 @@ use App\Models\GroupModel;
     <?php endforeach; ?>
 </datalist>
 <p class="form-hint" id="code-aiuto">
-    Massimo <?= GroupModel::MAX_CODICE ?> caratteri. Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo
-    staff: gli studenti leggono solo il nome.
+    Massimo <?= GroupModel::MAX_CODICE ?> caratteri: lettere senza accento, numeri e trattini, senza spazi.
+    Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo staff:
+    gli studenti leggono solo il nome.
 </p>
 
 <?php $logo = isset($group) ? GroupLogo::url($group) : null; ?>

@@ -175,7 +175,7 @@ class UserModel
     private const GRUPPI_E_TUTOR = "CASE u.role
             WHEN 'studente' THEN (
                 SELECT GROUP_CONCAT(
-                           CONCAT(" . GroupModel::NOME_STAFF . ", '\x1F', COALESCE(t.full_name, ''))
+                           CONCAT(" . GroupModel::NOME_STAFF . ", '\x1F', COALESCE(t.full_name, ''), '\x1F', COALESCE(g.code, ''))
                            ORDER BY g.name, g.code, g.id SEPARATOR '\x1E'
                        )
                 FROM group_members gm
@@ -187,9 +187,11 @@ class UserModel
 
     /**
      * Le coppie di `GRUPPI_E_TUTOR`, in ordine di gruppo. Un tutor vuoto e'
-     * `null`: il gruppo non ne ha uno.
+     * `null`: il gruppo non ne ha uno. `gruppo` e' il nome per lo staff;
+     * `nome` e `codice` divisi per l'elenco, che li scrive uno sotto
+     * l'altro (27/12).
      *
-     * @return list<array{gruppo: string, tutor: ?string}>
+     * @return list<array{gruppo: string, tutor: ?string, nome: string, codice: string}>
      */
     public static function coppieGruppi(?string $valore): array
     {
@@ -200,8 +202,13 @@ class UserModel
         $coppie = [];
 
         foreach (explode("\x1E", $valore) as $coppia) {
-            [$gruppo, $tutor] = array_pad(explode("\x1F", $coppia, 2), 2, '');
-            $coppie[] = ['gruppo' => $gruppo, 'tutor' => $tutor === '' ? null : $tutor];
+            [$gruppo, $tutor, $codice] = array_pad(explode("\x1F", $coppia, 3), 3, '');
+            $coppie[] = [
+                'gruppo' => $gruppo,
+                'tutor' => $tutor === '' ? null : $tutor,
+                'nome' => $codice === '' ? $gruppo : substr($gruppo, 0, -strlen(' · ' . $codice)),
+                'codice' => $codice,
+            ];
         }
 
         return $coppie;

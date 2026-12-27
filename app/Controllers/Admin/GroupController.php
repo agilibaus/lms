@@ -611,7 +611,7 @@ class GroupController extends AdminController
     {
         $description = CampoContato::taglia((string) ($_POST['description'] ?? ''), self::MAX_DESCRIPTION_CHARS);
         $tutorId = (int) ($_POST['tutor_id'] ?? 0);
-        $codice = trim((string) preg_replace('/\s+/u', ' ', (string) ($_POST['code'] ?? '')));
+        $codice = trim((string) ($_POST['code'] ?? ''));
 
         // Un tutor che crea un gruppo ne diventa automaticamente responsabile.
         if (!Auth::can('group.manage')) {
@@ -629,12 +629,13 @@ class GroupController extends AdminController
     /**
      * Unica e' la coppia nome e codice identificativo (26/12, Alessandro; dal
      * 30/10 il nome): la stessa di un altro gruppo si rifiuta, dicendo che
-     * cosa cambiare. Con lei la misura del codice.
+     * cosa cambiare. Con lei il formato del codice (27/12).
      */
     private function rifiutaNomeUsato(string $nome, ?string $codice, ?int $groupId, string $redirect): void
     {
-        if (mb_strlen((string) $codice) > GroupModel::MAX_CODICE) {
-            $this->fail('Il codice identificativo può avere al massimo ' . GroupModel::MAX_CODICE . ' caratteri.', $redirect);
+        if ($codice !== null && !GroupModel::codiceValido($codice)) {
+            $this->fail('Il codice identificativo può avere al massimo ' . GroupModel::MAX_CODICE
+                . ' caratteri: lettere senza accento, numeri e trattini, senza spazi.', $redirect);
         }
 
         $usato = GroupModel::nomeUsato($nome, $codice, $groupId);
