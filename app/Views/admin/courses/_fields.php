@@ -150,21 +150,14 @@ $bloccato = (bool) ($completatoBloccato ?? false);
         <input type="radio" name="completato_con" value="questionari" required <?= $completato === 'questionari' ? 'checked' : '' ?>>
         <span><strong>Completato tutte le lezioni e superato tutti i questionari</strong> <span class="form-hint">Compresa la verifica finale, se c’è.</span></span>
     </label>
+    <?php /* In piu' a una delle due (27/12, Alessandro; `IncontriCorsoModel`). */ ?>
+    <label class="quiz-tipo-scelta">
+        <input type="checkbox" name="incontri_contano" value="1" <?= (int) ($course['incontri_contano'] ?? 0) === 1 ? 'checked' : '' ?>>
+        <span><strong>E partecipato a tutti gli incontri dal vivo</strong> <span class="form-hint">Quelli collegati a un modulo del corso. Il tutor li mette tutti in calendario all’inizio.</span></span>
+    </label>
     <p class="form-hint" id="completato-hint">
         <?= $bloccato
             ? 'Il corso ha già degli iscritti: la scelta non si può più cambiare.'
             : 'Vale anche per l’attestato. Dal primo iscritto la scelta non si può più cambiare.' ?>
     </p>
 </fieldset>
-
-<?php /* Gli incontri che contano per completare il corso (27/12,
-         Alessandro): facoltativi, e bloccati come la scelta sopra. */ ?>
-<label for="incontri_previsti">Incontri dal vivo previsti (facoltativo)</label>
-<input type="number" id="incontri_previsti" name="incontri_previsti" min="1" max="<?= App\Models\IncontriPrevistiModel::MAX ?>" step="1"
-       value="<?= htmlspecialchars((string) ($course['incontri_previsti'] ?? '')) ?>" aria-describedby="incontri-previsti-hint" <?= $bloccato ? 'disabled' : '' ?>>
-<p class="form-hint" id="incontri-previsti-hint">
-    Per completare il corso lo studente deve essere presente a tutti. Contano gli incontri collegati a un modulo del
-    corso, da mettere in calendario all’inizio. <?= $bloccato
-        ? 'Il corso ha già degli iscritti: il numero non si può più cambiare.'
-        : 'Dal primo iscritto il numero non si può più cambiare.' ?>
-</p>

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 /**
  * Gli incontri dal vivo che servono per completare un corso (27/12,
- * Alessandro): `IncontriPrevistiModel`, la percentuale, il completato,
+ * Alessandro): `IncontriCorsoModel`, la percentuale, il completato,
  * l'attestato e «Studenti fermi».
  *
  * Usa il database: corsi, gruppi e studenti marcati `[prova-incontri]`,
  * creati qui e tolti alla fine.
  *
- * Esecuzione:  php tests/incontri_previsti_test.php
+ * Esecuzione:  php tests/incontri_corso_test.php
  */
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -18,12 +18,13 @@ require __DIR__ . '/../config/config.php';
 
 use App\Core\Avvisi;
 use App\Core\AvvisoIncontri;
+use App\Core\CalendarioIncontri;
 use App\Core\Database;
 use App\Models\CertificateModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
-use App\Models\IncontriPrevistiModel;
+use App\Models\IncontriCorsoModel;
 use App\Models\LessonModel;
 use App\Models\LessonProgressModel;
 use App\Models\LiveSessionAttendanceModel;
@@ -65,10 +66,10 @@ try {
 
         return (int) $pdo->lastInsertId();
     };
-    $corso = static function (?int $previsti) use ($admin): array {
+    $corso = static function (bool $contano) use ($admin): array {
         $id = CourseModel::create(MARCHIO . ' corso', 'prova-incontri-' . bin2hex(random_bytes(4)), null, true, $admin);
         CourseModel::impostaCompletatoCon($id, 'lezioni');
-        CourseModel::impostaIncontriPrevisti($id, $previsti);
+        CourseModel::impostaIncontriContano($id, $contano);
         $m = ModuleModel::create($id, 'Modulo');
 
         return [$id, $m, LessonModel::create($m, 'Uno', '<p>x</p>', 'none', null), LessonModel::create($m, 'Due', '<p>x</p>', 'none', null)];
@@ -112,7 +113,7 @@ try {
 
     $giallo = GroupModel::create(MARCHIO . ' giallo', null, null);
     $verde = GroupModel::create(MARCHIO . ' verde', null, null);
-    [$c, $m, $l1, $l2] = $corso(3);
+    [$c, $m, $l1, $l2] = $corso(true);
     GroupModel::addCourse($giallo, $c);
     GroupModel::addCourse($verde, $c);
     $anna = $studente('anna');
@@ -124,36 +125,44 @@ try {
     $iscrivi($carla, $c, $giallo, 1);
     $iscrivi($verdi, $c, $verde, 30);
 
-    CourseModel::impostaIncontriPrevisti($c, 9);
-    check('con gli iscritti il numero non si cambia', (int) $pdo->query("SELECT incontri_previsti FROM courses WHERE id = $c")->fetchColumn() === 3);
+    CourseModel::impostaIncontriContano($c, false);
+    check('con gli iscritti la scelta non si cambia', (int) $pdo->query("SELECT incontri_contano FROM courses WHERE id = $c")->fetchColumn() === 1);
+
+    echo PHP_EOL . 'Il calendario ancora vuoto' . PHP_EOL;
+    $primaDiTutti = $studente('prima');
+    $iscrivi($primaDiTutti, $c, $giallo, 30);
+    $lezioni($primaDiTutti, $c, $l1, $l2);
+    check('lezioni finite: 66,67%, non completato, nessun attestato', $pct($primaDiTutti, $c) === 66.67 && !$completato($primaDiTutti, $c) && Avvisi::attestati()['emessi'] === 0, $pct($primaDiTutti, $c));
+    $a = AvvisoIncontri::avvisi(IncontriCorsoModel::mancanti($primaDiTutti, $c) ?? [], true);
+    check('l\'avviso dice che gli incontri non sono ancora in calendario', count($a) === 1 && $a[0]['tipo'] === 'info' && str_ends_with($a[0]['testo'], 'che non sono ancora in calendario.'), $a);
+    check('il gruppo non ne ha nessuno', IncontriCorsoModel::delGruppo($giallo)[$c] === ['quanti' => 0, 'ultimo' => null, 'questionari' => false]);
 
     echo PHP_EOL . 'Quali contano e la percentuale' . PHP_EOL;
     $primo = $incontro($m, $giallo, 'primo', -240);
     $incontro(null, $giallo, 'solo gruppo', -240);
     $tutti = $incontro($m, null, 'tutto il corso', -100);
+    $ultimo = $incontro($m, $giallo, 'conclusivo', 2);
     LiveSessionAttendanceModel::markManually($primo, $anna);
     LiveSessionAttendanceModel::markManually($tutti, $anna);
     LiveSessionAttendanceModel::markManually($tutti, $verdi);
     $lezioni($anna, $c, $l1);
     check('quello del suo gruppo e quello di tutto il corso, non quello del solo gruppo: 2/3', $conto($anna, $c) === '2/3', $conto($anna, $c));
     check('una lezione su due e due incontri su tre: 60%', $pct($anna, $c) === 60.0, $pct($anna, $c));
-    check('chi e\' di un altro gruppo non ha quello del Giallo: 1/3', $conto($verdi, $c) === '1/3', $conto($verdi, $c));
+    check('chi e\' di un altro gruppo non ha quelli del Giallo: 1/1', $conto($verdi, $c) === '1/1', $conto($verdi, $c));
+    $g = IncontriCorsoModel::delGruppo($giallo)[$c];
+    check('il gruppo ne ha 3 in calendario, l\'ultimo e\' il conclusivo', $g['quanti'] === 3 && $g['ultimo'] === $pdo->query("SELECT ends_at FROM live_sessions WHERE id = $ultimo")->fetchColumn(), $g);
 
-    echo PHP_EOL . 'Le lezioni finite, l\'ultimo incontro non ancora in calendario' . PHP_EOL;
+    echo PHP_EOL . 'Le lezioni finite, l\'ultimo incontro ancora da fare' . PHP_EOL;
     $lezioni($anna, $c, $l2);
     check('80%, non completato, nessun attestato', $pct($anna, $c) === 80.0 && !$completato($anna, $c) && Avvisi::attestati()['emessi'] === 0 && !$attestato($anna, $c), $pct($anna, $c));
     $pdo->exec("UPDATE enrollments SET last_visit_at = NOW() - INTERVAL 20 DAY WHERE course_id = $c");
     $pdo->exec("UPDATE lesson_progress SET completed_at = NOW() - INTERVAL 20 DAY WHERE user_id = $anna");
     $pdo->exec("UPDATE live_session_attendance SET joined_at = NOW() - INTERVAL 20 DAY WHERE user_id = $anna");
     check('non e\' fra gli studenti fermi: aspetta', !$fermo($anna));
-    $a = AvvisoIncontri::avvisi(IncontriPrevistiModel::mancanti($anna, $c) ?? [], true);
-    check('l\'avviso dice che la data non c\'e\' ancora', count($a) === 1 && $a[0]['tipo'] === 'info'
-        && $a[0]['testo'] === 'Hai completato tutte le lezioni. Per completare il corso ti aspetta ancora un incontro dal vivo. La data non è ancora in calendario. L’attestato arriva alla fine dell’incontro.', $a);
+    $a = AvvisoIncontri::avvisi(IncontriCorsoModel::mancanti($anna, $c) ?? [], true);
+    check('l\'avviso dice quando', count($a) === 1 && preg_match('#dal vivo: «.*conclusivo», \d\d/\d\d/\d{4}, \d\d:\d\d–\x{2060}\d\d:\d\d\. L’attestato arriva alla fine dell’incontro\.$#u', $a[0]['testo']) === 1, $a);
 
     echo PHP_EOL . 'L\'incontro conclusivo' . PHP_EOL;
-    $ultimo = $incontro($m, $giallo, 'conclusivo', 2);
-    $a = AvvisoIncontri::avvisi(IncontriPrevistiModel::mancanti($anna, $c) ?? [], true);
-    check('l\'avviso dice quando', count($a) === 1 && preg_match('#dal vivo: «.*conclusivo», \d\d/\d\d/\d{4}, \d\d:\d\d–\x{2060}\d\d:\d\d\. L’attestato arriva alla fine dell’incontro\.$#u', $a[0]['testo']) === 1, $a);
     LiveSessionAttendanceModel::markJoined($ultimo, $anna);
     EnrollmentModel::ricalcolaAvanzamentoCorso($c, $anna);
     check('ha premuto «Entra», ma non e\' finito: niente attestato', !$completato($anna, $c) && Avvisi::attestati()['emessi'] === 0);
@@ -168,7 +177,7 @@ try {
     LiveSessionAttendanceModel::markManually($ultimo, $bruno);
     $lezioni($bruno, $c, $l1, $l2);
     check('assente a uno: 2/3, 80%, non completato', $conto($bruno, $c) === '2/3' && $pct($bruno, $c) === 80.0 && !$completato($bruno, $c), [$conto($bruno, $c), $pct($bruno, $c)]);
-    $a = AvvisoIncontri::avvisi(IncontriPrevistiModel::mancanti($bruno, $c) ?? [], true);
+    $a = AvvisoIncontri::avvisi(IncontriCorsoModel::mancanti($bruno, $c) ?? [], true);
     check('l\'avviso giallo dice quale', count($a) === 1 && $a[0]['tipo'] === 'warning' && str_contains($a[0]['testo'], 'tutto il corso»') && str_contains($a[0]['testo'], 'parlane con il tuo tutor'), $a);
     $pdo->exec("UPDATE lesson_progress SET completed_at = NOW() - INTERVAL 20 DAY WHERE user_id = $bruno");
     $pdo->exec("UPDATE live_session_attendance SET joined_at = NOW() - INTERVAL 20 DAY WHERE user_id = $bruno");
@@ -186,17 +195,27 @@ try {
     EnrollmentModel::ricalcolaAvanzamentoCorso($c, $carla);
     check('con la presenza all\'ultimo e\' completato', $completato($carla, $c));
 
-    echo PHP_EOL . 'Un incontro in piu\', e i corsi senza numero' . PHP_EOL;
-    $lezioni($verdi, $c, $l1, $l2);
-    foreach (['a', 'b', 'c'] as $n) {
-        $incontro($m, $verde, $n, 24);
-    }
-    check('in calendario piu\' dei previsti: contano tutti, 1/4', $conto($verdi, $c) === '1/4', $conto($verdi, $c));
-    [$s, $ms, $s1, $s2] = $corso(null);
+    echo PHP_EOL . 'Un incontro aggiunto dopo, e i corsi in cui non contano' . PHP_EOL;
+    LessonProgressModel::markCompleted($verdi, $l1);
+    $incontro($m, $verde, 'aggiunto', 24);
+    EnrollmentModel::ricalcolaConIncontri([$c]);
+    check('conta anche quello: 1/2, 50%', $conto($verdi, $c) === '1/2' && $pct($verdi, $c) === 50.0, [$conto($verdi, $c), $pct($verdi, $c)]);
+    check('chi aveva gia\' completato resta completato', $completato($anna, $c));
+    [$s, $ms, $s1, $s2] = $corso(false);
     $iscrivi($verdi, $s, null, 10);
     $incontro($ms, null, 'non conta', -24);
     $lezioni($verdi, $s, $s1, $s2);
-    check('senza numero: 100% e completato con le lezioni, nessun avviso', $pct($verdi, $s) === 100.0 && $completato($verdi, $s) && IncontriPrevistiModel::mancanti($verdi, $s) === null);
+    check('non contano: 100% e completato con le lezioni, nessun avviso', $pct($verdi, $s) === 100.0 && $completato($verdi, $s) && IncontriCorsoModel::mancanti($verdi, $s) === null);
+    echo PHP_EOL . 'La frase per il tutor' . PHP_EOL;
+    $ora = strtotime('2027-01-10 12:00');
+    foreach ([
+        [3, '2027-02-15 19:30:00', false, '3 incontri in calendario, l’ultimo il 15/02/2027. Dopo l’ultimo, chi ha finito le lezioni riceve l’attestato: se ne manca qualcuno, programmalo prima di quella data.'],
+        [1, '2027-02-15 19:30:00', true, '1 incontro in calendario, il 15/02/2027. Dopo l’incontro, chi ha finito le lezioni e i questionari riceve l’attestato: se ne manca qualcuno, programmalo prima di quella data.'],
+        [2, '2027-01-05 19:30:00', false, '2 incontri in calendario, l’ultimo il 05/01/2027, già concluso: chi finisce le lezioni riceve subito l’attestato.'],
+    ] as [$n, $quando, $quiz, $atteso]) {
+        $detto = CalendarioIncontri::riga($n, $quando, $quiz, $ora);
+        check($n . ' in calendario, ultimo il ' . $quando, $detto === $atteso, $detto);
+    }
 } finally {
     foreach (glob(__DIR__ . '/../storage/certificates/' . (int) ($c ?? 0) . '/*') ?: [] as $f) {
         unlink($f);

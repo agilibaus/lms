@@ -16,8 +16,8 @@ namespace App\Core;
 final class AvvisoIncontri
 {
     /**
-     * @param array{persi: list<array<string, mixed>>, futuri: list<array<string, mixed>>, senza_data: int} $mancanti
-     *        da `IncontriPrevistiModel::mancanti`
+     * @param array{persi: list<array<string, mixed>>, futuri: list<array<string, mixed>>, nessuno: bool} $mancanti
+     *        da `IncontriCorsoModel::mancanti`
      * @param bool $restoFatto anche i questionari che servono: solo allora si promette l'attestato
      * @return list<array{tipo: string, testo: string}> tipo: «info» o «warning»
      */
@@ -34,29 +34,20 @@ final class AvvisoIncontri
         }
 
         $futuri = $mancanti['futuri'];
-        $senzaData = $mancanti['senza_data'];
-        $quanti = count($futuri) + $senzaData;
 
-        if ($quanti === 0) {
+        if ($futuri === [] && !$mancanti['nessuno']) {
             return $avvisi;
         }
 
+        // Il tutor non ne ha ancora programmato nessuno.
+        if ($futuri === []) {
+            return [['tipo' => 'info', 'testo' => 'Hai completato tutte le lezioni. Per completare il corso mancano gli incontri dal vivo, che non sono ancora in calendario.']];
+        }
+
+        $quanti = count($futuri);
         $testo = ($persi === [] ? 'Hai completato tutte le lezioni. Per completare il corso ti ' : 'Ti ')
-            . ($quanti === 1 ? 'aspetta ancora un incontro dal vivo' : 'aspettano ancora ' . $quanti . ' incontri dal vivo');
-
-        if ($futuri !== []) {
-            $testo .= ': ' . implode('; ', array_map(self::quando(...), $futuri));
-        }
-
-        $testo .= '.';
-
-        if ($senzaData > 0) {
-            $testo .= match (true) {
-                $futuri === [] => ' La data non è ancora in calendario.',
-                $senzaData === 1 => ' Uno non è ancora in calendario.',
-                default => ' ' . $senzaData . ' non sono ancora in calendario.',
-            };
-        }
+            . ($quanti === 1 ? 'aspetta ancora un incontro dal vivo: ' : 'aspettano ancora ' . $quanti . ' incontri dal vivo: ')
+            . implode('; ', array_map(self::quando(...), $futuri)) . '.';
 
         if ($persi === [] && $restoFatto) {
             $testo .= ' L’attestato arriva alla fine dell’' . ($quanti === 1 ? 'incontro.' : 'ultimo.');

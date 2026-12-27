@@ -25,7 +25,7 @@ use App\Models\CertificateModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
-use App\Models\IncontriPrevistiModel;
+use App\Models\IncontriCorsoModel;
 use App\Models\LessonModel;
 use App\Models\LessonProgressModel;
 use App\Models\ModuleModel;
@@ -182,7 +182,7 @@ class CourseController
         // cambiato dopo, o perche' e' finito l'ultimo incontro (27/12) e
         // `bin/avvisi` non e' ancora passato.
         if ($isStudent) {
-            if ($course['incontri_previsti'] !== null) {
+            if ((int) $course['incontri_contano'] === 1) {
                 EnrollmentModel::ricalcolaAvanzamentoCorso($courseId, $userId);
             }
 
@@ -318,7 +318,7 @@ class CourseController
             return [];
         }
 
-        $mancanti = IncontriPrevistiModel::mancanti($userId, $courseId);
+        $mancanti = IncontriCorsoModel::mancanti($userId, $courseId);
 
         return $mancanti === null ? [] : AvvisoIncontri::avvisi($mancanti, EnrollmentModel::haIRequisiti($userId, $courseId, false));
     }

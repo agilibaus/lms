@@ -7,9 +7,9 @@ use App\Core\CampoContato;
 use App\Core\Csrf;
 
 /** @var array|null $session */
-/** @var list<array{id: int, label: string, corso: int, previsti: bool}> $modules previsti: il corso prevede incontri (27/12) */
+/** @var list<array{id: int, label: string, corso: int, contano: bool}> $modules contano: nel corso contano gli incontri (27/12) */
 /** @var array $groups */
-/** @var array<int, array<int, string>> $conti per gruppo, i suoi corsi e gli incontri in calendario (27/12) */
+/** @var array<int, list<int>> $corsiDeiGruppi per gruppo, i suoi corsi (27/12) */
 /** @var bool $googleConfigured */
 /** @var bool $soloGruppo il tutor: prima il gruppo, obbligatorio (26/10) */
 
@@ -87,7 +87,7 @@ $toInput = static function (?string $value): string {
         <select id="module_id" name="module_id" aria-describedby="modulo-aperto">
             <option value="0">— nessuno —</option>
             <?php foreach ($modules as $module): ?>
-                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
+                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['contano'] ? 'data-contano' : '' ?>
                     <?= (int) ($session['module_id'] ?? 0) === (int) $module['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $module['label']) ?>
                 </option>
@@ -102,7 +102,7 @@ $toInput = static function (?string $value): string {
         <select id="module_id" name="module_id" aria-describedby="modulo-aperto">
             <option value="0">— nessuno —</option>
             <?php foreach ($modules as $module): ?>
-                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
+                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['contano'] ? 'data-contano' : '' ?>
                     <?= (int) ($session['module_id'] ?? 0) === (int) $module['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $module['label']) ?>
                 </option>
@@ -130,7 +130,7 @@ $toInput = static function (?string $value): string {
              una frase sola, che cambia con i due campi. La scrive
              sessione-gruppo.js; prima c'era un paragrafo con tutti i casi
              insieme, che resta per chi non ha JavaScript. */ ?>
-    <div class="sessione-scelta" id="sessione-scelta" role="status" data-conti="<?= htmlspecialchars((string) json_encode($conti)) ?>"></div>
+    <div class="sessione-scelta" id="sessione-scelta" role="status" data-corsi="<?= htmlspecialchars((string) json_encode($corsiDeiGruppi)) ?>"></div>
 
     <label for="meet_link">Link Meet manuale (facoltativo)</label>
     <input type="url" id="meet_link" name="meet_link" maxlength="255" placeholder="https://meet.google.com/..."

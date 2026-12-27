@@ -2,9 +2,9 @@
  * «Nuova sessione live» e «Modifica sessione» (27/12, Alessandro): sotto
  * modulo e gruppo una frase sola dice per chi e' l'incontro e se conta per
  * completare il corso, e cambia con la scelta. Non blocca niente. I corsi
- * dei gruppi e i conti li scrive il server in `data-conti`: gruppo → corso →
- * «In calendario ce ne sono 2 di 4 previsti.», vuoto se il corso non prevede
- * incontri. Senza JavaScript resta la spiegazione dentro <noscript>.
+ * di ogni gruppo li scrive il server in `data-corsi`; `data-contano` e' sui
+ * moduli dei corsi in cui gli incontri contano. Senza JavaScript resta la
+ * spiegazione dentro <noscript>.
  */
 (function () {
     'use strict';
@@ -17,7 +17,7 @@
         return;
     }
 
-    var conti = JSON.parse(posto.getAttribute('data-conti') || '{}');
+    var corsi = JSON.parse(posto.getAttribute('data-corsi') || '{}');
 
     function scelta(campo) {
         var voce = campo.options[campo.selectedIndex];
@@ -32,7 +32,7 @@
         }
 
         if (!g) {
-            return m.hasAttribute('data-previsti')
+            return m.hasAttribute('data-contano')
                 ? ['alert alert-warning', 'Senza gruppo l’incontro conta per tutti gli iscritti al corso, anche delle altre edizioni.']
                 : ['alert alert-info', 'L’incontro è per tutti gli iscritti al corso che non l’hanno ancora finito.'];
         }
@@ -44,16 +44,12 @@
             return ['alert alert-info', inizio + ' e non conta per completare alcun corso.'];
         }
 
-        var conto = (conti[g.value] || {})[m.getAttribute('data-corso')];
-
         // Solo l'Amministratore puo' arrivarci: al tutor il server lo rifiuta.
-        if (conto === undefined) {
+        if ((corsi[g.value] || []).indexOf(Number(m.getAttribute('data-corso'))) < 0) {
             return ['alert alert-warning', 'Il corso di questo modulo non è assegnato al gruppo ' + nome + '.'];
         }
 
-        return ['alert alert-info', conto === ''
-            ? inizio + ' e non conta per completare il corso.'
-            : inizio + ' e conta per completare il corso. ' + conto];
+        return ['alert alert-info', inizio + (m.hasAttribute('data-contano') ? ' e conta' : ' e non conta') + ' per completare il corso.'];
     }
 
     function aggiorna() {

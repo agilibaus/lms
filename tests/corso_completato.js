@@ -124,8 +124,8 @@ async function manda(page, modifica) {
         const nuovo = MARCHIO + ' nuovo';
         await admin.goto(BASE + '/admin/courses/create');
         let s = await scelta(admin);
-        check('due voci, nessuna gia\' scelta, con la frase', s !== null && s.scelta === null && !s.spenta && s.frase === LIBERA
-            && JSON.stringify(s.voci) === JSON.stringify(['Completato tutte le lezioni', 'Completato tutte le lezioni e superato tutti i questionari']), [JSON.stringify(s)]);
+        check('due voci, nessuna gia\' scelta, e la casella degli incontri, con la frase', s !== null && s.scelta === null && !s.spenta && s.frase === LIBERA
+            && JSON.stringify(s.voci) === JSON.stringify(['Completato tutte le lezioni', 'Completato tutte le lezioni e superato tutti i questionari', 'E partecipato a tutti gli incontri dal vivo']), [JSON.stringify(s)]);
         check('il titolo in linea con gli altri campi', s !== null && s.allineata);
         await admin.fill('#title', nuovo);
         await admin.click('.form-actions .btn-primary');

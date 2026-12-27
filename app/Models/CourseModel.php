@@ -19,7 +19,7 @@ class CourseModel
     public static function allForStaff(): array
     {
         return Database::connection()->query(
-            'SELECT id, title, slug, description, cover_image, cover_alt, is_published, presso, enrollment_mode, position, incontri_previsti
+            'SELECT id, title, slug, description, cover_image, cover_alt, is_published, presso, enrollment_mode, position, incontri_contano
              FROM courses ORDER BY position, id'
         )->fetchAll();
     }
@@ -245,16 +245,17 @@ class CourseModel
     }
 
     /**
-     * Quanti incontri dal vivo prevede il corso (27/12, Alessandro), o null:
-     * `IncontriPrevistiModel`. Come sopra, finche' non ha iscritti.
+     * Se per completare il corso serve la presenza agli incontri dal vivo
+     * (27/12, Alessandro): `IncontriCorsoModel`. Come sopra, finche' non ha
+     * iscritti.
      */
-    public static function impostaIncontriPrevisti(int $id, ?int $quanti): void
+    public static function impostaIncontriContano(int $id, bool $contano): void
     {
         self::dimentica();
         Database::connection()->prepare(
-            'UPDATE courses SET incontri_previsti = :quanti
+            'UPDATE courses SET incontri_contano = :contano
              WHERE id = :id AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = :corso)'
-        )->execute(['quanti' => $quanti, 'id' => $id, 'corso' => $id]);
+        )->execute(['contano' => (int) $contano, 'id' => $id, 'corso' => $id]);
     }
 
     /**

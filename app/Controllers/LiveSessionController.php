@@ -7,7 +7,7 @@ namespace App\Controllers;
 use App\Auth\Auth;
 use App\Core\CampoContato;
 use App\Core\CertificateService;
-use App\Core\ContoIncontri;
+use App\Core\CalendarioIncontri;
 use App\Auth\CourseRights;
 use App\Core\CourseAccess;
 use App\Core\Google\GoogleException;
@@ -18,7 +18,7 @@ use App\Core\View;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
-use App\Models\IncontriPrevistiModel;
+use App\Models\IncontriCorsoModel;
 use App\Models\LiveSessionAttendanceModel;
 use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
@@ -131,7 +131,7 @@ class LiveSessionController
             'session' => null,
             'modules' => $this->moduleOptions(),
             'groups' => $gruppi = $this->groupOptions(),
-            'conti' => self::contiPerGruppo($gruppi),
+            'corsiDeiGruppi' => GroupModel::corsiDi(array_map(static fn (array $g): int => (int) $g['id'], $gruppi)),
             'soloGruppo' => !Auth::hasRole('admin'),
             'googleConfigured' => MeetCalendar::isConfigured(),
         ]);
@@ -180,7 +180,7 @@ class LiveSessionController
         }
 
         // Gli inviti partono da soli, subito (06/12, Alessandro).
-        $this->success('Sessione creata.' . $this->inviaInviti($sessionId) . self::contoDopo($data), '/live/' . $sessionId);
+        $this->success('Sessione creata.' . $this->inviaInviti($sessionId) . self::ultimoDopo($data), '/live/' . $sessionId);
     }
 
     /**
@@ -326,7 +326,7 @@ class LiveSessionController
         }
 
         $this->success(
-            (count($ids) === 1 ? 'Sessione creata.' : count($ids) . ' sessioni create.') . $this->inviaInviti($ids) . self::contoDopo($data),
+            (count($ids) === 1 ? 'Sessione creata.' : count($ids) . ' sessioni create.') . $this->inviaInviti($ids) . self::ultimoDopo($data),
             '/live'
         );
     }
@@ -348,7 +348,7 @@ class LiveSessionController
             'session' => $session,
             'modules' => $this->moduleOptions(),
             'groups' => $gruppi = $this->groupOptions(),
-            'conti' => self::contiPerGruppo($gruppi),
+            'corsiDeiGruppi' => GroupModel::corsiDi(array_map(static fn (array $g): int => (int) $g['id'], $gruppi)),
             'soloGruppo' => !Auth::hasRole('admin'),
             'googleConfigured' => MeetCalendar::isConfigured(),
         ]);
@@ -417,7 +417,7 @@ class LiveSessionController
         // Dopo il cambio di orario, che va a chi aveva gia' l'invito: chi
         // diventa atteso adesso (un altro gruppo) riceve l'invito con
         // l'orario nuovo, e non anche l'avviso del cambio.
-        $messaggio .= $this->inviaInviti($id) . (self::contoDopo($data) ?: self::contoDopo($session));
+        $messaggio .= $this->inviaInviti($id) . (self::ultimoDopo($data) ?: self::ultimoDopo($session));
 
         $this->success(trim($messaggio), '/live/' . $id);
     }
@@ -469,7 +469,7 @@ class LiveSessionController
             );
         }
 
-        $this->success($messaggio . self::contoDopo($session), '/live');
+        $this->success($messaggio . self::ultimoDopo($session), '/live');
     }
 
     /**
@@ -506,7 +506,7 @@ class LiveSessionController
     }
 
     /**
-     * Gli incontri contano nell'avanzamento dei corsi che ne prevedono
+     * Gli incontri entrano nell'avanzamento dei corsi in cui contano
      * (27/12): dopo averne creato, spostato o eliminato uno si rifa' il
      * conto dei corsi dei moduli dati.
      */
@@ -522,49 +522,28 @@ class LiveSessionController
     }
 
     /**
-     * Quanti incontri ha adesso in calendario il gruppo, da aggiungere
-     * all'esito (27/12, `ContoIncontri`): se il corso del modulo ne prevede.
-     * Di un incontro di tutto il corso non si dice: ogni gruppo ha il suo
-     * conto, nella sua pagina.
+     * Quando e' adesso l'ultimo incontro del gruppo, da aggiungere all'esito
+     * (27/12, `CalendarioIncontri`): se nel corso del modulo gli incontri
+     * contano. Di un incontro di tutto il corso non si dice: ogni gruppo ha
+     * il suo calendario, nella sua pagina.
      *
      * @param array<string, mixed> $incontro
      */
-    private static function contoDopo(array $incontro): string
+    private static function ultimoDopo(array $incontro): string
     {
         if (empty($incontro['group_id']) || empty($incontro['module_id'])) {
             return '';
         }
 
         $courseId = (int) (ModuleModel::find((int) $incontro['module_id'])['course_id'] ?? 0);
-        $c = IncontriPrevistiModel::delGruppo((int) $incontro['group_id'])[$courseId] ?? null;
+        $c = IncontriCorsoModel::delGruppo((int) $incontro['group_id'])[$courseId] ?? null;
 
-        return $c === null
-            ? ''
-            : ' Incontri in calendario per «' . $c['corso'] . '»: ' . ContoIncontri::conto($c['in_calendario'], $c['previsti']) . '.';
-    }
-
-    /**
-     * I corsi di ogni gruppo che si puo' scegliere, per la frase sotto i due
-     * campi (27/12, sessione-gruppo.js): vuoto se il corso non prevede
-     * incontri, altrimenti quanti ne ha in calendario il gruppo.
-     *
-     * @param array<int, array<string, mixed>> $gruppi
-     * @return array<int, array<int, string>> chiavi: gruppo, corso
-     */
-    private static function contiPerGruppo(array $gruppi): array
-    {
-        return array_map(
-            static fn (array $corsi): array => array_map(
-                static fn (array $c): string => $c['previsti'] === null ? '' : ContoIncontri::inCalendario($c['in_calendario'], $c['previsti']),
-                $corsi
-            ),
-            IncontriPrevistiModel::deiGruppi(array_values(array_map(static fn (array $g): int => (int) $g['id'], $gruppi)))
-        );
+        return $c === null ? '' : ' ' . CalendarioIncontri::esito($c['ultimo']);
     }
 
     /**
      * La presenza segnata a mano puo' essere l'ultima cosa che mancava
-     * (27/12): se il corso ne prevede e lo studente adesso ha tutto,
+     * (27/12): se nel corso contano e lo studente adesso ha tutto,
      * l'attestato parte qui. Torna la frase da aggiungere all'esito.
      *
      * @param array<string, mixed> $session
@@ -573,7 +552,7 @@ class LiveSessionController
     {
         $courseId = (int) ($session['course_id'] ?? 0);
 
-        if (($courseId > 0 ? CourseModel::find($courseId)['incontri_previsti'] ?? null : null) === null) {
+        if ($courseId <= 0 || (int) (CourseModel::find($courseId)['incontri_contano'] ?? 0) === 0) {
             return '';
         }
 
@@ -1019,8 +998,8 @@ class LiveSessionController
                     'id' => (int) $module['id'],
                     'label' => $course['title'] . ' — ' . $module['title'],
                     'corso' => (int) $course['id'],
-                    // Il corso prevede incontri: la frase di form.php (27/12).
-                    'previsti' => $course['incontri_previsti'] !== null,
+                    // Gli incontri contano: la frase di form.php (27/12).
+                    'contano' => (int) $course['incontri_contano'] === 1,
                 ];
             }
         }

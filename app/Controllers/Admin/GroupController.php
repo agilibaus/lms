@@ -17,7 +17,7 @@ use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
 use App\Models\GroupModuleDateModel;
-use App\Models\IncontriPrevistiModel;
+use App\Models\IncontriCorsoModel;
 use App\Models\ModuleModel;
 use App\Models\UserModel;
 use App\Core\Errore;
@@ -126,7 +126,7 @@ class GroupController extends AdminController
             'members' => GroupModel::members((int) $group['id']),
             'courses' => GroupModel::courses((int) $group['id']),
             'giaAperti' => GroupModuleDateModel::giaAperti((int) $group['id']),
-            'incontri' => IncontriPrevistiModel::delGruppo((int) $group['id']),
+            'incontri' => IncontriCorsoModel::delGruppo((int) $group['id']),
             // Chi puo' creare un incontro, come in `LiveSessionController`.
             'creaIncontri' => Auth::can('course.edit'),
             // Dal 26/10: crea, elimina e assegna corsi solo l'admin; i membri

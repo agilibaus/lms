@@ -31,13 +31,13 @@ class EnrollmentModel
      *   - ha superato i questionari che contano: tutti, verifica finale
      *     compresa, se il corso e' completato con i 'questionari'; solo gli
      *     obbligatori se bastano le 'lezioni' (`courses.completato_con`);
-     *   - e' stato presente a tutti gli incontri dal vivo, se il corso ne
-     *     prevede (27/12, `IncontriPrevistiModel`).
+     *   - e' stato presente a tutti gli incontri dal vivo, se nel corso
+     *     contano (27/12, `IncontriCorsoModel`).
      */
     public static function requisiti(string $e = 'e'): string
     {
-        return '(' . self::senzaIncontri($e) . ' AND (' . IncontriPrevistiModel::previsti($e) . ' IS NULL OR '
-            . IncontriPrevistiModel::fatti($e) . ' >= ' . IncontriPrevistiModel::totale($e) . '))';
+        return '(' . self::senzaIncontri($e) . ' AND (NOT ' . IncontriCorsoModel::contano($e) . ' OR '
+            . IncontriCorsoModel::fatti($e) . ' >= ' . IncontriCorsoModel::totale($e) . '))';
     }
 
     /** I requisiti di lezioni e questionari: con questi, puo' mancare solo un incontro. */
@@ -100,13 +100,13 @@ class EnrollmentModel
      * eliminato), e dal 27/12 gli incontri e le presenze.
      *
      * Il conto: lezioni fatte su lezioni del corso, piu' gli incontri fatti
-     * su quelli che servono se il corso ne prevede (27/12, Alessandro). Due
+     * su quelli in calendario se nel corso contano (27/12, Alessandro). Due
      * decimali, 0 se il corso non ha lezioni. Il «completato» resta a chi
      * l'aveva (vedi `segnaCompletato`); chi ha tutto perche' si e' tolta la
      * lezione che gli mancava lo diventa adesso. I certificati non si
      * toccano: quelli emessi restano, e quello di chi diventa idoneo lo
      * emette la pagina del corso alla prossima visita, o `bin/avvisi` nei
-     * corsi con incontri previsti.
+     * corsi in cui gli incontri contano.
      */
     public static function ricalcolaAvanzamentoCorso(int $courseId, ?int $userId = null): void
     {
@@ -127,8 +127,8 @@ class EnrollmentModel
                          WHERE m.course_id = :corso_fatte
                          GROUP BY lp.user_id) f ON f.user_id = e.user_id
              SET e.progress_pct = IF(:lezioni > 0, ROUND(100 * (COALESCE(f.fatte, 0) + '
-            . 'IF(' . IncontriPrevistiModel::previsti() . ' IS NULL, 0, ' . IncontriPrevistiModel::fatti() . '))'
-            . ' / (:lezioni_div + COALESCE(' . IncontriPrevistiModel::totale() . ', 0)), 2), 0)
+            . 'IF(' . IncontriCorsoModel::contano() . ', ' . IncontriCorsoModel::fatti() . ', 0))'
+            . ' / (:lezioni_div + COALESCE(' . IncontriCorsoModel::totale() . ', 0)), 2), 0)
              WHERE e.course_id = :course_id' . ($userId === null ? '' : ' AND e.user_id = :user_id')
         );
         $stmt->execute([
@@ -142,7 +142,7 @@ class EnrollmentModel
     }
 
     /**
-     * Ricalcola i corsi che prevedono incontri (27/12): quelli dati, dopo un
+     * Ricalcola i corsi in cui gli incontri contano (27/12): quelli dati, dopo un
      * incontro creato, spostato o eliminato, o tutti, a ogni giro di
      * `bin/avvisi`. Un incontro finisce da solo, senza che nessuno prema
      * niente: e' il giro che lo fa contare.
@@ -151,7 +151,7 @@ class EnrollmentModel
      */
     public static function ricalcolaConIncontri(?array $courseIds = null): void
     {
-        $corsi = Database::connection()->query('SELECT id FROM courses WHERE incontri_previsti IS NOT NULL')
+        $corsi = Database::connection()->query('SELECT id FROM courses WHERE incontri_contano = 1')
             ->fetchAll(\PDO::FETCH_COLUMN);
 
         foreach (array_map('intval', $corsi) as $id) {
@@ -162,7 +162,7 @@ class EnrollmentModel
     }
 
     /**
-     * Gli attestati da emettere nei corsi che prevedono incontri (27/12):
+     * Gli attestati da emettere nei corsi in cui gli incontri contano (27/12):
      * chi ha i requisiti e non ne ha mai avuto uno. Uno revocato non torna
      * da solo (`CertificateService::issueIfEligible`).
      *
@@ -173,7 +173,7 @@ class EnrollmentModel
         return array_values(Database::connection()->query(
             "SELECT e.user_id, e.course_id, u.email, c.title AS course_title
              FROM enrollments e
-             INNER JOIN courses c ON c.id = e.course_id AND c.incontri_previsti IS NOT NULL
+             INNER JOIN courses c ON c.id = e.course_id AND c.incontri_contano = 1
              INNER JOIN users u ON u.id = e.user_id AND u.role = 'studente'
              LEFT JOIN certificates ce ON ce.user_id = e.user_id AND ce.course_id = e.course_id
              WHERE ce.id IS NULL AND " . self::requisiti() . '

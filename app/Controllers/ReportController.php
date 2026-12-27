@@ -397,8 +397,8 @@ class ReportController
         $filtro = $this->filtroGruppo((int) $course['id']);
         $iscritti = $this->courseRows((int) $course['id'], $filtro);
         $gruppi = GroupModel::degliStudenti((int) $course['id']);
-        // Gli incontri solo se il corso ne prevede, come nella pagina (27/12).
-        $conIncontri = $totals['incontri'] !== null;
+        // Gli incontri solo se nel corso contano, come nella pagina (27/12).
+        $conIncontri = $totals['incontri'];
 
         foreach ($iscritti as $row) {
             $rows[] = [
@@ -799,7 +799,7 @@ class ReportController
                 $row['enrolled_at'],
                 self::decimale((float) $row['progress_pct'], $xlsx),
                 $row['lessons_completed'] . '/' . $row['lessons_total'],
-                // Vuota nei corsi che non ne prevedono (27/12).
+                // Vuota nei corsi in cui non contano (27/12).
                 $row['incontri_totale'] === null ? '' : $row['incontri_fatti'] . '/' . $row['incontri_totale'],
                 $row['quizzes_passed'] . '/' . $row['quizzes_total'],
                 $row['completed_at'] ?? '',

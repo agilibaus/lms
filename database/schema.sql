@@ -218,9 +218,9 @@ CREATE TABLE courses (
     -- questionari obbligatori, 'questionari' = le lezioni e tutti i
     -- questionari. Si sceglie finche' il corso non ha iscritti.
     completato_con  ENUM('lezioni','questionari') NOT NULL DEFAULT 'questionari',
-    -- Gli incontri dal vivo che servono per completarlo
-    -- (2026_12_27_incontri_previsti.sql): NULL = gli incontri non contano.
-    incontri_previsti TINYINT UNSIGNED NULL DEFAULT NULL,
+    -- Se per completarlo serve la presenza agli incontri dal vivo
+    -- (2026_12_27_incontri_previsti.sql e 2026_12_28_incontri_contano.sql).
+    incontri_contano TINYINT(1) NOT NULL DEFAULT 0,
     -- Solo per i corsi a pagamento: il prezzo in centesimi di euro, prima degli
     -- sconti; il link di pagamento di Stripe e il suo identificativo (plink_...).
     price_cents     INT UNSIGNED NULL DEFAULT NULL,

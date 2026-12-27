@@ -13,7 +13,7 @@ use App\Core\Icona;
 
 /** @var array $course */
 /** @var array $rows */
-/** @var array{lessons: int, quizzes: int, incontri: int|null} $totals */
+/** @var array{lessons: int, quizzes: int, incontri: bool} $totals */
 /** @var App\Core\FiltroGruppo $filtro il menu «Gruppo» (26/12) */
 /** @var list<array<string, mixed>>|null $materiali */
 
@@ -59,9 +59,6 @@ $materiali = $ordineMateriali->applica(array_map(
     <p class="page-subtitle">
         <?= (int) $totals['lessons'] ?> <?= (int) $totals['lessons'] === 1 ? 'lezione' : 'lezioni' ?> ·
         <?= (int) $totals['quizzes'] ?> <?= (int) $totals['quizzes'] === 1 ? 'questionario' : 'questionari' ?> ·
-        <?php if ($totals['incontri'] !== null): ?>
-            <?= $totals['incontri'] ?> <?= $totals['incontri'] === 1 ? 'incontro previsto' : 'incontri previsti' ?> ·
-        <?php endif; ?>
         <?= count($rows) ?> <?= count($rows) === 1 ? 'iscritto' : 'iscritti' ?>
     </p>
     <?php /* Stessa tendina dell'elenco dei report: XLSX prima perche' si apre
@@ -116,7 +113,7 @@ $materiali = $ordineMateriali->applica(array_map(
             <?= $ordine->th('Studente', 'studente') ?>
             <?= $ordine->th('Progresso', 'progresso', 'col-numero') ?>
             <?= $ordine->th('Lezioni', 'lezioni', 'col-numero') ?>
-            <?php if ($totals['incontri'] !== null): ?>
+            <?php if ($totals['incontri']): ?>
                 <?= $ordine->th('Incontri', 'incontri', 'col-numero') ?>
             <?php endif; ?>
             <?= $ordine->th('Questionari superati', 'quiz', 'col-numero') ?>
@@ -147,7 +144,7 @@ $materiali = $ordineMateriali->applica(array_map(
                     <?= number_format((float) $row['progress_pct'], 0) ?>%
                 </span></td>
                 <td role="cell" data-label="Lezioni" class="col-numero"><?= (int) $row['lessons_completed'] ?>/<?= (int) $totals['lessons'] ?></td>
-                <?php if ($totals['incontri'] !== null): ?>
+                <?php if ($totals['incontri']): ?>
                     <td role="cell" data-label="Incontri" class="col-numero"><?= (int) $row['incontri_fatti'] ?>/<?= (int) $row['incontri_totale'] ?></td>
                 <?php endif; ?>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $totals['quizzes'] ?></td>

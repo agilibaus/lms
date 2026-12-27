@@ -499,6 +499,30 @@ class GroupModel
     }
 
     /**
+     * I corsi assegnati a ciascuno dei gruppi dati (27/12, per la frase
+     * sotto modulo e gruppo di un incontro).
+     *
+     * @param array<int, int> $groupIds
+     * @return array<int, list<int>> chiave: id del gruppo
+     */
+    public static function corsiDi(array $groupIds): array
+    {
+        if ($groupIds === []) {
+            return [];
+        }
+
+        $corsi = [];
+
+        foreach (Database::connection()->query(
+            'SELECT group_id, course_id FROM group_course_access WHERE group_id IN (' . implode(',', array_map('intval', $groupIds)) . ')'
+        )->fetchAll() as $r) {
+            $corsi[(int) $r['group_id']][] = (int) $r['course_id'];
+        }
+
+        return $corsi;
+    }
+
+    /**
      * I gruppi di un corso in cui sta ciascuno studente, per i file scaricati
      * (27/12, `ColonneGruppo`). Chi non e' in nessuno non compare.
      *

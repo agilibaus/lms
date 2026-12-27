@@ -40,7 +40,7 @@ final class StudentiFermiModel
               WHERE e.completed_at IS NULL AND u.role = 'studente' AND u.is_active = 1" . $filtro
             // Chi ha finito tutto e aspetta solo un incontro ancora da fare
             // non e' fermo (27/12). Chi ne ha perso uno si': va sentito.
-            . ' AND NOT (' . IncontriPrevistiModel::previsti() . ' IS NOT NULL AND ' . IncontriPrevistiModel::persi() . ' = 0 AND '
+            . ' AND NOT (' . IncontriCorsoModel::contano() . ' AND ' . IncontriCorsoModel::persi() . ' = 0 AND '
             . EnrollmentModel::senzaIncontri() . ')'
         )->fetchAll();
 
