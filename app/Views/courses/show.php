@@ -23,6 +23,7 @@ use App\Core\TestoBreve;
 /** @var array<int, ?string> $questionariChiusi per lo studente: perche' il questionario e' ancora chiuso, o null (`Percorso::questionarioChiuso`) */
 /** @var array<int, array{motivo: string, available_from: ?string}> $moduleLocks */
 /** @var array|null $certificate */
+/** @var list<array{tipo: string, testo: string}> $avvisiIncontri che cosa manca fra gli incontri, a lezioni finite (`AvvisoIncontri`) */
 /** @var string|null $obiettivoCorso «completo», «ridotto», o null senza obiettivo */
 /** @var array{chiedi: ?array, mie: array<int, array>, esito: ?array}|null $treParole solo per lo studente */
 /** @var bool $tuttiCompleti lo staff vede gli obiettivi sempre completi */
@@ -67,6 +68,11 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
     <div class="alert alert-error"><?= htmlspecialchars($_SESSION['flash_error']) ?></div>
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
+
+<?php /* Le lezioni sono finite e manca un incontro dal vivo (27/12). */ ?>
+<?php foreach ($avvisiIncontri as $avviso): ?>
+    <div class="alert alert-<?= $avviso['tipo'] ?>"><p><?= htmlspecialchars($avviso['testo']) ?></p></div>
+<?php endforeach; ?>
 
 <?php /*
  * L'ORDINE DELLA TESTA DEL CORSO (07/10, scelto da Elena su due mockup):

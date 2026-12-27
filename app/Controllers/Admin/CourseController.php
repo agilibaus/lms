@@ -20,6 +20,7 @@ use App\Models\TreParoleModel;
 use App\Models\EnrollmentModel;
 use App\Models\EnrollmentRequestModel;
 use App\Models\GroupModel;
+use App\Models\IncontriPrevistiModel;
 use App\Models\TutorWelcomeModel;
 use App\Models\UserModel;
 use App\Core\Errore;
@@ -113,6 +114,8 @@ class CourseController extends AdminController
             $this->riproponi($data, 0, '/admin/courses/create', 'Scegli quando il corso è completato.');
         }
 
+        $this->rifiutaIncontri($data, 0, '/admin/courses/create');
+
         $pagamento = $this->pagamentoDaSalvare($data, $modalita, null, '/admin/courses/create');
 
         $courseId = CourseModel::create(
@@ -134,6 +137,7 @@ class CourseController extends AdminController
         }
 
         CourseModel::impostaCompletatoCon($courseId, $data['completato_con']);
+        CourseModel::impostaIncontriPrevisti($courseId, (int) $data['incontri'] ?: null);
         TreParoleModel::imposta($courseId, $data['three_words']);
 
         $this->success('Corso creato.', '/admin/courses/' . $courseId . '/edit');
@@ -244,6 +248,15 @@ class CourseController extends AdminController
             $this->riproponi($data, $id, $redirect, 'Il corso ha già degli iscritti: non si può più cambiare quando è completato.');
         }
 
+        // Gli incontri previsti, con la stessa regola (27/12).
+        $this->rifiutaIncontri($data, $id, $redirect);
+
+        if ($data['incontri'] !== null && ((int) $data['incontri'] ?: null) !== ($course['incontri_previsti'] === null ? null : (int) $course['incontri_previsti'])
+            && EnrollmentModel::quantiNelCorso($id) > 0) {
+            $data['incontri'] = null;
+            $this->riproponi($data, $id, $redirect, 'Il corso ha già degli iscritti: il numero degli incontri previsti non si può più cambiare.');
+        }
+
         $pagamento = $this->pagamentoDaSalvare($data, $modalita, $course, $redirect);
 
         // Pubblicato o bozza (06/11): il supervisore non lo cambia. Un corso
@@ -281,6 +294,10 @@ class CourseController extends AdminController
 
         if ($data['completato_con'] !== null) {
             CourseModel::impostaCompletatoCon($id, $data['completato_con']);
+        }
+
+        if ($data['incontri'] !== null) {
+            CourseModel::impostaIncontriPrevisti($id, (int) $data['incontri'] ?: null);
         }
 
         TreParoleModel::imposta($id, $data['three_words']);
@@ -669,7 +686,7 @@ class CourseController extends AdminController
     // ---------------------------------------------------------------
 
     /**
-     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string}
+     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: string|null, prezzo: string, link: string, plink: string}
      */
     private function dataFromPost(): array
     {
@@ -690,6 +707,9 @@ class CourseController extends AdminController
             'enrollment_mode' => in_array($mode, ['open', 'request', 'closed', CorsiAPagamento::MODALITA], true) ? $mode : 'closed',
             'three_words' => isset($_POST['three_words']),
             'completato_con' => in_array($_POST['completato_con'] ?? null, ['lezioni', 'questionari'], true) ? $_POST['completato_con'] : null,
+            // Come e' stato scritto: '' vuol dire nessuno, null che il campo
+            // era spento e non e' arrivato (`rifiutaIncontri()`).
+            'incontri' => isset($_POST['incontri_previsti']) ? trim((string) $_POST['incontri_previsti']) : null,
             // I tre campi del pagamento, come sono stati scritti: contano solo
             // con «A pagamento» (`pagamentoDaSalvare()`).
             'prezzo' => trim((string) ($_POST['price'] ?? '')),
@@ -731,7 +751,7 @@ class CourseController extends AdminController
      * assegnato a un gruppo o ha richieste in attesa, il salvataggio si
      * rifiuta e il modulo torna con quello che era stato scritto.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: string|null, prezzo: string, link: string, plink: string} $data
      * @param array<string, mixed>|null $corso
      * @return array{prezzo: int, link: string, plink: string}|null
      */
@@ -778,13 +798,28 @@ class CourseController extends AdminController
     }
 
     /**
+     * Gli incontri previsti: niente, o un numero da 1 a `MAX` (27/12). Il
+     * browser lo controlla gia'; qui per chi non passa dal modulo.
+     *
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: string|null, prezzo: string, link: string, plink: string} $data
+     */
+    private function rifiutaIncontri(array $data, int $courseId, string $redirect): void
+    {
+        $scritto = (string) $data['incontri'];
+
+        if ($scritto !== '' && (!ctype_digit($scritto) || (int) $scritto < 1 || (int) $scritto > IncontriPrevistiModel::MAX)) {
+            $this->riproponi($data, $courseId, $redirect, 'Gli incontri previsti sono un numero da 1 a ' . IncontriPrevistiModel::MAX . ', o niente.');
+        }
+    }
+
+    /**
      * Obiettivo o descrizione oltre il limite: il salvataggio si rifiuta,
      * con una frase che dice di quanto, e il modulo torna con quello che
      * era stato scritto (11/10, Alessandro: «rifiuta, tiene il testo»).
      * Un salvataggio rifiutato per un'altra ragione, come il titolo
      * mancante, il testo non lo tiene: e' il comportamento di prima.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: string|null, prezzo: string, link: string, plink: string} $data
      */
     private function rifiutaOltreIlLimite(array $data, int $courseId, string $redirect): void
     {
@@ -804,7 +839,7 @@ class CourseController extends AdminController
      * Rifiuta il salvataggio e ripropone il modulo con quello che era stato
      * scritto, una volta sola (`riprendi()`).
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: string|null, prezzo: string, link: string, plink: string} $data
      */
     private function riproponi(array $data, int $courseId, string $redirect, string $messaggio): never
     {
@@ -823,7 +858,8 @@ class CourseController extends AdminController
                 'payment_link_url' => $data['link'],
                 'payment_link_id' => $data['plink'],
                 // Spenta, la scelta non arriva: resta quella del corso.
-            ] + ($data['completato_con'] === null ? [] : ['completato_con' => $data['completato_con']]),
+            ] + ($data['completato_con'] === null ? [] : ['completato_con' => $data['completato_con']])
+                + ($data['incontri'] === null ? [] : ['incontri_previsti' => $data['incontri']]),
         ];
 
         $this->fail($messaggio, $redirect);

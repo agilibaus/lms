@@ -53,6 +53,8 @@ class ReportModel
                        INNER JOIN quizzes q ON q.id = qa.quiz_id
                        INNER JOIN modules m ON m.id = q.module_id
                       WHERE m.course_id = :course_id_quizzes AND qa.user_id = u.id AND qa.passed = 1) AS quizzes_passed,
+                    ' . IncontriPrevistiModel::fatti() . ' AS incontri_fatti,
+                    ' . IncontriPrevistiModel::totale() . ' AS incontri_totale,
                     cert.certificate_code, cert.issued_at AS certificate_issued_at, cert.revoked_at AS certificate_revoked_at
              FROM enrollments e
              INNER JOIN users u ON u.id = e.user_id
@@ -70,9 +72,10 @@ class ReportModel
     }
 
     /**
-     * Totali di un corso (lezioni e quiz), per rendere leggibili i conteggi.
+     * Totali di un corso (lezioni e quiz), per rendere leggibili i conteggi,
+     * e gli incontri previsti, null se non contano (27/12).
      *
-     * @return array{lessons: int, quizzes: int}
+     * @return array{lessons: int, quizzes: int, incontri: int|null}
      */
     public static function courseTotals(int $courseId): array
     {
@@ -83,14 +86,16 @@ class ReportModel
                   WHERE m.course_id = :course_id_lessons) AS lessons,
                 (SELECT COUNT(*) FROM quizzes q
                    INNER JOIN modules m ON m.id = q.module_id
-                  WHERE m.course_id = :course_id_quizzes) AS quizzes'
+                  WHERE m.course_id = :course_id_quizzes) AS quizzes,
+                (SELECT c.incontri_previsti FROM courses c WHERE c.id = :course_id_incontri) AS incontri'
         );
-        $stmt->execute(['course_id_lessons' => $courseId, 'course_id_quizzes' => $courseId]);
+        $stmt->execute(['course_id_lessons' => $courseId, 'course_id_quizzes' => $courseId, 'course_id_incontri' => $courseId]);
         $row = $stmt->fetch();
 
         return [
             'lessons' => (int) ($row['lessons'] ?? 0),
             'quizzes' => (int) ($row['quizzes'] ?? 0),
+            'incontri' => isset($row['incontri']) ? (int) $row['incontri'] : null,
         ];
     }
 
@@ -143,7 +148,10 @@ class ReportModel
                        INNER JOIN quizzes q ON q.id = qa.quiz_id
                        INNER JOIN modules m ON m.id = q.module_id
                       WHERE m.course_id = c.id AND qa.user_id = e.user_id AND qa.passed = 1) AS quizzes_passed,
+                    ' . IncontriPrevistiModel::fatti() . ' AS incontri_fatti,
+                    ' . IncontriPrevistiModel::totale() . ' AS incontri_totale,
                     ' . EnrollmentModel::requisiti() . ' AS ha_i_requisiti,
+                    ' . EnrollmentModel::senzaIncontri() . ' AS ha_il_resto,
                     cert.certificate_code, cert.issued_at AS certificate_issued_at, cert.revoked_at AS certificate_revoked_at
              FROM enrollments e
              INNER JOIN courses c ON c.id = e.course_id

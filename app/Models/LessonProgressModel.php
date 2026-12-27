@@ -47,11 +47,6 @@ class LessonProgressModel
         return array_map('intval', array_column($stmt->fetchAll(), 'lesson_id'));
     }
 
-    public static function countCompletedForCourse(int $userId, int $courseId): int
-    {
-        return count(self::completedLessonIdsForCourse($userId, $courseId));
-    }
-
     /**
      * Per ogni corso a cui lo studente e' iscritto: quante lezioni sono
      * **gia' aperte**, quante di quelle ha fatto, e quando si apre il

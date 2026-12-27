@@ -95,6 +95,7 @@ $toInput = static function (?string $value): string {
         <p class="form-hint" id="live-destinatari">
             L’incontro è per il gruppo. Il modulo, se lo indichi, ne è il tema: lo studente lo vede da quando il
             modulo è aperto. Gli incontri per tutto il corso li crea l’Amministratore.
+            Senza modulo l’incontro non conta per completare il corso.
         </p>
     <?php else: ?>
         <label for="module_id">Modulo di corso</label>
@@ -121,7 +122,7 @@ $toInput = static function (?string $value): string {
         <p class="form-hint">
             Indica almeno uno dei due. Con il solo modulo l’incontro è per tutti gli iscritti al corso che non l’hanno
             ancora finito; con un gruppo è solo per quel gruppo, e il modulo ne è il tema: lo studente lo vede da quando
-            il modulo è aperto.
+            il modulo è aperto. Senza modulo l’incontro non conta per completare il corso.
         </p>
 
     <?php endif; ?>

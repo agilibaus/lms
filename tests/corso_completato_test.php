@@ -96,8 +96,7 @@ try {
     // Come fanno i controller dopo una lezione e dopo un questionario.
     $fai = static function (int $chi, int $corso, int $lezione): void {
         LessonProgressModel::markCompleted($chi, $lezione);
-        $fatte = LessonProgressModel::countCompletedForCourse($chi, $corso);
-        EnrollmentModel::updateProgress($chi, $corso, round($fatte / LessonModel::countForCourse($corso) * 100, 2));
+        EnrollmentModel::ricalcolaAvanzamentoCorso($corso, $chi);
     };
     $supera = static function (int $chi, int $corso, int $quiz): void {
         QuizAttemptModel::create($chi, $quiz, 100.0, true, []);

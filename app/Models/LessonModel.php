@@ -144,22 +144,6 @@ class LessonModel
         }
     }
 
-    /**
-     * Numero totale di lezioni in un corso (somma su tutti i moduli) — usato
-     * per calcolare la percentuale di avanzamento di uno studente.
-     */
-    public static function countForCourse(int $courseId): int
-    {
-        $stmt = Database::connection()->prepare(
-            'SELECT COUNT(*) FROM lessons l
-             INNER JOIN modules m ON m.id = l.module_id
-             WHERE m.course_id = :course_id'
-        );
-        $stmt->execute(['course_id' => $courseId]);
-
-        return (int) $stmt->fetchColumn();
-    }
-
     private static function nextPosition(int $moduleId): int
     {
         $stmt = Database::connection()->prepare(
@@ -243,5 +227,4 @@ class LessonModel
             $update->execute(['position' => $position++, 'id' => (int) $row['id']]);
         }
     }
-
 }

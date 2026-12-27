@@ -23,31 +23,6 @@ class EnrollmentModel
     }
 
     /**
-     * Aggiorna la percentuale delle lezioni fatte, e segna il corso come
-     * completato se adesso lo e' (`segnaCompletato`).
-     *
-     * IL «COMPLETATO» RESTA (17/11, Alessandro, come nella maggior parte
-     * degli LMS): chi ha finito il corso resta completato anche se dopo si
-     * aggiunge una lezione e la percentuale scende. Fino al 17/11 completed_at
-     * si azzerava appena la percentuale tornava sotto il 100%.
-     */
-    public static function updateProgress(int $userId, int $courseId, float $progressPct): void
-    {
-        $stmt = Database::connection()->prepare(
-            'UPDATE enrollments
-             SET progress_pct = :progress_pct
-             WHERE user_id = :user_id AND course_id = :course_id'
-        );
-        $stmt->execute([
-            'progress_pct' => $progressPct,
-            'user_id' => $userId,
-            'course_id' => $courseId,
-        ]);
-
-        self::segnaCompletato($courseId, $userId);
-    }
-
-    /**
      * Che cosa serve per aver completato un corso (25/12, Alessandro), come
      * condizione SQL sull'iscrizione `$e`. Una regola sola, per il
      * «completato» e per l'attestato:
@@ -55,9 +30,18 @@ class EnrollmentModel
      *   - il corso ha delle lezioni, e lo studente le ha fatte tutte;
      *   - ha superato i questionari che contano: tutti, verifica finale
      *     compresa, se il corso e' completato con i 'questionari'; solo gli
-     *     obbligatori se bastano le 'lezioni' (`courses.completato_con`).
+     *     obbligatori se bastano le 'lezioni' (`courses.completato_con`);
+     *   - e' stato presente a tutti gli incontri dal vivo, se il corso ne
+     *     prevede (27/12, `IncontriPrevistiModel`).
      */
     public static function requisiti(string $e = 'e'): string
+    {
+        return '(' . self::senzaIncontri($e) . ' AND (' . IncontriPrevistiModel::previsti($e) . ' IS NULL OR '
+            . IncontriPrevistiModel::fatti($e) . ' >= ' . IncontriPrevistiModel::totale($e) . '))';
+    }
+
+    /** I requisiti di lezioni e questionari: con questi, puo' mancare solo un incontro. */
+    public static function senzaIncontri(string $e = 'e'): string
     {
         return "(EXISTS (SELECT 1 FROM lessons l_r INNER JOIN modules m_r ON m_r.id = l_r.module_id
                           WHERE m_r.course_id = {$e}.course_id)
@@ -74,11 +58,12 @@ class EnrollmentModel
                                                        AND a_r.passed = 1)))";
     }
 
-    /** Vero se l'iscritto ha adesso quello che serve per completare il corso. */
-    public static function haIRequisiti(int $userId, int $courseId): bool
+    /** Vero se l'iscritto ha adesso quello che serve per completare il corso; `$incontri` falso: senza guardare gli incontri. */
+    public static function haIRequisiti(int $userId, int $courseId, bool $incontri = true): bool
     {
         $stmt = Database::connection()->prepare(
-            'SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = :course_id AND ' . self::requisiti()
+            'SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = :course_id AND '
+            . ($incontri ? self::requisiti() : self::senzaIncontri())
         );
         $stmt->execute(['user_id' => $userId, 'course_id' => $courseId]);
 
@@ -90,6 +75,11 @@ class EnrollmentModel
      * studente, dopo una lezione o un questionario, o a tutti gli iscritti
      * quando cambia il corso o cambiano i voti. Chi l'ha gia' completato
      * tiene la sua data.
+     *
+     * IL «COMPLETATO» RESTA (17/11, Alessandro, come nella maggior parte
+     * degli LMS): chi ha finito il corso resta completato anche se dopo si
+     * aggiunge una lezione e la percentuale scende. Fino al 17/11 completed_at
+     * si azzerava appena la percentuale tornava sotto il 100%.
      */
     public static function segnaCompletato(int $courseId, ?int $userId = null): void
     {
@@ -103,21 +93,22 @@ class EnrollmentModel
     }
 
     /**
-     * Ricalcola l'avanzamento di tutti gli iscritti di un corso (17/11, la
-     * seconda lista della revisione, voce 5). Lo chiamano i modelli quando
-     * il numero delle lezioni del corso cambia: una lezione creata o
-     * eliminata, un modulo eliminato. Prima l'avanzamento si aggiornava solo
-     * quando lo studente completava una lezione, e una lezione aggiunta dopo
-     * lasciava al 100% chi aveva finito.
+     * Ricalcola l'avanzamento degli iscritti di un corso, o di uno solo
+     * (17/11, la seconda lista della revisione, voce 5). Lo chiamano la
+     * lezione appena completata, i modelli quando il numero delle lezioni
+     * del corso cambia (una lezione creata o eliminata, un modulo
+     * eliminato), e dal 27/12 gli incontri e le presenze.
      *
-     * Lo stesso conto di `LessonController::complete`: lezioni fatte su
-     * lezioni del corso, due decimali, 0 se il corso non ha lezioni. Il
-     * «completato» resta a chi l'aveva (vedi `updateProgress`); chi ha tutto
-     * perche' si e' tolta la lezione che gli mancava lo diventa adesso.
-     * I certificati non si toccano: quelli emessi restano, e quello di chi
-     * diventa idoneo lo emette la pagina del corso alla prossima visita.
+     * Il conto: lezioni fatte su lezioni del corso, piu' gli incontri fatti
+     * su quelli che servono se il corso ne prevede (27/12, Alessandro). Due
+     * decimali, 0 se il corso non ha lezioni. Il «completato» resta a chi
+     * l'aveva (vedi `segnaCompletato`); chi ha tutto perche' si e' tolta la
+     * lezione che gli mancava lo diventa adesso. I certificati non si
+     * toccano: quelli emessi restano, e quello di chi diventa idoneo lo
+     * emette la pagina del corso alla prossima visita, o `bin/avvisi` nei
+     * corsi con incontri previsti.
      */
-    public static function ricalcolaAvanzamentoCorso(int $courseId): void
+    public static function ricalcolaAvanzamentoCorso(int $courseId, ?int $userId = null): void
     {
         $pdo = Database::connection();
 
@@ -135,17 +126,60 @@ class EnrollmentModel
                           INNER JOIN modules m ON m.id = l.module_id
                          WHERE m.course_id = :corso_fatte
                          GROUP BY lp.user_id) f ON f.user_id = e.user_id
-             SET e.progress_pct = IF(:lezioni > 0, ROUND(100 * COALESCE(f.fatte, 0) / :lezioni_div, 2), 0)
-             WHERE e.course_id = :course_id'
+             SET e.progress_pct = IF(:lezioni > 0, ROUND(100 * (COALESCE(f.fatte, 0) + '
+            . 'IF(' . IncontriPrevistiModel::previsti() . ' IS NULL, 0, ' . IncontriPrevistiModel::fatti() . '))'
+            . ' / (:lezioni_div + COALESCE(' . IncontriPrevistiModel::totale() . ', 0)), 2), 0)
+             WHERE e.course_id = :course_id' . ($userId === null ? '' : ' AND e.user_id = :user_id')
         );
         $stmt->execute([
             'corso_fatte' => $courseId,
             'lezioni' => $lezioni,
             'lezioni_div' => $lezioni,
             'course_id' => $courseId,
-        ]);
+        ] + ($userId === null ? [] : ['user_id' => $userId]));
 
-        self::segnaCompletato($courseId);
+        self::segnaCompletato($courseId, $userId);
+    }
+
+    /**
+     * Ricalcola i corsi che prevedono incontri (27/12): quelli dati, dopo un
+     * incontro creato, spostato o eliminato, o tutti, a ogni giro di
+     * `bin/avvisi`. Un incontro finisce da solo, senza che nessuno prema
+     * niente: e' il giro che lo fa contare.
+     *
+     * @param list<int>|null $courseIds
+     */
+    public static function ricalcolaConIncontri(?array $courseIds = null): void
+    {
+        $corsi = Database::connection()->query('SELECT id FROM courses WHERE incontri_previsti IS NOT NULL')
+            ->fetchAll(\PDO::FETCH_COLUMN);
+
+        foreach (array_map('intval', $corsi) as $id) {
+            if ($courseIds === null || in_array($id, $courseIds, true)) {
+                self::ricalcolaAvanzamentoCorso($id);
+            }
+        }
+    }
+
+    /**
+     * Gli attestati da emettere nei corsi che prevedono incontri (27/12):
+     * chi ha i requisiti e non ne ha mai avuto uno. Uno revocato non torna
+     * da solo (`CertificateService::issueIfEligible`).
+     *
+     * @return list<array{user_id: int, course_id: int, email: string, course_title: string}>
+     */
+    public static function attestatiDaEmettere(int $quanti): array
+    {
+        return array_values(Database::connection()->query(
+            "SELECT e.user_id, e.course_id, u.email, c.title AS course_title
+             FROM enrollments e
+             INNER JOIN courses c ON c.id = e.course_id AND c.incontri_previsti IS NOT NULL
+             INNER JOIN users u ON u.id = e.user_id AND u.role = 'studente'
+             LEFT JOIN certificates ce ON ce.user_id = e.user_id AND ce.course_id = e.course_id
+             WHERE ce.id IS NULL AND " . self::requisiti() . '
+             ORDER BY e.id
+             LIMIT ' . max(1, $quanti)
+        )->fetchAll());
     }
 
     /**

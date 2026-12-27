@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Auth\CourseRights;
 use App\Models\QuestionModel;
+use App\Core\AvvisoIncontri;
 use App\Core\Privacy;
 use App\Core\TutorWelcome;
 use App\Models\TutorWelcomeModel;
@@ -24,6 +25,7 @@ use App\Models\CertificateModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
+use App\Models\IncontriPrevistiModel;
 use App\Models\LessonModel;
 use App\Models\LessonProgressModel;
 use App\Models\ModuleModel;
@@ -177,8 +179,13 @@ class CourseController
 
         // L'attestato si emette alla lezione o al questionario che completa il
         // corso; la verifica qui copre chi ha i requisiti perche' il corso e'
-        // cambiato dopo.
+        // cambiato dopo, o perche' e' finito l'ultimo incontro (27/12) e
+        // `bin/avvisi` non e' ancora passato.
         if ($isStudent) {
+            if ($course['incontri_previsti'] !== null) {
+                EnrollmentModel::ricalcolaAvanzamentoCorso($courseId, $userId);
+            }
+
             try {
                 CertificateService::issueIfEligible($userId, $courseId);
             } catch (\RuntimeException $e) {
@@ -246,8 +253,14 @@ class CourseController
             }
         }
 
+        $certificato = $isStudent ? CertificateModel::findForUserAndCourse($userId, $courseId) : null;
+        $corsoCompletato = $isStudent && (EnrollmentModel::find($userId, $courseId)['completed_at'] ?? null) !== null;
+
         View::render('courses/show', [
             'pageTitle' => $course['title'],
+            'avvisiIncontri' => $isStudent && !$corsoCompletato && $certificato === null
+                ? self::avvisiIncontri($userId, $courseId, $lessonsByModule, $completedLessonIds)
+                : [],
             'welcome' => $welcome,
             'treParole' => $isStudent ? self::treParole($course, $modules, $statiModuli, $userId) : null,
             'tuoGruppo' => $tuoGruppo,
@@ -281,11 +294,33 @@ class CourseController
             'quizPassedByModule' => $quizPassedByModule,
             'questionariChiusi' => $questionariChiusi,
             'moduleLocks' => $isStudent ? CourseAccess::locks($userId, $courseId) : [],
-            'certificate' => $isStudent ? CertificateModel::findForUserAndCourse($userId, $courseId) : null,
+            'certificate' => $certificato,
             // Il corso completato (07/12), per «Dona» in fondo: lo dice
             // l'iscrizione, come «I miei corsi».
-            'corsoCompletato' => $isStudent && (EnrollmentModel::find($userId, $courseId)['completed_at'] ?? null) !== null,
+            'corsoCompletato' => $corsoCompletato,
         ]);
+    }
+
+    /**
+     * Che cosa manca, fra gli incontri, a chi ha finito le lezioni (27/12,
+     * `AvvisoIncontri`). Prima di allora niente: il percorso lo dicono i
+     * moduli.
+     *
+     * @param array<int, array<int, array<string, mixed>>> $lessonsByModule
+     * @param int[] $completate
+     * @return list<array{tipo: string, testo: string}>
+     */
+    private static function avvisiIncontri(int $userId, int $courseId, array $lessonsByModule, array $completate): array
+    {
+        $lezioni = array_map(static fn (array $l): int => (int) $l['id'], array_merge(...array_values($lessonsByModule)));
+
+        if ($lezioni === [] || array_diff($lezioni, $completate) !== []) {
+            return [];
+        }
+
+        $mancanti = IncontriPrevistiModel::mancanti($userId, $courseId);
+
+        return $mancanti === null ? [] : AvvisoIncontri::avvisi($mancanti, EnrollmentModel::haIRequisiti($userId, $courseId, false));
     }
 
     /**

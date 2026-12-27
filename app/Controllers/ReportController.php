@@ -397,6 +397,8 @@ class ReportController
         $filtro = $this->filtroGruppo((int) $course['id']);
         $iscritti = $this->courseRows((int) $course['id'], $filtro);
         $gruppi = GroupModel::degliStudenti((int) $course['id']);
+        // Gli incontri solo se il corso ne prevede, come nella pagina (27/12).
+        $conIncontri = $totals['incontri'] !== null;
 
         foreach ($iscritti as $row) {
             $rows[] = [
@@ -406,6 +408,7 @@ class ReportController
                 $row['enrolled_at'],
                 self::decimale((float) $row['progress_pct'], $xlsx),
                 $row['lessons_completed'] . '/' . $totals['lessons'],
+                ...($conIncontri ? [$row['incontri_fatti'] . '/' . $row['incontri_totale']] : []),
                 $row['quizzes_passed'] . '/' . $totals['quizzes'],
                 $row['completed_at'] ?? '',
                 $this->certificateLabel($row),
@@ -438,9 +441,9 @@ class ReportController
             $formato,
             'report-corso-' . Csv::slug((string) $course['title']) . self::nelNome($filtro),
             ['Studente', 'Email', ...ColonneGruppo::INTESTAZIONI, 'Iscritto il', 'Progresso %', 'Lezioni completate',
-                'Questionari superati', 'Completato il', 'Attestato'],
+                ...($conIncontri ? ['Incontri'] : []), 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
-            [4 => 'data', 5 => 'numero', 8 => 'data'],
+            [4 => 'data', 5 => 'numero', $conIncontri ? 9 : 8 => 'data'],
             'Corso'
         );
     }
@@ -796,6 +799,8 @@ class ReportController
                 $row['enrolled_at'],
                 self::decimale((float) $row['progress_pct'], $xlsx),
                 $row['lessons_completed'] . '/' . $row['lessons_total'],
+                // Vuota nei corsi che non ne prevedono (27/12).
+                $row['incontri_totale'] === null ? '' : $row['incontri_fatti'] . '/' . $row['incontri_totale'],
                 $row['quizzes_passed'] . '/' . $row['quizzes_total'],
                 $row['completed_at'] ?? '',
                 $this->certificateLabel($row),
@@ -851,12 +856,12 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-studente-' . Csv::slug((string) $student['full_name']),
-            ['Corso', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
+            ['Corso', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Incontri', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             // Due tabelle una sotto l'altra (corsi, poi incontri): la colonna
-            // 1 ha date in tutte e due, la 5 il completamento dei corsi, la 6
+            // 1 ha date in tutte e due, la 6 il completamento dei corsi e
             // l'ingresso degli incontri (06/11).
-            [1 => 'data', 5 => 'data', 6 => 'data'],
+            [1 => 'data', 6 => 'data'],
             'Studente'
         );
     }

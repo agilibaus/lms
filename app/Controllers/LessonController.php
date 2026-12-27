@@ -771,11 +771,7 @@ class LessonController
 
         LessonProgressModel::markCompleted($userId, (int) $lesson['id']);
 
-        $total = LessonModel::countForCourse($courseId);
-        $done = LessonProgressModel::countCompletedForCourse($userId, $courseId);
-        $pct = $total > 0 ? round(($done / $total) * 100, 2) : 0.0;
-
-        EnrollmentModel::updateProgress($userId, $courseId, $pct);
+        EnrollmentModel::ricalcolaAvanzamentoCorso($courseId, $userId);
 
         // Completare l'ultima lezione puo' rendere lo studente idoneo al certificato.
         try {

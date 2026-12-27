@@ -211,4 +211,41 @@ final class Avvisi
 
         return ['mandate' => $mandate, 'fallite' => $fallite, 'prova' => $elenco];
     }
+
+    /**
+     * Gli attestati dei corsi che prevedono incontri (27/12, Alessandro):
+     * l'incontro conclusivo finisce da solo, e l'attestato parte al giro
+     * dopo. Prima rifa' i conti dell'avanzamento, per la stessa ragione. Con
+     * `$prova` li elenca soltanto.
+     *
+     * @return array{emessi: int, fallite: list<string>, prova: list<string>}
+     */
+    public static function attestati(bool $prova = false): array
+    {
+        $emessi = 0;
+        $fallite = [];
+        $elenco = [];
+
+        if (!$prova) {
+            EnrollmentModel::ricalcolaConIncontri();
+        }
+
+        foreach (EnrollmentModel::attestatiDaEmettere(self::PER_GIRO) as $riga) {
+            $chi = $riga['email'] . ' ← «' . $riga['course_title'] . '»';
+
+            if ($prova) {
+                $elenco[] = $chi;
+                continue;
+            }
+
+            try {
+                $emessi += CertificateService::issueIfEligible((int) $riga['user_id'], (int) $riga['course_id']) === null ? 0 : 1;
+            } catch (\RuntimeException $e) {
+                error_log('[Certificati] ' . $e->getMessage());
+                $fallite[] = 'attestato di ' . $chi;
+            }
+        }
+
+        return ['emessi' => $emessi, 'fallite' => $fallite, 'prova' => $elenco];
+    }
 }

@@ -245,6 +245,19 @@ class CourseModel
     }
 
     /**
+     * Quanti incontri dal vivo prevede il corso (27/12, Alessandro), o null:
+     * `IncontriPrevistiModel`. Come sopra, finche' non ha iscritti.
+     */
+    public static function impostaIncontriPrevisti(int $id, ?int $quanti): void
+    {
+        self::dimentica();
+        Database::connection()->prepare(
+            'UPDATE courses SET incontri_previsti = :quanti
+             WHERE id = :id AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = :corso)'
+        )->execute(['quanti' => $quanti, 'id' => $id, 'corso' => $id]);
+    }
+
+    /**
      * Registra una visita dello studente alla pagina di un corso con un
      * obiettivo e restituisce quante sono, compresa questa (11/10). Una
      * scrittura e una lettura; il conto lo fa il database.

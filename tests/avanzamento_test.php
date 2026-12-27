@@ -82,9 +82,7 @@ try {
     };
     $completa = static function (int $utente, int $lezione) use ($corso): void {
         LessonProgressModel::markCompleted($utente, $lezione);
-        $totale = LessonModel::countForCourse($corso);
-        $fatte = LessonProgressModel::countCompletedForCourse($utente, $corso);
-        EnrollmentModel::updateProgress($utente, $corso, $totale > 0 ? round($fatte / $totale * 100, 2) : 0.0);
+        EnrollmentModel::ricalcolaAvanzamentoCorso($corso, $utente);
     };
 
     $m1 = ModuleModel::create($corso, MARCHIO . ' modulo uno');

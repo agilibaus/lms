@@ -38,6 +38,10 @@ final class StudentiFermiModel
                JOIN users u ON u.id = e.user_id
                JOIN courses c ON c.id = e.course_id
               WHERE e.completed_at IS NULL AND u.role = 'studente' AND u.is_active = 1" . $filtro
+            // Chi ha finito tutto e aspetta solo un incontro ancora da fare
+            // non e' fermo (27/12). Chi ne ha perso uno si': va sentito.
+            . ' AND NOT (' . IncontriPrevistiModel::previsti() . ' IS NOT NULL AND ' . IncontriPrevistiModel::persi() . ' = 0 AND '
+            . EnrollmentModel::senzaIncontri() . ')'
         )->fetchAll();
 
         if ($iscrizioni === []) {

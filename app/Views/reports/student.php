@@ -188,11 +188,16 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                      restano, e una nota dice perche' i conti non tornano. */ ?>
             <?php if ($course['completed_at'] !== null && (int) $course['ha_i_requisiti'] === 0): ?>
                 <p class="riquadro-intro">
-                    Completato il <?= htmlspecialchars($quando((string) $course['completed_at'])) ?>, prima che il corso cambiasse.
+                    Completato il <?= htmlspecialchars($quando((string) $course['completed_at'])) ?>, <?= (int) $course['ha_il_resto'] === 0
+                        ? 'prima che il corso cambiasse.'
+                        : 'prima che cambiassero gli incontri o le presenze.' ?>
                 </p>
             <?php endif; ?>
             <p class="card-meta">
                 Lezioni <?= (int) $course['lessons_completed'] ?>/<?= (int) $course['lessons_total'] ?> ·
+                <?php if ($course['incontri_totale'] !== null): ?>
+                    Incontri <?= (int) $course['incontri_fatti'] ?>/<?= (int) $course['incontri_totale'] ?> ·
+                <?php endif; ?>
                 Questionari superati <?= (int) $course['quizzes_passed'] ?>/<?= (int) $course['quizzes_total'] ?> ·
                 Iscritto il <?= htmlspecialchars($quando((string) $course['enrolled_at'])) ?>
                 <?php if (!empty($course['certificate_code'])): ?>

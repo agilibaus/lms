@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Auth\Auth;
 use App\Core\CampoContato;
+use App\Core\CertificateService;
 use App\Auth\CourseRights;
 use App\Core\CourseAccess;
 use App\Core\Google\GoogleException;
@@ -14,6 +15,7 @@ use App\Core\LiveScope;
 use App\Core\Mail\LiveSessionNotifier;
 use App\Core\View;
 use App\Models\CourseModel;
+use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
 use App\Models\LiveSessionAttendanceModel;
 use App\Models\LiveSessionModel;
@@ -168,6 +170,8 @@ class LiveSessionController
             (int) Auth::id()
         );
 
+        self::ricalcola($data['module_id']);
+
         if ($warning !== null) {
             $_SESSION['flash_error'] = $warning;
         }
@@ -312,6 +316,8 @@ class LiveSessionController
             throw $e;
         }
 
+        self::ricalcola($data['module_id']);
+
         if ($avviso !== null) {
             $_SESSION['flash_error'] = $avviso;
         }
@@ -381,6 +387,8 @@ class LiveSessionController
             $data['ends_at']
         );
 
+        self::ricalcola($data['module_id'], $session['module_id']);
+
         // Il link incollato a mano ha la precedenza e stacca la sessione da Google.
         $linkManuale = $data['meet_link'] !== null && $data['meet_link'] !== $session['meet_link'];
 
@@ -442,6 +450,7 @@ class LiveSessionController
         $daAvvisare = $this->isOver($session) ? [] : LiveSessionModel::invitati((int) $session['id']);
 
         LiveSessionModel::delete((int) $session['id']);
+        self::ricalcola($session['module_id']);
 
         if ($warning !== null) {
             $_SESSION['flash_error'] = $warning;
@@ -493,6 +502,50 @@ class LiveSessionController
     }
 
     /**
+     * Gli incontri contano nell'avanzamento dei corsi che ne prevedono
+     * (27/12): dopo averne creato, spostato o eliminato uno si rifa' il
+     * conto dei corsi dei moduli dati.
+     */
+    private static function ricalcola(int|string|null ...$moduleIds): void
+    {
+        $corsi = [];
+
+        foreach (array_filter($moduleIds) as $moduleId) {
+            $corsi[] = (int) (ModuleModel::find((int) $moduleId)['course_id'] ?? 0);
+        }
+
+        EnrollmentModel::ricalcolaConIncontri($corsi);
+    }
+
+    /**
+     * La presenza segnata a mano puo' essere l'ultima cosa che mancava
+     * (27/12): se il corso ne prevede e lo studente adesso ha tutto,
+     * l'attestato parte qui. Torna la frase da aggiungere all'esito.
+     *
+     * @param array<string, mixed> $session
+     */
+    private static function attestatoDopoLaPresenza(array $session, int $userId): string
+    {
+        $courseId = (int) ($session['course_id'] ?? 0);
+
+        if (($courseId > 0 ? CourseModel::find($courseId)['incontri_previsti'] ?? null : null) === null) {
+            return '';
+        }
+
+        EnrollmentModel::ricalcolaAvanzamentoCorso($courseId, $userId);
+
+        try {
+            return CertificateService::issueIfEligible($userId, $courseId) === null
+                ? ''
+                : ' Lo studente ha completato il corso: attestato emesso.';
+        } catch (\RuntimeException $e) {
+            error_log('[Certificati] ' . $e->getMessage());
+
+            return '';
+        }
+    }
+
+    /**
      * Registro presenze del tutor: segna o toglie un partecipante.
      */
     public function setAttendance(array $params): void
@@ -512,10 +565,12 @@ class LiveSessionController
 
         if (($_POST['present'] ?? '0') === '1') {
             LiveSessionAttendanceModel::markManually($sessionId, $userId);
-            $this->success('Presenza registrata.', '/live/' . $sessionId);
+            $this->success('Presenza registrata.' . self::attestatoDopoLaPresenza($session, $userId), '/live/' . $sessionId);
         }
 
         LiveSessionAttendanceModel::remove($sessionId, $userId);
+        // La percentuale scende; il completato e l'attestato restano (27/12).
+        self::ricalcola($session['module_id']);
 
         $this->success('Presenza rimossa.', '/live/' . $sessionId);
     }
