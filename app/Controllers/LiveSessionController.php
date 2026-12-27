@@ -733,8 +733,11 @@ class LiveSessionController
             }
         }
 
-        if ($data['meet_link'] !== null && !filter_var($data['meet_link'], FILTER_VALIDATE_URL)) {
-            return 'Il link Meet inserito non è un URL valido.';
+        // Solo https, come i link di pagamento: `FILTER_VALIDATE_URL` da solo
+        // accetta qualunque schema, `javascript://` compreso (27/12).
+        if ($data['meet_link'] !== null
+            && (!str_starts_with(strtolower($data['meet_link']), 'https://') || !filter_var($data['meet_link'], FILTER_VALIDATE_URL))) {
+            return 'Il link Meet non è valido: deve cominciare con «https://».';
         }
 
         return null;

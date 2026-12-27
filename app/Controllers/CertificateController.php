@@ -155,11 +155,16 @@ class CertificateController
     // ---------------------------------------------------------------
 
     /**
-     * Accetta solo redirect interni (nessun "open redirect" verso l'esterno).
+     * Dove tornare dopo l'emissione o la revoca: solo le due pagine che hanno
+     * quei moduli, l'elenco degli attestati e il report di un corso, con il
+     * gruppo scelto (`FiltroGruppo`). Il valore arriva da un campo del
+     * modulo, quindi da chiunque. Prima bastava che cominciasse con una barra
+     * sola, e «/\sito», che i browser leggono come «//sito», portava fuori
+     * (27/12, scansione con Semgrep).
      */
     private function safeRedirectTarget(string $target): string
     {
-        return (str_starts_with($target, '/') && !str_starts_with($target, '//'))
+        return preg_match('#^/reports/courses/\d+(\?gruppo=[a-z0-9-]+)?\z#', $target) === 1
             ? $target
             : '/certificates';
     }
