@@ -74,7 +74,7 @@ use App\Models\GroupModel;
         <tr role="row">
             <td role="cell" data-label="Colonna"><code>codice identificativo</code></td>
             <td role="cell" data-label="Serve?">No</td>
-            <td role="cell" data-label="Note">Quello del gruppo, massimo <?= GroupModel::MAX_CODICE ?> caratteri senza spazi. Serve quando più gruppi hanno lo stesso nome.</td>
+            <td role="cell" data-label="Note">Quello del gruppo. Massimo <?= GroupModel::MAX_CODICE ?> caratteri: lettere, numeri e trattini, senza spazi. Serve quando più gruppi hanno lo stesso nome.</td>
         </tr>
         <tr role="row">
             <td role="cell" data-label="Colonna"><code>telefono</code></td>

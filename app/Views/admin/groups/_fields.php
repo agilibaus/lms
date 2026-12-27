@@ -33,7 +33,7 @@ use App\Models\GroupModel;
     <?php endforeach; ?>
 </datalist>
 <p class="form-hint" id="code-aiuto">
-    Massimo <?= GroupModel::MAX_CODICE ?> caratteri: lettere senza accento, numeri e trattini, senza spazi.
+    Massimo <?= GroupModel::MAX_CODICE ?> caratteri: lettere, numeri e trattini, senza spazi.
     Distingue i gruppi con lo stesso nome, per esempio per anno o per ente finanziatore. Lo vede solo lo staff:
     gli studenti leggono solo il nome.
 </p>

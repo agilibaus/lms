@@ -186,7 +186,7 @@ async function entra(browser, email) {
         const aiuto = (await a.locator('#code-aiuto').textContent()).trim();
         await a.goto(BASE + '/admin/users/importa');
         const nota = await a.locator('tr', { has: a.locator('code:text-is("codice identificativo")') }).locator('td').last().textContent();
-        check('il formato sotto il campo e nella pagina dell\'importazione', aiuto.startsWith('Massimo 40 caratteri: lettere senza accento, numeri e trattini, senza spazi.') && nota.includes('massimo 40 caratteri senza spazi'), [aiuto, nota]);
+        check('il formato sotto il campo e nella pagina dell\'importazione', aiuto.startsWith('Massimo 40 caratteri: lettere, numeri e trattini, senza spazi.') && nota.includes('Massimo 40 caratteri: lettere, numeri e trattini, senza spazi.'), [aiuto, nota]);
 
         // Lo staff: ogni pagina e ogni file con il nome del gruppo.
         const t = await entra(browser, TUTOR);
