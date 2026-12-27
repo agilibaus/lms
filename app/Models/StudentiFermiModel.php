@@ -63,7 +63,8 @@ final class StudentiFermiModel
                 continue;
             }
 
-            $suoiGruppi = $gruppi[$chiave] ?? [];
+            $celle = $gruppi[$chiave] ?? [];
+            $suoiGruppi = array_column($celle, 'intero');
 
             // Oltre a quello che si mostra, i campi su cui si ordina
             // (`Ordinamento`): il nome del gruppo come testo, lo stato come
@@ -76,6 +77,8 @@ final class StudentiFermiModel
                 'ultima_at' => $ultima['at'] ?? null,
                 'ultima_cosa' => $ultima === null ? null : StudentiFermi::descrivi($ultima['tipo'], (string) $ultima['titolo']),
                 'gruppi' => $suoiGruppi,
+                // Nome e codice divisi, per il file scaricato (27/12).
+                'gruppi_celle' => $celle,
                 'gruppo_nome' => implode(', ', $suoiGruppi),
                 'visita_giorni' => $i['last_visit_at'] === null ? null : StudentiFermi::giorni((string) $i['last_visit_at'], $adesso),
             ];
@@ -149,11 +152,11 @@ final class StudentiFermiModel
      * I gruppi di ogni studente a cui il corso e' assegnato: chiave
      * «utente-corso».
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<array{nome: string, codice: string, intero: string}>>
      */
     private static function gruppi(string $filtro): array
     {
-        $sql = 'SELECT gm.user_id, gca.course_id, ' . GroupModel::NOME_STAFF . ' AS name
+        $sql = 'SELECT gm.user_id, gca.course_id, g.name, g.code, ' . GroupModel::NOME_STAFF . ' AS nome_staff
                   FROM group_members gm
                   JOIN group_course_access gca ON gca.group_id = gm.group_id
                   JOIN `groups` g ON g.id = gm.group_id
@@ -162,7 +165,7 @@ final class StudentiFermiModel
         $gruppi = [];
 
         foreach (Database::connection()->query($sql) as $r) {
-            $gruppi[(int) $r['user_id'] . '-' . (int) $r['course_id']][] = (string) $r['name'];
+            $gruppi[(int) $r['user_id'] . '-' . (int) $r['course_id']][] = ['nome' => (string) $r['name'], 'codice' => (string) $r['code'], 'intero' => (string) $r['nome_staff']];
         }
 
         return $gruppi;

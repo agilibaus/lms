@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Auth\Auth;
 use App\Auth\CourseRights;
 use App\Auth\StudentScope;
+use App\Core\ColonneGruppo;
 use App\Core\Csrf;
 use App\Core\Csv;
 use App\Core\View;
@@ -14,6 +15,7 @@ use App\Core\WatchIntervals;
 use App\Core\Xlsx;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
+use App\Models\GroupModel;
 use App\Models\LessonModel;
 use App\Models\ModuleModel;
 use App\Models\VideoProgressModel;
@@ -218,7 +220,7 @@ class VideoProgressController
         $nome = 'fruizione-lezione-' . (int) $lesson['id'] . '-' . date('Y-m-d');
 
         $intestazioni = [
-            'Studente', 'Email', 'Corso', 'Lezione',
+            'Studente', 'Email', 'Corso', ...ColonneGruppo::INTESTAZIONI, 'Lezione',
             'Percentuale vista', 'Tempo guardato (secondi)', 'Durata video (secondi)',
             'Ultima posizione (secondi)', 'Prima visita', 'Ultima visita', 'Completata il',
         ];
@@ -239,13 +241,15 @@ class VideoProgressController
          */
         $dati = [];
         // Le tre date sono date vere nell'XLSX, «2026-09-16 18:00» nel CSV (06/11).
-        $tipi = [4 => 'numero', 5 => 'numero', 6 => 'numero', 7 => 'numero', 8 => 'data', 9 => 'data', 10 => 'data'];
+        $tipi = [6 => 'numero', 7 => 'numero', 8 => 'numero', 9 => 'numero', 10 => 'data', 11 => 'data', 12 => 'data'];
+        $gruppi = GroupModel::degliStudenti((int) $course['id']);
 
         foreach ($righe as $riga) {
             $dati[] = [
                 $riga['full_name'],
                 $riga['email'],
                 $course['title'],
+                ...ColonneGruppo::celle($gruppi[(int) $riga['user_id']] ?? []),
                 $lesson['title'],
                 $riga['percentage'] === null ? '' : $riga['percentage'],
                 self::secondi($riga['watched_seconds']),

@@ -499,6 +499,32 @@ class GroupModel
     }
 
     /**
+     * I gruppi di un corso in cui sta ciascuno studente, per i file scaricati
+     * (27/12, `ColonneGruppo`). Chi non e' in nessuno non compare.
+     *
+     * @return array<int, list<array{nome: string, codice: string}>> chiave: id dello studente
+     */
+    public static function degliStudenti(int $courseId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT gm.user_id, g.name, g.code
+             FROM group_course_access gca
+             INNER JOIN `groups` g ON g.id = gca.group_id
+             INNER JOIN group_members gm ON gm.group_id = g.id
+             WHERE gca.course_id = :c
+             ORDER BY g.name, g.code, g.id'
+        );
+        $stmt->execute(['c' => $courseId]);
+        $gruppi = [];
+
+        foreach ($stmt->fetchAll() as $r) {
+            $gruppi[(int) $r['user_id']][] = ['nome' => (string) $r['name'], 'codice' => (string) $r['code']];
+        }
+
+        return $gruppi;
+    }
+
+    /**
      * Gli studenti iscritti a un corso che non sono in nessuno dei suoi
      * gruppi: chi si e' iscritto da solo, o e' stato iscritto a mano.
      *

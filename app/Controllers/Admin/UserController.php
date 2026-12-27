@@ -9,6 +9,7 @@ use App\Core\PersonName;
 use App\Auth\Auth;
 use App\Core\AvatarImage;
 use App\Core\CampoContato;
+use App\Core\ColonneGruppo;
 use App\Core\Csv;
 use App\Core\Mail\MailException;
 use App\Core\Mail\Mailer;
@@ -753,13 +754,13 @@ class UserController extends AdminController
     {
         $intestazione = [
             'ID', 'Nome', 'Email', 'Ruolo', 'Stato', 'Email verificata',
-            'Gruppi', 'Tutor di riferimento', 'Telefono', 'Citta', 'Immagine',
+            'Gruppi', 'Codice identificativo', 'Tutor di riferimento', 'Telefono', 'Citta', 'Immagine',
             'Registrato il', 'Ultima modifica',
         ];
 
         $tipi = [
             'numero', 'testo', 'testo', 'testo', 'testo', 'data',
-            'testo', 'testo', 'testo', 'testo', 'testo',
+            'testo', 'testo', 'testo', 'testo', 'testo', 'testo',
             'data', 'data',
         ];
 
@@ -768,7 +769,7 @@ class UserController extends AdminController
         // Con il filtro della pagina attivo, si scaricano solo gli utenti
         // filtrati (20/11, Alessandro): i collegamenti lo ripetono.
         foreach (FiltroUtenti::daRichiesta($_GET)->applica(UserModel::allForExport()) as $utente) {
-            // Gruppi e tutor in due colonne con lo stesso ordine (20/11,
+            // Gruppi, codici e tutor in colonne con lo stesso ordine (20/11,
             // Alessandro): il primo tutor e' quello del primo gruppo, e un
             // gruppo senza tutor ha «—» al suo posto, cosi' l'ordine regge.
             // Per l'assistente la colonna Tutor resta quella di sempre, i
@@ -786,7 +787,7 @@ class UserController extends AdminController
                 // Lo stesso stato dell'elenco (04/12), in minuscolo come prima.
                 mb_strtolower(StatoAccount::etichetta(StatoAccount::di($utente))),
                 $utente['email_verified_at'],
-                implode('; ', array_column($coppie, 'gruppo')),
+                ...ColonneGruppo::celle($coppie),
                 $tutor,
                 (string) ($utente['phone'] ?? ''),
                 (string) ($utente['city'] ?? ''),

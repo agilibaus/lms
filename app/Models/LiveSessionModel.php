@@ -88,7 +88,7 @@ class LiveSessionModel
                 m.title AS module_title, m.course_id,
                 c.title AS course_title,
                 c.is_published AS course_published,
-                g.name AS group_name,
+                g.name AS group_name, g.code AS group_code,
                 ' . GroupModel::NOME_STAFF . ' AS group_name_staff,
                 u.full_name AS created_by_name,
                 ' . self::FINESTRA_SELECT . '
@@ -596,7 +596,7 @@ class LiveSessionModel
         $stmt = Database::connection()->prepare(
             'SELECT ls.id, ls.title, ls.starts_at, ls.ends_at, ls.group_id, m.course_id,
                     c.title AS course_title, m.title AS module_title,
-                    g.name AS group_name, ' . GroupModel::NOME_STAFF . ' AS group_name_staff,
+                    g.name AS group_name, g.code AS group_code, ' . GroupModel::NOME_STAFF . ' AS group_name_staff,
                     a.joined_at, a.source,
                     TIMESTAMPDIFF(MINUTE, ls.starts_at, a.joined_at) AS delay_minutes,
                     (ls.ends_at < NOW()) AS concluso

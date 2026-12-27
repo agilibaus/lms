@@ -9,7 +9,8 @@
  * - scrivendo si suggeriscono i codici gia' usati, al tutor solo i suoi, e la
  *   pagina e l'importazione dicono la misura massima;
  * - lo staff legge «nome · codice» in elenchi, menu, sessioni live, agenda e
- *   calendario, report e file scaricati; «Gruppi» si ordina per codice;
+ *   calendario, report (i file scaricati in
+ *   `file_gruppo.js`); «Gruppi» si ordina per codice;
  * - **lo studente non legge il codice da nessuna parte**: pagine, calendario
  *   sottoscritto, i suoi dati, l'email dell'incontro;
  * - l'importazione mette lo studente nel «Giallo» giusto.
@@ -200,8 +201,8 @@ async function entra(browser, email) {
             [a, '/admin/users/' + u.studente + '/edit'], [a, '/admin/users'], [a, '/live'], [a, '/live/create'], [a, '/live/' + S.live], [a, '/agenda'],
             [a, `/admin/groups/${g[1].id}/courses/${S.corso}/date`], [a, '/admin/courses/' + S.corso + '/edit?da=scheda-gruppo&da_id=' + g[1].id],
             [a, '/gruppi/' + g[1].id], [a, '/reports/elenco/groups?cerca=' + encodeURIComponent(DUE)], [a, '/reports/elenco/live'], [a, '/reports/groups/' + g[1].id],
-            [a, '/reports/live/' + S.live], [a, '/reports/students/' + u.studente + '?scheda=incontri'], [a, '/reports/students/' + u.studente + '/csv'], [a, '/reports/fermi'],
-            [a, '/reports/fermi/csv'], [a, `/reports/courses/${S.corso}/griglia`], [a, '/tre-parole?corso=' + S.corso], [a, '/admin/users/importa'],
+            [a, '/reports/live/' + S.live], [a, '/reports/students/' + u.studente + '?scheda=incontri'], [a, '/reports/fermi'],
+            [a, `/reports/courses/${S.corso}/griglia`], [a, '/tre-parole?corso=' + S.corso], [a, '/admin/users/importa'],
             [t, '/admin/groups'], [t, '/live'], [t, '/agenda'], [t, '/reports/elenco/groups'], [t, '/calendario/' + S.cal.tutor + '.ics'],
         ]) {
             // In «Gruppi» il codice ha la sua colonna; il calendario va a capo ogni 75 byte.
@@ -210,7 +211,7 @@ async function entra(browser, email) {
                 mancano.push(url + (testo.length < 20 ? ' (' + testo + ')' : ''));
             }
         }
-        check('lo staff legge nome e codice in ogni pagina e file', mancano.length === 0, mancano);
+        check('lo staff legge nome e codice in ogni pagina', mancano.length === 0, mancano);
 
         await a.goto(BASE + '/admin/groups?ordina=codice&verso=asc');
         const codici = (await a.locator('.gruppi-tabella td[data-label="Codice"]').allInnerTexts()).filter((c) => [UNO, DUE].includes(c));

@@ -196,7 +196,7 @@ async function rigaMateriale(page, corso, nomeFile) {
 
         const csvCorso = await testo(admin.page, '/reports/courses/' + A.corso + '/csv');
         check('CSV del corso: il blocco dei materiali, una riga per scaricamento',
-            csvCorso.includes('Studente;Materiale;"Scaricato il";Lezione') && inCsv(csvCorso, nomeStudente, file) && inCsv(csvCorso, nomeAltro, file),
+            csvCorso.includes('Studente;Materiale;Gruppo;"Codice identificativo";"Scaricato il";Lezione') && inCsv(csvCorso, nomeStudente, file) && inCsv(csvCorso, nomeAltro, file),
             [csvCorso.slice(-400)]);
         const csvTutor = await testo(tutor.page, '/reports/courses/' + A.corso + '/csv');
         check('CSV del corso del tutor A: senza lo studente dell\'altra classe', inCsv(csvTutor, nomeStudente, file) && !csvTutor.includes(nomeAltro));

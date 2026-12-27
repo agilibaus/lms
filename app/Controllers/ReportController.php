@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Auth\Auth;
 use App\Auth\StudentScope;
 use App\Core\ContestoStudente;
+use App\Core\ColonneGruppo;
 use App\Core\Csv;
 use App\Core\FiltroGruppo;
 use App\Core\GrigliaCorso;
@@ -125,7 +126,7 @@ class ReportController
                 $r['full_name'],
                 $r['email'],
                 $r['course_title'],
-                $r['gruppo_nome'],
+                ...ColonneGruppo::celle($r['gruppi_celle']),
                 $r['enrolled_at'],
                 $r['iscritto_giorni'],
                 $r['ultima_at'] ?? '',
@@ -140,10 +141,10 @@ class ReportController
         $this->inviaReport(
             $formato,
             'studenti-fermi-' . $soglia . '-giorni-' . date('Y-m-d'),
-            ['Studente', 'Email', 'Corso', 'Gruppo', 'Iscritto il', 'Giorni dall\'iscrizione', 'Ultima attività il',
+            ['Studente', 'Email', 'Corso', ...ColonneGruppo::INTESTAZIONI, 'Iscritto il', 'Giorni dall\'iscrizione', 'Ultima attività il',
                 'Ultima attività', 'Giorni da fermo', 'Ultima visita al corso', 'Stato', 'Avanzamento %'],
             $righe,
-            [4 => 'data', 5 => 'numero', 6 => 'data', 8 => 'numero', 9 => 'data', 11 => 'numero'],
+            [5 => 'data', 6 => 'numero', 7 => 'data', 9 => 'numero', 10 => 'data', 12 => 'numero'],
             'Studenti fermi'
         );
     }
@@ -277,11 +278,18 @@ class ReportController
         }
 
         $rows = [];
+        // Di un incontro di gruppo, quel gruppo; di uno di tutto il corso, i
+        // gruppi del corso in cui sta ciascuno (27/12).
+        $delGruppo = ColonneGruppo::uno($session['group_name'], $session['group_code']);
+        $gruppi = $session['group_id'] === null && $session['course_id'] !== null
+            ? GroupModel::degliStudenti((int) $session['course_id'])
+            : null;
 
         foreach ($this->liveSessionRows((int) $session['id']) as $row) {
             $rows[] = [
                 $row['full_name'],
                 $row['email'],
+                ...($gruppi === null ? $delGruppo : ColonneGruppo::celle($gruppi[(int) $row['id']] ?? [])),
                 $row['joined_at'] === null ? 'assente' : 'presente',
                 $row['joined_at'] ?? '',
                 self::delayLabel($row),
@@ -292,9 +300,9 @@ class ReportController
         $this->inviaReport(
             self::formato($params),
             'report-incontro-' . Csv::slug((string) $session['title']),
-            ['Partecipante', 'Email', 'Presenza', 'Ingresso', 'Ritardo (minuti)', 'Origine'],
+            ['Partecipante', 'Email', ...ColonneGruppo::INTESTAZIONI, 'Presenza', 'Ingresso', 'Ritardo (minuti)', 'Origine'],
             $rows,
-            [3 => 'data', 4 => 'numero'],
+            [5 => 'data', 6 => 'numero'],
             'Incontro'
         );
     }
@@ -388,11 +396,13 @@ class ReportController
 
         $filtro = $this->filtroGruppo((int) $course['id']);
         $iscritti = $this->courseRows((int) $course['id'], $filtro);
+        $gruppi = GroupModel::degliStudenti((int) $course['id']);
 
         foreach ($iscritti as $row) {
             $rows[] = [
                 $row['full_name'],
                 $row['email'],
+                ...ColonneGruppo::celle($gruppi[(int) $row['user_id']] ?? []),
                 $row['enrolled_at'],
                 self::decimale((float) $row['progress_pct'], $xlsx),
                 $row['lessons_completed'] . '/' . $totals['lessons'],
@@ -404,16 +414,22 @@ class ReportController
 
         // Chi ha scaricato i materiali (17/11): in fondo, dopo una riga
         // bianca, come gli incontri nel file dello studente. Una riga per
-        // scaricamento, con la data nella colonna delle date.
+        // scaricamento, con gruppo, codice e data sotto le colonne uguali.
         $materiali = self::materialiScaricati((int) $course['id'], $iscritti);
 
         if ($materiali !== []) {
             $rows[] = [];
-            $rows[] = ['Studente', 'Materiale', 'Scaricato il', 'Lezione'];
+            $rows[] = ['Studente', 'Materiale', ...ColonneGruppo::INTESTAZIONI, 'Scaricato il', 'Lezione'];
 
             foreach ($materiali as $materiale) {
                 foreach ($materiale['scaricati'] as $s) {
-                    $rows[] = [$s['full_name'], $materiale['file_name'], $s['first_at'], $materiale['lesson_title']];
+                    $rows[] = [
+                        $s['full_name'],
+                        $materiale['file_name'],
+                        ...ColonneGruppo::celle($gruppi[(int) $s['user_id']] ?? []),
+                        $s['first_at'],
+                        $materiale['lesson_title'],
+                    ];
                 }
             }
         }
@@ -421,9 +437,10 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-corso-' . Csv::slug((string) $course['title']) . self::nelNome($filtro),
-            ['Studente', 'Email', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
+            ['Studente', 'Email', ...ColonneGruppo::INTESTAZIONI, 'Iscritto il', 'Progresso %', 'Lezioni completate',
+                'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
-            [2 => 'data', 3 => 'numero', 6 => 'data'],
+            [4 => 'data', 5 => 'numero', 8 => 'data'],
             'Corso'
         );
     }
@@ -473,7 +490,7 @@ class ReportController
 
         $formato = self::formato($params);
         $xlsx = $formato === 'xlsx';
-        $intestazioni = ['Studente', 'Email', 'Gruppo'];
+        $intestazioni = ['Studente', 'Email', ...ColonneGruppo::INTESTAZIONI];
         $tipi = [];
 
         foreach ($dati['moduli'] as $n => $m) {
@@ -502,7 +519,7 @@ class ReportController
         $righe = [];
 
         foreach ($dati['studenti'] as $s) {
-            $riga = [$s['full_name'], $s['email'], implode(', ', $s['gruppi'])];
+            $riga = [$s['full_name'], $s['email'], ...ColonneGruppo::celle($s['gruppi_celle'])];
 
             foreach ($dati['moduli'] as $m) {
                 foreach ($m['voci'] as $v) {
@@ -620,7 +637,8 @@ class ReportController
     {
         [$course, $lezioni, $righe, $filtro] = $this->videoCourseData((int) $params['id']);
 
-        $intestazioni = ['Studente', 'Email', 'Corso'];
+        $intestazioni = ['Studente', 'Email', 'Corso', ...ColonneGruppo::INTESTAZIONI];
+        $gruppi = GroupModel::degliStudenti((int) $course['id']);
         $tipi = [];
 
         foreach ($lezioni as $lezione) {
@@ -638,7 +656,7 @@ class ReportController
         $dati = [];
 
         foreach ($righe as $riga) {
-            $cella = [$riga['full_name'], $riga['email'], $course['title']];
+            $cella = [$riga['full_name'], $riga['email'], $course['title'], ...ColonneGruppo::celle($gruppi[(int) $riga['user_id']] ?? [])];
 
             foreach ($lezioni as $lezione) {
                 $valore = $riga['per_lezione'][$lezione['id']]['percentuale'] ?? null;
@@ -792,14 +810,14 @@ class ReportController
         if ($sessions !== []) {
             $rows[] = [];
             // «Corso» e «Gruppo» in due colonne (24/11), come nella pagina.
-            $rows[] = ['Incontro dal vivo', 'Quando', 'Corso', 'Gruppo', 'Presenza', 'Ingresso', 'Ritardo (minuti)'];
+            $rows[] = ['Incontro dal vivo', 'Quando', 'Corso', ...ColonneGruppo::INTESTAZIONI, 'Presenza', 'Ingresso', 'Ritardo (minuti)'];
 
             foreach ($sessions as $session) {
                 $rows[] = [
                     $session['title'],
                     $session['starts_at'],
                     $session['course_title'] ?? '',
-                    $session['group_name_staff'] ?? '',
+                    ...ColonneGruppo::uno($session['group_name'], $session['group_code']),
                     $session['joined_at'] === null ? 'assente' : 'presente',
                     $session['joined_at'] ?? '',
                     self::delayLabel($session),
@@ -836,10 +854,9 @@ class ReportController
             ['Corso', 'Iscritto il', 'Progresso %', 'Lezioni completate', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
             // Due tabelle una sotto l'altra (corsi, poi incontri): la colonna
-            // 1 ha date in tutte e due, la 4 l'ingresso degli incontri, la 5
-            // il completamento dei corsi e il ritardo degli incontri, che
-            // resta un numero (06/11).
-            [1 => 'data', 4 => 'data', 5 => 'data'],
+            // 1 ha date in tutte e due, la 5 il completamento dei corsi, la 6
+            // l'ingresso degli incontri (06/11).
+            [1 => 'data', 5 => 'data', 6 => 'data'],
             'Studente'
         );
     }
@@ -887,6 +904,7 @@ class ReportController
                 $row['full_name'],
                 $row['email'],
                 $row['course_title'],
+                ...ColonneGruppo::uno($group['name'], $group['code']),
                 $row['progress_pct'] === null
                     ? 'non iscritto'
                     : self::decimale((float) $row['progress_pct'], $xlsx),
@@ -902,9 +920,9 @@ class ReportController
         $this->inviaReport(
             $formato,
             'report-gruppo-' . Csv::slug((string) $group['nome_staff']),
-            ['Studente', 'Email', 'Corso', 'Progresso %', 'Questionari superati', 'Completato il', 'Attestato'],
+            ['Studente', 'Email', 'Corso', ...ColonneGruppo::INTESTAZIONI, 'Progresso %', 'Questionari superati', 'Completato il', 'Attestato'],
             $rows,
-            [5 => 'data'],
+            [7 => 'data'],
             'Gruppo'
         );
     }
