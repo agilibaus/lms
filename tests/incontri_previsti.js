@@ -165,6 +165,26 @@ const togli = () => php(`
         check('creandone uno in piu\' lo dice', creato.endsWith(`Incontri in calendario per «${TITOLO}»: 3, uno più dei 2 previsti.`), creato);
         check('e nella pagina del gruppo l\'avviso, senza «Crea un incontro»', (await gruppo()).includes('Contano tutti') && !(await gruppo()).includes('Crea un incontro')
             && await admin.locator('.assign-avviso .alert-warning').count() === 1, await gruppo());
+        console.log('L\'avviso senza gruppo');
+        const altroModulo = php('echo $db->query("SELECT m.id FROM modules m JOIN courses c ON c.id = m.course_id WHERE c.incontri_previsti IS NULL AND m.is_final = 0 ORDER BY m.id LIMIT 1")->fetchColumn();');
+        for (const l of [1280, 390]) {
+            await admin.setViewportSize({ width: l, height: 900 });
+            await admin.goto(BASE + '/live/create');
+            const visto = () => admin.locator('#senza-gruppo').isVisible();
+            const passi = [await visto()];
+            for (const [campoScelto, valore] of [['#module_id', altroModulo], ['#module_id', modulo], ['#group_id', D.g], ['#group_id', '0'], ['#module_id', '0']]) {
+                await admin.selectOption(campoScelto, String(valore));
+                passi.push(await visto());
+                if (campoScelto === '#group_id' && valore === '0') await foto(admin, 'senza-gruppo-' + l);
+            }
+            check(`a ${l}: solo con un modulo di un corso che prevede incontri e nessun gruppo`, passi.join() === 'false,false,true,false,true,false', passi.join());
+        }
+        await admin.setViewportSize({ width: 1280, height: 900 });
+        const tutor = await entra('tutor1@test.it');
+        await tutor.goto(BASE + '/live/create');
+        check('il tutor, che sceglie sempre il gruppo, non ce l\'ha', await tutor.locator('#group_id[required]').count() === 1 && await tutor.locator('#senza-gruppo').count() === 0);
+
+        console.log('Spostare ed eliminare');
         const inPiu = php('echo $db->query("SELECT MAX(id) FROM live_sessions")->fetchColumn();');
         const spostato = await posta('/live/' + inPiu, { ...nuovo, module_id: '0' });
         check('togliendo il modulo non conta piu\', e lo dice', spostato.endsWith('2 di 2 previsti.'), spostato);

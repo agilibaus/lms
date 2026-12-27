@@ -19,7 +19,7 @@ class CourseModel
     public static function allForStaff(): array
     {
         return Database::connection()->query(
-            'SELECT id, title, slug, description, cover_image, cover_alt, is_published, presso, enrollment_mode, position
+            'SELECT id, title, slug, description, cover_image, cover_alt, is_published, presso, enrollment_mode, position, incontri_previsti
              FROM courses ORDER BY position, id'
         )->fetchAll();
     }

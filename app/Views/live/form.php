@@ -7,7 +7,7 @@ use App\Core\CampoContato;
 use App\Core\Csrf;
 
 /** @var array|null $session */
-/** @var array $modules */
+/** @var list<array{id: int, label: string, previsti: bool}> $modules previsti: il corso prevede incontri (27/12) */
 /** @var array $groups */
 /** @var bool $googleConfigured */
 /** @var bool $soloGruppo il tutor: prima il gruppo, obbligatorio (26/10) */
@@ -102,7 +102,7 @@ $toInput = static function (?string $value): string {
         <select id="module_id" name="module_id">
             <option value="0">— nessuno —</option>
             <?php foreach ($modules as $module): ?>
-                <option value="<?= (int) $module['id'] ?>"
+                <option value="<?= (int) $module['id'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
                     <?= (int) ($session['module_id'] ?? 0) === (int) $module['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $module['label']) ?>
                 </option>
@@ -124,7 +124,15 @@ $toInput = static function (?string $value): string {
             ancora finito; con un gruppo è solo per quel gruppo, e il modulo ne è il tema: lo studente lo vede da quando
             il modulo è aperto. Senza modulo l’incontro non conta per completare il corso.
         </p>
-
+        <?php /* Un modulo di un corso che prevede incontri, senza gruppo
+                 (27/12, Alessandro): l'incontro entra nel conto di tutte le
+                 edizioni. Lo mostra sessione-gruppo.js; solo qui, perche' al
+                 tutor il gruppo si chiede sempre. */ ?>
+        <div role="status">
+            <div class="alert alert-warning" id="senza-gruppo" hidden><p>
+                Senza gruppo l’incontro conta per tutti gli iscritti al corso, anche delle altre edizioni.
+            </p></div>
+        </div>
     <?php endif; ?>
 
     <label for="meet_link">Link Meet manuale (facoltativo)</label>
@@ -143,6 +151,9 @@ $toInput = static function (?string $value): string {
     </div>
 </form>
 <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-date.js') ?>" defer></script>
+<?php if (!$soloGruppo): ?>
+    <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-gruppo.js') ?>" defer></script>
+<?php endif; ?>
 <?php if (!$isEdit): ?>
     <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-ripeti.js') ?>"></script>
 <?php endif; ?>

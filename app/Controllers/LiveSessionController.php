@@ -997,6 +997,8 @@ class LiveSessionController
                 $options[] = [
                     'id' => (int) $module['id'],
                     'label' => $course['title'] . ' — ' . $module['title'],
+                    // Il corso prevede incontri: l'avviso di form.php (27/12).
+                    'previsti' => $course['incontri_previsti'] !== null,
                 ];
             }
         }
