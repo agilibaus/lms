@@ -165,24 +165,39 @@ const togli = () => php(`
         check('creandone uno in piu\' lo dice', creato.endsWith(`Incontri in calendario per «${TITOLO}»: 3, uno più dei 2 previsti.`), creato);
         check('e nella pagina del gruppo l\'avviso, senza «Crea un incontro»', (await gruppo()).includes('Contano tutti') && !(await gruppo()).includes('Crea un incontro')
             && await admin.locator('.assign-avviso .alert-warning').count() === 1, await gruppo());
-        console.log('L\'avviso senza gruppo');
-        const altroModulo = php('echo $db->query("SELECT m.id FROM modules m JOIN courses c ON c.id = m.course_id WHERE c.incontri_previsti IS NULL AND m.is_final = 0 ORDER BY m.id LIMIT 1")->fetchColumn();');
+        console.log('La frase sotto modulo e gruppo');
+        const S = JSON.parse(php(`
+            $senza = App\\Models\\CourseModel::create($argv[1], 'prova-incontri-senza-' . time(), null, false, (int) $db->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetchColumn());
+            $m = App\\Models\\ModuleModel::create($senza, 'Senza incontri');
+            $altro = App\\Models\\GroupModel::create('Prova verde', $argv[1], null);
+            App\\Models\\GroupModel::addCourse((int) $argv[2], $senza);
+            echo json_encode(['modulo' => $m, 'altro' => $altro]);`, TITOLO, D.g));
         for (const l of [1280, 390]) {
             await admin.setViewportSize({ width: l, height: 900 });
             await admin.goto(BASE + '/live/create');
-            const visto = () => admin.locator('#senza-gruppo').isVisible();
-            const passi = [await visto()];
-            for (const [campoScelto, valore] of [['#module_id', altroModulo], ['#module_id', modulo], ['#group_id', D.g], ['#group_id', '0'], ['#module_id', '0']]) {
-                await admin.selectOption(campoScelto, String(valore));
-                passi.push(await visto());
-                if (campoScelto === '#group_id' && valore === '0') await foto(admin, 'senza-gruppo-' + l);
+            for (const [nome, m, g, atteso, tipo] of [
+                ['niente di scelto', 0, 0, 'Scegli un gruppo, un modulo o tutti e due.', 'form-hint'],
+                ['gruppo e modulo', modulo, D.g, 'L’incontro è per il gruppo Prova giallo e conta per completare il corso. In calendario ce ne sono 3, uno più dei 2 previsti.', 'alert-info'],
+                ['gruppo e modulo di un corso che non ne prevede', S.modulo, D.g, 'L’incontro è per il gruppo Prova giallo e non conta per completare il corso.', 'alert-info'],
+                ['solo gruppo', 0, D.g, 'L’incontro è per il gruppo Prova giallo e non conta per completare alcun corso.', 'alert-info'],
+                ['solo modulo', modulo, 0, 'Senza gruppo l’incontro conta per tutti gli iscritti al corso, anche delle altre edizioni.', 'alert-warning'],
+                ['solo modulo di un corso che non ne prevede', S.modulo, 0, 'L’incontro è per tutti gli iscritti al corso che non l’hanno ancora finito.', 'alert-info'],
+                ['un corso che il gruppo non segue', modulo, S.altro, 'Il corso di questo modulo non è assegnato al gruppo Prova verde.', 'alert-warning'],
+            ]) {
+                await admin.selectOption('#module_id', String(m));
+                await admin.selectOption('#group_id', String(g));
+                const detto = (await admin.textContent('#sessione-scelta')).trim();
+                check(`a ${l}: ${nome}`, detto === atteso && await admin.locator('#sessione-scelta .' + tipo).count() === 1, detto);
+                if (nome === 'gruppo e modulo') await foto(admin, 'scelta-' + l);
             }
-            check(`a ${l}: solo con un modulo di un corso che prevede incontri e nessun gruppo`, passi.join() === 'false,false,true,false,true,false', passi.join());
+            check(`a ${l}: niente esce dallo schermo`, await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         }
         await admin.setViewportSize({ width: 1280, height: 900 });
+        await admin.goto(`${BASE}/live/${D.s[1]}/edit`);
+        check('modificando un incontro la frase c\'e\' subito', (await admin.textContent('#sessione-scelta')).includes('conta per completare il corso. In calendario'));
         const tutor = await entra('tutor1@test.it');
         await tutor.goto(BASE + '/live/create');
-        check('il tutor, che sceglie sempre il gruppo, non ce l\'ha', await tutor.locator('#group_id[required]').count() === 1 && await tutor.locator('#senza-gruppo').count() === 0);
+        check('il tutor la legge per il suo gruppo, gia\' scelto', (await tutor.textContent('#sessione-scelta')).startsWith('L’incontro è per il gruppo '), await tutor.textContent('#sessione-scelta'));
 
         console.log('Spostare ed eliminare');
         const inPiu = php('echo $db->query("SELECT MAX(id) FROM live_sessions")->fetchColumn();');

@@ -130,7 +130,8 @@ class LiveSessionController
             'pageTitle' => 'Nuova sessione live',
             'session' => null,
             'modules' => $this->moduleOptions(),
-            'groups' => $this->groupOptions(),
+            'groups' => $gruppi = $this->groupOptions(),
+            'conti' => self::contiPerGruppo($gruppi),
             'soloGruppo' => !Auth::hasRole('admin'),
             'googleConfigured' => MeetCalendar::isConfigured(),
         ]);
@@ -346,7 +347,8 @@ class LiveSessionController
             'pageTitle' => 'Modifica sessione',
             'session' => $session,
             'modules' => $this->moduleOptions(),
-            'groups' => $this->groupOptions(),
+            'groups' => $gruppi = $this->groupOptions(),
+            'conti' => self::contiPerGruppo($gruppi),
             'soloGruppo' => !Auth::hasRole('admin'),
             'googleConfigured' => MeetCalendar::isConfigured(),
         ]);
@@ -539,6 +541,25 @@ class LiveSessionController
         return $c === null
             ? ''
             : ' Incontri in calendario per «' . $c['corso'] . '»: ' . ContoIncontri::conto($c['in_calendario'], $c['previsti']) . '.';
+    }
+
+    /**
+     * I corsi di ogni gruppo che si puo' scegliere, per la frase sotto i due
+     * campi (27/12, sessione-gruppo.js): vuoto se il corso non prevede
+     * incontri, altrimenti quanti ne ha in calendario il gruppo.
+     *
+     * @param array<int, array<string, mixed>> $gruppi
+     * @return array<int, array<int, string>> chiavi: gruppo, corso
+     */
+    private static function contiPerGruppo(array $gruppi): array
+    {
+        return array_map(
+            static fn (array $corsi): array => array_map(
+                static fn (array $c): string => $c['previsti'] === null ? '' : ContoIncontri::inCalendario($c['in_calendario'], $c['previsti']),
+                $corsi
+            ),
+            IncontriPrevistiModel::deiGruppi(array_values(array_map(static fn (array $g): int => (int) $g['id'], $gruppi)))
+        );
     }
 
     /**
@@ -997,7 +1018,8 @@ class LiveSessionController
                 $options[] = [
                     'id' => (int) $module['id'],
                     'label' => $course['title'] . ' — ' . $module['title'],
-                    // Il corso prevede incontri: l'avviso di form.php (27/12).
+                    'corso' => (int) $course['id'],
+                    // Il corso prevede incontri: la frase di form.php (27/12).
                     'previsti' => $course['incontri_previsti'] !== null,
                 ];
             }

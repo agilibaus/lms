@@ -26,6 +26,12 @@ final class ContoIncontri
             . ($previsti === 1 ? 'di quello previsto' : 'dei ' . $previsti . ' previsti');
     }
 
+    /** «In calendario ce ne sono 2 di 4 previsti.» */
+    public static function inCalendario(int $inCalendario, int $previsti): string
+    {
+        return 'In calendario ce ' . ($inCalendario === 1 ? 'n’è ' : 'ne sono ') . self::conto($inCalendario, $previsti) . '.';
+    }
+
     /** Che cosa comporta, se il numero non torna; vuoto se torna. */
     public static function conseguenza(int $inCalendario, int $previsti): string
     {

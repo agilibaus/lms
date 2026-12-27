@@ -109,28 +109,51 @@ final class IncontriPrevistiModel
 
     /**
      * Per ogni corso del gruppo che prevede incontri, quanti ne prevede e
-     * quanti sono in calendario: quelli del gruppo e quelli di tutto il
-     * corso, fatti e da fare (`ContoIncontri`).
+     * quanti sono in calendario (`deiGruppi`).
      *
      * @return array<int, array{previsti: int, in_calendario: int, corso: string}> chiave: id del corso
      */
     public static function delGruppo(int $groupId): array
     {
-        $stmt = Database::connection()->prepare(
-            'SELECT c.id, c.title, c.incontri_previsti,
+        $conti = [];
+
+        foreach (self::deiGruppi([$groupId])[$groupId] ?? [] as $courseId => $c) {
+            if ($c['previsti'] !== null) {
+                $conti[$courseId] = ['previsti' => $c['previsti']] + $c;
+            }
+        }
+
+        return $conti;
+    }
+
+    /**
+     * Per ogni gruppo i suoi corsi, con gli incontri previsti (null: non
+     * contano) e quelli in calendario: del gruppo e di tutto il corso, fatti
+     * e da fare (`ContoIncontri`).
+     *
+     * @param list<int> $groupIds
+     * @return array<int, array<int, array{previsti: int|null, in_calendario: int, corso: string}>> chiavi: gruppo, corso
+     */
+    public static function deiGruppi(array $groupIds): array
+    {
+        if ($groupIds === []) {
+            return [];
+        }
+
+        $righe = Database::connection()->query(
+            'SELECT gca.group_id, c.id, c.title, c.incontri_previsti,
                     (SELECT COUNT(*) FROM live_sessions ls
                      INNER JOIN modules m ON m.id = ls.module_id
                      WHERE m.course_id = c.id AND (ls.group_id IS NULL OR ls.group_id = gca.group_id)) AS in_calendario
              FROM group_course_access gca
              INNER JOIN courses c ON c.id = gca.course_id
-             WHERE gca.group_id = :g AND c.incontri_previsti IS NOT NULL'
-        );
-        $stmt->execute(['g' => $groupId]);
+             WHERE gca.group_id IN (' . implode(',', array_map('intval', $groupIds)) . ')'
+        )->fetchAll();
         $conti = [];
 
-        foreach ($stmt->fetchAll() as $r) {
-            $conti[(int) $r['id']] = [
-                'previsti' => (int) $r['incontri_previsti'],
+        foreach ($righe as $r) {
+            $conti[(int) $r['group_id']][(int) $r['id']] = [
+                'previsti' => $r['incontri_previsti'] === null ? null : (int) $r['incontri_previsti'],
                 'in_calendario' => (int) $r['in_calendario'],
                 'corso' => (string) $r['title'],
             ];

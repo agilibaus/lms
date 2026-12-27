@@ -4233,6 +4233,11 @@ body.has-focus-video {
     margin: 0 0 var(--spazio-piccolo);
 }
 
+/* Che cosa vuol dire la scelta di modulo e gruppo (sessione-gruppo.js). */
+.sessione-scelta .alert {
+    margin: var(--spazio-medio) 0 0;
+}
+
 /* L'elenco delle date: fino a sessanta, scorre nel suo riquadro. */
 .ripeti-date {
     max-height: 24rem;

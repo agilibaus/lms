@@ -7,8 +7,9 @@ use App\Core\CampoContato;
 use App\Core\Csrf;
 
 /** @var array|null $session */
-/** @var list<array{id: int, label: string, previsti: bool}> $modules previsti: il corso prevede incontri (27/12) */
+/** @var list<array{id: int, label: string, corso: int, previsti: bool}> $modules previsti: il corso prevede incontri (27/12) */
 /** @var array $groups */
+/** @var array<int, array<int, string>> $conti per gruppo, i suoi corsi e gli incontri in calendario (27/12) */
 /** @var bool $googleConfigured */
 /** @var bool $soloGruppo il tutor: prima il gruppo, obbligatorio (26/10) */
 
@@ -75,7 +76,7 @@ $toInput = static function (?string $value): string {
         <label for="group_id">Gruppo</label>
         <select id="group_id" name="group_id" required>
             <?php foreach ($groups as $group): ?>
-                <option value="<?= (int) $group['id'] ?>"
+                <option value="<?= (int) $group['id'] ?>" data-nome="<?= htmlspecialchars((string) $group['name']) ?>"
                     <?= (int) ($session['group_id'] ?? 0) === (int) $group['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $group['nome_staff']) ?>
                 </option>
@@ -83,57 +84,53 @@ $toInput = static function (?string $value): string {
         </select>
 
         <label for="module_id">Modulo (facoltativo)</label>
-        <select id="module_id" name="module_id" aria-describedby="live-destinatari">
+        <select id="module_id" name="module_id" aria-describedby="modulo-aperto">
             <option value="0">— nessuno —</option>
             <?php foreach ($modules as $module): ?>
-                <option value="<?= (int) $module['id'] ?>"
+                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
                     <?= (int) ($session['module_id'] ?? 0) === (int) $module['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $module['label']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
-        <p class="form-hint" id="live-destinatari">
-            L’incontro è per il gruppo. Il modulo, se lo indichi, ne è il tema: lo studente lo vede da quando il
-            modulo è aperto. Gli incontri per tutto il corso li crea l’Amministratore.
-            Senza modulo l’incontro non conta per completare il corso.
-        </p>
+        <p class="form-hint" id="modulo-aperto">Lo studente vede l’incontro da quando il modulo è aperto.</p>
+        <noscript><p class="form-hint">
+            L’incontro è per il gruppo. Senza modulo non conta per completare il corso.
+        </p></noscript>
     <?php else: ?>
         <label for="module_id">Modulo di corso</label>
-        <select id="module_id" name="module_id">
+        <select id="module_id" name="module_id" aria-describedby="modulo-aperto">
             <option value="0">— nessuno —</option>
             <?php foreach ($modules as $module): ?>
-                <option value="<?= (int) $module['id'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
+                <option value="<?= (int) $module['id'] ?>" data-corso="<?= $module['corso'] ?>" <?= $module['previsti'] ? 'data-previsti' : '' ?>
                     <?= (int) ($session['module_id'] ?? 0) === (int) $module['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $module['label']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
+        <p class="form-hint" id="modulo-aperto">Lo studente vede l’incontro da quando il modulo è aperto.</p>
 
         <label for="group_id">Gruppo</label>
         <select id="group_id" name="group_id">
             <option value="0">— nessuno —</option>
             <?php foreach ($groups as $group): ?>
-                <option value="<?= (int) $group['id'] ?>"
+                <option value="<?= (int) $group['id'] ?>" data-nome="<?= htmlspecialchars((string) $group['name']) ?>"
                     <?= (int) ($session['group_id'] ?? 0) === (int) $group['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $group['nome_staff']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
-        <p class="form-hint">
+        <noscript><p class="form-hint">
             Indica almeno uno dei due. Con il solo modulo l’incontro è per tutti gli iscritti al corso che non l’hanno
-            ancora finito; con un gruppo è solo per quel gruppo, e il modulo ne è il tema: lo studente lo vede da quando
-            il modulo è aperto. Senza modulo l’incontro non conta per completare il corso.
-        </p>
-        <?php /* Un modulo di un corso che prevede incontri, senza gruppo
-                 (27/12, Alessandro): l'incontro entra nel conto di tutte le
-                 edizioni. Lo mostra sessione-gruppo.js; solo qui, perche' al
-                 tutor il gruppo si chiede sempre. */ ?>
-        <div role="status">
-            <div class="alert alert-warning" id="senza-gruppo" hidden><p>
-                Senza gruppo l’incontro conta per tutti gli iscritti al corso, anche delle altre edizioni.
-            </p></div>
-        </div>
+            ancora finito; con un gruppo è solo per quel gruppo. Senza modulo non conta per completare il corso.
+        </p></noscript>
     <?php endif; ?>
+
+    <?php /* Che cosa vuol dire la scelta fatta (27/12, testi di Alessandro):
+             una frase sola, che cambia con i due campi. La scrive
+             sessione-gruppo.js; prima c'era un paragrafo con tutti i casi
+             insieme, che resta per chi non ha JavaScript. */ ?>
+    <div class="sessione-scelta" id="sessione-scelta" role="status" data-conti="<?= htmlspecialchars((string) json_encode($conti)) ?>"></div>
 
     <label for="meet_link">Link Meet manuale (facoltativo)</label>
     <input type="url" id="meet_link" name="meet_link" maxlength="255" placeholder="https://meet.google.com/..."
@@ -151,9 +148,7 @@ $toInput = static function (?string $value): string {
     </div>
 </form>
 <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-date.js') ?>" defer></script>
-<?php if (!$soloGruppo): ?>
-    <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-gruppo.js') ?>" defer></script>
-<?php endif; ?>
+<script src="<?= App\Core\Risorsa::url('/assets/js/sessione-gruppo.js') ?>" defer></script>
 <?php if (!$isEdit): ?>
     <script src="<?= App\Core\Risorsa::url('/assets/js/sessione-ripeti.js') ?>"></script>
 <?php endif; ?>
