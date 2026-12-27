@@ -8,6 +8,10 @@ Pistacchio LMS serve a chi organizza corsi seguiti da gruppi di persone, con un 
 accompagna: lezioni da studiare con calma, questionari, incontri dal vivo su Google Meet e uno
 spazio per condividere risorse.
 
+> **Pistacchio LMS non ha una licenza d'uso.** Il codice si può leggere, ma nessuno può usarlo,
+> per scopi commerciali o no, senza l'espressa autorizzazione dell'autore. Vedi
+> [Licenza](#licenza).
+
 <p align="center">
   <a href="docs/immagini/corso.png"><img src="docs/immagini/corso.png" alt="La pagina di un corso vista da uno studente: l'obiettivo, i moduli completati e il modulo in corso con la lezione da cui riprendere" width="640"></a>
   <a href="docs/immagini/corso-telefono.png"><img src="docs/immagini/corso-telefono.png" alt="La stessa pagina del corso sul telefono" width="200"></a>
@@ -15,7 +19,7 @@ spazio per condividere risorse.
 
 [In breve](#in-breve) · [Che cosa fa](#che-cosa-fa) · [Requisiti](#requisiti) ·
 [Installazione](#installazione) · [Aggiornamento](#aggiornare-uninstallazione) ·
-[Segnalazioni](#segnalazioni-e-proposte) · [Manuale completo](manuale.md)
+[Segnalazioni](#segnalazioni-e-proposte) · [Licenza](#licenza) · [Manuale completo](manuale.md)
 
 ## In breve
 
@@ -81,7 +85,8 @@ spazio per condividere risorse.
 
 ## Installazione
 
-L'installazione si completa dal browser, con una procedura guidata.
+L'installazione si completa dal browser, con una procedura guidata. Per installare e usare
+Pistacchio LMS serve l'[autorizzazione dell'autore](#licenza).
 
 1. **Metti i file sul server e installa le dipendenze**
    ```bash
@@ -203,3 +208,12 @@ vendor/bin/phpstan analyse --memory-limit=3G
 
 Il foglio di stile si modifica in `public/assets/css/style.css`. Poi si rigenera la copia
 compatta che arriva ai browser, `style.min.css`, con `php bin/foglio-compatto`.
+
+## Licenza
+
+Al momento Pistacchio LMS non ha una licenza: tutti i diritti sono riservati. Che il codice sia
+pubblico su GitHub non autorizza a usarlo. Senza l'espressa autorizzazione dell'autore nessuno
+può installarlo, usarlo, modificarlo o distribuirlo, in tutto o in parte, per nessuno scopo,
+commerciale o no.
+
+Le librerie di terzi incluse o richieste dal progetto restano soggette alle loro licenze.
