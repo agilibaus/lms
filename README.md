@@ -216,4 +216,6 @@ pubblico su GitHub non autorizza a usarlo. Senza l'espressa autorizzazione dell'
 può installarlo, usarlo, modificarlo o distribuirlo, in tutto o in parte, per nessuno scopo,
 commerciale o no.
 
+Per chiedere l'autorizzazione, [scrivi all'autore](mailto:riprendereisensi@gmail.com).
+
 Le librerie di terzi incluse o richieste dal progetto restano soggette alle loro licenze.
