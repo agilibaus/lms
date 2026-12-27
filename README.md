@@ -13,8 +13,8 @@ spazio per condividere risorse.
 > [Licenza](#licenza).
 
 <p align="center">
-  <a href="docs/immagini/corso.png"><img src="docs/immagini/corso.png" alt="La pagina di un corso vista da uno studente: l'obiettivo, i moduli completati e il modulo in corso con la lezione da cui riprendere" width="640"></a>
-  <a href="docs/immagini/corso-telefono.png"><img src="docs/immagini/corso-telefono.png" alt="La stessa pagina del corso sul telefono" width="200"></a>
+  <a href="docs/immagini/corso.png"><img src="docs/immagini/corso.png" alt="La pagina di un corso vista da uno studente: l'obiettivo, i moduli completati e il modulo in corso con la lezione da cui riprendere" width="73.6%"></a>
+  <a href="docs/immagini/corso-telefono.png"><img src="docs/immagini/corso-telefono.png" alt="La stessa pagina del corso sul telefono" width="23%"></a>
 </p>
 
 [In breve](#in-breve) · [Che cosa fa](#che-cosa-fa) · [Requisiti](#requisiti) ·
