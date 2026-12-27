@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\ContoIncontri;
 use App\Core\Ritorno;
 use App\Core\ContestoStudente;
 use App\Core\Quando;
@@ -17,6 +18,8 @@ use App\Models\GroupModel;
 /** @var array $members */
 /** @var array $courses */
 /** @var array<int, int> $giaAperti per corso, i moduli gia' aperti per una data del corso passata (26/12) */
+/** @var array<int, array{previsti: int, in_calendario: int, corso: string}> $incontri per corso, se ne prevede (27/12) */
+/** @var bool $creaIncontri chi guarda puo' creare un incontro */
 /** @var array $availableStudents */
 /** @var array $availableCourses */
 /** @var bool|null $ciSonoCorsiAPagamento la riga sotto «Assegna corso» (06/11) */
@@ -111,6 +114,25 @@ $members = $ordineMembri->applica($members);
                         </form>
                     <?php endif; ?>
                 </li>
+                <?php /* Gli incontri in calendario (27/12, `ContoIncontri`). */ ?>
+                <?php if (isset($incontri[(int) $course['id']])): ?>
+                    <?php
+                    ['previsti' => $previsti, 'in_calendario' => $inCalendario] = $incontri[(int) $course['id']];
+                    $conto = 'Incontri in calendario: ' . ContoIncontri::conto($inCalendario, $previsti) . '.';
+                    ?>
+                    <li class="assign-avviso">
+                        <?php if ($inCalendario === $previsti): ?>
+                            <p class="form-hint"><?= $conto ?></p>
+                        <?php else: ?>
+                            <div class="alert alert-warning"><p>
+                                <?= $conto ?> <?= ContoIncontri::conseguenza($inCalendario, $previsti) ?>
+                                <?php if ($creaIncontri && $inCalendario < $previsti): ?>
+                                    <a href="/live/create">Crea un incontro</a>.
+                                <?php endif; ?>
+                            </p></div>
+                        <?php endif; ?>
+                    </li>
+                <?php endif; ?>
                 <?php $aperti = $giaAperti[(int) $course['id']] ?? 0; ?>
                 <?php if ($aperti > 0): ?>
                     <li class="assign-avviso">

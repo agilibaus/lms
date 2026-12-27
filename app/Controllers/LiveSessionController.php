@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Auth\Auth;
 use App\Core\CampoContato;
 use App\Core\CertificateService;
+use App\Core\ContoIncontri;
 use App\Auth\CourseRights;
 use App\Core\CourseAccess;
 use App\Core\Google\GoogleException;
@@ -17,6 +18,7 @@ use App\Core\View;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
+use App\Models\IncontriPrevistiModel;
 use App\Models\LiveSessionAttendanceModel;
 use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
@@ -177,7 +179,7 @@ class LiveSessionController
         }
 
         // Gli inviti partono da soli, subito (06/12, Alessandro).
-        $this->success('Sessione creata.' . $this->inviaInviti($sessionId), '/live/' . $sessionId);
+        $this->success('Sessione creata.' . $this->inviaInviti($sessionId) . self::contoDopo($data), '/live/' . $sessionId);
     }
 
     /**
@@ -323,7 +325,7 @@ class LiveSessionController
         }
 
         $this->success(
-            (count($ids) === 1 ? 'Sessione creata.' : count($ids) . ' sessioni create.') . $this->inviaInviti($ids),
+            (count($ids) === 1 ? 'Sessione creata.' : count($ids) . ' sessioni create.') . $this->inviaInviti($ids) . self::contoDopo($data),
             '/live'
         );
     }
@@ -413,7 +415,7 @@ class LiveSessionController
         // Dopo il cambio di orario, che va a chi aveva gia' l'invito: chi
         // diventa atteso adesso (un altro gruppo) riceve l'invito con
         // l'orario nuovo, e non anche l'avviso del cambio.
-        $messaggio .= $this->inviaInviti($id);
+        $messaggio .= $this->inviaInviti($id) . (self::contoDopo($data) ?: self::contoDopo($session));
 
         $this->success(trim($messaggio), '/live/' . $id);
     }
@@ -465,7 +467,7 @@ class LiveSessionController
             );
         }
 
-        $this->success($messaggio, '/live');
+        $this->success($messaggio . self::contoDopo($session), '/live');
     }
 
     /**
@@ -515,6 +517,28 @@ class LiveSessionController
         }
 
         EnrollmentModel::ricalcolaConIncontri($corsi);
+    }
+
+    /**
+     * Quanti incontri ha adesso in calendario il gruppo, da aggiungere
+     * all'esito (27/12, `ContoIncontri`): se il corso del modulo ne prevede.
+     * Di un incontro di tutto il corso non si dice: ogni gruppo ha il suo
+     * conto, nella sua pagina.
+     *
+     * @param array<string, mixed> $incontro
+     */
+    private static function contoDopo(array $incontro): string
+    {
+        if (empty($incontro['group_id']) || empty($incontro['module_id'])) {
+            return '';
+        }
+
+        $courseId = (int) (ModuleModel::find((int) $incontro['module_id'])['course_id'] ?? 0);
+        $c = IncontriPrevistiModel::delGruppo((int) $incontro['group_id'])[$courseId] ?? null;
+
+        return $c === null
+            ? ''
+            : ' Incontri in calendario per «' . $c['corso'] . '»: ' . ContoIncontri::conto($c['in_calendario'], $c['previsti']) . '.';
     }
 
     /**

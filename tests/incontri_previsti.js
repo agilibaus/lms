@@ -1,7 +1,8 @@
 /**
  * Gli incontri previsti da un corso nelle pagine (27/12, Alessandro): il
- * campo nella scheda del corso, l'avviso dello studente, il report, i file e
- * la presenza segnata a mano che fa partire l'attestato. La regola sta in
+ * campo nella scheda del corso, l'avviso dello studente, il report, i file,
+ * quanti incontri ha in calendario il gruppo (`ContoIncontri`) e la presenza
+ * segnata a mano che fa partire l'attestato. La regola sta in
  * `incontri_previsti_test.php`.
  *
  * Crea un corso e un gruppo e alla fine toglie tutto.
@@ -141,11 +142,45 @@ const togli = () => php(`
             check(`file del ${nome}: colonna «Incontri» con 1/2`, i > 0 && r.length === righe[0].length && r[i].replace(/["']/g, '') === '1/2', JSON.stringify(righe.slice(0, 3)));
         }
 
+        console.log('Quanti in calendario');
+        const campo = php('echo App\\Core\\Csrf::FIELD;');
+        await admin.setViewportSize({ width: 1280, height: 900 });
+        await admin.goto(BASE + '/live/create');
+        const segno = await admin.locator(`input[name="${campo}"]`).first().inputValue();
+        const modulo = php('echo App\\Models\\ModuleModel::forCourse((int) $argv[1])[0]["id"];', corso);
+        const posta = async (url, form = {}) => {
+            await admin.context().request.post(BASE + url, { form: { [campo]: segno, ...form }, maxRedirects: 0 });
+            await admin.goto(BASE + '/live');
+            return (await admin.locator('main .alert-success').allTextContents()).join().trim();
+        };
+        const gruppo = async () => {
+            await admin.goto(`${BASE}/admin/groups/${D.g}/edit`);
+            return (await admin.textContent('.assign-avviso')).trim().replace(/\s+/g, ' ');
+        };
+        check('2 di 2: una riga, nessun avviso', await gruppo() === 'Incontri in calendario: 2 di 2 previsti.' && await admin.locator('.assign-avviso .alert').count() === 0, await gruppo());
+        await foto(admin, 'gruppo-pari');
+        const giorno = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+        const nuovo = { title: 'In piu', group_id: D.g, module_id: modulo, starts_at: giorno + 'T18:00', ends_at: giorno + 'T19:00', meet_link: 'https://meet.google.com/abc-defg-hij' };
+        const creato = await posta('/live', nuovo);
+        check('creandone uno in piu\' lo dice', creato.endsWith(`Incontri in calendario per «${TITOLO}»: 3, uno più dei 2 previsti.`), creato);
+        check('e nella pagina del gruppo l\'avviso, senza «Crea un incontro»', (await gruppo()).includes('Contano tutti') && !(await gruppo()).includes('Crea un incontro')
+            && await admin.locator('.assign-avviso .alert-warning').count() === 1, await gruppo());
+        const inPiu = php('echo $db->query("SELECT MAX(id) FROM live_sessions")->fetchColumn();');
+        const spostato = await posta('/live/' + inPiu, { ...nuovo, module_id: '0' });
+        check('togliendo il modulo non conta piu\', e lo dice', spostato.endsWith('2 di 2 previsti.'), spostato);
+        const senza = await posta(`/live/${inPiu}/delete`);
+        check('eliminando un incontro senza modulo il conto non si dice', senza.startsWith('Sessione eliminata.') && !senza.includes('calendario'), senza);
+        const meno = await posta(`/live/${D.s[0]}/delete`);
+        check('eliminandone uno che contava si\'', meno.endsWith('1 di 2 previsti.'), meno);
+        check('e il gruppo avvisa che nessuno puo\' completare', (await gruppo()).endsWith('1 di 2 previsti. Finché non ci sono tutti, nessuno può completare il corso. Crea un incontro.'), await gruppo());
+        await foto(admin, 'gruppo-meno');
+        // Rimesso com'era: gia' fatto, con la presenza.
+        php(`$s = App\\Models\\LiveSessionModel::create((int) $argv[1], (int) $argv[2], 'Prova di ascolto', null, date('Y-m-d H:i:s', time() - 172800), date('Y-m-d H:i:s', time() - 169200), null, null, (int) $db->query("SELECT id FROM users WHERE role = 'admin' LIMIT 1")->fetchColumn());
+            App\\Models\\LiveSessionAttendanceModel::markManually($s, (int) $argv[3]);`, modulo, D.g, D.u.uno);
+
         console.log('La presenza segnata dopo');
         php('$db->exec("UPDATE live_sessions SET starts_at = NOW() - INTERVAL 2 HOUR, ends_at = NOW() - INTERVAL 1 HOUR WHERE id = " . (int) $argv[1]);', D.s[1]);
-        await admin.setViewportSize({ width: 1280, height: 900 });
         await admin.goto(BASE + '/live/' + D.s[1]);
-        const campo = php('echo App\\Core\\Csrf::FIELD;');
         const token = await admin.locator(`input[name="${campo}"]`).first().inputValue();
         await admin.context().request.post(`${BASE}/live/${D.s[1]}/attendance/${D.u.uno}`, { form: { [campo]: token, present: '1' }, maxRedirects: 0 });
         await admin.goto(BASE + '/live/' + D.s[1]);

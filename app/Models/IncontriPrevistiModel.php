@@ -107,6 +107,38 @@ final class IncontriPrevistiModel
         ];
     }
 
+    /**
+     * Per ogni corso del gruppo che prevede incontri, quanti ne prevede e
+     * quanti sono in calendario: quelli del gruppo e quelli di tutto il
+     * corso, fatti e da fare (`ContoIncontri`).
+     *
+     * @return array<int, array{previsti: int, in_calendario: int, corso: string}> chiave: id del corso
+     */
+    public static function delGruppo(int $groupId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT c.id, c.title, c.incontri_previsti,
+                    (SELECT COUNT(*) FROM live_sessions ls
+                     INNER JOIN modules m ON m.id = ls.module_id
+                     WHERE m.course_id = c.id AND (ls.group_id IS NULL OR ls.group_id = gca.group_id)) AS in_calendario
+             FROM group_course_access gca
+             INNER JOIN courses c ON c.id = gca.course_id
+             WHERE gca.group_id = :g AND c.incontri_previsti IS NOT NULL'
+        );
+        $stmt->execute(['g' => $groupId]);
+        $conti = [];
+
+        foreach ($stmt->fetchAll() as $r) {
+            $conti[(int) $r['id']] = [
+                'previsti' => (int) $r['incontri_previsti'],
+                'in_calendario' => (int) $r['in_calendario'],
+                'corso' => (string) $r['title'],
+            ];
+        }
+
+        return $conti;
+    }
+
     private static function su(string $e, string $sql): string
     {
         return str_replace('%e', $e, $sql);
