@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Auth\Auth;
+use App\Controllers\GroupPageController;
 use App\Core\CourseCover;
 use App\Core\Csrf;
 use App\Models\CourseModel;
@@ -10,12 +11,29 @@ use App\Models\CourseModel;
 /** @var array $courses */
 /** @var string $heading */
 /** @var bool $isStaff */
+/** @var list<array<string, mixed>> $avvisiGruppo i messaggi dei suoi gruppi non ancora letti (28/12) */
 /** @var bool|null $pagamentoInAttesa tornando da Stripe, il pagamento non ancora confermato (06/11) */
 /** @var array<int, array{disponibili: int, fatte: int, prossima: ?string}> $availability */
 ?>
 <div class="page-header">
     <h1><?= htmlspecialchars($heading) ?></h1>
 </div>
+
+<?php foreach ($avvisiGruppo as $avviso): ?>
+    <?php /* L'avviso al gruppo (28/12, titolo di Alessandro): solo qui, finche'
+             non preme «Ho letto». La forma dell'avviso di aggiornamento
+             dell'informativa. */ ?>
+    <div class="alert alert-info avviso-privacy" role="status">
+        <div>
+            <h2 class="sottotitolo" id="avviso-<?= (int) $avviso['id'] ?>">Messaggio per <?= htmlspecialchars(lcfirst(GroupPageController::titolo((string) $avviso['group_name']))) ?><?= $avviso['author_first_name'] === null ? '' : ' da ' . htmlspecialchars((string) $avviso['author_first_name']) ?></h2>
+            <?= nl2br(htmlspecialchars((string) $avviso['notice']), false) ?>
+        </div>
+        <form action="/avvisi/<?= (int) $avviso['id'] ?>/letto" method="post">
+            <?= Csrf::field() ?>
+            <button type="submit" class="btn btn-secondary" aria-describedby="avviso-<?= (int) $avviso['id'] ?>">Ho letto</button>
+        </form>
+    </div>
+<?php endforeach; ?>
 
 <?php if ($avvisoPrivacy ?? false): ?>
     <?php /* Privacy (18/11): solo qui, finche' lo studente non lo chiude. La x

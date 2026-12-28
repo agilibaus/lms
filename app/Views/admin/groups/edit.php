@@ -27,6 +27,7 @@ use App\Models\GroupModel;
 /** @var bool|null $puoEliminare solo l'admin elimina il gruppo (06/11) */
 /** @var array{in_programma: list<array{id: int, title: string, starts_at: string}>, conclusi: int, domande: int}|null $eliminazione (20/11) */
 /** @var bool|null $paginaApribile chi guarda apre la pagina del gruppo dei partecipanti (06/11) */
+/** @var bool $avvisabile chi guarda puo' scrivere un avviso al gruppo (28/12) */
 /** @var bool $gestisceMembri l'admin, o il tutor con «Membri dei gruppi» acceso */
 
 $groupId = (int) $group['id'];
@@ -54,6 +55,10 @@ $members = $ordineMembri->applica($members);
         <?= count($courses) === 1 ? '1 corso assegnato' : count($courses) . ' corsi assegnati' ?> ·
         <?php if ($paginaApribile ?? true): ?>
             <a href="<?= htmlspecialchars(Ritorno::link('/gruppi/' . $groupId, 'scheda-gruppo', $groupId)) ?>">vai al gruppo</a> ·
+        <?php endif; ?>
+        <?php /* L'avviso (28/12): chi pone la domanda del giro, non il supervisore. */ ?>
+        <?php if ($avvisabile): ?>
+            <a href="/admin/groups/<?= $groupId ?>/avviso">avvisa il gruppo</a> ·
         <?php endif; ?>
         <a href="<?= htmlspecialchars(Ritorno::link('/reports/groups/' . $groupId, 'scheda-gruppo', $groupId, $_GET)) ?>">vedi report</a>
     </p>

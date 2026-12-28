@@ -665,6 +665,7 @@ PAGINE_INTERNE.push(
     ['/admin/groups/' + SEMINATI.gruppo + '/edit', 'Modifica gruppo con corso (semina)'],
     // Le date dei moduli del gruppo (26/10): una tabella con un campo data
     // per riga, che sul telefono diventa schede.
+    ['/admin/groups/' + SEMINATI.gruppo + '/avviso', 'Avvisa il gruppo (semina)'],
     ['/admin/groups/' + SEMINATI.gruppo + '/courses/' + SEMINATI.corso + '/date', 'Date dei moduli del gruppo (semina)'],
     ['/reports/groups/' + SEMINATI.gruppo, 'Report per gruppo con certificato (semina)'],
     // Il gruppo da otto con il tutor al centro: e' il solo che fa un cerchio

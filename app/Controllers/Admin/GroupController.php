@@ -10,6 +10,7 @@ use App\Auth\GroupPeers;
 use App\Core\CampoContato;
 use App\Core\CorsiAPagamento;
 use App\Core\DataApertura;
+use App\Core\GiroDelCerchio;
 use App\Core\GroupLogo;
 use App\Core\Upload;
 use App\Core\View;
@@ -127,6 +128,7 @@ class GroupController extends AdminController
             'courses' => GroupModel::courses((int) $group['id']),
             'giaAperti' => GroupModuleDateModel::giaAperti((int) $group['id']),
             'incontri' => IncontriCorsoModel::delGruppo((int) $group['id']),
+            'avvisabile' => GiroDelCerchio::modera($group, (int) Auth::id(), Auth::role()),
             // Chi puo' creare un incontro, come in `LiveSessionController`.
             'creaIncontri' => Auth::can('course.edit'),
             // Dal 26/10: crea, elimina e assegna corsi solo l'admin; i membri

@@ -25,6 +25,7 @@ use App\Models\CertificateModel;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
 use App\Models\GroupModel;
+use App\Models\GroupNoticeModel;
 use App\Models\IncontriCorsoModel;
 use App\Models\LessonModel;
 use App\Models\LessonProgressModel;
@@ -68,6 +69,8 @@ class CourseController
             // Tornando da Stripe dopo la pagina d'attesa (06/11): l'avviso solo
             // finche' il pagamento non risulta registrato, cosi' ricaricando
             // sparisce da solo.
+            // Gli avvisi dei suoi gruppi, finche' non preme «Ho letto» (28/12).
+            'avvisiGruppo' => GroupNoticeModel::daLeggere((int) Auth::id()),
             // L'informativa privacy e' cambiata dall'ultima volta che lo
             // studente l'ha ricevuta (18/11): un avviso, finche' non lo chiude.
             'avvisoPrivacy' => Auth::hasRole('studente')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\BoardCategoryController;
 use App\Controllers\Admin\CourseController as AdminCourseController;
 use App\Controllers\Admin\GroupController as AdminGroupController;
+use App\Controllers\Admin\GroupNoticeController;
 use App\Controllers\Admin\PermissionController as AdminPermissionController;
 use App\Controllers\Admin\PrivacyController as AdminPrivacyController;
 use App\Controllers\Admin\SettingsController;
@@ -274,6 +275,12 @@ $router->post('/admin/groups/{id}/courses', [AdminGroupController::class, 'addCo
 $router->post('/admin/groups/{id}/courses/{courseId}/delete', [AdminGroupController::class, 'removeCourse']);
 $router->get('/admin/groups/{id}/courses/{courseId}/date', [AdminGroupController::class, 'moduleDatesForm']);
 $router->post('/admin/groups/{id}/courses/{courseId}/date', [AdminGroupController::class, 'saveModuleDates']);
+// L'avviso al gruppo (28/12): lo scrive il tutor o l'Amministratore, «Ho
+// letto» lo preme il partecipante in «I miei corsi».
+$router->get('/admin/groups/{id}/avviso', [GroupNoticeController::class, 'form']);
+$router->post('/admin/groups/{id}/avviso', [GroupNoticeController::class, 'store']);
+$router->post('/admin/groups/{id}/avviso/togli', [GroupNoticeController::class, 'destroy']);
+$router->post('/avvisi/{id}/letto', [GroupNoticeController::class, 'letto']);
 
 $router->get('/admin/courses', [AdminCourseController::class, 'index']);
 $router->get('/admin/courses/create', [AdminCourseController::class, 'createForm']);
