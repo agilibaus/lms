@@ -31,7 +31,10 @@
  *   8. i titoli h1, h2, h3 a 600; le etichette a 500;
  *   9. in un gruppo di scelte nessuna voce piu' grande o piu' pesante del
  *      titolo del gruppo (28/12, Alessandro: in «Nuovo corso» le voci erano
- *      in <strong>, piu' forti del loro titolo).
+ *      in <strong>, piu' forti del loro titolo);
+ *  10. in un riquadro nessun h3 piu' grande del suo h2 (28/12: «Il giro del
+ *      cerchio» era piu' piccolo della domanda), e «Nuova categoria» alla
+ *      misura del sottotitolo. Si misura anche dentro i `details` chiusi.
  *
  * E il piede della barra laterale: «Esci» sotto il nome, allineato, mai
  * attaccato, anche con un nome lunghissimo.
@@ -100,7 +103,7 @@ async function giroCompleto(browser) {
         }
         const coda = email ? ['/'] : ['/login', '/register', '/password/dimenticata', '/register/rinvia', '/privacy'];
         const viste = new Set();
-        const sbagli = { misure: [], caratteri: [], pesi: [], gruppi: [] };
+        const sbagli = { misure: [], caratteri: [], pesi: [], gruppi: [], sottotitoli: [] };
         let n = 0;
         while (coda.length && n < 600) {
             const u = coda.shift();
@@ -120,7 +123,22 @@ async function giroCompleto(browser) {
                 const PAROLA_DELLA_NUVOLA = new RegExp(nuvola);
                 const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                 const pagina = getComputedStyle(document.body).fontFamily;
-                const out = { misure: [], caratteri: [], pesi: [], gruppi: [] };
+                const out = { misure: [], caratteri: [], pesi: [], gruppi: [], sottotitoli: [] };
+                document.querySelectorAll('main details').forEach((d) => { d.open = true; });
+                for (const riquadro of document.querySelectorAll('.card')) {
+                    const titolo = riquadro.querySelector('h2');
+                    if (!titolo || titolo.getClientRects().length === 0) continue;
+                    const misura = (e) => parseFloat(getComputedStyle(e).fontSize);
+                    for (const h of riquadro.querySelectorAll('h3')) {
+                        if (h.getClientRects().length > 0 && misura(h) > misura(titolo) + 0.05) {
+                            out.sottotitoli.push('«' + h.textContent.trim().slice(0, 30) + '» ' + misura(h) + ' sotto «' + titolo.textContent.trim().slice(0, 30) + '» ' + misura(titolo));
+                        }
+                    }
+                }
+                for (const h of document.querySelectorAll('.bacheca-cat-admin-nuova')) {
+                    const m = parseFloat(getComputedStyle(h).fontSize);
+                    if (Math.abs(m - 1.05 * rem) > 0.05) out.sottotitoli.push('«' + h.textContent.trim() + '» ' + m);
+                }
                 for (const e of document.querySelectorAll('body *')) {
                     if (e.closest('svg, .tox, iframe, .sr-only, code, pre, script, style')) continue;
                     const ctrl = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.tagName);
@@ -168,6 +186,7 @@ async function giroCompleto(browser) {
         check(ruolo + ': un solo carattere', sbagli.caratteri.length === 0, unici(sbagli.caratteri));
         check(ruolo + ': titoli a 600, etichette a 500', sbagli.pesi.length === 0, unici(sbagli.pesi));
         check(ruolo + ': nessuna scelta piu\' forte del titolo del suo gruppo', sbagli.gruppi.length === 0, unici(sbagli.gruppi));
+        check(ruolo + ': nei riquadri nessun sottotitolo piu\' grande del titolo', sbagli.sottotitoli.length === 0, unici(sbagli.sottotitoli));
         await ctx.close();
     }
 }

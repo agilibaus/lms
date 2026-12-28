@@ -2297,7 +2297,7 @@ async function esitoPost(page, url, campi, paginaToken = '/profilo') {
                     };
                 });
             };
-            const TITOLI = ['Prossimo incontro del gruppo · 16px 600 · dà il nome', 'Il giro del cerchio · 16px 600 · dà il nome'];
+            const TITOLI = ['Prossimo incontro del gruppo · 19.2px 600 · dà il nome', 'Il giro del cerchio · 19.2px 600 · dà il nome'];
             const titoliGiusti = (chi, r) => check(chi + ' → «Prossimo incontro del gruppo» e «Il giro del cerchio» sono titoli veri da 16 px seminero',
                 JSON.stringify(r.titoli) === JSON.stringify(TITOLI), ['misurato ' + JSON.stringify(r.titoli)]);
 

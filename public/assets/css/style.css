@@ -7587,10 +7587,6 @@ fieldset.checkbox-group .form-hint {
    h3. Con .card davanti per battere .card h2. */
 .card .gruppo-riquadro-titolo {
     margin: 0 0 var(--spazio-piccolo);
-    font-size: var(--fs-testo);
-    font-weight: 600;
-    letter-spacing: normal;
-    color: var(--color-text);
 }
 
 .gruppo-incontro {
@@ -9161,7 +9157,6 @@ details[open] > summary .obiettivo-se-aperto {
 
 .card .bacheca-cat-admin-nuova {
     margin: var(--spazio-largo) 0 0;
-    font-size: var(--fs-testo);
 }
 
 .bacheca-cat-admin-azioni .form-hint {
@@ -9305,8 +9300,6 @@ details[open] > summary .obiettivo-se-aperto {
     align-items: center;
     gap: var(--spazio-piccolo);
     margin: var(--spazio-medio) 0 0;
-    font-size: var(--fs-secondario);
-    font-weight: 600;
 }
 
 .bacheca-colore-intensita input[type="range"] {
