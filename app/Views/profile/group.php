@@ -272,7 +272,7 @@ $ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
 
                 <?php if ($partecipa && ($mia === null || $mia['hidden_at'] === null)): ?>
                     <?php $valore = $daRiprendere['answer'] ?? ($mia['answer'] ?? ''); ?>
-                    <?php $modulo = '<form action="/gruppi/' . $gid . '/risposta' . $ramo . '" method="post" class="giro-modulo">'
+                    <?php $modulo = '<form action="/gruppi/' . $gid . '/risposta' . $ramo . '" method="post" class="form giro-modulo">'
                         . Csrf::field()
                         . '<input type="hidden" name="question_id" value="' . (int) $domanda['id'] . '">'
                         . CampoContato::html('giro-risposta', 'La tua risposta', 'answer', GroupQuestionModel::MAX_RISPOSTA, (string) $valore, 3)
@@ -303,7 +303,7 @@ $ramo = isset($corso) ? '?corso=' . (int) $corso['id'] : '';
                     <h2 class="gruppo-riquadro-titolo" id="giro-titolo">Il giro del cerchio</h2>
                     <p class="nota giro-spiega">Fai una domanda al gruppo: i partecipanti rispondono in una o due righe, e le risposte si leggono qui. Resta aperta finché non ne fai una nuova.</p>
                 <?php endif; ?>
-                <?php $nuova = '<form action="/gruppi/' . $gid . '/domanda' . $ramo . '" method="post" class="giro-modulo">'
+                <?php $nuova = '<form action="/gruppi/' . $gid . '/domanda' . $ramo . '" method="post" class="form giro-modulo">'
                     . Csrf::field()
                     . CampoContato::html('giro-domanda', 'La domanda al gruppo', 'question', GroupQuestionModel::MAX_DOMANDA, '', 3)
                     . ($domanda !== null ? '<p class="form-hint">La domanda di adesso, con le sue risposte, passa fra le domande passate.</p>' : '')

@@ -110,7 +110,7 @@ use App\Core\QuizScoring;
                             <textarea id="aperta-<?= $qid ?>" name="open[<?= $qid ?>]" rows="4"
                                       maxlength="<?= QuizController::MAX_OPEN_CHARS ?>" required
                                       aria-describedby="resta-<?= $qid ?>"
-                                      class="quiz-open-answer"></textarea>
+                                      class="quiz-open-answer campo"></textarea>
                         </div>
                     <?php else: ?>
                     <?php /* `fieldset` e non solo un paragrafo: le opzioni di una
