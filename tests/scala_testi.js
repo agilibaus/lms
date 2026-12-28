@@ -28,7 +28,10 @@
  *      dentro un disegno (iniziali, icone, nuvola delle Tre parole) e il
  *      codice;
  *   7. un solo carattere, quello della pagina;
- *   8. i titoli h1, h2, h3 a 600; le etichette a 500.
+ *   8. i titoli h1, h2, h3 a 600; le etichette a 500;
+ *   9. in un gruppo di scelte nessuna voce piu' grande o piu' pesante del
+ *      titolo del gruppo (28/12, Alessandro: in «Nuovo corso» le voci erano
+ *      in <strong>, piu' forti del loro titolo).
  *
  * E il piede della barra laterale: «Esci» sotto il nome, allineato, mai
  * attaccato, anche con un nome lunghissimo.
@@ -97,7 +100,7 @@ async function giroCompleto(browser) {
         }
         const coda = email ? ['/'] : ['/login', '/register', '/password/dimenticata', '/register/rinvia', '/privacy'];
         const viste = new Set();
-        const sbagli = { misure: [], caratteri: [], pesi: [] };
+        const sbagli = { misure: [], caratteri: [], pesi: [], gruppi: [] };
         let n = 0;
         while (coda.length && n < 600) {
             const u = coda.shift();
@@ -117,7 +120,7 @@ async function giroCompleto(browser) {
                 const PAROLA_DELLA_NUVOLA = new RegExp(nuvola);
                 const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                 const pagina = getComputedStyle(document.body).fontFamily;
-                const out = { misure: [], caratteri: [], pesi: [] };
+                const out = { misure: [], caratteri: [], pesi: [], gruppi: [] };
                 for (const e of document.querySelectorAll('body *')) {
                     if (e.closest('svg, .tox, iframe, .sr-only, code, pre, script, style')) continue;
                     const ctrl = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.tagName);
@@ -138,6 +141,21 @@ async function giroCompleto(browser) {
                     if (/^h[123]$/.test(e.tagName.toLowerCase()) && c.fontWeight !== '600') out.pesi.push(nome + ' «' + t + '» ' + c.fontWeight);
                     if (e.tagName === 'LABEL' && !e.closest('.campo-contato-testa, .tp-scelta, .checkbox-label') && !e.classList.contains('checkbox-label') && c.fontWeight !== '500') out.pesi.push(nome + ' «' + t + '» ' + c.fontWeight);
                 }
+                for (const f of document.querySelectorAll('fieldset')) {
+                    const legenda = f.querySelector(':scope > legend:not(.sr-only)');
+                    if (!legenda || legenda.getClientRects().length === 0) continue;
+                    const forza = (e) => { const c = getComputedStyle(e); return [parseFloat(c.fontSize), Number(c.fontWeight)]; };
+                    const [misura, peso] = forza(legenda.querySelector('h2, h3') || legenda);
+                    for (const voce of f.querySelectorAll('label:has(input[type="radio"], input[type="checkbox"])')) {
+                        for (const e of [voce, ...voce.querySelectorAll('*')]) {
+                            if (e.getClientRects().length === 0 || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim())) continue;
+                            const [m, p] = forza(e);
+                            if (m > misura + 0.05 || p > peso) {
+                                out.gruppi.push('«' + e.textContent.trim().slice(0, 30) + '» ' + m + '/' + p + ' sotto «' + legenda.textContent.trim().slice(0, 30) + '» ' + misura + '/' + peso);
+                            }
+                        }
+                    }
+                }
                 return out;
             }, [FUORI, MISURE, PAROLA_DELLA_NUVOLA.source]);
             for (const k of Object.keys(sbagli)) esito[k].forEach((x) => sbagli[k].push(dove + ': ' + x));
@@ -149,6 +167,7 @@ async function giroCompleto(browser) {
         check(ruolo + ': ogni testo a una misura della scala', sbagli.misure.length === 0, unici(sbagli.misure));
         check(ruolo + ': un solo carattere', sbagli.caratteri.length === 0, unici(sbagli.caratteri));
         check(ruolo + ': titoli a 600, etichette a 500', sbagli.pesi.length === 0, unici(sbagli.pesi));
+        check(ruolo + ': nessuna scelta piu\' forte del titolo del suo gruppo', sbagli.gruppi.length === 0, unici(sbagli.gruppi));
         await ctx.close();
     }
 }

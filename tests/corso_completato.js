@@ -90,11 +90,11 @@ const scelta = (page) => page.evaluate(() => {
     }
     const sinistra = (e) => Math.round(e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingLeft));
     return {
-        voci: [...f.querySelectorAll('strong')].map((e) => e.textContent.trim()),
+        voci: [...f.querySelectorAll('.quiz-tipo-scelta > span')].map((e) => e.firstChild.textContent.trim()),
         scelta: f.querySelector('input:checked')?.value ?? null,
         spenta: f.disabled,
         frase: f.querySelector('#completato-hint').textContent.trim(),
-        allineata: sinistra(f.querySelector('legend')) === sinistra(document.querySelector('label[for="title"]')),
+        allineata: sinistra(f.querySelector('legend h3')) === sinistra(document.querySelector('label[for="title"]')),
         larga: document.documentElement.scrollWidth <= innerWidth,
     };
 });

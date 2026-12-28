@@ -13,12 +13,15 @@ use App\Core\Csrf;
 
 <?php require __DIR__ . '/../_flash.php'; ?>
 
-<form action="/admin/courses" method="post" class="form">
-    <?= Csrf::field() ?>
-    <?php require __DIR__ . '/_fields.php'; ?>
+<section class="card">
+    <h2>Dati del corso</h2>
+    <form action="/admin/courses" method="post" class="form">
+        <?= Csrf::field() ?>
+        <?php require __DIR__ . '/_fields.php'; ?>
 
-    <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Crea corso</button>
-        <a href="/admin/courses" class="btn btn-secondary">Annulla</a>
-    </div>
-</form>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Crea corso</button>
+            <a href="/admin/courses" class="btn btn-secondary">Annulla</a>
+        </div>
+    </form>
+</section>

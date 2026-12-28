@@ -37,18 +37,6 @@ use App\Core\TestoBreve;
     (string) ($course['description'] ?? ''), 4, capolettera: true) ?>
 <script src="<?= App\Core\Risorsa::url('/assets/js/quiz-open-count.js') ?>"></script>
 
-<?php /* Il supervisore non pubblica (30/10): la casella c'e', spenta, con la
-         frase; il server la ignora comunque. */ ?>
-<?php $nonPubblica = \App\Auth\Auth::hasRole('supervisore'); ?>
-<label class="checkbox-label">
-    <input type="checkbox" name="is_published" value="1" <?= !empty($course['is_published']) ? 'checked' : '' ?>
-           <?= $nonPubblica ? 'disabled aria-describedby="pubblica-admin-hint"' : '' ?>>
-    Pubblicato (una bozza resta visibile solo allo staff)
-</label>
-<?php if ($nonPubblica): ?>
-    <p class="form-hint" id="pubblica-admin-hint">Il corso lo pubblica l’Amministratore.</p>
-<?php endif; ?>
-
 <?php /* «Tre parole» (21/10): spenta di partenza. Accesa, si chiedono per
          i moduli completati da quel momento in poi (`App\Core\TreParole`). */ ?>
 <label class="checkbox-label">
@@ -60,6 +48,19 @@ use App\Core\TestoBreve;
     Lo studente scrive le prime tre parole che gli vengono in mente collegate al modulo completato;
     le leggono il tutor del gruppo e l'Amministratore.
 </p>
+
+<h3>Pubblicazione e iscrizioni</h3>
+<?php /* Il supervisore non pubblica (30/10): la casella c'e', spenta, con la
+         frase; il server la ignora comunque. */ ?>
+<?php $nonPubblica = \App\Auth\Auth::hasRole('supervisore'); ?>
+<label class="checkbox-label">
+    <input type="checkbox" name="is_published" value="1" <?= !empty($course['is_published']) ? 'checked' : '' ?>
+           <?= $nonPubblica ? 'disabled aria-describedby="pubblica-admin-hint"' : '' ?>>
+    Pubblicato (una bozza resta visibile solo allo staff)
+</label>
+<?php if ($nonPubblica): ?>
+    <p class="form-hint" id="pubblica-admin-hint">Il corso lo pubblica l’Amministratore.</p>
+<?php endif; ?>
 
 <label for="enrollment_mode">Come ci si iscrive</label>
 <?php
@@ -141,19 +142,19 @@ $completato = (string) ($course['completato_con'] ?? '');
 $bloccato = (bool) ($completatoBloccato ?? false);
 ?>
 <fieldset class="quiz-tipo" id="corso-completato" aria-describedby="completato-hint" <?= $bloccato ? 'disabled' : '' ?>>
-    <legend>Il corso è completato quando lo studente ha</legend>
+    <legend><h3>Il corso è completato quando lo studente ha</h3></legend>
     <label class="quiz-tipo-scelta">
         <input type="radio" name="completato_con" value="lezioni" required <?= $completato === 'lezioni' ? 'checked' : '' ?>>
-        <span><strong>Completato tutte le lezioni</strong> <span class="form-hint">Per completare il corso non serve superare i questionari, tranne quelli obbligatori.</span></span>
+        <span>Completato tutte le lezioni <span class="form-hint">Per completare il corso non serve superare i questionari, tranne quelli obbligatori.</span></span>
     </label>
     <label class="quiz-tipo-scelta">
         <input type="radio" name="completato_con" value="questionari" required <?= $completato === 'questionari' ? 'checked' : '' ?>>
-        <span><strong>Completato tutte le lezioni e superato tutti i questionari</strong> <span class="form-hint">Compresa la verifica finale, se c’è.</span></span>
+        <span>Completato tutte le lezioni e superato tutti i questionari <span class="form-hint">Compresa la verifica finale, se c’è.</span></span>
     </label>
     <?php /* In piu' a una delle due (27/12, Alessandro; `IncontriCorsoModel`). */ ?>
     <label class="quiz-tipo-scelta">
         <input type="checkbox" name="incontri_contano" value="1" <?= (int) ($course['incontri_contano'] ?? 0) === 1 ? 'checked' : '' ?>>
-        <span><strong>E partecipato a tutti gli incontri dal vivo</strong> <span class="form-hint">Quelli collegati a un modulo del corso. Il tutor li mette tutti in calendario all’inizio.</span></span>
+        <span>E partecipato a tutti gli incontri dal vivo <span class="form-hint">Quelli collegati a un modulo del corso. Il tutor li mette tutti in calendario all’inizio.</span></span>
     </label>
     <p class="form-hint" id="completato-hint">
         <?= $bloccato
