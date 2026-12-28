@@ -36,7 +36,9 @@ const BASE = process.env.LMS_URL || 'http://127.0.0.1:8123';
 const PASSWORD = process.env.LMS_PASS || 'Password1!';
 const RADICE = path.join(__dirname, '..');
 const NOME = 'Accademia di Prova';
-const CHIAVI = ['BRAND_NAME', 'BRAND_LOGO', 'BRAND_FAVICON'];
+// Anche l'ente degli attestati (12/12): se c'e', sull'attestato prende il
+// posto del nome. Si toglie durante la prova e si rimette alla fine.
+const CHIAVI = ['BRAND_NAME', 'BRAND_LOGO', 'BRAND_FAVICON', 'CERT_ENTE'];
 
 const AIUTO_LOGO = 'Quadrato: PNG, JPG o WebP, fino a 1 MB. Compare in alto nella barra laterale, nelle pagine di accesso e nell\'attestato. Se lo rimuovi senza caricarne un altro, torna il fiore di Pistacchio.';
 const AIUTO_FAVICON = 'L’icona nella scheda del browser. Quadrata: PNG, JPG o WebP, fino a 1 MB; le misure più diffuse sono 32 × 32 e 48 × 48 pixel, e 180 × 180 per l’icona sul telefono. Se manca, o la rimuovi senza caricarne un’altra, si usa il logo; senza logo, il fiore di Pistacchio.';

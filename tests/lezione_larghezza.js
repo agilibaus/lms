@@ -50,13 +50,11 @@ const lezione = execFileSync('php', ['-r', 'require "vendor/autoload.php"; requi
             await page.goto(BASE + '/lessons/' + lezione);
 
             const r = await page.evaluate(() => {
-                const main = document.querySelector('.main-content');
-                const s = getComputedStyle(main);
-                const colonna = main.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+                // La colonna, dal 07/12: prima era l'area principale.
+                const colonna = document.querySelector('.contenuto-pagina').getBoundingClientRect().width;
                 return {
                     testo: Math.round(document.querySelector('.lesson-content').getBoundingClientRect().width),
                     colonna: Math.round(colonna),
-                    main: Math.round(main.getBoundingClientRect().width),
                     scorre: document.documentElement.scrollWidth > window.innerWidth,
                 };
             });
@@ -65,7 +63,7 @@ const lezione = execFileSync('php', ['-r', 'require "vendor/autoload.php"; requi
                 check('telefono: il testo sta nello schermo, senza scorrere di lato', !r.scorre && r.testo <= r.colonna, [JSON.stringify(r)]);
             } else {
                 check(`${larghezza} px: il testo è largo quanto la colonna`, Math.abs(r.testo - r.colonna) <= 1, [JSON.stringify(r)]);
-                check(`${larghezza} px: la colonna resta al massimo 1080 px`, r.main <= 1080, [JSON.stringify(r)]);
+                check(`${larghezza} px: la colonna resta al massimo 1080 px`, r.colonna <= 1080, [JSON.stringify(r)]);
             }
             await page.close();
         }

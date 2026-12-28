@@ -55,7 +55,8 @@ async function leggi(page) {
         scheda: document.title,
         h1: [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()).filter((t) => t !== 'Pistacchio LMS'),
         frase: (document.querySelector('main .card p, .alert-error') || {}).textContent?.trim() || '',
-        pulsante: [...document.querySelectorAll('a.btn')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+        // Non «Dona», nella barra laterale (07/12).
+        pulsante: [...document.querySelectorAll('a.btn')].filter((a) => !a.closest('.sidebar')).map((a) => [a.textContent.trim(), a.getAttribute('href')]),
         barra: !!document.querySelector('.sidebar, nav[aria-label]'),
         cornice: !!document.querySelector('.auth-body-split, .auth-body, .auth-card, .auth-split'),
     }));

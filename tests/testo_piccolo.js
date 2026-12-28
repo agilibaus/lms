@@ -88,7 +88,7 @@ const a092 = (rem) => rem !== null && Math.abs(rem - 0.92) < 0.005;
 
         const report = fs.readFileSync(path.join(RADICE, 'app/Views/reports/student.php'), 'utf8');
         check('Report dello studente, «Completato il …, prima che il corso cambiasse.» con riquadro-intro',
-            /<p class="riquadro-intro">\s*Completato il [^\n]*prima che il corso cambiasse\./.test(report));
+            /<p class="riquadro-intro">\s*Completato il (?:(?!<\/p>)[\s\S])*prima che il corso cambiasse\./.test(report));
     } finally {
         await browser.close();
     }
