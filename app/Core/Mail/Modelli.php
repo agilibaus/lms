@@ -278,7 +278,8 @@ final class Modelli
                 'gruppo' => 'corso',
                 'titolo' => 'Nuovo modulo disponibile',
                 'quando' => 'Quando si apre un modulo con una data di apertura (comando pianificato): agli studenti attivi iscritti '
-                    . 'prima dell’apertura, non a chi ha il modulo ancora chiuso da un questionario.',
+                    . 'prima dell’apertura, non a chi ha il modulo ancora chiuso da un questionario. '
+                    . 'A chi è importato da un file arriva dopo «Il tuo accesso».',
                 'oggetto' => 'EMAIL_MODULO_OGGETTO',
                 'testo' => 'EMAIL_MODULO_TESTO',
                 'predefinito' => [

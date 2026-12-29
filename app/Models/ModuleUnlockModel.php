@@ -38,6 +38,10 @@ class ModuleUnlockModel
      * passata, anche settimane dopo. Il modulo chiuso da un questionario non
      * superato lo esclude il comando, che sa calcolarlo (`CourseAccess`).
      *
+     * Non chi aspetta ancora «Il tuo accesso» (29/12, Alessandro): importato
+     * da un file, senza la password non potrebbe aprire il modulo. Lo riceve
+     * al primo giro dopo l'accesso, come l'invito agli incontri.
+     *
      * La data e' quella dello studente (26/10): del suo gruppo, se ne ha
      * una, altrimenti del corso. Una classe che comincia a marzo riceve
      * l'avviso quando il modulo si apre per lei.
@@ -69,6 +73,7 @@ class ModuleUnlockModel
                AND c.is_published = 1
                AND u.is_active = 1
                AND u.role = 'studente'
+               AND u.invite_pending = 0
                AND e.enrolled_at <= {$data}
                AND n.id IS NULL
              ORDER BY {$data}, m.id, u.id

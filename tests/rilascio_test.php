@@ -259,6 +259,18 @@ try {
     );
     check('e dopo la presa in carico non e piu in sospeso', $ancora === []);
 
+    // Importato da un file (29/12): prima «Il tuo accesso», poi l'avviso.
+    $importato = $utente('importato', 1);
+    $iscrivi->execute(['u' => $importato, 'c' => $corso, 'ore' => 24]);
+    $avvisato = static fn (): bool => array_filter(
+        ModuleUnlockModel::pending(),
+        static fn (array $r): bool => (int) $r['module_id'] === $chiuso && (int) $r['user_id'] === $importato
+    ) !== [];
+    $pdo->prepare('UPDATE users SET invite_pending = 1 WHERE id = :u')->execute(['u' => $importato]);
+    check('chi aspetta ancora «Il tuo accesso» non e\' fra gli avvisi', !$avvisato());
+    \App\Models\UserModel::markInviteSent($importato);
+    check('partito l\'accesso, si\'', $avvisato());
+
     // Il modulo dopo il chiuso, con una data passata anche lui: per la data
     // e' aperto, ma il questionario del modulo prima non e' superato. Il
     // comando lo prende in carico senza mandare niente.
