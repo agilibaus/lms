@@ -25,7 +25,9 @@ use App\Models\ModuleModel;
 use App\Core\Agenda;
 use App\Core\Avvisi;
 use App\Core\Database;
+use App\Core\DataApertura;
 use App\Core\Ricorrenza;
+use App\Core\SerieIncontri;
 use App\Core\Mail\CodaEmail;
 use App\Core\Errore;
 
@@ -52,6 +54,9 @@ class LiveSessionController
     public const MAX_ANNI_AVANTI = \App\Core\DataApertura::MAX_ANNI_AVANTI;
     public const ERRORE_INIZIO_LONTANO = \App\Core\DataApertura::ERRORE_LONTANA;
     public const ERRORE_DURATA = 'La sessione dura più di 24 ore: controlla la data di fine.';
+
+    /** In coda agli avvisi di un incontro rimasto senza link (29/12, Alessandro). */
+    private const SENZA_LINK = ' In assenza del link, il promemoria del giorno non parte.';
 
     public function index(array $params = []): void
     {
@@ -118,6 +123,7 @@ class LiveSessionController
             // Il corso dell'incontro e' in bozza: gli inviti partono quando
             // viene pubblicato (06/11, 06/12).
             'inBozza' => LiveSessionModel::inBozza($session),
+            'successivi' => $canManage ? $this->successivi($session) : [],
         ]);
     }
 
@@ -221,7 +227,8 @@ class LiveSessionController
 
     /**
      * Crea gli incontri di una ripetizione (25/12, Alessandro). Dopo, ognuno
-     * e' un incontro come gli altri: si modifica e si elimina da solo.
+     * e' un incontro come gli altri: si modifica e si elimina da solo o, dal
+     * 29/12, insieme ai successivi (`SerieIncontri`).
      *
      * Prima gli eventi su Google, poi le righe tutte insieme in una
      * transazione: il giro di `bin/avvisi`, che puo' partire nel frattempo,
@@ -270,14 +277,14 @@ class LiveSessionController
             if ($errore !== null) {
                 error_log('[Google] ' . $errore);
                 $avviso = sprintf(
-                    'Google ha rifiutato la richiesta (%s): %d %s senza link Meet. Aprili per riprovare la sincronizzazione o inserire un link a mano.',
+                    'Google ha rifiutato la richiesta (%s): %d %s senza link Meet. Aprili per riprovare la sincronizzazione o inserire un link a mano.' . self::SENZA_LINK,
                     $errore,
                     count($orari) - count($eventi),
                     count($orari) - count($eventi) === 1 ? 'incontro è' : 'incontri sono'
                 );
             }
         } elseif ($data['meet_link'] === null) {
-            $avviso = 'Google Calendar non è configurato: gli incontri sono stati salvati senza link Meet, puoi inserirne uno manualmente.';
+            $avviso = 'Google Calendar non è configurato: gli incontri sono stati salvati senza link Meet, puoi inserirne uno manualmente.' . self::SENZA_LINK;
         }
 
         $pdo = Database::connection();
@@ -298,6 +305,10 @@ class LiveSessionController
                     $data['meet_link'] ?? $eventi[$i]['meet_link'] ?? null,
                     (int) Auth::id()
                 );
+            }
+
+            if (count($ids) > 1) {
+                LiveSessionModel::segnaSerie($ids);
             }
 
             $pdo->commit();
@@ -346,6 +357,7 @@ class LiveSessionController
         View::render('live/form', [
             'pageTitle' => 'Modifica sessione',
             'session' => $session,
+            'successivi' => $this->successivi($session),
             'modules' => $this->moduleOptions(),
             'groups' => $gruppi = $this->groupOptions(),
             'corsiDeiGruppi' => GroupModel::corsiDi(array_map(static fn (array $g): int => (int) $g['id'], $gruppi)),
@@ -381,17 +393,47 @@ class LiveSessionController
         $primaFine = (string) $session['ends_at'];
         $orarioCambiato = $data['starts_at'] !== $primaInizio || $data['ends_at'] !== $primaFine;
 
-        LiveSessionModel::update(
-            $id,
-            $data['module_id'],
-            $data['group_id'],
-            $data['title'],
-            $data['description'],
-            $data['starts_at'],
-            $data['ends_at']
-        );
+        // I successivi della serie, se si e' scelto di spostarli insieme
+        // (29/12): solo data e ora, il resto e' di questo incontro.
+        $successivi = $orarioCambiato && ($_POST['successivi'] ?? '') === '1' ? $this->successivi($session) : [];
+        $spostati = [];
 
-        self::ricalcola($data['module_id'], $session['module_id']);
+        foreach ($successivi as $s) {
+            $nuovi = SerieIncontri::sposta(['starts_at' => $primaInizio, 'ends_at' => $primaFine], $data, $s);
+
+            if (DataApertura::troppoLontana($nuovi['starts_at'])) {
+                $this->fail('Spostandoli tutti, gli ultimi incontri sarebbero oltre due anni da oggi: controlla la data di inizio.', $redirect);
+            }
+
+            $spostati[] = $nuovi + $s;
+        }
+
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            LiveSessionModel::update(
+                $id,
+                $data['module_id'],
+                $data['group_id'],
+                $data['title'],
+                $data['description'],
+                $data['starts_at'],
+                $data['ends_at']
+            );
+
+            foreach ($spostati as $s) {
+                LiveSessionModel::spostaA((int) $s['id'], $s['starts_at'], $s['ends_at']);
+            }
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+
+            throw $e;
+        }
+
+        self::ricalcola($data['module_id'], $session['module_id'], ...array_column($spostati, 'module_id'));
 
         // Il link incollato a mano ha la precedenza e stacca la sessione da Google.
         $linkManuale = $data['meet_link'] !== null && $data['meet_link'] !== $session['meet_link'];
@@ -401,6 +443,7 @@ class LiveSessionController
         }
 
         $warning = $linkManuale ? null : $this->syncGoogleEvent($session, $data);
+        $warning = $this->allineaSuccessivi($spostati) ?? $warning;
 
         if ($warning !== null) {
             $_SESSION['flash_error'] = $warning;
@@ -410,7 +453,10 @@ class LiveSessionController
             ? 'Sessione aggiornata con il link inserito manualmente.'
             : 'Sessione aggiornata.';
 
-        if ($orarioCambiato) {
+        if ($spostati !== []) {
+            $messaggio .= (count($spostati) === 1 ? ' Spostato anche l’incontro dopo.' : ' Spostati anche i ' . count($spostati) . ' incontri dopo.')
+                . $this->notifyChanges([$session, ...$successivi]);
+        } elseif ($orarioCambiato) {
             $messaggio .= ' ' . $this->notifyChange($id, $primaInizio, $primaFine);
         }
 
@@ -432,6 +478,13 @@ class LiveSessionController
         if ($session === null) {
             $this->notFound('Sessione non trovata.');
             return;
+        }
+
+        // Insieme ai successivi della serie (29/12, Alessandro).
+        $successivi = ($_POST['successivi'] ?? '') === '1' ? $this->successivi($session) : [];
+
+        if ($successivi !== []) {
+            $this->eliminaSerie([$session, ...$successivi]);
         }
 
         $warning = null;
@@ -470,6 +523,130 @@ class LiveSessionController
         }
 
         $this->success($messaggio . self::ultimoDopo($session), '/live');
+    }
+
+    /**
+     * Elimina piu' incontri di una serie, con una sola email a testa. Un
+     * evento che Google non toglie non ferma gli altri incontri; dopo il
+     * primo rifiuto non si insiste, o una rete ferma terrebbe la pagina ad
+     * aspettare una volta per incontro.
+     *
+     * @param non-empty-list<array<string, mixed>> $incontri in ordine di data
+     */
+    private function eliminaSerie(array $incontri): never
+    {
+        ignore_user_abort(true);
+        set_time_limit(0);
+
+        $calendar = MeetCalendar::fromEnv();
+        $conEvento = array_values(array_filter($incontri, static fn (array $s): bool => !empty($s['google_event_id'])));
+
+        foreach ($conEvento as $i => $s) {
+            try {
+                MeetCalendar::riprova(static fn () => $calendar?->deleteEvent((string) $s['google_event_id']));
+            } catch (GoogleException $e) {
+                error_log('[Google] ' . $e->getMessage());
+                $restano = count($conEvento) - $i;
+                $_SESSION['flash_error'] = 'Sessioni eliminate, ma '
+                    . ($restano === 1 ? 'un evento va rimosso' : $restano . ' eventi vanno rimossi')
+                    . ' a mano da Google Calendar: ' . $e->getMessage();
+                break;
+            }
+        }
+
+        // Prima di cancellare: dopo, gli inviti non ci sono piu'.
+        $persone = LiveSessionNotifier::perPersona($incontri);
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            foreach ($incontri as $s) {
+                LiveSessionModel::delete((int) $s['id']);
+            }
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+
+            throw $e;
+        }
+
+        self::ricalcola(...array_column($incontri, 'module_id'));
+
+        $messaggio = count($incontri) . ' sessioni eliminate.';
+
+        if ($persone !== []) {
+            $messaggio .= ' ' . LiveSessionNotifier::summary(LiveSessionNotifier::cancellations($persone), 'Avvisi di annullamento');
+        }
+
+        $this->success($messaggio . self::ultimoDopo($incontri[0]), '/live');
+    }
+
+    /**
+     * I successivi della serie che chi guarda puo' gestire: un tutor non
+     * tocca un incontro passato nel frattempo a un gruppo non suo.
+     *
+     * @param array<string, mixed> $session
+     * @return list<array<string, mixed>>
+     */
+    private function successivi(array $session): array
+    {
+        return array_values(array_filter(LiveSessionModel::successivi($session), $this->inScope(...)));
+    }
+
+    /**
+     * Allinea gli eventi Google dei successivi spostati. Torna l'avviso, se
+     * Google ne ha rifiutato uno: dal primo rifiuto non si insiste.
+     *
+     * @param list<array<string, mixed>> $spostati con gli orari nuovi
+     */
+    private function allineaSuccessivi(array $spostati): ?string
+    {
+        $conEvento = array_values(array_filter($spostati, static fn (array $s): bool => !empty($s['google_event_id'])));
+
+        if ($conEvento === []) {
+            return null;
+        }
+
+        ignore_user_abort(true);
+        set_time_limit(0);
+
+        foreach ($conEvento as $i => $s) {
+            if (($avviso = $this->syncGoogleEvent($s, $s)) !== null) {
+                $restano = count($conEvento) - $i;
+
+                return $restano === 1
+                    ? $avviso
+                    : $avviso . ' Vale per ' . $restano . ' degli incontri dopo: aprili e salvali per riprovare.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Una sola email a testa con tutti gli incontri spostati (29/12). Le
+     * righe si rileggono: servono i dati aggiornati.
+     *
+     * @param non-empty-list<array<string, mixed>> $prima gli incontri com'erano
+     */
+    private function notifyChanges(array $prima): string
+    {
+        $orari = [];
+        $adesso = [];
+
+        foreach ($prima as $s) {
+            $nuovo = LiveSessionModel::find((int) $s['id']);
+
+            if ($nuovo !== null && !$this->isOver($nuovo)) {
+                $orari[(int) $s['id']] = ['starts_at' => (string) $s['starts_at'], 'ends_at' => (string) $s['ends_at']];
+                $adesso[] = $nuovo;
+            }
+        }
+
+        $esito = LiveSessionNotifier::changes($adesso, $orari);
+
+        return $esito['recipients'] === 0 ? '' : ' ' . LiveSessionNotifier::summary($esito, 'Avvisi del cambio di orario');
     }
 
     /**
@@ -641,7 +818,7 @@ class LiveSessionController
         $this->success(
             $event['meet_link'] !== null
                 ? 'Evento creato su Google Calendar con link Meet.'
-                : 'Evento creato su Google Calendar, ma senza link Meet: verifica la delega a livello di dominio.',
+                : 'Evento creato su Google Calendar, ma senza link Meet: verifica la delega a livello di dominio.' . self::SENZA_LINK,
             '/live/' . $id
         );
     }
@@ -848,7 +1025,7 @@ class LiveSessionController
         $calendar = MeetCalendar::fromEnv();
 
         if ($calendar === null) {
-            return [null, null, 'Google Calendar non è configurato: la sessione è stata salvata senza link Meet, puoi inserirne uno manualmente.'];
+            return [null, null, 'Google Calendar non è configurato: la sessione è stata salvata senza link Meet, puoi inserirne uno manualmente.' . self::SENZA_LINK];
         }
 
         try {
@@ -861,7 +1038,7 @@ class LiveSessionController
         } catch (GoogleException $e) {
             error_log('[Google] ' . $e->getMessage());
 
-            return [null, null, 'Sessione salvata, ma Google ha rifiutato la richiesta (' . $e->getMessage() . '). Puoi inserire un link Meet manuale o riprovare la sincronizzazione.'];
+            return [null, null, 'Sessione salvata, ma Google ha rifiutato la richiesta (' . $e->getMessage() . '). Puoi inserire un link Meet manuale o riprovare la sincronizzazione.' . self::SENZA_LINK];
         }
 
         return [$event['event_id'], $event['meet_link'], null];
@@ -884,13 +1061,13 @@ class LiveSessionController
         }
 
         try {
-            $event = $calendar->updateEvent(
+            $event = MeetCalendar::riprova(static fn (): array => $calendar->updateEvent(
                 (string) $session['google_event_id'],
                 $data['title'],
                 $data['description'],
                 new \DateTimeImmutable($data['starts_at']),
                 new \DateTimeImmutable($data['ends_at'])
-            );
+            ));
         } catch (GoogleException $e) {
             error_log('[Google] ' . $e->getMessage());
 

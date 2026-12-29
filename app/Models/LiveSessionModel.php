@@ -274,6 +274,55 @@ class LiveSessionModel
         $stmt->execute(['id' => $id]);
     }
 
+    /**
+     * Gli incontri di «Ripeti l'incontro» appena creati sono una serie
+     * (29/12): il nome della serie e' l'id del primo.
+     *
+     * @param non-empty-list<int> $ids
+     */
+    public static function segnaSerie(array $ids): void
+    {
+        Database::connection()->prepare(
+            'UPDATE live_sessions SET serie = :s WHERE id IN (' . implode(', ', array_map('intval', $ids)) . ')'
+        )->execute(['s' => $ids[0]]);
+    }
+
+    /**
+     * Gli incontri della stessa serie dopo questo, in ordine di data (29/12).
+     * Nessuno se l'incontro e' da solo o e' gia' concluso: da li' non si
+     * sposta e non si elimina niente insieme.
+     *
+     * @param array<string, mixed> $session
+     * @return list<array<string, mixed>>
+     */
+    public static function successivi(array $session): array
+    {
+        if ($session['serie'] === null) {
+            return [];
+        }
+
+        $stmt = Database::connection()->prepare(
+            self::BASE_SELECT . '
+             WHERE ls.serie = :s AND ls.id <> :id
+               AND (ls.starts_at > :da OR (ls.starts_at = :da2 AND ls.id > :id2))
+               AND EXISTS (SELECT 1 FROM live_sessions q WHERE q.id = :id3 AND q.ends_at > NOW())
+             ORDER BY ls.starts_at, ls.id'
+        );
+        $stmt->execute([
+            's' => $session['serie'], 'id' => $session['id'], 'id2' => $session['id'], 'id3' => $session['id'],
+            'da' => $session['starts_at'], 'da2' => $session['starts_at'],
+        ]);
+
+        return array_values($stmt->fetchAll());
+    }
+
+    /** Solo gli orari, per i successivi di un incontro spostato (29/12). */
+    public static function spostaA(int $id, string $startsAt, string $endsAt): void
+    {
+        Database::connection()->prepare('UPDATE live_sessions SET starts_at = :da, ends_at = :a WHERE id = :id')
+            ->execute(['da' => $startsAt, 'a' => $endsAt, 'id' => $id]);
+    }
+
     /** Gli inviti sono partiti: da qui il promemoria del giorno (12/10). */
     public static function segnaInvitiMandati(int $sessionId): void
     {

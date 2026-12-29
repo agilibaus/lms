@@ -573,6 +573,7 @@ CREATE TABLE enrollment_requests (
 -- ---------------------------------------------------
 CREATE TABLE live_sessions (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    serie           INT UNSIGNED NULL,          -- l'id del primo, se l'incontro si ripete (2026_12_29)
     module_id       INT UNSIGNED NULL,          -- sessione legata a un modulo di corso...
     group_id        INT UNSIGNED NULL,          -- ...e/o a un gruppo specifico (almeno uno dei due valorizzato)
     title           VARCHAR(200) NOT NULL,
@@ -584,6 +585,7 @@ CREATE TABLE live_sessions (
     invites_sent_at DATETIME NULL DEFAULT NULL,  -- ultimo invio degli inviti: il promemoria parte solo dopo (2026_10_12)
     created_by      INT UNSIGNED NOT NULL,       -- tutor/admin che ha creato la sessione
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_serie (serie, starts_at),
     FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE,
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT

@@ -118,6 +118,15 @@ $m = LiveSessionMail::invites([$incontro(901, $secondo, 'Tappa 1', null), $incon
 check('con titoli diversi il titolo sta accanto a ogni data', str_contains($m->body, $riga . ': Tappa 1') && str_contains($m->subject, 'Tappa 1, Tappa 2')
     && !str_contains($m->body, 'quaderno'), $m->body);
 
+echo "\nSpostare un incontro insieme ai successivi (29/12)\n";
+$o = static fn (string $a, string $b): array => ['starts_at' => $a, 'ends_at' => $b];
+$r = App\Core\SerieIncontri::sposta($o('2027-03-18 20:30:00', '2027-03-18 22:00:00'), $o('2027-03-19 21:00:00', '2027-03-19 23:00:00'),
+    $o('2027-04-01 20:30:00', '2027-04-01 22:00:00'));
+check('con l\'ora legale in mezzo l\'orario resta quello scelto', $r === $o('2027-04-02 21:00:00', '2027-04-02 23:00:00'), $j($r));
+$r = App\Core\SerieIncontri::sposta($o('2027-03-27 20:30:00', '2027-03-27 22:00:00'), $o('2027-03-28 20:30:00', '2027-03-28 22:00:00'),
+    $o('2027-04-03 18:00:00', '2027-04-03 19:00:00'));
+check('un incontro gia\' spostato da solo conserva la sua differenza', $r === $o('2027-04-04 18:00:00', '2027-04-04 19:00:00'), $j($r));
+
 echo PHP_EOL . 'Google' . PHP_EOL;
 $chiave = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
 openssl_pkey_export($chiave, $pem);

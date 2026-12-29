@@ -533,6 +533,23 @@ final class Modelli
                 'obbligatori' => [],
                 'esempio' => $esempioIncontro,
             ],
+            'incontro_cambi' => [
+                'gruppo' => 'incontri',
+                'titolo' => 'Cambio di orario di più incontri',
+                'quando' => 'Quando sposti un incontro insieme ai successivi: una sola email con tutte le date, a chi ha ricevuto '
+                    . 'gli inviti. Ha allegato il file aggiornato per il calendario.',
+                'oggetto' => 'LIVE_UPDATES_SUBJECT',
+                'testo' => 'LIVE_UPDATES_BODY',
+                'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_UPDATES_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_UPDATES_BODY']],
+                'segnaposto' => LiveSessionMail::placeholdersPiuIncontri(),
+                'obbligatori' => [],
+                'esempio' => [
+                    '{titolo}' => 'Incontro del giovedì', '{numero}' => '2', '{data}' => '15/01/2027',
+                    '{elenco_date}' => "- giovedì 14/01/2027 alle 20:30 → venerdì 15/01/2027, dalle 20:30 alle 22:00\n"
+                        . '- giovedì 21/01/2027 alle 20:30 → venerdì 22/01/2027, dalle 20:30 alle 22:00',
+                    '{descrizione}' => 'Parleremo delle prime settimane.', '{link_sessioni}' => $esempioLink,
+                ],
+            ],
             'incontro_annullato' => [
                 'gruppo' => 'incontri',
                 'titolo' => 'Incontro annullato',
@@ -543,6 +560,23 @@ final class Modelli
                 'segnaposto' => $incontri,
                 'obbligatori' => [],
                 'esempio' => $esempioIncontro,
+            ],
+            'incontro_annullati' => [
+                'gruppo' => 'incontri',
+                'titolo' => 'Più incontri annullati',
+                'quando' => 'Quando elimini un incontro insieme ai successivi: una sola email con tutte le date, a chi ha ricevuto '
+                    . 'gli inviti. Senza allegato.',
+                'oggetto' => 'LIVE_CANCELS_SUBJECT',
+                'testo' => 'LIVE_CANCELS_BODY',
+                'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_CANCELS_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_CANCELS_BODY']],
+                'segnaposto' => LiveSessionMail::placeholdersPiuIncontri(),
+                'obbligatori' => [],
+                'esempio' => [
+                    '{titolo}' => 'Incontro del giovedì', '{numero}' => '2', '{data}' => '14/01/2027',
+                    '{elenco_date}' => "- giovedì 14/01/2027, dalle 20:30 alle 22:00\n"
+                        . '- giovedì 21/01/2027, dalle 20:30 alle 22:00',
+                    '{descrizione}' => 'Parleremo delle prime settimane.', '{link_sessioni}' => $esempioLink,
+                ],
             ],
         ];
     }

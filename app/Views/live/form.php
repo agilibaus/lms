@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\LiveSessionController;
 use App\Core\CampoContato;
 use App\Core\Csrf;
+use App\Core\SerieIncontri;
 
 /** @var array|null $session */
 /** @var list<array{id: int, label: string, corso: int, contano: bool}> $modules contano: nel corso contano gli incontri (27/12) */
@@ -13,7 +14,10 @@ use App\Core\Csrf;
 /** @var bool $googleConfigured */
 /** @var bool $soloGruppo il tutor: prima il gruppo, obbligatorio (26/10) */
 
+/** @var list<array<string, mixed>>|null $successivi gli incontri dopo, nella stessa serie (29/12) */
+
 $isEdit = $session !== null;
+$successivi ??= [];
 // L'id dell'incontro, 0 quando si sta creando: la vista serve a entrambe le cose,
 // e la riga esiste solo nel secondo caso.
 $sessionId = (int) ($session['id'] ?? 0);
@@ -67,6 +71,15 @@ $toInput = static function (?string $value): string {
 
     <?php if (!$isEdit): ?>
         <?php require __DIR__ . '/_ripeti.php'; ?>
+    <?php elseif ($successivi !== []): ?>
+        <?php /* La serie (29/12, Alessandro): solo data e ora, gli altri campi
+                 restano di questo incontro. */ ?>
+        <fieldset class="checkbox-group">
+            <label class="ripeti-scelta">
+                <input type="checkbox" name="successivi" value="1" autocomplete="off">
+                <span><?= htmlspecialchars(SerieIncontri::casella('Sposta', $successivi)) ?></span>
+            </label>
+        </fieldset>
     <?php endif; ?>
 
     <?php if ($soloGruppo): ?>

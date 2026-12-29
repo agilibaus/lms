@@ -118,23 +118,40 @@ class MeetCalendar
         $eventi = [];
 
         foreach ($orari as [$inizio, $fine]) {
-            for ($tentativo = 1; ; $tentativo++) {
-                try {
-                    $eventi[] = $this->createEvent($title, $description, $inizio, $fine);
-                    break;
-                } catch (GoogleException $e) {
-                    // Senza risposta (rete, tempo scaduto) non si riprova:
-                    // l'evento potrebbe essere stato creato.
-                    if ($tentativo === 2 || !str_contains($e->getMessage(), 'Google ha risposto')) {
-                        return ['eventi' => $eventi, 'errore' => $e->getMessage()];
-                    }
-
-                    sleep(1);
-                }
+            try {
+                $eventi[] = self::riprova(fn (): array => $this->createEvent($title, $description, $inizio, $fine));
+            } catch (GoogleException $e) {
+                return ['eventi' => $eventi, 'errore' => $e->getMessage()];
             }
         }
 
         return ['eventi' => $eventi, 'errore' => null];
+    }
+
+    /**
+     * Una richiesta, ripetuta una volta dopo un secondo se Google la rifiuta:
+     * le richieste ravvicinate hanno un limite, e una serie ne fa tante.
+     *
+     * @template T
+     * @param callable(): T $richiesta
+     * @return T
+     * @throws GoogleException
+     */
+    public static function riprova(callable $richiesta): mixed
+    {
+        try {
+            return $richiesta();
+        } catch (GoogleException $e) {
+            // Senza risposta (rete, tempo scaduto) non si riprova: la
+            // richiesta potrebbe essere andata a buon fine.
+            if (!str_contains($e->getMessage(), 'Google ha risposto')) {
+                throw $e;
+            }
+
+            sleep(1);
+
+            return $richiesta();
+        }
     }
 
     /**

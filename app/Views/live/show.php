@@ -10,6 +10,7 @@ use App\Core\Csrf;
 use App\Core\Mail\CodaEmail;
 use App\Core\Ordinamento;
 use App\Core\Icona;
+use App\Core\SerieIncontri;
 
 /** @var array $session */
 /** @var bool $canManage */
@@ -17,6 +18,7 @@ use App\Core\Icona;
 /** @var array $participants */
 /** @var array<int, array{joined_at: string|null, source: string}> $attendance */
 /** @var bool $hasJoined */
+/** @var list<array<string, mixed>> $successivi gli incontri dopo, nella stessa serie (29/12) */
 /** @var bool|null $inBozza il corso dell'incontro e' in bozza: niente inviti (06/11) */
 
 $id = (int) $session['id'];
@@ -228,12 +230,35 @@ $apribile = (bool) ($session['joinable'] ?? false);
                  una `section`: senza titolo non e' una sezione della pagina. */ ?>
     <?php /* Il comando e accanto, a 0,92 rem, che cosa sparisce: come in
              «Elimina gruppo» (30/11, Alessandro). */ ?>
+    <?php /* Un incontro di una serie si elimina da solo o con i successivi
+             (29/12, Alessandro): un comando solo e una casella. La casella sta
+             in uno spazio largo come il cestino, cosi' le due scritte
+             cominciano sulla stessa verticale. */ ?>
+    <?php
+    $conferma = htmlspecialchars(App\Core\Mail\LiveSessionNotifier::confermaElimina($isPast), ENT_QUOTES);
+    ?>
     <div class="card">
-        <form action="/live/<?= $id ?>/delete" method="post" class="elimina-riga"
-              onsubmit="return confirm('<?= htmlspecialchars(App\Core\Mail\LiveSessionNotifier::confermaElimina($isPast), ENT_QUOTES) ?>');">
+        <?php if ($successivi === []): ?>
+        <form action="/live/<?= $id ?>/delete" method="post" class="elimina-riga" onsubmit="return confirm('<?= $conferma ?>');">
+        <?php else: ?>
+        <form action="/live/<?= $id ?>/delete" method="post" class="form"
+              onsubmit="return confirm(this.successivi.checked ? '<?= htmlspecialchars(SerieIncontri::confermaElimina($successivi), ENT_QUOTES) ?>' : '<?= $conferma ?>');">
+        <div class="elimina-riga">
+        <?php endif; ?>
             <?= Csrf::field() ?>
             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina sessione</button>
             <p class="form-hint">Viene rimosso anche l’evento su Google Calendar, se collegato.</p>
+        <?php if ($successivi !== []): ?>
+        </div>
+        <fieldset class="checkbox-group">
+            <label class="ripeti-scelta">
+                <span class="comando-con-icona">
+                    <span class="icona ripeti-valore"><input type="checkbox" name="successivi" value="1" autocomplete="off"></span>
+                    <span><?= htmlspecialchars(SerieIncontri::casella('Elimina', $successivi)) ?></span>
+                </span>
+            </label>
+        </fieldset>
+        <?php endif; ?>
         </form>
     </div>
 <?php endif; ?>

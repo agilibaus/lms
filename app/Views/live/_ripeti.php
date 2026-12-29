@@ -9,7 +9,8 @@ use App\Core\Ricorrenza;
  * «Ripeti l'incontro» in «Nuova sessione live» (25/12, Alessandro, sul modello
  * di Zoom): la ricorrenza, la fine e l'elenco delle date, da cui togliere
  * quelle che non vanno. Dopo la creazione ogni incontro e' indipendente:
- * per questo in «Modifica sessione» non c'e'.
+ * per questo in «Modifica sessione» non c'e'; li' si sceglie se spostare
+ * anche i successivi (29/12).
  *
  * Le date le calcola il server (`/live/ricorrenza`); sessione-ripeti.js le
  * mostra e nasconde i campi che non servono. Senza JavaScript i campi sono
@@ -99,7 +100,7 @@ $oggi = new DateTimeImmutable('today');
         <ul class="ripeti-date" id="ripeti-date"></ul>
         <p class="form-hint" id="ripeti-aiuto">
             Togli la spunta alle date in cui l’incontro non si fa. Dopo la creazione ogni incontro si modifica o si
-            elimina da solo.
+            elimina da solo, oppure insieme ai successivi.
         </p>
     </fieldset>
 </fieldset>

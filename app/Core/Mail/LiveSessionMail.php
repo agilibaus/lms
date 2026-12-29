@@ -81,6 +81,33 @@ class LiveSessionMail
             In allegato il file aggiornato per il calendario.
             TESTO,
 
+        'LIVE_UPDATES_SUBJECT' => 'Cambio di orario: {titolo} — {numero} incontri',
+        'LIVE_UPDATES_BODY' => <<<'TESTO'
+            Ciao {nome},
+
+            {numero} incontri dal vivo "{titolo}" sono stati spostati:
+
+            {elenco_date}
+
+            Si entra sempre da Sessioni live, da 15 minuti prima dell'inizio:
+            {link_sessioni}
+
+            In allegato trovi il file con le date nuove per il tuo calendario.
+            TESTO,
+
+        'LIVE_CANCELS_SUBJECT' => 'Annullati: {titolo} — {numero} incontri dal {data}',
+        'LIVE_CANCELS_BODY' => <<<'TESTO'
+            Ciao {nome},
+
+            {numero} incontri dal vivo "{titolo}" sono stati annullati:
+
+            {elenco_date}
+
+            Se li avevi aggiunti al tuo calendario, ricordati di toglierli.
+
+            Ci scusiamo per il cambiamento.
+            TESTO,
+
         'LIVE_CANCEL_SUBJECT' => 'Annullato: {titolo} del {data}',
         'LIVE_CANCEL_BODY' => <<<'TESTO'
             Ciao {nome},
@@ -215,6 +242,42 @@ class LiveSessionMail
      */
     public static function invites(array $sessions, array $recipient): Message
     {
+        return self::piuIncontri('incontro_inviti', $sessions, $recipient, true);
+    }
+
+    /**
+     * Un incontro spostato insieme ai successivi (29/12, Alessandro): una
+     * email sola, per ogni incontro da quando a quando.
+     *
+     * @param non-empty-list<array<string, mixed>> $sessions gli orari nuovi, in ordine di data
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
+     * @param array<int, array{starts_at: string, ends_at: string}> $previous per incontro, gli orari di prima
+     */
+    public static function changes(array $sessions, array $recipient, array $previous): Message
+    {
+        return self::piuIncontri('incontro_cambi', $sessions, $recipient, true, $previous);
+    }
+
+    /**
+     * Un incontro eliminato insieme ai successivi (29/12). Senza allegato: un
+     * file di annullamento vale per un evento solo, e uno per data sarebbero
+     * fino a sessanta allegati.
+     *
+     * @param non-empty-list<array<string, mixed>> $sessions in ordine di data
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
+     */
+    public static function cancellations(array $sessions, array $recipient): Message
+    {
+        return self::piuIncontri('incontro_annullati', $sessions, $recipient, false);
+    }
+
+    /**
+     * @param non-empty-list<array<string, mixed>> $sessions
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
+     * @param array<int, array{starts_at: string, ends_at: string}> $previous
+     */
+    private static function piuIncontri(string $chiave, array $sessions, array $recipient, bool $allegato, array $previous = []): Message
+    {
         $titoli = array_values(array_unique(array_map(static fn (array $s): string => (string) $s['title'], $sessions)));
         $descrizioni = array_values(array_unique(array_map(static fn (array $s): string => (string) ($s['description'] ?? ''), $sessions)));
         $righe = [];
@@ -223,7 +286,11 @@ class LiveSessionMail
         foreach ($sessions as $s) {
             $inizio = new \DateTimeImmutable((string) $s['starts_at']);
             $fine = new \DateTimeImmutable((string) $s['ends_at']);
-            $righe[] = '- ' . Ricorrenza::nomeGiorno((int) $inizio->format('N')) . ' ' . $inizio->format('d/m/Y')
+            $prima = $previous[(int) $s['id']]['starts_at'] ?? null;
+            $prima = $prima === null ? null : new \DateTimeImmutable($prima);
+            $righe[] = '- ' . ($prima === null ? '' : Ricorrenza::nomeGiorno((int) $prima->format('N')) . ' ' . $prima->format('d/m/Y')
+                    . ' alle ' . $prima->format('H:i') . ' → ')
+                . Ricorrenza::nomeGiorno((int) $inizio->format('N')) . ' ' . $inizio->format('d/m/Y')
                 . ', dalle ' . $inizio->format('H:i') . ' alle ' . $fine->format('H:i')
                 . (count($titoli) > 1 ? ': ' . $s['title'] : '');
             $eventi[] = [
@@ -239,7 +306,7 @@ class LiveSessionMail
         }
 
         return Modelli::messaggio(
-            'incontro_inviti',
+            $chiave,
             (string) $recipient['email'],
             (string) ($recipient['full_name'] ?? ''),
             [
@@ -250,7 +317,7 @@ class LiveSessionMail
                 '{descrizione}' => count($descrizioni) === 1 ? $descrizioni[0] : '',
                 '{link_sessioni}' => Url::to('/live'),
             ],
-            [[
+            !$allegato ? [] : [[
                 'filename' => 'incontri.ics',
                 // PUBLISH e non REQUEST: un invito a cui rispondere vale per
                 // un evento solo.

@@ -52,6 +52,72 @@ class LiveSessionNotifier
     }
 
     /**
+     * Piu' incontri spostati insieme (29/12, Alessandro): una email a testa,
+     * con quelli a cui la persona era stata invitata. Se e' uno solo, quella
+     * di sempre.
+     *
+     * @param list<array<string, mixed>> $sessions gli orari nuovi, in ordine di data
+     * @param array<int, array{starts_at: string, ends_at: string}> $previous per incontro
+     * @return array{recipients: int, queued: int, already: int, failed: int}
+     */
+    public static function changes(array $sessions, array $previous): array
+    {
+        return self::insieme(
+            self::perPersona($sessions),
+            static fn (array $suoi, array $persona): Message => count($suoi) === 1
+                ? LiveSessionMail::change($suoi[0], $persona, $previous[(int) $suoi[0]['id']])
+                : LiveSessionMail::changes($suoi, $persona, $previous)
+        );
+    }
+
+    /**
+     * Piu' incontri eliminati insieme. Le persone vanno lette prima, con
+     * `perPersona()`: dopo la cancellazione gli inviti non ci sono piu'.
+     *
+     * @param array<int, array{persona: array{id: int, full_name: string, email: string}, incontri: non-empty-list<array<string, mixed>>}> $persone
+     * @return array{recipients: int, queued: int, already: int, failed: int}
+     */
+    public static function cancellations(array $persone): array
+    {
+        return self::insieme($persone, static fn (array $suoi, array $persona): Message => count($suoi) === 1
+            ? LiveSessionMail::cancellation($suoi[0], $persona)
+            : LiveSessionMail::cancellations($suoi, $persona));
+    }
+
+    /**
+     * Chi ha ricevuto l'invito, con i suoi incontri fra quelli dati.
+     *
+     * @param list<array<string, mixed>> $sessions in ordine di data
+     * @return array<int, array{persona: array{id: int, full_name: string, email: string}, incontri: non-empty-list<array<string, mixed>>}>
+     */
+    public static function perPersona(array $sessions): array
+    {
+        $persone = [];
+
+        foreach ($sessions as $s) {
+            foreach (LiveSessionModel::invitati((int) $s['id']) as $persona) {
+                $persone[(int) $persona['id']]['persona'] = $persona;
+                $persone[(int) $persona['id']]['incontri'][] = $s;
+            }
+        }
+
+        return $persone;
+    }
+
+    /**
+     * @param array<int, array{persona: array{id: int, full_name: string, email: string}, incontri: non-empty-list<array<string, mixed>>}> $persone
+     * @param callable(non-empty-list<array<string, mixed>>, array{id: int, full_name: string, email: string}): Message $build
+     * @return array{recipients: int, queued: int, already: int, failed: int}
+     */
+    private static function insieme(array $persone, callable $build): array
+    {
+        return self::dispatch(
+            array_column($persone, 'persona'),
+            static fn (array $persona): Message => $build($persone[(int) $persona['id']]['incontri'], $persona)
+        );
+    }
+
+    /**
      * La domanda prima di eliminare un incontro (06/12, Alessandro), uguale
      * nella pagina dell'incontro e in «Sessioni live». L'avviso parte solo
      * per un incontro non ancora concluso, e solo li' la domanda lo dice.
