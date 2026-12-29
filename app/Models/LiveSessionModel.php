@@ -314,6 +314,11 @@ class LiveSessionModel
      * atteso dopo — entrato nel gruppo o nel corso, corso pubblicato.
      * Con `$solo` solo quell'incontro, o quegli incontri (25/12: una serie).
      *
+     * Non chi aspetta ancora «Il tuo accesso» (29/12, Alessandro), come per
+     * l'«Iscrizione confermata»: gli importati ricevono la password a
+     * scaglioni, e l'invito arrivava prima, con un link che non potevano
+     * aprire. Partito l'accesso, li prende il giro dopo.
+     *
      * @param int|list<int>|null $solo
      * @return array<int, array<string, mixed>> session_id, id, full_name, email
      */
@@ -329,7 +334,7 @@ class LiveSessionModel
             'SELECT ls.id AS session_id, u.id, u.full_name, u.email
              FROM live_sessions ls
              INNER JOIN users u ON ' . self::atteso('u.id') . '
-             WHERE ls.ends_at > NOW() AND u.is_active = 1'
+             WHERE ls.ends_at > NOW() AND u.is_active = 1 AND u.invite_pending = 0'
             // Gli id sono interi: si scrivono nella query, quanti sono.
             . ($ids === null ? '' : ' AND ls.id IN (' . implode(', ', $ids) . ')') . '
                AND NOT EXISTS (SELECT 1 FROM live_session_invites i WHERE i.session_id = ls.id AND i.user_id = u.id)

@@ -474,7 +474,7 @@ final class Modelli
                 'gruppo' => 'incontri',
                 'titolo' => 'Invito all’incontro',
                 'quando' => 'Quando crei l’incontro, e entro ' . CodaEmail::MINUTI_DEL_GIRO . ' minuti a chi entra nel gruppo o nel corso dopo. '
-                    . 'Ha allegato il file per il calendario.',
+                    . 'A chi è importato da un file arriva dopo «Il tuo accesso». Ha allegato il file per il calendario.',
                 'oggetto' => 'LIVE_INVITE_SUBJECT',
                 'testo' => 'LIVE_INVITE_BODY',
                 'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_INVITE_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_INVITE_BODY']],
@@ -487,6 +487,7 @@ final class Modelli
                 'titolo' => 'Invito a più incontri',
                 'quando' => 'Al posto dell’invito singolo, quando gli inviti da mandare a una persona sono più di uno: '
                     . 'un incontro che si ripete, o chi entra nel gruppo o nel corso con più incontri in programma. '
+                    . 'A chi è importato da un file arriva dopo «Il tuo accesso». '
                     . 'Ha allegato il file per il calendario con tutte le date.',
                 'oggetto' => 'LIVE_INVITES_SUBJECT',
                 'testo' => 'LIVE_INVITES_BODY',

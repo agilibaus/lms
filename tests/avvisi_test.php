@@ -320,6 +320,27 @@ try {
         $aChi = array_map(static fn (Message $m) => $m->toEmail, array_filter($arrivati(), static fn (Message $m) => str_starts_with($m->subject, 'Invito:')));
         check('chi entra nel gruppo dopo lo riceve, gli altri no', array_values($aChi) === ['ettore' . DOMINIO], json_encode(array_values($aChi)));
 
+        // Gli importati (29/12): prima «Il tuo accesso», poi l'invito, con
+        // tutte le date; fino ad allora nemmeno il promemoria.
+        $dopo = $incontro('serie, seconda data', 'DATE_ADD(NOW(), INTERVAL 7 DAY)', false);
+        $franca = $utente('franca', 'studente');
+        $pdo->prepare('UPDATE users SET invite_pending = 1 WHERE id = :u')->execute(['u' => $franca]);
+        $pdo->prepare('INSERT INTO group_members (group_id, user_id) VALUES (:g, :u)')->execute(['g' => $gruppo, 'u' => $franca]);
+        $perFranca = static fn (): array => array_values(array_filter($arrivati(), static fn (Message $m) => $m->toEmail === 'franca' . DOMINIO));
+        $raccolta->messaggi = [];
+        Avvisi::inviti(false, [$fraPoco, $dopo]);
+        $giro();
+        check('chi aspetta ancora «Il tuo accesso» non riceve l\'invito, e non risulta invitato', $perFranca() === []
+            && !in_array('franca' . DOMINIO, array_column(LiveSessionModel::invitati($fraPoco), 'email'), true));
+        \App\Models\UserModel::markInviteSent($franca);
+        Avvisi::inviti(false, [$fraPoco, $dopo]);
+        $giro();
+        $suoi = $perFranca();
+        check('partito l\'accesso lo riceve al giro dopo, uno solo con tutte le date', count($suoi) === 1
+            && str_contains($suoi[0]->subject, '2 incontri') && in_array('franca' . DOMINIO, array_column(LiveSessionModel::invitati($fraPoco), 'email'), true),
+            json_encode(array_map(static fn (Message $m) => $m->subject, $suoi)));
+        $pdo->prepare('DELETE FROM users WHERE id = :u')->execute(['u' => $franca]);
+
         // La migrazione (06/12): chi era atteso da un incontro gia' invitato
         // con il pulsante risulta invitato, e il primo giro non lo rinvita.
         $conPulsante = $incontro('invitato col pulsante', 'DATE_ADD(NOW(), INTERVAL 3 HOUR)', true);

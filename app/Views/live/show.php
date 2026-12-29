@@ -138,6 +138,7 @@ $apribile = (bool) ($session['joinable'] ?? false);
             <p class="riquadro-intro">
                 Gli inviti vengono inviati automaticamente quando l’incontro viene creato e, entro
                 <?= CodaEmail::MINUTI_DEL_GIRO ?> minuti, a chi entra nel gruppo o nel corso dopo.
+                A chi è importato da un file arrivano dopo «Il tuo accesso».
                 Non contengono il link Meet: lo studente entra da questa pagina, con «Entra».
             </p>
             <p>Ricevuto da <?= (int) ($invitati ?? 0) ?> su <?= count($participants) ?> <?= count($participants) === 1 ? 'partecipante' : 'partecipanti' ?>.</p>
