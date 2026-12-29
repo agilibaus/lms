@@ -3703,16 +3703,11 @@ body.has-focus-video {
 
 /* Etichetta e contatore sulla stessa riga, con i margini dell'etichetta; su
    schermo stretto il contatore va a capo. */
-.campo-contato {
-    margin-top: 0;
-}
-
 .campo-contato-testa {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--spazio-medio);
-    margin-top: var(--spazio-normale);
     margin-bottom: var(--spazio-minimo);
 }
 
@@ -5534,7 +5529,7 @@ fieldset.checkbox-group .form-hint {
     display: flex;
     flex-direction: column;
     max-width: 780px;
-    margin-top: var(--spazio-piccolo);
+    margin-top: var(--spazio-normale);
 }
 
 .quiz-open-count {

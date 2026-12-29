@@ -85,13 +85,15 @@ $enrollments = $ordineIscritti->applica($enrollments);
          il tutor qui ha il suo benvenuto e l'elenco dei suoi studenti. */ ?>
 <?php if (!$tutor): ?>
 <section class="card">
-    <h2>Dati del corso</h2>
     <form action="/admin/courses/<?= $courseId ?>" method="post" class="form">
         <?= Csrf::field() ?>
         <?php /* Chi non ha la bozza presso di se' la legge (14/11): i campi
                  spenti in un colpo solo, come le risposte di un questionario
-                 per lo staff, e niente «Salva» e «Annulla». */ ?>
+                 per lo staff, e niente «Salva» e «Annulla». Il titolo sta
+                 dentro: fuori, il suo margine e quello del primo campo si
+                 sommavano (29/12). */ ?>
         <fieldset class="campi-sola-lettura" <?= $solaLettura ? 'disabled' : '' ?>>
+        <h2>Dati del corso</h2>
         <?php require __DIR__ . '/_fields.php'; ?>
         </fieldset>
         <?php if (!$solaLettura): ?>

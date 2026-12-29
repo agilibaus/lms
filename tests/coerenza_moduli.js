@@ -278,6 +278,40 @@ async function entra(page) {
         );
     }
 
+    // Sopra un'etichetta c'e' sempre lo stesso spazio, anche quando e' la prima
+    // sotto il titolo del riquadro o quando il campo ha il contatore (29/12,
+    // Alessandro: in «Avvisa il gruppo» erano 32 px invece di 16).
+    await page.goto(BASE + '/admin/groups', { waitUntil: 'networkidle' });
+    const gruppo = await page.getAttribute('a[href^="/admin/groups/"][href*="/edit"]', 'href');
+    const spazi = [gruppo, gruppo.replace(/\/edit.*/, '/avviso'), '/admin/groups/create', '/admin/courses/create', '/admin/courses/1/edit',
+        '/live/create', '/profilo', '/admin/users/importa', '/admin/settings/email', '/admin/settings/pagamenti'];
+
+    for (const url of spazi) {
+        await page.goto(BASE + url, { waitUntil: 'networkidle' });
+        const r = await page.evaluate(() => {
+            const visto = (e) => e.getClientRects().length > 0;
+            const out = { misurate: 0, fuori: [] };
+
+            for (const l of document.querySelectorAll('main form.form label')) {
+                if (!visto(l) || l.matches('.checkbox-label') || l.querySelector('input') || l.closest('.form-inline, td, fieldset:not(.campi-sola-lettura), details')) continue;
+                const riga = l.closest('.campo-contato') || l;
+                let prima = riga;
+                do {
+                    prima = prima.previousElementSibling
+                        || (prima.parentElement.matches('form, .campi-sola-lettura') ? prima.parentElement.previousElementSibling : null);
+                } while (prima && !visto(prima));
+                // Solo dopo un titolo, un campo o la sua spiegazione.
+                if (!prima || !prima.matches('h2, input, textarea, select, .form-hint, .campo-contato')) continue;
+                const px = l.getBoundingClientRect().top - prima.getBoundingClientRect().bottom;
+                out.misurate++;
+                if (Math.abs(px - 16) > 1.5) out.fuori.push('«' + l.textContent.trim().slice(0, 40) + '»: ' + Math.round(px) + ' px');
+            }
+
+            return out;
+        });
+        check(`${url.replace(/\d+/, 'N')}: 16 px sopra ogni etichetta (${r.misurate} misurate)`, r.misurate > 0 && r.fuori.length === 0, r.fuori);
+    }
+
     console.log(`\nTotale: ${ok} superati, ${fail} falliti`);
 
     await browser.close();
