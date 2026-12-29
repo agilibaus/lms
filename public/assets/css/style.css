@@ -5303,18 +5303,6 @@ fieldset.checkbox-group .form-hint {
     display: none;
 }
 
-/* «Modifica» ed «Elimina» uno sotto l'altro, allineati a destra (06/12,
-   Alessandro): la colonna resta stretta. Solo nella tabella; nelle schede
-   restano sulla stessa riga, come nelle altre. */
-.live-tabella td.row-actions {
-    text-align: right;
-}
-
-.live-tabella td.row-actions > form {
-    display: block;
-    margin: 0;
-}
-
 @container live (max-width: 50rem) {
     .live-tabella {
         display: none;
@@ -5357,13 +5345,9 @@ fieldset.checkbox-group .form-hint {
     white-space: nowrap;
 }
 
-/* «In corso» in verde, «Assente» in rosso. */
+/* «In corso» in verde. */
 .live-in-corso {
     color: var(--color-primary-hover);
-}
-
-.live-assente {
-    color: var(--color-danger);
 }
 
 /* «Entra»: pulsante verde alla misura del testo della scheda. */

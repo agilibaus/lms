@@ -6,7 +6,8 @@
  *
  * - accanto a «Modifica» c'e' «Elimina», per chi puo' modificare
  *   l'incontro (l'Amministratore tutti, il tutor quelli dei suoi gruppi);
- * - sul computer i due comandi stanno uno sotto l'altro, allineati a destra;
+ * - sul computer i due comandi stanno su una riga sola (29/12, Alessandro;
+ *   prima uno sotto l'altro);
  *   nelle schede del telefono «Elimina» c'e' anche;
  * - la conferma e' «Eliminare questa sessione e le presenze registrate? Gli
  *   invitati riceveranno l'avviso di annullamento.», senza la seconda frase
@@ -99,8 +100,7 @@ const comando = (page, id, dove) => page.evaluate(([id, dove]) => {
         rosso: form.querySelector('button').classList.contains('link-btn-danger'),
         conferma: (form.getAttribute('onsubmit') || '').replace(/^return confirm\('|'\);$/g, ''),
         visibile,
-        destra: !!a && Math.abs(a.right - b.right) < 2,
-        sotto: !!a && b.top >= a.bottom - 1,
+        dopo: !!a && b.left > a.right && Math.abs((a.top + a.bottom) - (b.top + b.bottom)) < 4,
     };
 }, [id, dove]);
 
@@ -113,8 +113,8 @@ const comando = (page, id, dove) => page.evaluate(([id, dove]) => {
         let page = await entra(browser, 'admin@test.it', { width: 1280, height: 900 });
         await page.goto(BASE + '/live');
         let c = await comando(page, S.futuro, '.live-tabella');
-        check('accanto a «Modifica» c\'è «Elimina», rosso, sotto e allineato a destra',
-            c !== null && c.testo === 'Elimina' && c.rosso && c.visibile && c.destra && c.sotto, [JSON.stringify(c)]);
+        check('accanto a «Modifica» c\'è «Elimina», rosso, sulla stessa riga',
+            c !== null && c.testo === 'Elimina' && c.rosso && c.visibile && c.dopo, [JSON.stringify(c)]);
         check('la conferma dice dell\'avviso di annullamento', c !== null && c.conferma === AVVISO, [JSON.stringify(c)]);
         c = await comando(page, S.concluso, '.live-tabella');
         check('per un incontro concluso c\'è anche, e la conferma non promette l\'avviso', c !== null && c.conferma === PRIMA, [JSON.stringify(c)]);

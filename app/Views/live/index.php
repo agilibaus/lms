@@ -92,14 +92,16 @@ $elimina = static function (array $session) use ($now): string {
              `live-elenco` decide quale dei due si vede. */ ?>
     <?php /* Nel riquadro bianco, come i report (30/10, Alessandro): ogni elenco sta in un riquadro. */ ?>
     <div class="live-elenco card">
-    <div class="tabella-schede live-tabella">
+    <div class="tabella-schede live-tabella reports-elenco">
     <table class="data-table" role="table">
         <thead role="rowgroup">
         <tr role="row">
             <?= $ordine->th('Quando', 'quando') ?>
             <?php /* Le parole delle schede del telefono anche qui (30/10,
                      Alessandro, forma 1): «Stato» in una colonna sua, che
-                     non va mai a capo, e «Link Meet» per intero. */ ?>
+                     non va mai a capo. «Link Meet» tolta (29/12,
+                     Alessandro): da dove viene il link e' scritto nella
+                     pagina dell'incontro, e se manca lo dice «Accesso». */ ?>
             <?= $ordine->th('Stato', 'stato') ?>
             <?= $ordine->th('Titolo', 'sessione') ?>
             <?php /* «Corso» e «Gruppo» in due colonne (24/11, Alessandro): era
@@ -108,9 +110,8 @@ $elimina = static function (array $session) use ($now): string {
                      il trattino grigio. */ ?>
             <?= $ordine->th('Corso', 'corso') ?>
             <?= $ordine->th('Gruppo', 'gruppo') ?>
-            <th scope="col" role="columnheader">Link Meet</th>
             <th scope="col" role="columnheader">Accesso</th>
-            <th scope="col" role="columnheader"><span class="sr-only">Azioni</span></th>
+            <th scope="col" role="columnheader" class="col-azioni"><span class="sr-only">Azioni</span></th>
         </tr>
         </thead>
         <tbody role="rowgroup">
@@ -148,13 +149,6 @@ $elimina = static function (array $session) use ($now): string {
                 <td role="cell" data-label="Gruppo">
                     <?= !empty($session['group_name_staff']) ? htmlspecialchars((string) $session['group_name_staff']) : '<span class="valore-assente">—</span>' ?>
                 </td>
-                <td role="cell" data-label="Link Meet">
-                    <?php if (!empty($session['meet_link'])): ?>
-                        <?= !empty($session['google_event_id']) ? 'Creato da Google Calendar' : 'Inserito a mano' ?>
-                    <?php else: ?>
-                        <span class="live-assente">Assente</span>
-                    <?php endif; ?>
-                </td>
                 <?php /* La colonna dice sempre **come si entra**, e cambia
                          contenuto invece di apparire e sparire: «Da 15
                          minuti prima» finche' e' presto, poi il
@@ -179,7 +173,8 @@ $elimina = static function (array $session) use ($now): string {
                         Impossibile senza link
                     <?php endif; ?>
                 </td>
-                <td role="cell" class="row-actions">
+                <?php /* Su una riga sola, come negli elenchi dei report (29/12). */ ?>
+                <td role="cell" class="row-actions col-azioni">
                     <?php if ($canManage && \App\Core\LiveScope::gestibile($session)): ?>
                         <a href="/live/<?= (int) $session['id'] ?>/edit" class="comando-con-icona"><?= Icona::svg('pencil') ?>Modifica</a>
                         <?= $elimina($session) ?>
@@ -207,8 +202,7 @@ $elimina = static function (array $session) use ($now): string {
     usort($prossime, static fn (array $a, array $b): int => strcmp((string) $a['starts_at'], (string) $b['starts_at']));
     usort($concluse, static fn (array $a, array $b): int => strcmp((string) $b['starts_at'], (string) $a['starts_at']));
 
-    // Una scheda: «Stato» sotto «Quando», «Link Meet» per intero, e
-    // «Accesso» solo finche' la sessione non e' conclusa.
+    // Una scheda: «Stato» sotto «Quando», e «Accesso» solo finche' la sessione non e' conclusa.
     $scheda = static function (array $session) use ($now, $canManage, $elimina, $fineAltroGiorno): string {
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES);
         $startsAt = new DateTimeImmutable((string) $session['starts_at']);
@@ -220,8 +214,6 @@ $elimina = static function (array $session) use ($now): string {
         $id = (int) $session['id'];
 
         $stato = $isLive ? '<strong class="live-in-corso">In corso</strong>' : ($isPast ? 'Conclusa' : 'In programma');
-        $link = !$conLink ? '<span class="live-assente">Assente</span>'
-            : (!empty($session['google_event_id']) ? 'Creato da Google Calendar' : 'Inserito a mano');
         // Come nella tabella (24/11): corso e modulo su due righe, il gruppo
         // nella sua voce, il trattino dove manca.
         $assente = '<span class="valore-assente">—</span>';
@@ -235,8 +227,7 @@ $elimina = static function (array $session) use ($now): string {
             . '<td role="cell" data-label="Stato">' . $stato . '</td>'
             . '<td role="cell" data-label="Titolo"><a href="/live/' . $id . '">' . $e((string) $session['title']) . '</a></td>'
             . '<td role="cell" data-label="Corso">' . $corso . '</td>'
-            . '<td role="cell" data-label="Gruppo">' . $gruppo . '</td>'
-            . '<td role="cell" data-label="Link Meet">' . $link . '</td>';
+            . '<td role="cell" data-label="Gruppo">' . $gruppo . '</td>';
 
         if (!$isPast) {
             $accesso = !$conLink ? 'Impossibile senza link'
@@ -262,7 +253,7 @@ $elimina = static function (array $session) use ($now): string {
         return '<div class="tabella-schede schede-senza-titolo"><table class="data-table" role="table"><thead role="rowgroup"><tr role="row">'
             . '<th scope="col" role="columnheader">Quando</th><th scope="col" role="columnheader">Stato</th>'
             . '<th scope="col" role="columnheader">Titolo</th><th scope="col" role="columnheader">Corso</th><th scope="col" role="columnheader">Gruppo</th>'
-            . '<th scope="col" role="columnheader">Link Meet</th><th scope="col" role="columnheader">Accesso</th>'
+            . '<th scope="col" role="columnheader">Accesso</th>'
             . '<th scope="col" role="columnheader"><span class="sr-only">Azioni</span></th></tr></thead>'
             . '<tbody role="rowgroup">' . implode('', array_map($scheda, $elenco)) . '</tbody></table></div>';
     };

@@ -3,8 +3,9 @@
  * del tutor). La vedono tutor, assistente, supervisore e Amministratore:
  * qui da Amministratore, che le vede tutte.
  *
- *   1. le colonne: Quando, Stato, Titolo, Corso, Gruppo, Link Meet,
- *      Accesso (era «Destinatari», con corso e gruppo nella stessa cella;
+ *   1. le colonne: Quando, Stato, Titolo, Corso, Gruppo, Accesso; «Link
+ *      Meet» non c'e' piu', nemmeno nelle schede (29/12, Alessandro); in
+ *      fondo «Modifica» ed «Elimina» su una riga sola (era «Destinatari», con corso e gruppo nella stessa cella;
  *      «Titolo» era «Sessione», 30/11, Alessandro);
  *   2. «Stato» si ordina per significato: «In corso», «In programma»,
  *      «Conclusa», e nello stesso stato per data; al secondo clic al
@@ -76,8 +77,19 @@ const istante = (r) => { const [g = '', m = '', a = ''] = (r.quando[0] || '').sp
 
         await page.goto(BASE + '/live');
         let t = await righe(page);
-        check('le colonne: Quando, Stato, Titolo, Corso, Gruppo, Link Meet, Accesso',
-            JSON.stringify(t.intestazioni.slice(0, 7)) === JSON.stringify(['Quando', 'Stato', 'Titolo', 'Corso', 'Gruppo', 'Link Meet', 'Accesso']), [JSON.stringify(t.intestazioni)]);
+        check('le colonne: Quando, Stato, Titolo, Corso, Gruppo, Accesso',
+            JSON.stringify(t.intestazioni.slice(0, 6)) === JSON.stringify(['Quando', 'Stato', 'Titolo', 'Corso', 'Gruppo', 'Accesso']), [JSON.stringify(t.intestazioni)]);
+        for (const width of [1626, 1280, 1150]) {
+            await page.setViewportSize({ width, height: 900 });
+            const x = await page.evaluate(() => {
+                const centro = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+                const celle = [...document.querySelectorAll('.live-tabella td.row-actions')].filter((c) => c.offsetParent && c.querySelector('button'));
+                return { quante: celle.length, storte: celle.filter((c) => Math.abs(centro(c.querySelector('a')) - centro(c.querySelector('button'))) > 2).length,
+                    largo: document.documentElement.scrollWidth <= innerWidth };
+            });
+            check(`a ${width} px «Modifica» ed «Elimina» su una riga sola`, x.quante > 0 && x.storte === 0 && x.largo, [JSON.stringify(x)]);
+        }
+        await page.setViewportSize({ width: 1280, height: 900 });
         check('ci sono sessioni da guardare, concluse e in programma', t.righe.length >= 3 && new Set(t.righe.map((r) => r.stato)).size >= 2, [JSON.stringify(t.righe.map((r) => r.stato))]);
         check('«Quando»: la data su una riga e l\'orario sotto',
             t.righe.every((r) => r.quando.length === 2 && /^\d{2}\/\d{2}\/\d{4}$/.test(r.quando[0]) && /^\d{2}:\d{2}–\d{2}:\d{2}$/.test(r.quando[1])), t.righe.map((r) => JSON.stringify(r.quando)));
@@ -126,6 +138,7 @@ const istante = (r) => { const [g = '', m = '', a = ''] = (r.quando[0] || '').sp
         const voci = await tel.evaluate(() => [...new Set([...document.querySelectorAll('.live-schede td[data-label]')].map((td) => td.dataset.label))]);
         check('sul telefono le schede hanno «Corso» e «Gruppo», non «Destinatari»',
             voci.includes('Corso') && voci.includes('Gruppo') && !voci.includes('Destinatari'), [JSON.stringify(voci)]);
+        check('sul telefono non c\'e\' più «Link Meet»', !voci.includes('Link Meet') && voci.includes('Accesso'), [JSON.stringify(voci)]);
         check('sul telefono la voce è «Titolo», non «Sessione»',
             voci.includes('Titolo') && !voci.includes('Sessione'), [JSON.stringify(voci)]);
         const nascoste = await tel.evaluate(() => [...new Set([...document.querySelectorAll('.live-schede thead th')].map((th) => th.textContent.trim()))]);
