@@ -737,8 +737,8 @@ CREATE TABLE board_categories (
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Una categoria con delle risorse non si elimina (lo rifiuta il pannello):
--- la cascata sulla categoria serve solo quando si elimina il corso intero.
+-- Una categoria con risorse pubblicate o in attesa non si elimina (lo rifiuta
+-- il pannello): la cascata toglie quelle scartate, o tutte con il corso.
 CREATE TABLE board_resources (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     course_id       INT UNSIGNED NOT NULL,

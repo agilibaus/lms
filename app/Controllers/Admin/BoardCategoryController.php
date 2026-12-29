@@ -14,7 +14,8 @@ use App\Models\CourseModel;
  * Le categorie della Bacheca di un corso (17/10), dal riquadro «Bacheca»
  * di «Modifica corso». Le gestisce chi ha `board.manage`, cioe' l'admin:
  * nome, colore (qualunque: il titolo si scurisce da se', `Bacheca::colore`), descrizione di 200
- * caratteri al piu', ordine. Una categoria con delle risorse non si elimina.
+ * caratteri al piu', ordine. Una categoria con risorse pubblicate o proposte
+ * da valutare non si elimina.
  */
 class BoardCategoryController extends AdminController
 {
@@ -50,7 +51,7 @@ class BoardCategoryController extends AdminController
         $qui = self::qui((int) $categoria['course_id']);
 
         if (!BoardModel::eliminaCategoria((int) $categoria['id'])) {
-            $this->fail('La categoria «' . $categoria['name'] . '» ha delle risorse: spostale in un\'altra categoria prima di eliminarla.', $qui);
+            $this->fail('La categoria «' . $categoria['name'] . '» ha risorse pubblicate o proposte da valutare: non si può eliminare.', $qui);
         }
 
         $this->success('Categoria «' . $categoria['name'] . '» eliminata.', $qui);

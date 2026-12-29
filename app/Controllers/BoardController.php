@@ -654,11 +654,7 @@ class BoardController
     private static function cancellaFile(array $risorsa): void
     {
         if (!empty($risorsa['file_path'])) {
-            $assoluto = Upload::absolutePath((string) $risorsa['file_path']);
-
-            if (is_file($assoluto)) {
-                @unlink($assoluto);
-            }
+            Bacheca::cancellaFile((string) $risorsa['file_path']);
         }
     }
 

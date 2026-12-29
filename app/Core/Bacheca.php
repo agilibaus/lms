@@ -91,6 +91,60 @@ final class Bacheca
         };
     }
 
+    /**
+     * Perche' una categoria non si puo' eliminare, e che cosa fare (29/12,
+     * Alessandro). Null se si puo': restano solo risorse tolte o non
+     * pubblicate, o nessuna.
+     *
+     * @param array<string, mixed> $c una riga di `BoardModel::categorie`
+     */
+    public static function bloccoCategoria(array $c): ?string
+    {
+        $pubblicate = (int) $c['pubblicate'];
+        $inAttesa = (int) $c['in_attesa'];
+        $risorse = $pubblicate === 1 ? '1 risorsa pubblicata' : $pubblicate . ' risorse pubblicate';
+        $proposte = $inAttesa === 1 ? '1 proposta da valutare' : $inAttesa . ' proposte da valutare';
+
+        return match (true) {
+            $pubblicate > 0 && $inAttesa > 0 => 'Ha ' . $risorse . ' e ' . $proposte
+                . ': sposta o togli le risorse e valuta le proposte, poi potrai eliminarla.',
+            $pubblicate === 1 => 'Ha ' . $risorse . ': spostala in un’altra categoria o toglila, poi potrai eliminarla.',
+            $pubblicate > 0 => 'Ha ' . $risorse . ': spostale in un’altra categoria o toglile, poi potrai eliminarla.',
+            $inAttesa === 1 => 'Ha ' . $proposte . ': valutala, poi potrai eliminarla.',
+            $inAttesa > 0 => 'Ha ' . $proposte . ': valutale, poi potrai eliminarla.',
+            default => null,
+        };
+    }
+
+    /**
+     * La conferma prima di eliminare una categoria: che cosa si perde (testo
+     * di Alessandro, 29/12). Dei file si parla solo se ce ne sono.
+     *
+     * @param array<string, mixed> $c una riga di `BoardModel::categorie`
+     */
+    public static function confermaCategoria(array $c): string
+    {
+        $tolte = (int) $c['tolte'];
+        $file = (int) $c['tolte_con_file'] > 0;
+
+        return match (true) {
+            $tolte === 0 => 'Eliminare la categoria?',
+            $tolte === 1 => 'Eliminando la categoria si cancella anche 1 risorsa tolta o non pubblicata' . ($file ? ' e il suo file.' : '.'),
+            default => 'Eliminando la categoria si cancellano anche ' . $tolte . ' risorse tolte o non pubblicate'
+                . ($file ? ' e i rispettivi file.' : '.'),
+        };
+    }
+
+    /** Il file di una risorsa, se c'e' ancora. */
+    public static function cancellaFile(string $percorso): void
+    {
+        $assoluto = Upload::absolutePath($percorso);
+
+        if (is_file($assoluto)) {
+            @unlink($assoluto);
+        }
+    }
+
     public static function daValutare(int $quante): string
     {
         return $quante === 1 ? '1 proposta da valutare' : $quante . ' proposte da valutare';

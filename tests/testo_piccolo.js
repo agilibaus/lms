@@ -4,7 +4,7 @@
  *
  *   1. Configurazione corso, Benvenuto del tutor: «Tutor di: …»;
  *   2. stesso riquadro: «La foto è quella del profilo…»;
- *   3. Configurazione corso, Bacheca: «Ha delle risorse … non si può eliminare.»;
+ *   3. Configurazione corso, Bacheca: «Ha N risorse pubblicate: …, poi potrai eliminarla.»;
  *   4. Gruppi: «Tocca un gruppo per i dettagli…»;
  *   5. Agenda sul telefono: «Tocca un altro giorno con i puntini…»;
  *   6. Report dello studente: «Completato il …, prima che il corso cambiasse.»
@@ -69,11 +69,17 @@ const a092 = (rem) => rem !== null && Math.abs(rem - 0.92) < 0.005;
         for (const [nome, inizio] of [
             ['Benvenuto del tutor, «Tutor di: …»', 'Tutor di:'],
             ['Benvenuto del tutor, «La foto è quella del profilo…»', 'La foto è quella del profilo'],
-            ['Bacheca, «Ha delle risorse…»', 'Ha delle risorse'],
         ]) {
             const rem = await misura(admin, inizio);
             check(nome + ' a 0,92 rem', a092(rem), [String(rem)]);
         }
+
+        // Una bacheca con risorse pubblicate: nella semina, il mondo A.
+        await admin.goto(BASE + '/admin/courses');
+        await admin.click('a[href^="/admin/courses/"][href*="/edit"]:has-text("[prova-permessi] mondo A")').catch(() => {});
+        await admin.waitForLoadState('load');
+        const blocco = await misura(admin, 'Ha ', '.bacheca-cat-admin-azioni .form-hint');
+        check('Bacheca, «Ha N risorse pubblicate…» a 0,92 rem', a092(blocco), [String(blocco), admin.url()]);
 
         await admin.goto(BASE + '/admin/groups');
         const aiuto = await misura(admin, 'Tocca un gruppo per i dettagli');

@@ -23,8 +23,9 @@ final class BoardModel
 
     /**
      * Le categorie di un corso, in ordine, con il numero delle risorse
-     * pubblicate (`pubblicate`) e di tutte (`tutte`, per sapere se si puo'
-     * eliminare).
+     * pubblicate (`pubblicate`), delle proposte da valutare (`in_attesa`), di
+     * quelle tolte o non pubblicate (`tolte`) e di quante di queste hanno un
+     * file (`tolte_con_file`): dicono se si puo' eliminare e che cosa si perde.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -33,7 +34,9 @@ final class BoardModel
         $stmt = Database::connection()->prepare(
             "SELECT c.*,
                     (SELECT COUNT(*) FROM board_resources r WHERE r.category_id = c.id AND r.status = 'published') AS pubblicate,
-                    (SELECT COUNT(*) FROM board_resources r WHERE r.category_id = c.id) AS tutte
+                    (SELECT COUNT(*) FROM board_resources r WHERE r.category_id = c.id AND r.status = 'pending') AS in_attesa,
+                    (SELECT COUNT(*) FROM board_resources r WHERE r.category_id = c.id AND r.status = 'discarded') AS tolte,
+                    (SELECT COUNT(r.file_path) FROM board_resources r WHERE r.category_id = c.id AND r.status = 'discarded') AS tolte_con_file
              FROM board_categories c
              WHERE c.course_id = :c
              ORDER BY c.position, c.id"
@@ -70,15 +73,35 @@ final class BoardModel
             ->execute(['id' => $id, 'n' => $nome, 'k' => $colore, 'd' => $descrizione]);
     }
 
-    /** Solo se e' vuota: una categoria con delle risorse resta. */
+    /**
+     * Solo se non ha risorse pubblicate ne' proposte da valutare. Quelle tolte
+     * o non pubblicate se ne vanno con lei (la cascata), con i loro file: non
+     * si vedono da nessuna parte, e prima la bloccavano per sempre (29/12,
+     * Alessandro).
+     */
     public static function eliminaCategoria(int $id): bool
     {
-        $stmt = Database::connection()->prepare(
-            'DELETE FROM board_categories WHERE id = :id AND NOT EXISTS (SELECT 1 FROM board_resources WHERE category_id = :id2)'
+        $db = Database::connection();
+        $file = $db->prepare('SELECT file_path FROM board_resources WHERE category_id = :id AND file_path IS NOT NULL');
+        $file->execute(['id' => $id]);
+        $percorsi = $file->fetchAll(\PDO::FETCH_COLUMN);
+
+        $stmt = $db->prepare(
+            "DELETE FROM board_categories WHERE id = :id AND NOT EXISTS
+                (SELECT 1 FROM board_resources WHERE category_id = :id2 AND status IN ('published', 'pending'))"
         );
         $stmt->execute(['id' => $id, 'id2' => $id]);
 
-        return $stmt->rowCount() === 1;
+        if ($stmt->rowCount() !== 1) {
+            return false;
+        }
+
+        // Solo a categoria eliminata: se resta, restano anche i file.
+        foreach ($percorsi as $percorso) {
+            Bacheca::cancellaFile((string) $percorso);
+        }
+
+        return true;
     }
 
     /** Scambia la categoria con quella sopra o sotto. */

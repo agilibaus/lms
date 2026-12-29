@@ -14,7 +14,7 @@ use App\Core\Icona;
  * pubblica, non ne crea.
  *
  * Una categoria per riga, ripiegata: aperta, il suo modulo, lo spostamento
- * e l'eliminazione (solo se non ha risorse).
+ * e l'eliminazione, o la frase che dice che cosa fare prima.
  *
  * @var array $course
  * @var list<array<string, mixed>> $bacheca
@@ -74,7 +74,7 @@ $campiCategoria = static function (string $p, array $c) use ($temi): string {
     <p class="riquadro-intro">
         Le categorie della <a href="/bacheca?corso=<?= $courseId ?>">bacheca del corso</a>: gli iscritti le vedono come
         riquadri colorati, in quest'ordine. Il tutor sceglie fra queste quando pubblica una risorsa. Una categoria
-        con delle risorse non si può eliminare.
+        con risorse pubblicate o proposte da valutare non si può eliminare.
     </p>
 
     <?php if ($bacheca === []): ?>
@@ -117,14 +117,15 @@ $campiCategoria = static function (string $p, array $c) use ($temi): string {
                                         <button type="submit" class="link-btn comando-con-icona"><?= Icona::svg('arrow-down') ?>Sposta giù</button>
                                     </form>
                                 <?php endif; ?>
-                                <?php if ((int) $c['tutte'] === 0): ?>
+                                <?php $blocco = Bacheca::bloccoCategoria($c); ?>
+                                <?php if ($blocco === null): ?>
                                     <form action="/admin/bacheca/categorie/<?= $id ?>/elimina" method="post"
-                                          onsubmit="return confirm('Eliminare la categoria?');">
+                                          onsubmit="return confirm('<?= htmlspecialchars(Bacheca::confermaCategoria($c), ENT_QUOTES) ?>');">
                                         <?= Csrf::field() ?><?= ($tornaBacheca ?? false) ? '<input type="hidden" name="torna" value="bacheca">' : '' ?>
                                         <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina</button>
                                     </form>
                                 <?php else: ?>
-                                    <span class="form-hint">Ha delle risorse (anche proposte o tolte): non si può eliminare.</span>
+                                    <span class="form-hint"><?= htmlspecialchars($blocco) ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>
