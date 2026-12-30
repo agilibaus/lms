@@ -1480,6 +1480,20 @@ h3,
     min-height: 2.5rem;
 }
 
+/* I campi data su iPhone (30/12, Alessandro): con l'aspetto di sistema Safari
+   somma il margine interno alla larghezza, e il campo esce dal riquadro. Senza,
+   valgono le misure qui sopra; il calendario si apre lo stesso. La data a
+   sinistra, come il testo degli altri campi (tests/campi_data_iphone.js). */
+input:is([type="date"], [type="time"], [type="datetime-local"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+}
+
+input::-webkit-date-and-time-value {
+    text-align: left;
+}
+
 /* Le aree di testo sono alte quanto le loro rows. */
 .form textarea,
 .stacked-form textarea {
