@@ -101,7 +101,7 @@ $legenda = [
                         <?= $ordine->th('Ultima attività', 'attivita') ?>
                         <?= $ordine->th('Ultima visita', 'visita') ?>
                         <?= $ordine->th('Stato', 'stato') ?>
-                        <?= $ordine->th('Avanzamento', 'avanzamento', 'col-numero') ?>
+                        <?= $ordine->th('Progresso', 'avanzamento', 'col-numero') ?>
                         <th scope="col" role="columnheader" class="col-azioni"><span class="sr-only">Azioni</span></th>
                     </tr>
                 </thead>
@@ -113,8 +113,12 @@ $legenda = [
                             <td role="cell" data-label="Gruppo">
                                 <?php /* Solo il nome, senza simbolo (21/10, Alessandro):
                                          in una tabella di dati occuperebbe spazio senza
-                                         dire niente in piu'. */ ?>
-                                <?= $r['gruppi'] === [] ? '<span class="valore-assente">—</span>' : $esc(implode(', ', $r['gruppi'])) ?>
+                                         dire niente in piu'. Uno per riga (30/12): in fila
+                                         il codice si spezzava a meta'. */ ?>
+                                <?php if ($r['gruppi'] === []): ?><span class="valore-assente">—</span><?php endif; ?>
+                                <?php foreach ($r['gruppi'] as $gruppo): ?>
+                                    <span class="cell-line"><?= $esc($gruppo) ?></span>
+                                <?php endforeach; ?>
                             </td>
                             <td role="cell" data-label="Iscritto da" class="col-numero"><?= (int) $r['iscritto_giorni'] ?> <?= (int) $r['iscritto_giorni'] === 1 ? 'giorno' : 'giorni' ?></td>
                             <td role="cell" data-label="Ultima attività">
@@ -138,7 +142,7 @@ $legenda = [
                                 <span class="pallino pallino-<?= $esc((string) $r['stato']) ?>" title="<?= $esc($etichetta) ?>" aria-hidden="true"></span>
                                 <span class="sr-only"><?= $esc($etichetta) ?></span>
                             </td>
-                            <td role="cell" data-label="Avanzamento" class="col-numero"><?= (int) round((float) $r['progress_pct']) ?>%</td>
+                            <td role="cell" data-label="Progresso" class="col-numero"><?= (int) round((float) $r['progress_pct']) ?>%</td>
                             <td role="cell" class="col-azioni row-actions">
                                 <a href="<?= $esc(ContestoStudente::link((int) $r['user_id'], 'fermi', (int) $r['course_id'], $_GET)) ?>">Dettaglio</a>
                                 <?php /* L'email gia' indirizzata, con il corso nell'oggetto:

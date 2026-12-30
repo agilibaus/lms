@@ -142,7 +142,7 @@ class ReportController
             $formato,
             'studenti-fermi-' . $soglia . '-giorni-' . date('Y-m-d'),
             ['Studente', 'Email', 'Corso', ...ColonneGruppo::INTESTAZIONI, 'Iscritto il', 'Giorni dall\'iscrizione', 'Ultima attività il',
-                'Ultima attività', 'Giorni da fermo', 'Ultima visita al corso', 'Stato', 'Avanzamento %'],
+                'Ultima attività', 'Giorni da fermo', 'Ultima visita al corso', 'Stato', 'Progresso %'],
             $righe,
             [5 => 'data', 6 => 'numero', 7 => 'data', 9 => 'numero', 10 => 'data', 12 => 'numero'],
             'Studenti fermi'

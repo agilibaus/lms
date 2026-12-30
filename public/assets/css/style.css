@@ -6517,6 +6517,13 @@ fieldset.checkbox-group .form-hint {
     overflow-wrap: normal;
 }
 
+/* Un gruppo per riga: «Giallo · FC-1-3» intero anche con le altre colonne
+   lunghe; va a capo solo un codice lungo. */
+.fermi .cell-line {
+    width: max-content;
+    max-width: 8rem;
+}
+
 /* La legenda degli stati, in Studenti fermi e in Utenti (04/12): termine
    (pallino o etichetta) e spiegazione, uno per riga. */
 .fermi-legenda,
