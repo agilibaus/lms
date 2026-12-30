@@ -511,8 +511,9 @@ h3,
    alla pagina, alla stessa distanza dal bordo dello schermo nelle pagine
    interne e in quelle di accesso. L'aspetto e' quello di .nota-piccola. */
 .piede-piattaforma.nota-piccola {
-    /* Due classi: .nota-piccola, piu' sotto, azzera i margini. */
-    margin-top: auto;
+    /* In fondo la spinge il contenuto, non un margine suo: con margin-top: auto
+       si prendeva un terzo dello spazio libero, e nelle pagine di accesso il
+       modulo saliva (30/12, Alessandro; tests/accesso_centrato.js). */
     padding-top: var(--spazio-ampio);
     text-align: center;
 }
@@ -1989,7 +1990,7 @@ input::-webkit-date-and-time-value {
 
     /* Il modulo in alto, subito sotto la presentazione. */
     .auth-panel > .auth-panel-inner {
-        margin: 0;
+        margin: 0 0 auto;
     }
 }
 
