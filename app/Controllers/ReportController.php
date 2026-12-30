@@ -514,7 +514,7 @@ class ReportController
         }
 
         $tipi[count($intestazioni)] = 'numero';
-        $intestazioni[] = 'Avanzamento %';
+        $intestazioni[] = 'Progresso %';
         $tipi[count($intestazioni)] = 'data';
         $intestazioni[] = 'Completato il';
         $intestazioni[] = 'Attestato';

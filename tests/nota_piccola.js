@@ -47,7 +47,7 @@ check('una regola sola per grigio e 0,8 rem', !!aspetto && /color:\s*var\(--colo
 const maiuscolo = blocchi.find(([s]) => s === '.etichetta-piccola, .data-table th, .verify-details dt');
 check('una regola sola per maiuscolo e spaziatura 0,04 em', !!maiuscolo && /text-transform:\s*uppercase/.test(maiuscolo[1]) && /letter-spacing:\s*0\.04em/.test(maiuscolo[1]));
 
-const SOLE = ['.card-meta', '.cell-sub', '.nota-piccola', '.etichetta-piccola', '.persona-ruolo', '.gruppo-etichetta', '.griglia-numero', '.elenco-scaricati-quando'];
+const SOLE = ['.card-meta', '.cell-sub', '.nota-piccola', '.etichetta-piccola', '.persona-ruolo', '.gruppo-etichetta', '.elenco-scaricati-quando'];
 const ripetono = blocchi.filter(([s, c]) => SOLE.includes(s) && /(^|;)\s*(color|font-size|text-transform|letter-spacing)\s*:/.test(c)).map(([s]) => s);
 check('nessuna classe ridichiara colore, misura, maiuscolo o spaziatura', ripetono.length === 0, ripetono);
 

@@ -262,7 +262,7 @@ async function entra(browser, email) {
         check('un codice di 40 caratteri senza trattini non esce da nessuna parte', escono.length === 0, escono);
         await a.setViewportSize({ width: 375, height: 900 });
         await a.goto(BASE + `/reports/courses/${S.corso}/griglia`);
-        const larga = await a.locator('.griglia-codice').first().evaluate((c) => c.closest('td').getBoundingClientRect().width);
+        const larga = await a.locator('.griglia tbody .griglia-testo').first().evaluate((c) => c.getBoundingClientRect().width);
         check('e nella Griglia non allarga la colonna', larga < 200, [larga]);
         php('$db->prepare("UPDATE `groups` SET code = ? WHERE id = ?")->execute([$argv[2], $argv[1]]);', g[1].id, DUE);
         await a.setViewportSize({ width: 1280, height: 900 });

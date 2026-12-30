@@ -30,7 +30,7 @@ $base = '/reports/courses/' . $corsoId . '/griglia';
 
 /**
  * Un indirizzo della griglia che tiene le scelte fatte (modulo, gruppo,
- * ordine) e ne cambia una: chi ordina per avanzamento e apre un modulo si
+ * ordine) e ne cambia una: chi ordina per progresso e apre un modulo si
  * aspetta di ritrovare lo stesso ordine.
  */
 // Aperta da Report › Corsi (17/11): la partenza resta in ogni indirizzo
@@ -82,7 +82,7 @@ $casella = static function (array $c) use ($esc): string {
         $superato = $c['stato'] === GrigliaCorso::FATTO;
         $titolo = 'migliore di ' . (int) $c['tentativi'] . ' ' . ((int) $c['tentativi'] === 1 ? 'tentativo' : 'tentativi');
 
-        return '<span class="griglia-voto' . ($superato ? '' : ' griglia-bocciato') . '" title="' . $esc($titolo) . '">'
+        return '<span' . ($superato ? '' : ' class="griglia-bocciato"') . ' title="' . $esc($titolo) . '">'
             . $esc(GrigliaCorso::punteggio((float) $c['punteggio']))
             . ($superato ? ' <span class="griglia-fatto">' . Icona::svg('check-circle-fill') . '</span><span class="sr-only">, superato</span>' : '<span class="sr-only">, non superato</span>')
             . '</span>';
@@ -163,45 +163,42 @@ $casella = static function (array $c) use ($esc): string {
         $aperto = $modulo === null ? null : $moduli[$modulo - 1];
         $etichettaGriglia = $aperto === null ? 'Griglia per moduli' : 'Modulo ' . $modulo . ': ' . $aperto['titolo'];
         ?>
+        <?php if ($aperto !== null): ?>
+            <h2>Modulo <?= (int) $modulo ?> · <?= $esc($aperto['titolo']) ?></h2>
+        <?php endif; ?>
         <?php /* La griglia scorre in orizzontale quando non ci sta, con il nome
                  dello studente fermo a sinistra. Si puo' raggiungere da
                  tastiera (`tabindex`) per scorrerla con le frecce. Qui non ci
                  sono tendine che il contenitore potrebbe tagliare. */ ?>
         <div class="griglia-scorre" role="region" aria-label="<?= $esc($etichettaGriglia) ?>" tabindex="0">
-            <table class="griglia">
+            <table class="data-table griglia">
                 <thead>
                     <?php if ($aperto === null): ?>
                         <tr>
                             <?= $ordine->th('Studente', 'studente', 'griglia-nome') ?>
                             <th scope="col" class="griglia-testo">Gruppo</th>
                             <?php foreach ($moduli as $n => $m): ?>
-                                <th scope="col" class="griglia-modulo<?= $n === 0 ? ' griglia-separa' : '' ?>">
+                                <th scope="col" class="griglia-modulo">
                                     <a href="<?= $esc($indirizzo(['modulo' => $n + 1])) ?>">
-                                        <span class="etichetta-piccola griglia-numero">Modulo <?= $n + 1 ?></span>
+                                        <?php /* Solo il numero (30/12, Alessandro), come nei pulsanti sopra. */ ?>
+                                        <span class="griglia-numero"><span class="sr-only">Modulo </span><?= $n + 1 ?></span>
                                         <?= $esc($m['titolo']) ?>
                                     </a>
                                 </th>
                             <?php endforeach; ?>
-                            <?= $ordine->th('Avanzamento', 'avanzamento', 'griglia-separa') ?>
+                            <?= $ordine->th('Progresso', 'avanzamento', 'col-numero griglia-avanzamento') ?>
                         </tr>
                     <?php else: ?>
-                        <tr>
-                            <td colspan="2" class="griglia-nome"></td>
-                            <th scope="colgroup" colspan="<?= count($aperto['voci']) ?>" class="griglia-titolo-modulo griglia-separa">
-                                Modulo <?= (int) $modulo ?> · <?= $esc($aperto['titolo']) ?>
-                            </th>
-                            <td class="griglia-separa"></td>
-                        </tr>
                         <tr>
                             <?= $ordine->th('Studente', 'studente', 'griglia-nome') ?>
                             <th scope="col" class="griglia-testo">Gruppo</th>
                             <?php foreach ($aperto['voci'] as $j => $v): ?>
-                                <th scope="col" class="griglia-voce<?= $j === 0 ? ' griglia-separa' : '' ?>">
-                                    <span class="etichetta-piccola griglia-numero"><?= $tipoLeggibile[$v['tipo']] ?></span>
+                                <th scope="col" class="griglia-voce">
+                                    <span class="griglia-numero"><?= $tipoLeggibile[$v['tipo']] ?></span>
                                     <?= $esc($v['titolo']) ?>
                                 </th>
                             <?php endforeach; ?>
-                            <?= $ordine->th('Avanzamento', 'avanzamento', 'griglia-separa') ?>
+                            <?= $ordine->th('Progresso', 'avanzamento', 'col-numero griglia-avanzamento') ?>
                         </tr>
                     <?php endif; ?>
                 </thead>
@@ -214,29 +211,28 @@ $casella = static function (array $c) use ($esc): string {
                             <td class="griglia-testo">
                                 <?php if ($s['gruppi_celle'] === []): ?><span class="valore-assente">—</span><?php endif; ?>
                                 <?php foreach ($s['gruppi_celle'] as $g): ?>
-                                    <div><?= $esc($g['nome']) ?><?php if ($g['codice'] !== ''): ?>
-                                        <span class="cell-sub griglia-codice"><?= $esc($g['codice']) ?></span><?php endif; ?></div>
+                                    <span class="cell-line"><?= $esc($g['nome'] . ($g['codice'] !== '' ? ' · ' . $g['codice'] : '')) ?></span>
                                 <?php endforeach; ?>
                             </td>
                             <?php if ($aperto === null): ?>
                                 <?php foreach ($moduli as $n => $m): ?>
                                     <?php $c = GrigliaCorso::conteggio($caselleDel($s, $m)); ?>
-                                    <td class="<?= $n === 0 ? 'griglia-separa' : '' ?>">
+                                    <td>
                                         <?php if ($c['totale'] === 0): ?>
                                             <span class="griglia-nulla" aria-hidden="true">—</span><span class="sr-only">niente da fare per ora</span>
                                         <?php elseif (GrigliaCorso::completo($c)): ?>
                                             <span class="griglia-fatto"><?= Icona::svg('check-circle-fill') ?></span><span class="sr-only">modulo completato</span>
                                         <?php else: ?>
-                                            <span class="griglia-conto<?= $c['fatte'] === 0 ? ' griglia-zero' : '' ?>"><?= $c['fatte'] ?>/<?= $c['totale'] ?></span>
+                                            <?= $c['fatte'] ?>/<?= $c['totale'] ?>
                                         <?php endif; ?>
                                     </td>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <?php foreach ($aperto['voci'] as $j => $v): ?>
-                                    <td class="<?= $j === 0 ? 'griglia-separa' : '' ?>"><?= $casella($s['caselle'][$v['chiave']]) ?></td>
+                                    <td><?= $casella($s['caselle'][$v['chiave']]) ?></td>
                                 <?php endforeach; ?>
                             <?php endif; ?>
-                            <td class="griglia-separa griglia-avanzamento">
+                            <td class="col-numero griglia-avanzamento">
                                 <?= (int) round($s['progress_pct']) ?>%
                                 <?php if ($s['certificato']): ?>
                                     <span class="cell-sub">attestato</span>
@@ -262,7 +258,7 @@ $casella = static function (array $c) use ($esc): string {
                                     $completi += GrigliaCorso::completo($c) ? 1 : 0;
                                 }
                                 ?>
-                                <td class="<?= $n === 0 ? 'griglia-separa' : '' ?>"><?= $tocca === 0 ? '—' : $completi . '/' . $tocca ?></td>
+                                <td><?= $tocca === 0 ? '—' : $completi . '/' . $tocca ?></td>
                             <?php endforeach; ?>
                         <?php else: ?>
                             <?php foreach ($aperto['voci'] as $j => $v): ?>
@@ -275,10 +271,10 @@ $casella = static function (array $c) use ($esc): string {
                                     $fatte += $stato === GrigliaCorso::FATTO ? 1 : 0;
                                 }
                                 ?>
-                                <td class="<?= $j === 0 ? 'griglia-separa' : '' ?>"><?= $tocca === 0 ? '—' : $fatte . '/' . $tocca ?></td>
+                                <td><?= $tocca === 0 ? '—' : $fatte . '/' . $tocca ?></td>
                             <?php endforeach; ?>
                         <?php endif; ?>
-                        <td class="griglia-separa"></td>
+                        <td></td>
                     </tr>
                 </tfoot>
             </table>
