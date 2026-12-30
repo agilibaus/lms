@@ -6460,6 +6460,18 @@ fieldset.checkbox-group .form-hint {
     color: var(--color-text-muted);
 }
 
+/* «Modulo completato» non allarga la colonna dei nomi: sul computer prosegue
+   nella cella vuota accanto, sul telefono va a capo. */
+.griglia tfoot .griglia-nome {
+    max-width: 0;
+}
+
+@media (max-width: 768px) {
+    .griglia tfoot .griglia-nome {
+        white-space: normal;
+    }
+}
+
 .griglia-legenda {
     display: flex;
     flex-wrap: wrap;

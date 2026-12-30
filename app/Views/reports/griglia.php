@@ -246,7 +246,10 @@ $casella = static function (array $c) use ($esc): string {
                          conta su chi l'attivita' la doveva fare. */ ?>
                 <tfoot>
                     <tr>
-                        <th scope="row" colspan="2" class="griglia-nome"><?= $aperto === null ? 'Modulo completato' : 'Fatto da' ?></th>
+                        <?php /* Largo quanto i nomi e non due colonne (30/12): fermo a
+                                 sinistra, scorrendo copriva il primo conteggio. */ ?>
+                        <th scope="row" class="griglia-nome"><?= $aperto === null ? 'Modulo completato' : 'Fatto da' ?></th>
+                        <td></td>
                         <?php if ($aperto === null): ?>
                             <?php foreach ($moduli as $n => $m): ?>
                                 <?php

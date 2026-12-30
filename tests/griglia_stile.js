@@ -8,6 +8,7 @@
  *   - ogni intestazione: carattere, misura, peso, maiuscole, colore;
  *   - ogni cella: misura, peso normale, nessuna riga verticale ne' fondo;
  *   - «Gruppo» piu' larga di «Progresso», e «Progresso» sopra le sue cifre;
+ *   - sul telefono, scorrendo, «Modulo completato» non copre i conteggi;
  *   - in «Utenti» i tutor di un assistente stanno uno per riga.
  *
  * Esecuzione:  node tests/griglia_stile.js   (server di sviluppo acceso,
@@ -91,6 +92,20 @@ const stili = (page) => page.evaluate(() => {
                 });
                 check(`«${misura}», ${nome}: «Gruppo» piu' larga di «Progresso», che finisce sopra le cifre`, c.gruppo > c.progresso && /^progresso/i.test(c.nome) && c.scarto < 8, [JSON.stringify(c)]);
             }
+        }
+        // Sul telefono, scorrendo: la parte ferma dell'ultima riga e' larga
+        // quanto i nomi, e nessun conteggio resta coperto a colonna visibile.
+        await page.setViewportSize({ width: 375, height: 800 });
+        for (const coda of ['', '&modulo=1']) {
+            await page.goto(BASE + griglia + coda);
+            const x = await page.evaluate(() => {
+                const s = document.querySelector('.griglia-scorre');
+                s.scrollLeft = 90;
+                const r = (q) => document.querySelector(q).getBoundingClientRect();
+                return { scorre: s.scrollLeft, nome: r('.griglia tbody .griglia-nome').width, piede: r('.griglia tfoot .griglia-nome').width,
+                    celle: [document.querySelectorAll('.griglia tfoot tr > *').length, document.querySelectorAll('.griglia thead tr:last-child > *').length] };
+            });
+            check(`sul telefono${coda === '' ? '' : ', un modulo'}: l'ultima riga non copre i conteggi`, x.scorre > 0 && x.nome === x.piede && x.celle[0] === x.celle[1], [JSON.stringify(x)]);
         }
         await page.goto(BASE + '/admin/users');
         const tutor = await page.$$eval('td[data-label="Tutor"]', (c) => c.filter((x) => x.innerText.includes(', ')).length);
