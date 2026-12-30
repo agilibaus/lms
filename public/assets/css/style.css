@@ -1498,12 +1498,13 @@ input::-webkit-date-and-time-value {
 /* Su iPhone e iPad il testo dei campi a 16 px (30/12, Alessandro): sotto, Safari
    ingrandisce la pagina quando si tocca il campo e non torna indietro. Solo li':
    -webkit-touch-callout lo conosce soltanto Safari su iOS. !important perche'
-   vale per ogni campo, dovunque stia (tests/campi_zoom_iphone.js). */
+   vale per ogni campo, dovunque stia. max(): con «Compatto» in Aspetto 1 rem
+   e' 15 px, e Safari ingrandiva lo stesso (tests/campi_zoom_iphone.js). */
 @supports (-webkit-touch-callout: none) {
     input:not([type="checkbox"], [type="radio"]),
     select,
     textarea {
-        font-size: var(--fs-testo) !important;
+        font-size: max(16px, var(--fs-testo)) !important;
     }
 }
 
