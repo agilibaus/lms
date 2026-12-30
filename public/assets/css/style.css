@@ -1494,6 +1494,18 @@ input::-webkit-date-and-time-value {
     text-align: left;
 }
 
+/* Su iPhone e iPad il testo dei campi a 16 px (30/12, Alessandro): sotto, Safari
+   ingrandisce la pagina quando si tocca il campo e non torna indietro. Solo li':
+   -webkit-touch-callout lo conosce soltanto Safari su iOS. !important perche'
+   vale per ogni campo, dovunque stia (tests/campi_zoom_iphone.js). */
+@supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
+        font-size: var(--fs-testo) !important;
+    }
+}
+
 /* Le aree di testo sono alte quanto le loro rows. */
 .form textarea,
 .stacked-form textarea {
