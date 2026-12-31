@@ -25,8 +25,8 @@ spazio per condividere risorse.
 
 - **Pensata per i gruppi**: ogni gruppo ha il suo tutor, le sue date e i suoi incontri, e lo
   stesso corso si ripete con edizioni diverse.
-- **Un percorso chiaro**: lo studente vede sempre a che punto è e da dove riprendere, fino
-  all'attestato.
+- **Un percorso chiaro**: lo studente vede sempre a che punto è e da dove riprendere, fino alla
+  fine del corso.
 - **Facile da ospitare**: PHP e MySQL, nessun framework, installazione guidata dal browser.
 - **Si adatta a chi la usa**: logo, colori, caratteri e testi delle email si cambiano dal
   pannello.
@@ -39,8 +39,8 @@ spazio per condividere risorse.
 
 - **Lezioni** con testo, video, materiali da scaricare ed esercizi interattivi H5P. Finita una
   lezione, un pulsante porta al passo successivo.
-- **Questionari** con quattro tipi di domanda, o con un esercizio H5P, verifica finale e
-  **attestato** in PDF con un codice di verifica pubblico.
+- **Questionari** con quattro tipi di domanda, o con un esercizio H5P, verifica finale e, nei
+  corsi che lo rilasciano, **attestato** in PDF con un codice di verifica pubblico.
 - **Incontri dal vivo** su Google Meet, con inviti e promemoria per email, e un'**Agenda** da
   aggiungere a Google, Apple o Outlook.
 - **Bacheca** delle risorse, divisa per modulo, **L'esperto risponde**, **Tre parole** alla fine
@@ -51,11 +51,14 @@ spazio per condividere risorse.
 ### Per chi insegna e organizza
 
 - **Corsi** di moduli e lezioni, con moduli che si aprono in una data. Per ogni corso si sceglie
-  quando è completato: con le lezioni o anche con tutti i questionari.
+  quando è completato (con le lezioni o anche con tutti i questionari), se conta la presenza agli
+  incontri dal vivo e se alla fine si rilascia l'attestato.
 - **Gruppi** con un codice identificativo facoltativo, che distingue le edizioni dello stesso
   corso. Lo vede solo chi lavora sulla piattaforma, non lo studente.
+- **Avviso al gruppo**: un messaggio breve in cima a «I miei corsi», finché lo studente non preme
+  «Ho letto» o non passa la data scelta. Chi lo scrive vede chi l'ha letto e quando.
 - **Incontri che si ripetono** ogni giorno, settimana o mese, con un invito solo che contiene
-  tutte le date.
+  tutte le date. Si spostano o si eliminano uno alla volta o insieme ai successivi.
 - **Report** per corso, gruppo, studente, incontro e video, scaricabili in CSV e XLSX. «Studenti
   fermi» dice chi si è fermato, «Questionari del corso» quali domande si sbagliano di più, e nei
   report di un corso si sceglie un gruppo o un'edizione.
@@ -66,7 +69,7 @@ spazio per condividere risorse.
   esterna facoltativa con Healthchecks.io.
 
 <p align="center">
-  <a href="docs/immagini/griglia.png"><img src="docs/immagini/griglia.png" alt="La griglia di un corso vista dal tutor: una riga per studente, con il gruppo, i moduli completati e l'avanzamento" width="760"></a>
+  <a href="docs/immagini/griglia.png"><img src="docs/immagini/griglia.png" alt="La griglia di un corso vista dal tutor: una riga per studente, con il gruppo, i moduli completati e il progresso" width="760"></a>
 </p>
 
 <p align="center"><em>La griglia di un corso, come la vede il tutor. Persone e dati sono inventati.</em></p>
