@@ -22,15 +22,16 @@ use App\Models\CourseModel;
 <?php foreach ($avvisiGruppo as $avviso): ?>
     <?php /* L'avviso al gruppo (28/12, titolo di Alessandro): solo qui, finche'
              non preme «Ho letto». La forma dell'avviso di aggiornamento
-             dell'informativa. */ ?>
-    <div class="alert alert-info avviso-privacy" role="status">
+             dell'informativa, ma giallo e con il testo scuro: con lo stesso
+             azzurro si trascurava (31/12). */ ?>
+    <div class="alert alert-warning avviso-privacy avviso-gruppo" role="status">
         <div>
             <h2 class="sottotitolo" id="avviso-<?= (int) $avviso['id'] ?>">Messaggio per <?= htmlspecialchars(lcfirst(GroupPageController::titolo((string) $avviso['group_name']))) ?><?= $avviso['author_first_name'] === null ? '' : ' da ' . htmlspecialchars((string) $avviso['author_first_name']) ?></h2>
             <?= nl2br(htmlspecialchars((string) $avviso['notice']), false) ?>
         </div>
         <form action="/avvisi/<?= (int) $avviso['id'] ?>/letto" method="post">
             <?= Csrf::field() ?>
-            <button type="submit" class="btn btn-secondary" aria-describedby="avviso-<?= (int) $avviso['id'] ?>">Ho letto</button>
+            <button type="submit" class="btn btn-primary" aria-describedby="avviso-<?= (int) $avviso['id'] ?>">Ho letto</button>
         </form>
     </div>
 <?php endforeach; ?>

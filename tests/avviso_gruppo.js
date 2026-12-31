@@ -143,6 +143,34 @@ const pulisci = () => {
         });
         check('a 320 px sta nello schermo, con il pulsante dentro la fascia', misure.largo <= 320 && misure.dentro && misure.alto >= 24, [JSON.stringify(misure)]);
 
+        console.log('\nCome si presenta (31/12)');
+        const come = () => stud.evaluate(() => {
+            const f = document.querySelector('.avviso-gruppo');
+            const [t, p] = [f.querySelector('div'), f.querySelector('button')].map((e) => e.getBoundingClientRect());
+            const s = getComputedStyle(f);
+            return { fondo: s.backgroundColor, testo: getComputedStyle(f.querySelector('h2')).color + getComputedStyle(f.querySelector('div')).color,
+                destra: p.left >= t.right, sotto: p.top >= t.bottom, largo: document.documentElement.scrollWidth - innerWidth };
+        });
+        esegui('UPDATE group_notices SET notice = ? WHERE id = ?', 'Parole di prova per una riga molto lunga. '.repeat(7).trim(), id);
+        for (const [larghezza, dove] of [[1280, 'destra'], [768, 'destra'], [414, 'sotto'], [375, 'sotto'], [320, 'sotto']]) {
+            await stud.setViewportSize({ width: larghezza, height: 900 });
+            await stud.goto(BASE + '/');
+            const esiti = [];
+            for (const px of [15, 16, 17, 18]) {
+                await stud.evaluate((x) => { document.documentElement.style.fontSize = x + 'px'; }, px);
+                esiti.push(await come());
+            }
+            check(`a ${larghezza} px il pulsante sta ${dove === 'destra' ? 'a destra del' : 'sotto il'} testo, anche lungo`,
+                esiti.every((e) => e[dove] && e.largo <= 0), [JSON.stringify(esiti)]);
+        }
+        const c = await come();
+        check('giallo, con il testo scuro', c.fondo === 'rgb(253, 246, 227)' && c.testo === 'rgb(28, 28, 26)'.repeat(2), [JSON.stringify(c)]);
+        esegui('UPDATE group_notices SET notice = ? WHERE id = ?', 'https://esempio.it/' + 'a'.repeat(200), id);
+        await stud.goto(BASE + '/');
+        check('un indirizzo lungo non esce dallo schermo', (await come()).largo <= 0);
+        esegui('UPDATE group_notices SET notice = ? WHERE id = ?', TESTO, id);
+        await stud.setViewportSize({ width: 1280, height: 900 });
+
         console.log('\n«Ho letto»');
         await stud.goto(BASE + '/');
         await stud.click('.avviso-privacy button.btn');

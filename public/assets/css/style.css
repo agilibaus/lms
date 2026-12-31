@@ -9929,6 +9929,19 @@ input[type="file"] {
     flex: none;
 }
 
+/* L'avviso al gruppo (31/12, Alessandro): testo scuro sul giallo, e «Ho
+   letto» a destra; sotto il testo dove al testo non restano 20 rem. */
+.avviso-gruppo {
+    flex-wrap: wrap;
+    color: var(--color-text);
+}
+
+.avviso-gruppo > div {
+    flex: 1 1 20rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .avviso-chiudi {
     width: 2.25rem;
     height: 2.25rem;
