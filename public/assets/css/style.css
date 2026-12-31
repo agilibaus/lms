@@ -3814,8 +3814,8 @@ body.has-focus-video {
 .checkbox-label {
     display: flex;
     gap: var(--spazio-piccolo);
-    /* flex-start: con l'etichetta su due righe la casella resta sulla prima. */
-    align-items: flex-start;
+    /* baseline: la casella poggia sulla prima riga, anche se sono due. */
+    align-items: baseline;
     /* L'etichetta e' il bersaglio della casella: alta almeno 24 px. */
     min-height: var(--tap-target);
     margin: var(--spazio-normale) 0;
@@ -3828,14 +3828,20 @@ body.has-focus-video {
     display: flex;
 }
 
-/* La casella a meta' delle lettere della prima riga: il centro delle
-   maiuscole sta a 0,66 rem dall'alto (tests/caselle_allineate.js). */
+/* La casella a meta' delle lettere: poggia sulla loro linea e scende di
+   mezzo lato meno mezza maiuscola. Dalla linea e non dall'alto della riga,
+   perche' ogni carattere ci sta a un'altezza sua: con Segoe UI, su Windows,
+   restava alta (31/12, Alessandro; tests/caselle_allineate.js). */
 .checkbox-label input,
-.form .quiz-tipo-scelta input {
+.form .quiz-tipo-scelta input,
+.form .ripeti-scelta input {
+    position: relative;
+    top: calc(var(--casella) / 2 - 0.3rem);
     flex: none;
     width: var(--casella);
     height: var(--casella);
-    margin-top: calc(0.66rem - var(--casella) / 2);
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
 /* Una casella con nome (in grassetto) e descrizione. */
@@ -4149,7 +4155,7 @@ body.has-focus-video {
 .form .ruoli-interruttore {
     display: flex;
     gap: var(--spazio-piccolo);
-    align-items: flex-start;
+    align-items: baseline;
     margin: var(--spazio-piccolo) 0;
     font-weight: 400;
 }
@@ -4230,9 +4236,10 @@ body.has-focus-video {
    display: flex batte l'attributo hidden: va ribadito. */
 .form .ripeti-scelta {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--spazio-piccolo);
-    min-height: var(--tap-target);
+    /* Alta almeno 24 px, con la riga (1,38 rem) a meta'. */
+    padding-block: max(0px, (var(--tap-target) - 1.38rem) / 2);
     margin: 0;
     font-weight: 400;
 }
@@ -4242,7 +4249,6 @@ body.has-focus-video {
 }
 
 .ripeti-scelta input {
-    flex: none;
     min-height: 0;
     margin: 0;
 }
@@ -5933,7 +5939,7 @@ fieldset.checkbox-group .form-hint {
 
 .form .quiz-tipo-scelta {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     gap: var(--spazio-piccolo);
     margin: 0 0 var(--spazio-piccolo);
     font-weight: 400;

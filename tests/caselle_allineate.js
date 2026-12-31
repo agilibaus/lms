@@ -2,14 +2,15 @@
  * Le caselle e i pallini all'altezza del testo (31/12, Alessandro).
  *
  * In ogni modulo con `.checkbox-label` o `.quiz-tipo-scelta`, con le quattro
- * dimensioni del testo di Aspetto:
+ * dimensioni del testo di Aspetto e con tre caratteri, che stanno nella riga
+ * ad altezze diverse (il 31/12, provato con uno solo, su Windows era storto):
  * - il centro della casella sta sul centro delle maiuscole della prima riga;
  * - sul telefono la seconda riga parte sotto la prima, non sotto la casella,
  *   e niente scorre di lato;
  * - un'etichetta nascosta resta nascosta (gli interruttori non si nascondono mai).
  *
- * Il centro delle maiuscole si calcola dal carattere: gli arrotondamenti del
- * browser spostano la misura fino a un pixel, da qui la tolleranza.
+ * Il browser sposta le caselle a pixel interi, da qui la tolleranza: di piu'
+ * in basso, dove l'occhio perdona, che in alto.
  *
  * Esecuzione:  node tests/caselle_allineate.js   (server di sviluppo acceso)
  */
@@ -29,7 +30,12 @@ const PAGINE = {
         '/admin/settings/aspetto', '/admin/permissions', '/live/create', '/bacheca/nuova'],
     'stud@test.it': ['/profilo'],
 };
-const TOLLERANZA = 1.5;
+const IN_ALTO = -0.8;
+const IN_BASSO = 1.6;
+// Il carattere delle pagine pubbliche con le altezze di altri: conta quanto sta sopra e sotto la linea.
+const carattere = (sopra, sotto) => `@font-face{font-family:Prova;font-weight:300 700;src:url(/assets/fonts/albert-sans-latin.woff2);`
+    + `ascent-override:${sopra}%;descent-override:${sotto}%;line-gap-override:0%} :root{--font-sans:Prova !important}`;
+const CARATTERI = { 'quello di qui': '', 'altezze di Segoe UI': carattere(107.9, 25.1), 'altezze di Arial': carattere(90.5, 21.2) };
 
 let ok = 0;
 let fail = 0;
@@ -45,7 +51,7 @@ function check(etichetta, condizione, dettagli = []) {
 /** Per ogni casella visibile: lo scarto dal centro delle maiuscole e l'inizio di ogni riga del testo. */
 const misura = () => {
     const tela = document.createElement('canvas').getContext('2d');
-    return [...document.querySelectorAll('.checkbox-label input, .quiz-tipo-scelta input')].flatMap((casella) => {
+    return [...document.querySelectorAll('.checkbox-label input, .quiz-tipo-scelta input, .ripeti-scelta input')].flatMap((casella) => {
         const c = casella.getBoundingClientRect();
         const testi = document.createTreeWalker(casella.closest('label'), NodeFilter.SHOW_TEXT);
         let nodo = testi.nextNode();
@@ -59,18 +65,23 @@ const misura = () => {
         tela.font = `${stile.fontWeight} ${stile.fontSize} ${stile.fontFamily}`;
         const m = tela.measureText('H');
         const prima = nodo.data.search(/\S/);
-        const lettera = document.createRange();
-        lettera.setStart(nodo, prima);
-        lettera.setEnd(nodo, prima + 1);
-        const l = lettera.getBoundingClientRect();
-        const base = l.top + l.height * m.fontBoundingBoxAscent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
         const tutto = document.createRange();
         tutto.setStart(nodo, prima);
         tutto.setEnd(nodo, nodo.data.trimEnd().length);
+        const righe = [...new Set([...tutto.getClientRects()].map((r) => Math.round(r.left)))];
+        // La linea delle lettere: il fondo di un elemento alto zero messo nella riga.
+        const riga = document.createElement('span');
+        const linea = document.createElement('i');
+        linea.style.cssText = 'display:inline-block;width:0;height:0';
+        nodo.replaceWith(riga);
+        riga.append(linea, nodo);
+        const base = linea.getBoundingClientRect().bottom;
+        const scarto = c.top + c.height / 2 - (base - m.actualBoundingBoxAscent / 2);
+        riga.replaceWith(nodo);
         return [{
             nome: nodo.data.trim().slice(0, 30),
-            scarto: +(c.top + c.height / 2 - (base - m.actualBoundingBoxAscent / 2)).toFixed(1),
-            righe: [...new Set([...tutto.getClientRects()].map((r) => Math.round(r.left)))],
+            scarto: +scarto.toFixed(1),
+            righe,
             destra: Math.round(c.right),
         }];
     });
@@ -99,14 +110,23 @@ const misura = () => {
                     await p.goto(BASE + pagina);
                     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
 
-                    for (const px of [15, 16, 17, 18]) {
-                        await p.evaluate((x) => { document.documentElement.style.fontSize = x + 'px'; }, px);
-                        const m = await p.evaluate(misura);
-                        quante = Math.max(quante, m.length);
-                        storte.push(...m.filter((x) => Math.abs(x.scarto) > TOLLERANZA || (px === 16 && Math.abs(x.scarto) > 0.6))
-                            .map((x) => `${larghezza}, ${px}px: ${x.nome} ${x.scarto}`));
-                        sotto.push(...m.filter((x) => x.righe.length > 1 || x.righe[0] < x.destra).map((x) => `${larghezza}, ${px}px: ${x.nome} ${x.righe}`));
-                        diLato = Math.max(diLato, await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
+                    await p.evaluate(() => document.querySelector('#ripeti:not(:checked)')?.click());
+
+                    for (const [nome, css] of Object.entries(CARATTERI)) {
+                        const stile = await p.addStyleTag({ content: css || ':root{}' });
+                        await p.evaluate(() => document.fonts.ready);
+
+                        for (const px of [15, 16, 17, 18]) {
+                            await p.evaluate((x) => { document.documentElement.style.fontSize = x + 'px'; }, px);
+                            await p.evaluate(() => document.fonts.ready);
+                            const m = await p.evaluate(misura);
+                            const dove = `${nome}, ${larghezza}, ${px}px`;
+                            quante = Math.max(quante, m.length);
+                            storte.push(...m.filter((x) => x.scarto < IN_ALTO || x.scarto > IN_BASSO).map((x) => `${dove}: ${x.nome} ${x.scarto}`));
+                            sotto.push(...m.filter((x) => x.righe.length > 1 || x.righe[0] < x.destra).map((x) => `${dove}: ${x.nome} ${x.righe}`));
+                            diLato = Math.max(diLato, await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
+                        }
+                        await stile.evaluate((e) => e.remove());
                     }
                     nascoste = nascoste && await p.evaluate(() => [...document.querySelectorAll('.checkbox-label:not(.ruoli-interruttore)')]
                         .every((l) => { l.hidden = true; return getComputedStyle(l).display === 'none'; }));
