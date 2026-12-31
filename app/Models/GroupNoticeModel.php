@@ -68,29 +68,25 @@ final class GroupNoticeModel
     }
 
     /**
-     * I partecipanti di oggi, divisi fra chi ha premuto «Ho letto» e chi no.
+     * I partecipanti di oggi, con quando hanno premuto «Ho letto»: prima chi
+     * ha letto, dal piu' recente, poi gli altri per nome.
      *
-     * @return array{si: list<string>, no: list<string>} nomi e cognomi
+     * @return list<array{full_name: string, email: string, read_at: string|null}>
      */
     public static function letture(int $noticeId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT u.full_name, r.read_at
+            'SELECT u.full_name, u.email, r.read_at
              FROM group_notices n
              INNER JOIN group_members gm ON gm.group_id = n.group_id
              INNER JOIN users u ON u.id = gm.user_id
              LEFT JOIN group_notice_reads r ON r.notice_id = n.id AND r.user_id = gm.user_id
              WHERE n.id = :n
-             ORDER BY u.full_name, u.email'
+             ORDER BY r.read_at IS NULL, r.read_at DESC, u.full_name, u.email'
         );
         $stmt->execute(['n' => $noticeId]);
-        $letture = ['si' => [], 'no' => []];
 
-        foreach ($stmt->fetchAll() as $r) {
-            $letture[$r['read_at'] !== null ? 'si' : 'no'][] = (string) $r['full_name'];
-        }
-
-        return $letture;
+        return array_values($stmt->fetchAll());
     }
 
     /** Falso se nel frattempo il gruppo ha gia' un avviso in corso. */

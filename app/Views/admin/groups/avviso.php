@@ -6,18 +6,19 @@ use App\Core\CampoContato;
 use App\Core\Csrf;
 use App\Core\DataApertura;
 use App\Core\Icona;
+use App\Core\Ordinamento;
 use App\Core\Quando;
 use App\Models\GroupNoticeModel;
 
 /**
  * «Avvisa il gruppo» (28/12, Alessandro; mockup approvato). Senza avviso il
- * modulo per scriverlo; con un avviso in corso il testo, chi l'ha letto e
- * chi no, e i comandi per modificarlo (31/12) e toglierlo. Mai tutti e due
- * insieme: «Modifica» apre il modulo al posto dell'avviso.
+ * modulo per scriverlo; con un avviso in corso il testo con i comandi per
+ * modificarlo (31/12) e toglierlo, e sotto la tabella di chi l'ha letto,
+ * nella forma dei membri nella scheda del gruppo. Mai tutti e due insieme: «Modifica» apre il modulo al posto dell'avviso.
  *
  * @var array<string, mixed> $group
  * @var array<string, mixed>|null $avviso
- * @var array{si: list<string>, no: list<string>}|null $letture
+ * @var list<array{full_name: string, email: string, read_at: string|null}>|null $letture
  * @var string $testo
  * @var string $finoAl
  * @var string|null $errore
@@ -39,24 +40,10 @@ $groupId = (int) $group['id'];
 <?php endif; ?>
 
 <?php if (!$modifica && $avviso !== null && $letture !== null): ?>
-    <?php $quanti = count($letture['si']) + count($letture['no']); ?>
     <section class="card">
         <h2>Avviso in corso</h2>
         <p><?= nl2br(htmlspecialchars((string) $avviso['notice']), false) ?></p>
-        <p class="form-hint">Inviato il <?= Quando::dataOra((string) $avviso['created_at']) ?> · visibile fino al <?= Quando::data((string) $avviso['visible_until']) ?></p>
-
-        <?php if ($quanti === 0): ?>
-            <p class="empty-state-small">Il gruppo non ha ancora partecipanti.</p>
-        <?php else: ?>
-            <h3>Letto da <?= count($letture['si']) ?> <?= count($letture['si']) === 1 ? 'partecipante' : 'partecipanti' ?> su <?= $quanti ?></h3>
-            <?php if ($letture['si'] !== []): ?>
-                <p><?= htmlspecialchars(implode(', ', $letture['si'])) ?></p>
-            <?php endif; ?>
-            <?php if ($letture['no'] !== []): ?>
-                <h3>Non ancora letto</h3>
-                <p><?= htmlspecialchars(implode(', ', $letture['no'])) ?></p>
-            <?php endif; ?>
-        <?php endif; ?>
+        <p class="card-meta">Inviato il <?= Quando::dataOra((string) $avviso['created_at']) ?> · visibile fino al <?= Quando::data((string) $avviso['visible_until']) ?></p>
 
         <div class="module-card-actions">
             <a href="/admin/groups/<?= $groupId ?>/avviso/modifica" class="link-btn comando-con-icona"><?= Icona::svg('pencil') ?>Modifica</a>
@@ -66,6 +53,40 @@ $groupId = (int) $group['id'];
                 <button type="submit" class="link-btn comando-con-icona"><?= Icona::svg('x-circle') ?>Togli l’avviso</button>
             </form>
         </div>
+    </section>
+
+    <?php
+    $letti = count(array_filter($letture, static fn (array $r): bool => $r['read_at'] !== null));
+    $ordine = Ordinamento::daRichiesta([
+        'nome' => ['full_name', Ordinamento::TESTO, 'email'],
+        'letto' => ['read_at', Ordinamento::DATA],
+    ]);
+    ?>
+    <section class="card">
+        <?php if ($letture === []): ?>
+            <h2>Partecipanti</h2>
+            <p class="empty-state-small">Il gruppo non ha ancora partecipanti.</p>
+        <?php else: ?>
+            <h2>Letto da <?= $letti ?> <?= $letti === 1 ? 'partecipante' : 'partecipanti' ?> su <?= count($letture) ?></h2>
+            <div class="tabella-schede">
+            <table class="data-table" role="table">
+                <thead role="rowgroup">
+                <tr role="row">
+                    <?= $ordine->th('Nome', 'nome') ?>
+                    <?= $ordine->th('Letto il', 'letto') ?>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <?php foreach ($ordine->applica($letture) as $riga): ?>
+                    <tr role="row">
+                        <td role="cell" data-label="Nome"><?= htmlspecialchars($riga['full_name']) ?></td>
+                        <td role="cell" data-label="Letto il"><?= $riga['read_at'] === null ? 'Non ancora' : Quando::dataOra($riga['read_at']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            </div>
+        <?php endif; ?>
     </section>
 <?php else: ?>
     <section class="card">

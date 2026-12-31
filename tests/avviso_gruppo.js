@@ -181,11 +181,18 @@ const pulisci = () => {
         await stud.goto(BASE + '/');
         check('non torna entrando di nuovo da un altro dispositivo', (await banner(stud)).length === 0);
         await tutor.goto(BASE + '/admin/groups/' + CERCHIO + '/avviso');
-        const gruppi = await tutor.$$eval('section.card h3', (h) => h.map((x) => [x.textContent.trim(), x.nextElementSibling.textContent.trim()]));
+        const righe = () => tutor.$$eval('.data-table tbody tr', (r) => r.map((x) => [...x.cells].map((c) => c.textContent.trim())));
+        const titoli = await tutor.$$eval('section.card h2', (h) => h.map((x) => x.textContent.trim()));
         const nome = uno("SELECT full_name FROM users WHERE email = 'stud@test.it'");
-        check('chi scrive vede nome e cognome di chi ha letto e di chi no', gruppi.length === 2
-            && gruppi[0][0] === 'Letto da 1 partecipante su ' + membri && gruppi[0][1] === nome
-            && gruppi[1][0] === 'Non ancora letto' && !gruppi[1][1].includes(nome) && gruppi[1][1].split(', ').length === membri - 1, [JSON.stringify(gruppi)]);
+        let elenco = await righe();
+        check('chi scrive vede in tabella chi ha letto, e quando, prima di chi no', titoli.join('|') === 'Avviso in corso|Letto da 1 partecipante su ' + membri
+            && elenco.length === membri && elenco[0][0] === nome && /^\d\d\/\d\d\/\d{4} \d\d:\d\d$/.test(elenco[0][1])
+            && elenco.slice(1).every((r) => r[1] === 'Non ancora' && r[0] !== nome), [JSON.stringify([titoli, elenco])]);
+        await tutor.click('.data-table th a');
+        await tutor.waitForLoadState('load');
+        elenco = await righe();
+        const nomi = elenco.map((r) => r[0]);
+        check('si ordina per nome', JSON.stringify(nomi) === JSON.stringify([...nomi].sort((x, y) => x.localeCompare(y, 'it', { numeric: true }))) && new URL(tutor.url()).search !== '', [nomi.join(', ')]);
 
         console.log('\n«Modifica» (31/12)');
         const scheda = BASE + '/admin/groups/' + CERCHIO + '/avviso';
