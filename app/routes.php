@@ -279,6 +279,8 @@ $router->post('/admin/groups/{id}/courses/{courseId}/date', [AdminGroupControlle
 // letto» lo preme il partecipante in «I miei corsi».
 $router->get('/admin/groups/{id}/avviso', [GroupNoticeController::class, 'form']);
 $router->post('/admin/groups/{id}/avviso', [GroupNoticeController::class, 'store']);
+$router->get('/admin/groups/{id}/avviso/modifica', [GroupNoticeController::class, 'editForm']);
+$router->post('/admin/groups/{id}/avviso/modifica', [GroupNoticeController::class, 'update']);
 $router->post('/admin/groups/{id}/avviso/togli', [GroupNoticeController::class, 'destroy']);
 $router->post('/avvisi/{id}/letto', [GroupNoticeController::class, 'letto']);
 

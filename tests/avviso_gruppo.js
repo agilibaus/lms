@@ -5,7 +5,8 @@
  * nella scheda del gruppo; il supervisore, l'assistente, un altro tutor e lo
  * studente no. I partecipanti, e solo loro, lo vedono in cima a «I miei
  * corsi» finche' non premono «Ho letto» o non passa la data. Uno solo per
- * gruppo, non si modifica; chi l'ha scritto vede i nomi di chi l'ha letto e
+ * gruppo; «Modifica» (31/12) lo fa ricomparire a tutti se cambia il testo,
+ * con la sola data le letture restano. Chi l'ha scritto vede i nomi di chi l'ha letto e
  * di chi no.
  *
  * Esecuzione:  node tests/avviso_gruppo.js   (server acceso, semina dei
@@ -186,12 +187,83 @@ const pulisci = () => {
             && gruppi[0][0] === 'Letto da 1 partecipante su ' + membri && gruppi[0][1] === nome
             && gruppi[1][0] === 'Non ancora letto' && !gruppi[1][1].includes(nome) && gruppi[1][1].split(', ').length === membri - 1, [JSON.stringify(gruppi)]);
 
+        console.log('\n«Modifica» (31/12)');
+        const scheda = BASE + '/admin/groups/' + CERCHIO + '/avviso';
+        const letti = () => Number(uno('SELECT COUNT(*) FROM group_notice_reads r JOIN group_notices n ON n.id = r.notice_id WHERE n.group_id = ?', CERCHIO));
+        const riga = () => uno('SELECT CONCAT_WS("|", id, author_id, visible_until) FROM group_notices WHERE group_id = ?', CERCHIO);
+        const salva = async (p, testo, data) => {
+            await p.goto(scheda + '/modifica');
+            if (testo !== null) await p.fill('#notice', testo);
+            if (data !== null) await p.fill('#visible_until', data);
+            await p.click('form.form button[type="submit"]');
+            await p.waitForLoadState('load');
+            return (await p.innerText('main')).split('\n').map((x) => x.trim());
+        };
+        const prima = riga();
+        for (const larghezza of [1280, 375]) {
+            await tutor.setViewportSize({ width: larghezza, height: 900 });
+            await tutor.goto(scheda);
+            const comandi = await tutor.$$eval('.module-card-actions .link-btn', (l) => l.map((e) => {
+                const r = e.getBoundingClientRect();
+                return [e.textContent.trim(), r.top, r.height];
+            }));
+            check(larghezza + ': «Modifica» e «Togli l’avviso» sulla stessa riga', comandi.map((c) => c[0]).join('|') === 'Modifica|Togli l’avviso'
+                && comandi[0][1] === comandi[1][1] && comandi[0][2] === comandi[1][2]
+                && await tutor.evaluate(() => document.documentElement.scrollWidth <= innerWidth), [JSON.stringify(comandi)]);
+        }
+        await tutor.setViewportSize({ width: 1280, height: 900 });
+        await tutor.click('.module-card-actions a');
+        await tutor.waitForLoadState('load');
+        const modulo = await tutor.evaluate(() => [document.querySelector('.card h2').textContent, document.querySelector('#notice').value,
+            document.querySelector('#visible_until').value, [...document.querySelectorAll('.form-actions .btn')].map((x) => x.textContent.trim()).join('|')]);
+        check('il modulo ha già il testo e la data', JSON.stringify(modulo) === JSON.stringify(['Modifica l’avviso', TESTO, domani, 'Salva|Annulla']), [JSON.stringify(modulo)]);
+        check('e dice che cosa succede', (await tutor.innerText('form.form')).includes('Se cambi il testo, l’avviso ricompare a tutti, anche a chi lo ha già letto, e il conto delle letture riparte da zero.'));
+        await tutor.click('.form-actions a');
+        await tutor.waitForLoadState('load');
+        check('«Annulla» torna all’avviso, com’era', tutor.url() === scheda && riga() === prima);
+        let dopo = await salva(tutor, null, null);
+        check('salvato senza cambiare niente: resta com’è, con le letture', riga() === prima && letti() === 1 && dopo.includes('Avviso salvato.'));
+        const fraTre = uno('SELECT CURDATE() + INTERVAL 3 DAY');
+        await salva(tutor, null, fraTre);
+        await stud.goto(BASE + '/');
+        check('cambiata solo la data: le letture restano, e a chi ha letto non ricompare', riga() === prima.replace(domani, fraTre)
+            && letti() === 1 && (await banner(stud)).length === 0, [riga()]);
+        const admin2 = await entra('admin@test.it');
+        await admin2.goto(scheda + '/modifica');
+        await admin2.evaluate(() => { document.querySelector('form.form').noValidate = true; });
+        await admin2.fill('#notice', 'Alle 19:00.');
+        await admin2.fill('#visible_until', ieri);
+        await admin2.click('form.form button[type="submit"]');
+        await admin2.waitForLoadState('load');
+        check('una data passata si rifiuta: resta il modulo di modifica, con il testo scritto', await admin2.isVisible('.alert-error')
+            && (await admin2.inputValue('#notice')) === 'Alle 19:00.' && (await admin2.innerText('.card h2')) === 'Modifica l’avviso' && letti() === 1);
+        dopo = await salva(admin2, 'Alle 19:00.', null);
+        await stud.goto(BASE + '/');
+        b = await banner(stud);
+        check('cambiato il testo: ricompare a chi aveva letto, e il conto riparte', dopo.includes('Avviso modificato: ora ricompare a tutti.')
+            && dopo.includes('Letto da 0 partecipanti su ' + membri) && b.length === 1 && b[0].testo.includes('Alle 19:00.'), [JSON.stringify(b)]);
+        check('corretto dall’Amministratore, resta «da» chi l’ha scritto', b[0].titolo.endsWith(' da ' + nomeTutor));
+        await fuori.goto(BASE + '/profilo');
+        const negato = await invia(fuori, CERCHIO + '/avviso/modifica?', { notice: 'no', visible_until: domani });
+        check('chi non è del gruppo non lo modifica', negato === 403 && uno('SELECT notice FROM group_notices WHERE group_id = ?', CERCHIO) === 'Alle 19:00.', [negato]);
+        const id2 = uno('SELECT id FROM group_notices WHERE group_id = ?', CERCHIO);
+        await stud.evaluate(async (u) => { const c = document.querySelector('input[name="_token"]'); await fetch(u, { method: 'POST', body: new URLSearchParams({ [c.name]: c.value }) }); }, '/avvisi/' + id + '/letto');
+        check('«Ho letto» da una pagina rimasta aperta non vale per il testo nuovo', letti() === 0);
+        await admin2.goto(scheda + '/modifica');
+        esegui('UPDATE group_notices SET visible_until = CURDATE() - INTERVAL 1 DAY WHERE id = ?', id2);
+        await admin2.click('form.form button[type="submit"]');
+        await admin2.waitForLoadState('load');
+        check('scaduto mentre si modificava: lo dice', (await admin2.innerText('main')).includes('L’avviso non è più in corso: scrivine uno nuovo.'));
+        await admin2.goto(scheda + '/modifica');
+        check('senza avviso in corso «modifica» porta al modulo nuovo', admin2.url() === scheda && (await admin2.innerText('.card h2')) === 'Nuovo avviso'
+            && !(await admin2.innerText('main')).includes('non si può modificare'));
+        await admin2.context().close();
+
         console.log('\nLa fine');
-        esegui('DELETE FROM group_notice_reads WHERE notice_id = ?', id);
-        esegui('UPDATE group_notices SET visible_until = CURDATE() WHERE id = ?', id);
+        esegui('UPDATE group_notices SET visible_until = CURDATE() WHERE id = ?', id2);
         await stud.goto(BASE + '/');
         check('l’ultimo giorno si vede ancora', (await banner(stud)).length === 1);
-        esegui('UPDATE group_notices SET visible_until = CURDATE() - INTERVAL 1 DAY WHERE id = ?', id);
+        esegui('UPDATE group_notices SET visible_until = CURDATE() - INTERVAL 1 DAY WHERE id = ?', id2);
         await stud.goto(BASE + '/');
         await tutor.goto(BASE + '/admin/groups/' + CERCHIO + '/avviso');
         check('il giorno dopo no, e chi scrive ritrova il modulo', (await banner(stud)).length === 0 && await tutor.$('#notice') !== null);

@@ -50,6 +50,49 @@ class GroupNoticeController extends AdminController
         $this->success('Avviso inviato.', $indirizzo);
     }
 
+    /**
+     * «Modifica» (31/12, Alessandro): il modulo con il testo e la data
+     * dell'avviso in corso.
+     *
+     * @param array<string, string> $params
+     */
+    public function editForm(array $params): void
+    {
+        $group = $this->gruppo($params);
+        $avviso = GroupNoticeModel::inCorso((int) $group['id']);
+
+        if ($avviso === null) {
+            $this->redirect('/admin/groups/' . (int) $group['id'] . '/avviso');
+        }
+
+        $this->pagina($group, (string) $avviso['notice'], (string) $avviso['visible_until'], null, true);
+    }
+
+    /** @param array<string, string> $params */
+    public function update(array $params): void
+    {
+        $group = $this->gruppo($params);
+        $testo = CampoContato::taglia((string) ($_POST['notice'] ?? ''), GroupNoticeModel::MAX_TESTO);
+        $finoAl = (string) ($_POST['visible_until'] ?? '');
+        $errore = self::errore($testo, $finoAl);
+
+        if ($errore !== null) {
+            http_response_code(422);
+            $this->pagina($group, $testo, $finoAl, $errore, true);
+
+            return;
+        }
+
+        $indirizzo = '/admin/groups/' . (int) $group['id'] . '/avviso';
+        $nuovo = GroupNoticeModel::modifica((int) $group['id'], $testo, $finoAl);
+
+        if ($nuovo === null) {
+            $this->fail('L’avviso non è più in corso: scrivine uno nuovo.', $indirizzo);
+        }
+
+        $this->success($nuovo ? 'Avviso modificato: ora ricompare a tutti.' : 'Avviso salvato.', $indirizzo);
+    }
+
     /** @param array<string, string> $params */
     public function destroy(array $params): void
     {
@@ -73,7 +116,7 @@ class GroupNoticeController extends AdminController
     }
 
     /** @param array<string, mixed> $group */
-    private function pagina(array $group, string $testo, string $finoAl, ?string $errore): void
+    private function pagina(array $group, string $testo, string $finoAl, ?string $errore, bool $modifica = false): void
     {
         $avviso = GroupNoticeModel::inCorso((int) $group['id']);
 
@@ -85,6 +128,7 @@ class GroupNoticeController extends AdminController
             'testo' => $testo,
             'finoAl' => $finoAl,
             'errore' => $errore,
+            'modifica' => $modifica,
         ]);
     }
 

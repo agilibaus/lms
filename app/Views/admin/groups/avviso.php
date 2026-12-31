@@ -12,7 +12,8 @@ use App\Models\GroupNoticeModel;
 /**
  * «Avvisa il gruppo» (28/12, Alessandro; mockup approvato). Senza avviso il
  * modulo per scriverlo; con un avviso in corso il testo, chi l'ha letto e
- * chi no, e il comando per toglierlo. Mai tutti e due insieme.
+ * chi no, e i comandi per modificarlo (31/12) e toglierlo. Mai tutti e due
+ * insieme: «Modifica» apre il modulo al posto dell'avviso.
  *
  * @var array<string, mixed> $group
  * @var array<string, mixed>|null $avviso
@@ -20,6 +21,7 @@ use App\Models\GroupNoticeModel;
  * @var string $testo
  * @var string $finoAl
  * @var string|null $errore
+ * @var bool $modifica il modulo cambia l'avviso in corso
  */
 
 $groupId = (int) $group['id'];
@@ -36,7 +38,7 @@ $groupId = (int) $group['id'];
     <div class="alert alert-error" role="alert"><?= htmlspecialchars($errore) ?></div>
 <?php endif; ?>
 
-<?php if ($avviso !== null && $letture !== null): ?>
+<?php if (!$modifica && $avviso !== null && $letture !== null): ?>
     <?php $quanti = count($letture['si']) + count($letture['no']); ?>
     <section class="card">
         <h2>Avviso in corso</h2>
@@ -56,16 +58,19 @@ $groupId = (int) $group['id'];
             <?php endif; ?>
         <?php endif; ?>
 
-        <form action="/admin/groups/<?= $groupId ?>/avviso/togli" method="post"
-              onsubmit="return confirm('Togliere l’avviso? Chi non l’ha ancora letto non lo vedrà più.');">
-            <?= Csrf::field() ?>
-            <button type="submit" class="link-btn comando-con-icona"><?= Icona::svg('x-circle') ?>Togli l’avviso</button>
-        </form>
+        <div class="module-card-actions">
+            <a href="/admin/groups/<?= $groupId ?>/avviso/modifica" class="link-btn comando-con-icona"><?= Icona::svg('pencil') ?>Modifica</a>
+            <form action="/admin/groups/<?= $groupId ?>/avviso/togli" method="post"
+                  onsubmit="return confirm('Togliere l’avviso? Chi non l’ha ancora letto non lo vedrà più.');">
+                <?= Csrf::field() ?>
+                <button type="submit" class="link-btn comando-con-icona"><?= Icona::svg('x-circle') ?>Togli l’avviso</button>
+            </form>
+        </div>
     </section>
 <?php else: ?>
     <section class="card">
-        <h2>Nuovo avviso</h2>
-        <form action="/admin/groups/<?= $groupId ?>/avviso" method="post" class="form">
+        <h2><?= $modifica ? 'Modifica l’avviso' : 'Nuovo avviso' ?></h2>
+        <form action="/admin/groups/<?= $groupId ?>/avviso<?= $modifica ? '/modifica' : '' ?>" method="post" class="form">
             <?= Csrf::field() ?>
             <?= CampoContato::html('notice', 'Testo', 'notice', GroupNoticeModel::MAX_TESTO, $testo, 4, true) ?>
             <p class="form-hint">Lo vede solo chi entra in Pistacchio: per le cose urgenti avvisa anche in un altro modo.</p>
@@ -74,11 +79,13 @@ $groupId = (int) $group['id'];
             <input type="date" id="visible_until" name="visible_until" required
                    min="<?= date('Y-m-d') ?>" max="<?= substr(DataApertura::entro(), 0, 10) ?>"
                    value="<?= htmlspecialchars($finoAl) ?>">
-            <p class="form-hint">Una volta inviato, l’avviso non si può modificare: si può solo togliere.</p>
+            <?php if ($modifica): ?>
+                <p class="form-hint">Se cambi il testo, l’avviso ricompare a tutti, anche a chi lo ha già letto, e il conto delle letture riparte da zero.</p>
+            <?php endif; ?>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Invia l’avviso</button>
-                <a href="/admin/groups/<?= $groupId ?>/edit" class="btn btn-secondary">Annulla</a>
+                <button type="submit" class="btn btn-primary"><?= $modifica ? 'Salva' : 'Invia l’avviso' ?></button>
+                <a href="/admin/groups/<?= $groupId ?>/<?= $modifica ? 'avviso' : 'edit' ?>" class="btn btn-secondary">Annulla</a>
             </div>
         </form>
     </section>
