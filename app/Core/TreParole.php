@@ -12,6 +12,9 @@ namespace App\Core;
  * LE DECISIONI (21/10):
  * - **facoltative**: il riquadro resta sul corso finche' non risponde, ma
  *   non blocca il modulo dopo ne' il certificato;
+ * - **a corso completato non si chiedono piu'** (31/12), tranne quelle del
+ *   modulo che l'ha appena chiuso: senza verifica finale il corso finisce
+ *   con l'ultimo modulo, e le sue non si chiederebbero mai;
  * - **corso per corso**: si attivano in Modifica corso, spente di partenza;
  * - **solo da adesso in poi**: si chiedono per i moduli completati da quando
  *   il corso le chiede (`courses.three_words_since`), non per quelli finiti
@@ -86,6 +89,26 @@ final class TreParole
     public static function daChiedere(?string $completatoIl, ?string $chiesteDal): bool
     {
         return $chiesteDal !== null && $completatoIl !== null && $completatoIl >= $chiesteDal;
+    }
+
+    /**
+     * L'ultimo modulo completato: a corso completato si chiedono solo le
+     * sue, e nemmeno quelle se la verifica finale e' superata.
+     *
+     * @param int[] $moduleIds nell'ordine del corso: a parita' di data vale l'ultimo
+     * @param array<int, string> $date da `TreParoleModel::completatiIl`
+     */
+    public static function ultimoCompletato(array $moduleIds, array $date): ?int
+    {
+        $ultimo = null;
+
+        foreach ($moduleIds as $id) {
+            if (isset($date[$id]) && ($ultimo === null || $date[$id] >= $date[$ultimo])) {
+                $ultimo = $id;
+            }
+        }
+
+        return $ultimo;
     }
 
     /**

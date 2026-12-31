@@ -91,6 +91,11 @@ check('di partenza anonime', TreParole::vista(null) === TreParole::ANONIME);
 check('con i nomi', TreParole::vista('nomi') === TreParole::NOMI);
 check('altro torna anonime', TreParole::vista('tutto') === TreParole::ANONIME && TreParole::vista(['nomi']) === TreParole::ANONIME);
 
+echo PHP_EOL . 'A corso completato, solo il modulo che l\'ha chiuso (31/12)' . PHP_EOL;
+check('l\'ultimo per data, non per posto', TreParole::ultimoCompletato([1, 2, 3], [1 => '2026-12-01 10:00:00', 2 => '2026-12-05 10:00:00', 3 => '2026-12-03 10:00:00']) === 2);
+check('nello stesso secondo vale l\'ultimo del corso', TreParole::ultimoCompletato([1, 9], [9 => '2026-12-01 10:00:00', 1 => '2026-12-01 10:00:00']) === 9);
+check('niente di completato: nessuno', TreParole::ultimoCompletato([1, 2], []) === null);
+
 echo PHP_EOL . "Totale: {$ok} superati, {$fail} falliti" . PHP_EOL;
 
 exit($fail > 0 ? 1 : 0);

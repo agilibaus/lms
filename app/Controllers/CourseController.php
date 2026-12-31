@@ -259,13 +259,16 @@ class CourseController
         $certificato = $isStudent ? CertificateModel::findForUserAndCourse($userId, $courseId) : null;
         $corsoCompletato = $isStudent && (EnrollmentModel::find($userId, $courseId)['completed_at'] ?? null) !== null;
 
+        // Finito, per lo studente: completato, o con l'attestato emesso a mano.
+        $finito = $corsoCompletato || ($certificato !== null && $certificato['revoked_at'] === null);
+
         View::render('courses/show', [
             'pageTitle' => $course['title'],
             'avvisiIncontri' => $isStudent && !$corsoCompletato && $certificato === null
                 ? self::avvisiIncontri($userId, $courseId, $lessonsByModule, $completedLessonIds)
                 : [],
             'welcome' => $welcome,
-            'treParole' => $isStudent ? self::treParole($course, $modules, $statiModuli, $userId) : null,
+            'treParole' => $isStudent ? self::treParole($course, $modules, $statiModuli, $userId, $finito) : null,
             'tuoGruppo' => $tuoGruppo,
             'obiettivoCorso' => $obiettivoCorso,
             'tuttiCompleti' => !$isStudent,
@@ -331,13 +334,14 @@ class CourseController
      * «Tre parole» (21/10) per lo studente: il modulo di cui chiederle (il
      * completato piu' di recente fra quelli a cui non ha ancora risposto,
      * se il corso le chiede e il modulo e' finito da quando le chiede), le
-     * parole gia' scritte per modulo, e l'esito dell'ultimo invio.
+     * parole gia' scritte per modulo, e l'esito dell'ultimo invio. A corso
+     * finito solo il modulo che l'ha chiuso (31/12).
      *
      * @param list<array<string, mixed>> $modules
      * @param array<int, string>|null    $stati   da `Percorso::stati`
      * @return array{chiedi: ?array, mie: array<int, array>, esito: ?array}
      */
-    private static function treParole(array $course, array $modules, ?array $stati, int $userId): array
+    private static function treParole(array $course, array $modules, ?array $stati, int $userId, bool $finito): array
     {
         $esito = $_SESSION['tre_parole'] ?? null;
         unset($_SESSION['tre_parole']);
@@ -349,13 +353,18 @@ class CourseController
             $completati = array_keys(array_filter($stati, static fn (string $s): bool => $s === Percorso::COMPLETATO));
             $date = TreParoleModel::completatiIl($userId, $completati);
             $ultima = '';
+            $verificaSuperata = array_filter($modules, static fn (array $m): bool
+                => !empty($m['is_final']) && in_array((int) $m['id'], $completati, true)) !== [];
+            $soloQuesto = $finito && !$verificaSuperata
+                ? TreParole::ultimoCompletato(array_map(static fn (array $m): int => (int) $m['id'], $modules), $date)
+                : null;
 
             foreach ($modules as $m) {
                 $id = (int) $m['id'];
                 $il = $date[$id] ?? null;
 
                 // Le Tre parole non si chiedono sulla verifica finale (28/10).
-                if (!empty($m['is_final'])) {
+                if (!empty($m['is_final']) || ($finito && $id !== $soloQuesto)) {
                     continue;
                 }
 

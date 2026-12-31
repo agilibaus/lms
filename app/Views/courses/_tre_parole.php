@@ -9,7 +9,8 @@ use App\Core\TreParole;
  * «Tre parole» alla fine di un modulo (21/10, Alessandro): il riquadro nella
  * pagina del corso, sopra i moduli, per il modulo completato piu' di recente
  * a cui lo studente non ha ancora risposto. Resta finche' non risponde, ma
- * non blocca niente (`App\Core\TreParole`).
+ * non blocca niente, o finche' il corso non e' completato: da li' solo per
+ * il modulo che l'ha chiuso (31/12; `App\Core\TreParole`).
  *
  * Dopo l'invio, al suo posto, un «grazie» una volta sola. Un invio con una
  * casella vuota torna qui con le parole scritte e la frase che dice cosa
