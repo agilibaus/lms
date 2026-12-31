@@ -62,6 +62,9 @@
     --sidebar-width: 236px;
     /* Lato minimo di un bersaglio toccabile (WCAG 2.2). */
     --tap-target: 24px;
+    /* Il lato di una casella o di un pallino: quello del browser, 13 px. Su
+       iPhone e iPad 16 (sotto, con i campi a 16 px). */
+    --casella: 13px;
     /* Lo scalino a sinistra delle righe di un modulo: frecce di riordino
        nelle lezioni, vuoto nel questionario. */
     --gutter-ordine: 4rem;
@@ -1505,6 +1508,10 @@ input::-webkit-date-and-time-value {
     select,
     textarea {
         font-size: max(16px, var(--fs-testo)) !important;
+    }
+
+    :root {
+        --casella: 16px;
     }
 }
 
@@ -3815,8 +3822,20 @@ body.has-focus-video {
     font-size: var(--fs-secondario);
 }
 
-.checkbox-label input {
-    margin-top: 0.15rem;
+/* `.form label` la rimetteva a blocco: la casella si alzava sul testo, e la
+   seconda riga finiva sotto la casella (31/12, Alessandro). */
+.form .checkbox-label {
+    display: flex;
+}
+
+/* La casella a meta' delle lettere della prima riga: il centro delle
+   maiuscole sta a 0,66 rem dall'alto (tests/caselle_allineate.js). */
+.checkbox-label input,
+.form .quiz-tipo-scelta input {
+    flex: none;
+    width: var(--casella);
+    height: var(--casella);
+    margin-top: calc(0.66rem - var(--casella) / 2);
 }
 
 /* Una casella con nome (in grassetto) e descrizione. */
@@ -3826,11 +3845,6 @@ body.has-focus-video {
 
 .casella-descritta .casella-nome {
     font-weight: 600;
-}
-
-/* La casella a meta' della prima riga: (21,3 - 13) / 2 px. */
-.casella-descritta input[type="checkbox"] {
-    margin-top: var(--spazio-minimo);
 }
 
 /* display: flex batte l'attributo hidden: va ribadito. */
@@ -4138,11 +4152,6 @@ body.has-focus-video {
     align-items: flex-start;
     margin: var(--spazio-piccolo) 0;
     font-weight: 400;
-}
-
-/* La casella a meta' della riga del nome: (22,4 - 13) / 2 px. */
-.form .ruoli-interruttore input[type="checkbox"] {
-    margin-top: var(--spazio-minimo);
 }
 
 .ruoli-interruttore-nome {
@@ -5924,7 +5933,7 @@ fieldset.checkbox-group .form-hint {
 
 .form .quiz-tipo-scelta {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: var(--spazio-piccolo);
     margin: 0 0 var(--spazio-piccolo);
     font-weight: 400;
