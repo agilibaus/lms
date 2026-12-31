@@ -162,8 +162,9 @@ class EnrollmentModel
     }
 
     /**
-     * Gli attestati da emettere nei corsi in cui gli incontri contano (27/12):
-     * chi ha i requisiti e non ne ha mai avuto uno. Uno revocato non torna
+     * Gli attestati da emettere: nei corsi in cui gli incontri contano
+     * (27/12), e a chi ha finito un corso quando l'attestato non c'era e ora
+     * c'e' (31/12). Chi ha i requisiti e non ne ha mai avuto uno: uno revocato non torna
      * da solo (`CertificateService::issueIfEligible`).
      *
      * @return list<array{user_id: int, course_id: int, email: string, course_title: string}>
@@ -173,13 +174,59 @@ class EnrollmentModel
         return array_values(Database::connection()->query(
             "SELECT e.user_id, e.course_id, u.email, c.title AS course_title
              FROM enrollments e
-             INNER JOIN courses c ON c.id = e.course_id AND c.incontri_contano = 1
+             INNER JOIN courses c ON c.id = e.course_id AND c.rilascia_attestato = 1
+                    AND (c.incontri_contano = 1 OR e.avviso_completato = 'senza')
              INNER JOIN users u ON u.id = e.user_id AND u.role = 'studente'
              LEFT JOIN certificates ce ON ce.user_id = e.user_id AND ce.course_id = e.course_id
              WHERE ce.id IS NULL AND " . self::requisiti() . '
              ORDER BY e.id
              LIMIT ' . max(1, $quanti)
         )->fetchAll());
+    }
+
+    /**
+     * Chi ha completato un corso senza attestato (31/12) e non ha ancora
+     * avuto l'email «Corso completato»: la fine arriva anche da sola, con
+     * l'ultimo incontro o con una lezione tolta.
+     *
+     * @return list<array{user_id: int, course_id: int, email: string, course_title: string}>
+     */
+    public static function completatiDaAvvisare(int $quanti): array
+    {
+        return array_values(Database::connection()->query(
+            "SELECT e.user_id, e.course_id, u.email, c.title AS course_title
+             FROM enrollments e
+             INNER JOIN courses c ON c.id = e.course_id AND c.rilascia_attestato = 0
+             INNER JOIN users u ON u.id = e.user_id AND u.role = 'studente'
+             WHERE e.completed_at IS NOT NULL AND e.avviso_completato IS NULL
+             ORDER BY e.id
+             LIMIT " . max(1, $quanti)
+        )->fetchAll());
+    }
+
+    /**
+     * Prende in carico l'email «Corso completato» senza attestato: vero solo
+     * la prima volta, e solo a corso completato. Prima la riga, poi
+     * l'email, come `prendiConferma`.
+     */
+    public static function prendiAvvisoCompletato(int $userId, int $courseId): bool
+    {
+        $stmt = Database::connection()->prepare(
+            "UPDATE enrollments SET avviso_completato = 'senza'
+             WHERE user_id = :user_id AND course_id = :course_id
+               AND completed_at IS NOT NULL AND avviso_completato IS NULL"
+        );
+        $stmt->execute(['user_id' => $userId, 'course_id' => $courseId]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    /** L'attestato e' stato emesso, e la sua email con lui: quella senza non serve piu'. */
+    public static function segnaAvvisoAttestato(int $userId, int $courseId): void
+    {
+        Database::connection()->prepare(
+            "UPDATE enrollments SET avviso_completato = 'attestato' WHERE user_id = :user_id AND course_id = :course_id"
+        )->execute(['user_id' => $userId, 'course_id' => $courseId]);
     }
 
     /**

@@ -298,6 +298,7 @@ class CourseController
             'questionariChiusi' => $questionariChiusi,
             'moduleLocks' => $isStudent ? CourseAccess::locks($userId, $courseId) : [],
             'certificate' => $certificato,
+            'completatoSenzaAttestato' => $corsoCompletato && (int) $course['rilascia_attestato'] === 0,
             // Il corso completato (07/12), per «Dona» in fondo: lo dice
             // l'iscrizione, come «I miei corsi».
             'corsoCompletato' => $corsoCompletato,
@@ -323,7 +324,7 @@ class CourseController
 
         $mancanti = IncontriCorsoModel::mancanti($userId, $courseId);
 
-        return $mancanti === null ? [] : AvvisoIncontri::avvisi($mancanti, EnrollmentModel::haIRequisiti($userId, $courseId, false));
+        return $mancanti === null ? [] : AvvisoIncontri::avvisi($mancanti, EnrollmentModel::haIRequisiti($userId, $courseId, false), CourseModel::rilasciaAttestato($courseId));
     }
 
     /**

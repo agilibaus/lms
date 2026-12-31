@@ -16,6 +16,10 @@ use App\Models\UserModel;
  * Regola di idoneita': la stessa del corso completato, che ogni corso sceglie
  * (25/12, `EnrollmentModel::requisiti`).
  * Admin/tutor possono comunque emettere o revocare manualmente.
+ *
+ * Un corso puo' non rilasciare l'attestato (31/12, Alessandro;
+ * `courses.rilascia_attestato`): allora non si emette, nemmeno a mano, e chi
+ * finisce riceve l'email «Corso completato» senza link.
  */
 class CertificateService
 {
@@ -35,6 +39,12 @@ class CertificateService
      */
     public static function issueIfEligible(int $userId, int $courseId): ?array
     {
+        if (!CourseModel::rilasciaAttestato($courseId)) {
+            self::avvisaSenzaAttestato($userId, $courseId);
+
+            return null;
+        }
+
         $existing = CertificateModel::findForUserAndCourse($userId, $courseId);
 
         if ($existing !== null) {
@@ -49,12 +59,40 @@ class CertificateService
     }
 
     /**
+     * In un corso senza attestato (31/12): l'email «Corso completato», una
+     * volta sola. Vero se lo studente ha completato il corso adesso.
+     */
+    public static function avvisaSenzaAttestato(int $userId, int $courseId): bool
+    {
+        if (!EnrollmentModel::prendiAvvisoCompletato($userId, $courseId)) {
+            return false;
+        }
+
+        $user = UserModel::find($userId);
+        $course = CourseModel::find($courseId);
+
+        if ($user !== null && $course !== null && (int) $user['is_active'] === 1) {
+            Mailer::subitoOInCoda(Mailer::courseCompletedWithoutCertificate(
+                (string) $user['email'],
+                (string) $user['full_name'],
+                (string) $course['title']
+            ));
+        }
+
+        return true;
+    }
+
+    /**
      * Emissione manuale da parte di admin/tutor (anche in deroga ai requisiti).
      * Se esiste un certificato revocato per la stessa coppia utente/corso,
      * viene riemesso mantenendo il codice di verifica originale.
      */
     public static function issueManually(int $userId, int $courseId, int $issuedBy): array
     {
+        if (!CourseModel::rilasciaAttestato($courseId)) {
+            throw new \RuntimeException('Questo corso non rilascia l’attestato.');
+        }
+
         $existing = CertificateModel::findForUserAndCourse($userId, $courseId);
 
         if ($existing !== null && $existing['revoked_at'] === null) {
@@ -103,6 +141,8 @@ class CertificateService
         if ($certificate === null) {
             throw new \RuntimeException('Attestato non salvato: la riga appena scritta non si rilegge.');
         }
+
+        EnrollmentModel::segnaAvvisoAttestato($userId, $courseId);
 
         // «Corso completato» (12/10), a ogni emissione: automatica o a mano.
         // Non deve poter fermare l'emissione: se la posta non parte, il

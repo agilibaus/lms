@@ -248,4 +248,28 @@ final class Avvisi
 
         return ['emessi' => $emessi, 'fallite' => $fallite, 'prova' => $elenco];
     }
+
+    /**
+     * I corsi completati senza attestato (31/12, Alessandro): l'email
+     * «Corso completato» a chi non l'ha ancora avuta. Va dopo `attestati()`,
+     * che rifa' i conti dell'avanzamento. Con `$prova` li elenca soltanto.
+     *
+     * @return array{mandate: int, prova: list<string>}
+     */
+    public static function completati(bool $prova = false): array
+    {
+        $mandate = 0;
+        $elenco = [];
+
+        foreach (EnrollmentModel::completatiDaAvvisare(self::PER_GIRO) as $riga) {
+            if ($prova) {
+                $elenco[] = $riga['email'] . ' ← «' . $riga['course_title'] . '»';
+                continue;
+            }
+
+            $mandate += CertificateService::avvisaSenzaAttestato((int) $riga['user_id'], (int) $riga['course_id']) ? 1 : 0;
+        }
+
+        return ['mandate' => $mandate, 'prova' => $elenco];
+    }
 }

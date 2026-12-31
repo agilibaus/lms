@@ -73,9 +73,10 @@ class ReportModel
 
     /**
      * Totali di un corso (lezioni e quiz), per rendere leggibili i conteggi,
-     * e se gli incontri contano (27/12).
+     * se gli incontri contano (27/12) e se c'e' l'attestato (31/12): il corso
+     * lo rilascia, o ne ha rilasciati prima di smettere.
      *
-     * @return array{lessons: int, quizzes: int, incontri: bool}
+     * @return array{lessons: int, quizzes: int, incontri: bool, attestato: bool}
      */
     public static function courseTotals(int $courseId): array
     {
@@ -87,15 +88,19 @@ class ReportModel
                 (SELECT COUNT(*) FROM quizzes q
                    INNER JOIN modules m ON m.id = q.module_id
                   WHERE m.course_id = :course_id_quizzes) AS quizzes,
-                (SELECT c.incontri_contano FROM courses c WHERE c.id = :course_id_incontri) AS incontri'
+                (SELECT c.incontri_contano FROM courses c WHERE c.id = :course_id_incontri) AS incontri,
+                (SELECT c.rilascia_attestato = 1 OR EXISTS (SELECT 1 FROM certificates ce WHERE ce.course_id = c.id)
+                   FROM courses c WHERE c.id = :course_id_attestato) AS attestato'
         );
-        $stmt->execute(['course_id_lessons' => $courseId, 'course_id_quizzes' => $courseId, 'course_id_incontri' => $courseId]);
+        $stmt->execute(['course_id_lessons' => $courseId, 'course_id_quizzes' => $courseId, 'course_id_incontri' => $courseId,
+            'course_id_attestato' => $courseId]);
         $row = $stmt->fetch();
 
         return [
             'lessons' => (int) ($row['lessons'] ?? 0),
             'quizzes' => (int) ($row['quizzes'] ?? 0),
             'incontri' => (int) ($row['incontri'] ?? 0) === 1,
+            'attestato' => (int) ($row['attestato'] ?? 1) === 1,
         ];
     }
 
@@ -150,6 +155,7 @@ class ReportModel
                       WHERE m.course_id = c.id AND qa.user_id = e.user_id AND qa.passed = 1) AS quizzes_passed,
                     ' . IncontriCorsoModel::fatti() . ' AS incontri_fatti,
                     ' . IncontriCorsoModel::totale() . ' AS incontri_totale,
+                    c.rilascia_attestato,
                     ' . EnrollmentModel::requisiti() . ' AS ha_i_requisiti,
                     ' . EnrollmentModel::senzaIncontri() . ' AS ha_il_resto,
                     cert.certificate_code, cert.issued_at AS certificate_issued_at, cert.revoked_at AS certificate_revoked_at

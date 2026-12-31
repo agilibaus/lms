@@ -13,7 +13,7 @@ use App\Core\Icona;
 
 /** @var array $course */
 /** @var array $rows */
-/** @var array{lessons: int, quizzes: int, incontri: bool} $totals */
+/** @var array{lessons: int, quizzes: int, incontri: bool, attestato: bool} $totals */
 /** @var App\Core\FiltroGruppo $filtro il menu «Gruppo» (26/12) */
 /** @var list<array<string, mixed>>|null $materiali */
 
@@ -117,7 +117,10 @@ $materiali = $ordineMateriali->applica(array_map(
                 <?= $ordine->th('Incontri', 'incontri', 'col-numero') ?>
             <?php endif; ?>
             <?= $ordine->th('Questionari superati', 'quiz', 'col-numero') ?>
-            <?= $ordine->th('Attestato', 'certificato') ?>
+            <?php /* Mai un attestato in questo corso (31/12): niente colonna di trattini. */ ?>
+            <?php if ($totals['attestato']): ?>
+                <?= $ordine->th('Attestato', 'certificato') ?>
+            <?php endif; ?>
             <th scope="col" role="columnheader" class="col-azioni"><span class="sr-only">Azioni</span></th>
         </tr>
         </thead>
@@ -148,6 +151,7 @@ $materiali = $ordineMateriali->applica(array_map(
                     <td role="cell" data-label="Incontri" class="col-numero"><?= (int) $row['incontri_fatti'] ?>/<?= (int) $row['incontri_totale'] ?></td>
                 <?php endif; ?>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $totals['quizzes'] ?></td>
+                <?php if ($totals['attestato']): ?>
                 <td role="cell" data-label="Attestato">
                     <?php if (empty($row['certificate_code'])): ?>
                         —
@@ -157,9 +161,11 @@ $materiali = $ordineMateriali->applica(array_map(
                         <code><?= htmlspecialchars((string) $row['certificate_code']) ?></code>
                     <?php endif; ?>
                 </td>
+                <?php endif; ?>
                 <td role="cell" class="col-azioni row-actions">
-                    <?php /* Solo a uno studente (13/11): a chi e' diventato staff no. */ ?>
-                    <?php if (Auth::can('certificate.issue') && empty($row['certificate_code']) && $exStudente === null): ?>
+                    <?php /* Solo a uno studente (13/11): a chi e' diventato staff no. E
+                             solo se il corso rilascia l'attestato (31/12). */ ?>
+                    <?php if (Auth::can('certificate.issue') && (int) $course['rilascia_attestato'] === 1 && empty($row['certificate_code']) && $exStudente === null): ?>
                         <form action="/certificates/issue" method="post">
     <?= Csrf::field() ?>
                             <input type="hidden" name="user_id" value="<?= (int) $row['user_id'] ?>">

@@ -735,6 +735,10 @@ class LiveSessionController
 
         EnrollmentModel::ricalcolaAvanzamentoCorso($courseId, $userId);
 
+        if (!CourseModel::rilasciaAttestato($courseId)) {
+            return CertificateService::avvisaSenzaAttestato($userId, $courseId) ? ' Lo studente ha completato il corso.' : '';
+        }
+
         try {
             return CertificateService::issueIfEligible($userId, $courseId) === null
                 ? ''

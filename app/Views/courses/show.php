@@ -23,6 +23,7 @@ use App\Core\TestoBreve;
 /** @var array<int, ?string> $questionariChiusi per lo studente: perche' il questionario e' ancora chiuso, o null (`Percorso::questionarioChiuso`) */
 /** @var array<int, array{motivo: string, available_from: ?string}> $moduleLocks */
 /** @var array|null $certificate */
+/** @var bool $completatoSenzaAttestato il corso non lo rilascia (31/12) */
 /** @var list<array{tipo: string, testo: string}> $avvisiIncontri che cosa manca fra gli incontri, a lezioni finite (`AvvisoIncontri`) */
 /** @var string|null $obiettivoCorso «completo», «ridotto», o null senza obiettivo */
 /** @var array{chiedi: ?array, mie: array<int, array>, esito: ?array}|null $treParole solo per lo studente */
@@ -132,6 +133,8 @@ $isStaff = CourseRights::canEdit((int) $course['id']);
             <a href="/certificates/<?= (int) $certificate['id'] ?>/download">scarica il PDF</a>.
         </p>
     </div>
+<?php elseif ($completatoSenzaAttestato): ?>
+    <div class="alert alert-success"><p>Hai completato il corso. Complimenti!</p></div>
 <?php endif; ?>
 
 <?php /* «Tre parole» alla fine di un modulo (21/10): solo per lo studente. */ ?>

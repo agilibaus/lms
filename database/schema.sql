@@ -243,6 +243,8 @@ CREATE TABLE courses (
     -- Se per completarlo serve la presenza agli incontri dal vivo
     -- (2026_12_27_incontri_previsti.sql e 2026_12_28_incontri_contano.sql).
     incontri_contano TINYINT(1) NOT NULL DEFAULT 0,
+    -- Se alla fine del corso si rilascia l'attestato (2026_12_31_corsi_senza_attestato.sql)
+    rilascia_attestato TINYINT(1) NOT NULL DEFAULT 1,
     -- Solo per i corsi a pagamento: il prezzo in centesimi di euro, prima degli
     -- sconti; il link di pagamento di Stripe e il suo identificativo (plink_...).
     price_cents     INT UNSIGNED NULL DEFAULT NULL,
@@ -384,6 +386,9 @@ CREATE TABLE enrollments (
     course_id       INT UNSIGNED NOT NULL,
     enrolled_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at    DATETIME NULL,
+    -- Quale «Corso completato» ha gia' avuto: con l'attestato o senza
+    -- (2026_12_31_corsi_senza_attestato.sql); NULL nessuna
+    avviso_completato ENUM('attestato','senza') NULL DEFAULT NULL,
     progress_pct    DECIMAL(5,2) NOT NULL DEFAULT 0.00,
     confirmation_pending TINYINT(1) NOT NULL DEFAULT 0,  -- «Iscrizione confermata» in coda per bin/avvisi (2026_10_12)
     last_visit_at   DATETIME NULL DEFAULT NULL,  -- l'ultima visita al corso, al piu' ogni cinque minuti («Studenti fermi», 2026_10_20)

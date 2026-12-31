@@ -19,9 +19,10 @@ final class AvvisoIncontri
      * @param array{persi: list<array<string, mixed>>, futuri: list<array<string, mixed>>, nessuno: bool} $mancanti
      *        da `IncontriCorsoModel::mancanti`
      * @param bool $restoFatto anche i questionari che servono: solo allora si promette l'attestato
+     * @param bool $attestato se il corso lo rilascia (31/12)
      * @return list<array{tipo: string, testo: string}> tipo: «info» o «warning»
      */
-    public static function avvisi(array $mancanti, bool $restoFatto): array
+    public static function avvisi(array $mancanti, bool $restoFatto, bool $attestato = true): array
     {
         $avvisi = [];
         $persi = $mancanti['persi'];
@@ -49,7 +50,7 @@ final class AvvisoIncontri
             . ($quanti === 1 ? 'aspetta ancora un incontro dal vivo: ' : 'aspettano ancora ' . $quanti . ' incontri dal vivo: ')
             . implode('; ', array_map(self::quando(...), $futuri)) . '.';
 
-        if ($persi === [] && $restoFatto) {
+        if ($persi === [] && $restoFatto && $attestato) {
             $testo .= ' L’attestato arriva alla fine dell’' . ($quanti === 1 ? 'incontro.' : 'ultimo.');
         }
 

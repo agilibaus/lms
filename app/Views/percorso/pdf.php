@@ -148,6 +148,8 @@ $soglie = array_values(array_unique(array_map(static fn (array $q): int => (int)
     <p>Attestato ottenuto il <?= Quando::data((string) $corso['certificate_issued_at']) ?>, codice di verifica <?= $h($corso['certificate_code']) ?>.</p>
 <?php elseif (!empty($corso['certificate_code'])): ?>
     <p>Attestato revocato il <?= Quando::data((string) $corso['certificate_revoked_at']) ?>.</p>
+<?php elseif ((int) $corso['rilascia_attestato'] === 0): ?>
+    <p>Questo corso non rilascia un attestato.</p>
 <?php else: ?>
     <p>Attestato non ancora ottenuto.</p>
 <?php endif; ?>

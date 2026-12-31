@@ -109,18 +109,18 @@ final class IncontriCorsoModel
      * calendario (suoi e di tutto il corso, fatti e da fare) e la fine
      * dell'ultimo.
      *
-     * @return array<int, array{quanti: int, ultimo: string|null, questionari: bool}> chiave: id del corso
+     * @return array<int, array{quanti: int, ultimo: string|null, questionari: bool, attestato: bool}> chiave: id del corso
      */
     public static function delGruppo(int $groupId): array
     {
         $stmt = Database::connection()->prepare(
-            "SELECT c.id, c.completato_con, COUNT(ls.id) AS quanti, MAX(ls.ends_at) AS ultimo
+            "SELECT c.id, c.completato_con, c.rilascia_attestato, COUNT(ls.id) AS quanti, MAX(ls.ends_at) AS ultimo
              FROM group_course_access gca
              INNER JOIN courses c ON c.id = gca.course_id AND c.incontri_contano = 1
              LEFT JOIN modules m ON m.course_id = c.id
              LEFT JOIN live_sessions ls ON ls.module_id = m.id AND (ls.group_id IS NULL OR ls.group_id = gca.group_id)
              WHERE gca.group_id = :g
-             GROUP BY c.id, c.completato_con"
+             GROUP BY c.id, c.completato_con, c.rilascia_attestato"
         );
         $stmt->execute(['g' => $groupId]);
         $corsi = [];
@@ -130,6 +130,7 @@ final class IncontriCorsoModel
                 'quanti' => (int) $r['quanti'],
                 'ultimo' => $r['ultimo'] === null ? null : (string) $r['ultimo'],
                 'questionari' => $r['completato_con'] === 'questionari',
+                'attestato' => (int) $r['rilascia_attestato'] === 1,
             ];
         }
 

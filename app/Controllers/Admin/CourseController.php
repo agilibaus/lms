@@ -135,6 +135,7 @@ class CourseController extends AdminController
 
         CourseModel::impostaCompletatoCon($courseId, $data['completato_con']);
         CourseModel::impostaIncontriContano($courseId, $data['incontri']);
+        CourseModel::impostaRilasciaAttestato($courseId, $data['attestato'] ?? true);
         TreParoleModel::imposta($courseId, $data['three_words']);
 
         $this->success('Corso creato.', '/admin/courses/' . $courseId . '/edit');
@@ -284,6 +285,10 @@ class CourseController extends AdminController
         if ($data['completato_con'] !== null) {
             CourseModel::impostaCompletatoCon($id, $data['completato_con']);
             CourseModel::impostaIncontriContano($id, $data['incontri']);
+        }
+
+        if ($data['attestato'] !== null) {
+            CourseModel::impostaRilasciaAttestato($id, $data['attestato']);
         }
 
         TreParoleModel::imposta($id, $data['three_words']);
@@ -672,7 +677,7 @@ class CourseController extends AdminController
     // ---------------------------------------------------------------
 
     /**
-     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, prezzo: string, link: string, plink: string}
+     * @return array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, attestato: bool|null, prezzo: string, link: string, plink: string}
      */
     private function dataFromPost(): array
     {
@@ -696,6 +701,8 @@ class CourseController extends AdminController
             // Gli incontri contano (27/12): vale solo se arriva anche la
             // scelta sopra, che sta nello stesso riquadro.
             'incontri' => isset($_POST['incontri_contano']),
+            // null: la casella non c'era (31/12), e resta com'e'.
+            'attestato' => isset($_POST['rilascia_attestato']) ? $_POST['rilascia_attestato'] === '1' : null,
             // I tre campi del pagamento, come sono stati scritti: contano solo
             // con «A pagamento» (`pagamentoDaSalvare()`).
             'prezzo' => trim((string) ($_POST['price'] ?? '')),
@@ -737,7 +744,7 @@ class CourseController extends AdminController
      * assegnato a un gruppo o ha richieste in attesa, il salvataggio si
      * rifiuta e il modulo torna con quello che era stato scritto.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, attestato: bool|null, prezzo: string, link: string, plink: string} $data
      * @param array<string, mixed>|null $corso
      * @return array{prezzo: int, link: string, plink: string}|null
      */
@@ -790,7 +797,7 @@ class CourseController extends AdminController
      * Un salvataggio rifiutato per un'altra ragione, come il titolo
      * mancante, il testo non lo tiene: e' il comportamento di prima.
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, attestato: bool|null, prezzo: string, link: string, plink: string} $data
      */
     private function rifiutaOltreIlLimite(array $data, int $courseId, string $redirect): void
     {
@@ -810,7 +817,7 @@ class CourseController extends AdminController
      * Rifiuta il salvataggio e ripropone il modulo con quello che era stato
      * scritto, una volta sola (`riprendi()`).
      *
-     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, prezzo: string, link: string, plink: string} $data
+     * @param array{title: string, slug: string, objective: string|null, description: string|null, is_published: bool, enrollment_mode: string, three_words: bool, completato_con: string|null, incontri: bool, attestato: bool|null, prezzo: string, link: string, plink: string} $data
      */
     private function riproponi(array $data, int $courseId, string $redirect, string $messaggio): never
     {
@@ -829,7 +836,8 @@ class CourseController extends AdminController
                 'payment_link_url' => $data['link'],
                 'payment_link_id' => $data['plink'],
                 // Spenta, la scelta non arriva: resta quella del corso.
-            ] + ($data['completato_con'] === null ? [] : ['completato_con' => $data['completato_con'], 'incontri_contano' => (int) $data['incontri']]),
+            ] + ($data['completato_con'] === null ? [] : ['completato_con' => $data['completato_con'], 'incontri_contano' => (int) $data['incontri']])
+                + ($data['attestato'] === null ? [] : ['rilascia_attestato' => (int) $data['attestato']]),
         ];
 
         $this->fail($messaggio, $redirect);

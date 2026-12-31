@@ -162,3 +162,13 @@ $bloccato = (bool) ($completatoBloccato ?? false);
             : 'Vale anche per l’attestato. Dal primo iscritto la scelta non si può più cambiare.' ?>
     </p>
 </fieldset>
+
+<?php /* Fuori dal riquadro sopra: questa si cambia anche con gli iscritti
+         (31/12, Alessandro). Il campo nascosto distingue la spunta tolta da
+         un modulo che la casella non l'aveva. */ ?>
+<input type="hidden" name="rilascia_attestato" value="0">
+<label class="checkbox-label">
+    <input type="checkbox" name="rilascia_attestato" value="1" aria-describedby="attestato-hint" <?= (int) ($course['rilascia_attestato'] ?? 1) === 1 ? 'checked' : '' ?>>
+    Rilascia l’attestato alla fine del corso
+</label>
+<p class="form-hint" id="attestato-hint">Senza la spunta lo studente riceve comunque l’email «Corso completato», senza il link all’attestato.</p>

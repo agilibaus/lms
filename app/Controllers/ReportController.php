@@ -411,7 +411,7 @@ class ReportController
                 ...($conIncontri ? [$row['incontri_fatti'] . '/' . $row['incontri_totale']] : []),
                 $row['quizzes_passed'] . '/' . $totals['quizzes'],
                 $row['completed_at'] ?? '',
-                $this->certificateLabel($row),
+                ...($totals['attestato'] ? [$this->certificateLabel($row)] : []),
             ];
         }
 
@@ -441,7 +441,7 @@ class ReportController
             $formato,
             'report-corso-' . Csv::slug((string) $course['title']) . self::nelNome($filtro),
             ['Studente', 'Email', ...ColonneGruppo::INTESTAZIONI, 'Iscritto il', 'Progresso %', 'Lezioni completate',
-                ...($conIncontri ? ['Incontri'] : []), 'Questionari superati', 'Completato il', 'Attestato'],
+                ...($conIncontri ? ['Incontri'] : []), 'Questionari superati', 'Completato il', ...($totals['attestato'] ? ['Attestato'] : [])],
             $rows,
             [4 => 'data', 5 => 'numero', $conIncontri ? 9 : 8 => 'data'],
             'Corso'

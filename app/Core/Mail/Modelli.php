@@ -311,6 +311,21 @@ final class Modelli
                 'obbligatori' => [$link],
                 'esempio' => ['{corso}' => 'Il corso di esempio', $link => $esempioLink],
             ],
+            'corso_completato_senza' => [
+                'gruppo' => 'corso',
+                'titolo' => 'Corso completato, senza attestato',
+                'quando' => 'Quando lo studente completa un corso che non rilascia l’attestato.',
+                'oggetto' => 'EMAIL_COMPLETATO_SENZA_OGGETTO',
+                'testo' => 'EMAIL_COMPLETATO_SENZA_TESTO',
+                'predefinito' => [
+                    'Corso completato: {corso}',
+                    "Ciao {nome},\n\n"
+                    . 'hai completato il corso «{corso}». Complimenti per il percorso fatto!',
+                ],
+                'segnaposto' => ['{corso}' => 'il titolo del corso'],
+                'obbligatori' => [],
+                'esempio' => ['{corso}' => 'Il corso di esempio'],
+            ],
             'risposta_esperto' => [
                 'gruppo' => 'corso',
                 'titolo' => 'La tua domanda ha una risposta',

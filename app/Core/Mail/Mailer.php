@@ -296,6 +296,12 @@ class Mailer
         return Modelli::messaggio('corso_completato', $email, $name, ['{corso}' => $courseTitle, '{link}' => $link]);
     }
 
+    /** Il corso e' completato e non rilascia l'attestato (31/12): niente link. */
+    public static function courseCompletedWithoutCertificate(string $email, string $name, string $courseTitle): Message
+    {
+        return Modelli::messaggio('corso_completato_senza', $email, $name, ['{corso}' => $courseTitle]);
+    }
+
     /** L'esperto ha pubblicato la risposta alla domanda di uno studente (12/10). */
     public static function questionAnswered(
         string $email,

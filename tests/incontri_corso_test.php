@@ -135,7 +135,7 @@ try {
     check('lezioni finite: 66,67%, non completato, nessun attestato', $pct($primaDiTutti, $c) === 66.67 && !$completato($primaDiTutti, $c) && Avvisi::attestati()['emessi'] === 0, $pct($primaDiTutti, $c));
     $a = AvvisoIncontri::avvisi(IncontriCorsoModel::mancanti($primaDiTutti, $c) ?? [], true);
     check('l\'avviso dice che gli incontri non sono ancora in calendario', count($a) === 1 && $a[0]['tipo'] === 'info' && str_ends_with($a[0]['testo'], 'che non sono ancora in calendario.'), $a);
-    check('il gruppo non ne ha nessuno', IncontriCorsoModel::delGruppo($giallo)[$c] === ['quanti' => 0, 'ultimo' => null, 'questionari' => false]);
+    check('il gruppo non ne ha nessuno', IncontriCorsoModel::delGruppo($giallo)[$c] === ['quanti' => 0, 'ultimo' => null, 'questionari' => false, 'attestato' => true]);
 
     echo PHP_EOL . 'Quali contano e la percentuale' . PHP_EOL;
     $primo = $incontro($m, $giallo, 'primo', -240);

@@ -8,7 +8,8 @@ declare(strict_types=1);
  * confermata» delle iscrizioni fatte dallo staff, a scaglioni, gli inviti
  * agli incontri dal vivo per chi e' diventato atteso dopo (06/12) e il
  * promemoria degli incontri, sette ore prima. Dal 27/12 anche gli attestati
- * dei corsi che prevedono incontri, dopo l'ultimo. Vedi `App\Core\Avvisi`.
+ * dei corsi che prevedono incontri, dopo l'ultimo, e dal 31/12 l'email
+ * «Corso completato» dei corsi senza attestato. Vedi `App\Core\Avvisi`.
  *
  * Esecuzione da cron, ogni quarto d'ora:
  *
@@ -53,6 +54,7 @@ $conferme = Avvisi::conferme(Avvisi::PER_GIRO, $prova);
 $inviti = Avvisi::inviti($prova);
 $promemoria = Avvisi::promemoria($prova);
 $attestati = Avvisi::attestati($prova);
+$completati = Avvisi::completati($prova);
 
 if ($prova) {
     foreach ($conferme['prova'] as $riga) {
@@ -71,10 +73,15 @@ if ($prova) {
         echo '  [prova] attestato: ' . $riga . PHP_EOL;
     }
 
+    foreach ($completati['prova'] as $riga) {
+        echo '  [prova] corso completato: ' . $riga . PHP_EOL;
+    }
+
     echo date('Y-m-d H:i:s') . ' — prova: ' . count($conferme['prova']) . ' conferme, '
         . count($inviti['prova']) . ' inviti e '
         . count($promemoria['prova']) . ' promemoria da mandare, '
-        . count($attestati['prova']) . " attestati da emettere, niente inviato.\n";
+        . count($attestati['prova']) . ' attestati da emettere, '
+        . count($completati['prova']) . " corsi completati da comunicare, niente inviato.\n";
     exit(0);
 }
 
@@ -88,6 +95,7 @@ echo date('Y-m-d H:i:s') . ' — conferme di iscrizione messe in coda: ' . $conf
     . ', inviti agli incontri messi in coda: ' . $inviti['mandate']
     . ', promemoria degli incontri messi in coda: ' . $promemoria['mandate']
     . ', attestati emessi: ' . $attestati['emessi']
+    . ', corsi completati senza attestato: ' . $completati['mandate']
     . '; dalla coda partite: ' . $giro['mandate'] . PHP_EOL;
 
 $fallite = array_merge($conferme['fallite'], $inviti['fallite'], $promemoria['fallite'], $attestati['fallite'], $giro['fallite']);

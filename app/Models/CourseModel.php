@@ -259,6 +259,24 @@ class CourseModel
     }
 
     /**
+     * Se alla fine del corso si rilascia l'attestato (31/12, Alessandro). Si
+     * cambia sempre, anche con gli iscritti: gli attestati gia' rilasciati
+     * restano, e chi ha finito quando non c'era lo riceve se si riattiva.
+     */
+    public static function impostaRilasciaAttestato(int $id, bool $rilascia): void
+    {
+        self::dimentica();
+        Database::connection()->prepare('UPDATE courses SET rilascia_attestato = :rilascia WHERE id = :id')
+            ->execute(['rilascia' => (int) $rilascia, 'id' => $id]);
+    }
+
+    /** Vero se il corso rilascia l'attestato. */
+    public static function rilasciaAttestato(int $id): bool
+    {
+        return (int) (self::find($id)['rilascia_attestato'] ?? 1) === 1;
+    }
+
+    /**
      * Registra una visita dello studente alla pagina di un corso con un
      * obiettivo e restituisce quante sono, compresa questa (11/10). Una
      * scrittura e una lettura; il conto lo fa il database.

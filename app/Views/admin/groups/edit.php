@@ -18,7 +18,7 @@ use App\Models\GroupModel;
 /** @var array $members */
 /** @var array $courses */
 /** @var array<int, int> $giaAperti per corso, i moduli gia' aperti per una data del corso passata (26/12) */
-/** @var array<int, array{quanti: int, ultimo: string|null, questionari: bool}> $incontri i corsi in cui contano (27/12) */
+/** @var array<int, array{quanti: int, ultimo: string|null, questionari: bool, attestato: bool}> $incontri i corsi in cui contano (27/12) */
 /** @var bool $creaIncontri chi guarda puo' creare un incontro */
 /** @var array $availableStudents */
 /** @var array $availableCourses */
@@ -124,7 +124,7 @@ $members = $ordineMembri->applica($members);
                 <?php if ($suoi !== null): ?>
                     <li class="assign-avviso">
                         <?php if ($suoi['ultimo'] !== null): ?>
-                            <p class="form-hint"><?= CalendarioIncontri::riga($suoi['quanti'], $suoi['ultimo'], $suoi['questionari']) ?></p>
+                            <p class="form-hint"><?= CalendarioIncontri::riga($suoi['quanti'], $suoi['ultimo'], $suoi['questionari'], null, $suoi['attestato']) ?></p>
                         <?php else: ?>
                             <div class="alert alert-warning"><p>
                                 Nessun incontro in calendario: finché non li programmi, nessuno può completare il corso.
