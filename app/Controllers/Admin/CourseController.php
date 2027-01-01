@@ -605,7 +605,7 @@ class CourseController extends AdminController
         EnrollmentModel::remove((int) $params['userId'], (int) $course['id']);
 
         $this->success(
-            'Iscrizione rimossa, insieme al progresso e all’eventuale attestato per questo corso.',
+            'Iscrizione rimossa. Le lezioni completate, i tentativi dei questionari e l’eventuale attestato restano.',
             '/admin/courses/' . (int) $course['id'] . '/edit'
         );
     }

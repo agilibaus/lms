@@ -3,7 +3,10 @@
  * Alessandro): uno studente puo' chiederne una copia anche dopo, e chi
  * controlla il codice deve trovarlo.
  *
- * Crea un corso con un iscritto, emette l'attestato a stud@test.it, cambia
+ * Lo stesso togliendo solo l'iscrizione: restano anche le lezioni completate
+ * e i tentativi, e la pagina lo dice (prima diceva il contrario).
+ *
+ * Crea un corso con due iscritti, emette l'attestato a stud@test.it, cambia
  * il titolo del corso (il PDF ha quello di prima) e lo elimina dalla sua
  * pagina, come l'Amministratore. Poi guarda lo studente, la verifica
  * pubblica, l'Amministratore, «Scarica i tuoi dati» e chi non deve vederlo.
@@ -80,6 +83,14 @@ const riga = (page, codice) => page.evaluate((c) => {
     esegui('INSERT INTO enrollments (user_id, course_id, completed_at) VALUES (?, ?, NOW())', studente, corso);
     esegui("INSERT INTO users (email, password_hash, first_name, last_name, role, is_active) VALUES (?, 'x', 'Altra', 'Persona', 'studente', 1)", ALTRO);
     const altro = uno('SELECT id FROM users WHERE email = ?', ALTRO);
+    // L'altro iscritto: una lezione completata, un tentativo e l'attestato.
+    esegui('INSERT INTO enrollments (user_id, course_id) VALUES (?, ?)', altro, corso);
+    esegui("INSERT INTO modules (course_id, title) VALUES (?, 'Modulo')", corso);
+    const modulo = uno('SELECT id FROM modules WHERE course_id = ?', corso);
+    esegui("INSERT INTO lessons (module_id, title) VALUES (?, 'Lezione')", modulo);
+    esegui("INSERT INTO quizzes (module_id, title) VALUES (?, 'Questionario')", modulo);
+    esegui('INSERT INTO lesson_progress (user_id, lesson_id) SELECT ?, id FROM lessons WHERE module_id = ?', altro, modulo);
+    esegui('INSERT INTO quiz_attempts (user_id, quiz_id, score_pct, passed) SELECT ?, id, 80, 1 FROM quizzes WHERE module_id = ?', altro, modulo);
     const codice = emetti(studente, corso);
     const suo = emetti(altro, corso);
     const id = uno('SELECT id FROM certificates WHERE certificate_code = ?', codice);
@@ -90,6 +101,18 @@ const riga = (page, codice) => page.evaluate((c) => {
         const capo = await entra(browser, 'admin@test.it');
         await capo.goto(BASE + '/admin/courses/' + corso + '/edit');
         let domanda = '';
+        capo.once('dialog', (d) => { domanda = d.message(); d.accept(); });
+        await capo.click('form[action$="/enrollments/' + altro + '/delete"] button');
+        await capo.waitForLoadState('networkidle');
+        const avviso = (await capo.locator('.alert-success').first().textContent()).trim();
+        const resta = 'Le lezioni completate, i tentativi dei questionari e l’eventuale attestato restano.';
+        check('tolta un\'iscrizione, la conferma e il messaggio dicono che cosa resta',
+            domanda === 'Rimuovere l’iscrizione? ' + resta && avviso === 'Iscrizione rimossa. ' + resta, [domanda, avviso]);
+        check('e resta davvero: una lezione, un tentativo, l\'attestato',
+            uno('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', altro) === '0'
+            && uno('SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?', altro) === '1'
+            && uno('SELECT COUNT(*) FROM quiz_attempts WHERE user_id = ?', altro) === '1'
+            && uno('SELECT COUNT(*) FROM certificates WHERE user_id = ?', altro) === '1');
         capo.once('dialog', (d) => { domanda = d.message(); d.accept(); });
         await capo.click('form[action$="/' + corso + '/delete"] button');
         await capo.waitForLoadState('networkidle');

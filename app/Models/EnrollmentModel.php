@@ -359,8 +359,8 @@ class EnrollmentModel
     }
 
     /**
-     * Rimuove un'iscrizione: cancella anche progresso e certificato del corso
-     * (FK ON DELETE CASCADE), quindi va confermata esplicitamente nel pannello.
+     * Rimuove un'iscrizione, e solo quella: lezioni completate, tentativi e
+     * attestato sono dello studente, non dell'iscrizione, e restano.
      */
     public static function remove(int $userId, int $courseId): void
     {

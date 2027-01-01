@@ -218,7 +218,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
                     <?php if (!$tutor): ?>
                     <td role="cell" class="row-actions col-azioni">
                         <form action="/admin/courses/<?= $courseId ?>/enrollments/<?= (int) $row['user_id'] ?>/delete" method="post"
-                              onsubmit="return confirm('Rimuovere l’iscrizione? Progresso, tentativi dei questionari e attestato di questo corso verranno eliminati.');">
+                              onsubmit="return confirm('Rimuovere l’iscrizione? Le lezioni completate, i tentativi dei questionari e l’eventuale attestato restano.');">
                             <?= Csrf::field() ?>
                             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Rimuovi</button>
                         </form>
