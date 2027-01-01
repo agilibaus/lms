@@ -12,6 +12,8 @@
 /storage/h5p/*
 /storage/marchio/*
 /storage/sessions/*
+# I caratteri scaricati da Aspetto: la cartella la crea Pistacchio.
+/storage/fonts/
 /storage/installed.lock
 # Il conto dei controlli falliti di bin/sorveglia (23/11).
 /storage/sorveglia.json
