@@ -10,6 +10,7 @@ use App\Auth\GroupPeers;
 use App\Core\CampoContato;
 use App\Core\CorsiAPagamento;
 use App\Core\DataApertura;
+use App\Core\DateDelGruppo;
 use App\Core\GiroDelCerchio;
 use App\Core\GroupLogo;
 use App\Core\Upload;
@@ -302,13 +303,14 @@ class GroupController extends AdminController
             );
         }
 
+        $date = DateDelGruppo::prima((int) $group['id']);
         GroupModel::delete((int) $group['id']);
 
         // Il logo va via con il gruppo (13/10), come fa «Rimuovi immagine» e
         // come la foto di un utente eliminato: nessuna riga lo nomina piu'.
         GroupLogo::delete(!empty($group['logo_path']) ? (string) $group['logo_path'] : null);
 
-        $this->success('Gruppo eliminato. Le iscrizioni ai corsi restano attive.', '/admin/groups');
+        $this->success('Gruppo eliminato. Le iscrizioni ai corsi restano attive.' . DateDelGruppo::frase($date), '/admin/groups');
     }
 
     // ---------------------------------------------------------------
@@ -373,12 +375,14 @@ class GroupController extends AdminController
             return;
         }
 
+        $date = DateDelGruppo::prima((int) $group['id'], (int) $params['userId']);
         GroupModel::removeMember((int) $group['id'], (int) $params['userId']);
 
         $this->success(
-            Auth::can('group.manage')
+            (Auth::can('group.manage')
                 ? 'Membro rimosso dal gruppo. Le iscrizioni ai corsi restano attive: rimuovile dalla scheda del corso se necessario.'
-                : 'Membro rimosso dal gruppo. Le iscrizioni ai corsi restano attive: le gestisce l’Amministratore.',
+                : 'Membro rimosso dal gruppo. Le iscrizioni ai corsi restano attive: le gestisce l’Amministratore.')
+                . DateDelGruppo::frase($date, true),
             '/admin/groups/' . (int) $group['id'] . '/edit'
         );
     }
@@ -457,10 +461,12 @@ class GroupController extends AdminController
             return;
         }
 
+        $date = DateDelGruppo::prima((int) $group['id'], null, (int) $params['courseId']);
         GroupModel::removeCourse((int) $group['id'], (int) $params['courseId']);
 
         $this->success(
-            'Corso rimosso dal gruppo. Gli iscritti restano tali: rimuovili dalla scheda del corso se necessario.',
+            'Corso rimosso dal gruppo. Gli iscritti restano tali: rimuovili dalla scheda del corso se necessario.'
+                . DateDelGruppo::frase($date),
             '/admin/groups/' . (int) $group['id'] . '/edit'
         );
     }

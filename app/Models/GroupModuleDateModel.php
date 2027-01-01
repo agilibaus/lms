@@ -95,4 +95,75 @@ final class GroupModuleDateModel
 
         $db->commit();
     }
+
+    /**
+     * Quando si aprono, per ogni studente, i moduli che hanno la data di
+     * questo gruppo (01/01/2027, `App\Core\DateDelGruppo`): gli iscritti del
+     * gruppo che non hanno finito il corso, o uno solo, in tutti i corsi del
+     * gruppo o in uno.
+     *
+     * @return array<string, array{utente: int, modulo: int, data: ?string, aperto: bool}>
+     */
+    public static function aperture(int $groupId, ?int $userId = null, ?int $courseId = null): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT gm.user_id AS utente, m.id AS modulo
+               FROM group_module_dates d
+              INNER JOIN modules m ON m.id = d.module_id
+              INNER JOIN courses c ON c.id = m.course_id AND c.is_published = 1
+              INNER JOIN group_course_access gca ON gca.group_id = d.group_id AND gca.course_id = m.course_id
+              INNER JOIN group_members gm ON gm.group_id = d.group_id
+              INNER JOIN enrollments e ON e.user_id = gm.user_id AND e.course_id = m.course_id AND e.completed_at IS NULL
+              WHERE d.group_id = :g'
+            . ($userId === null ? '' : ' AND gm.user_id = :u')
+            . ($courseId === null ? '' : ' AND m.course_id = :c')
+        );
+        $stmt->execute(['g' => $groupId] + ($userId === null ? [] : ['u' => $userId]) + ($courseId === null ? [] : ['c' => $courseId]));
+
+        $chi = [];
+
+        foreach ($stmt->fetchAll() as $r) {
+            $chi[$r['utente'] . '-' . $r['modulo']] = ['utente' => (int) $r['utente'], 'modulo' => (int) $r['modulo']];
+        }
+
+        return self::apertureDi($chi);
+    }
+
+    /**
+     * Le aperture di adesso per gli stessi studenti e moduli.
+     *
+     * @param array<string, array{utente: int, modulo: int}> $chi con chiave «utente-modulo»
+     * @return array<string, array{utente: int, modulo: int, data: ?string, aperto: bool}>
+     */
+    public static function apertureDi(array $chi): array
+    {
+        if ($chi === []) {
+            return [];
+        }
+
+        $data = ModuleModel::dataPer('u.id');
+        $righe = Database::connection()->query(
+            "SELECT u.id AS utente, m.id AS modulo, {$data} AS apre, ({$data} IS NULL OR {$data} <= NOW()) AS aperto
+               FROM users u CROSS JOIN modules m
+              WHERE u.id IN (" . implode(', ', array_unique(array_column($chi, 'utente'))) . ')
+                AND m.id IN (' . implode(', ', array_unique(array_column($chi, 'modulo'))) . ')'
+        )->fetchAll();
+
+        $aperture = [];
+
+        foreach ($righe as $r) {
+            $chiave = $r['utente'] . '-' . $r['modulo'];
+
+            if (isset($chi[$chiave])) {
+                $aperture[$chiave] = [
+                    'utente' => (int) $r['utente'],
+                    'modulo' => (int) $r['modulo'],
+                    'data' => $r['apre'] === null ? null : (string) $r['apre'],
+                    'aperto' => (int) $r['aperto'] === 1,
+                ];
+            }
+        }
+
+        return $aperture;
+    }
 }

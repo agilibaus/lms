@@ -10,6 +10,7 @@ use App\Auth\Auth;
 use App\Core\AvatarImage;
 use App\Core\CampoContato;
 use App\Core\CancellazioneAccount;
+use App\Core\DateDelGruppo;
 use App\Core\ColonneGruppo;
 use App\Core\Csv;
 use App\Core\Mail\MailException;
@@ -691,10 +692,12 @@ class UserController extends AdminController
             $this->fail('Gruppo non disponibile.', $redirect);
         }
 
+        $date = DateDelGruppo::prima((int) $group['id'], (int) $user['id']);
         GroupModel::removeMember((int) $group['id'], (int) $user['id']);
 
         $this->success(
-            'Utente rimosso dal gruppo. Le iscrizioni ai corsi restano attive: rimuovile dalla scheda del corso se necessario.',
+            'Utente rimosso dal gruppo. Le iscrizioni ai corsi restano attive: rimuovile dalla scheda del corso se necessario.'
+                . DateDelGruppo::frase($date, true),
             $redirect
         );
     }
