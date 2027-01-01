@@ -4,8 +4,8 @@
 
 Il manuale completo dell'applicazione: come funziona ogni parte, le scelte fatte e perché.
 Per una presentazione breve e l'installazione basta il [README](README.md). Questo testo era il
-README fino alla versione 1.0.306, ed è aggiornato alla versione 1.0.580 (le patch fino alla 0578;
-la 0579 è il README).
+README fino alla versione 1.0.306, ed è in pari con la patch 0689 (versione 1.0.690, che è questo
+aggiornamento).
 
 Learning Management System leggero e moderno in PHP puro + MySQL.
 
@@ -22,7 +22,10 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
 - **Editor di testo ricco** (TinyMCE incluso nel progetto) per il contenuto della lezione: formattazione, elenchi, tabelle, immagini caricate e video incorporati da YouTube/Vimeo
 - **Questionari** con quattro tipi di domanda — scelta singola, vero/falso, risposta multipla e
   risposta aperta — riordinabili, con verifica automatica del punteggio
-- **Attestati** di completamento generati in PDF, con codice di verifica pubblico
+- **Attestati** di completamento generati in PDF, con i dati e la firma dell'ente e un codice di
+  verifica pubblico; ogni corso sceglie se rilasciarli
+- **Ogni corso sceglie quando è completato**: con le lezioni, o anche con tutti i questionari, e se
+  contano gli incontri dal vivo
 - **Report/dashboard** su progressi utente/corso, risultati dei questionari, presenze alle sessioni live e
   tempi di fruizione dei video, tutti scaricabili in CSV e XLSX
 - **Rilascio progressivo**: ogni modulo puo' avere una data di apertura, con avviso via email
@@ -41,7 +44,9 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
   | `assistente` | Affianca uno o piu' tutor (tabella `assistant_tutors`), in sola lettura: report, tentativi e incontri dei loro studenti, secondo gli interruttori |
   | `studente` | Si registra da solo, si iscrive ai corsi aperti o paga quelli a pagamento, svolge i questionari, scarica i propri attestati e i propri dati. **Solo lo studente** si iscrive ai corsi, entra nei gruppi, invia questionari e segna le lezioni come fatte |
 - **Profilo personale**: ogni utente compila i propri dati e carica un'immagine, che compare tonda accanto al suo nome
-- **Gruppi**: classi/coorti di studenti, con corsi assegnabili all'intero gruppo oltre che al singolo utente
+- **Gruppi**: classi/coorti di studenti, con corsi assegnabili all'intero gruppo oltre che al singolo
+  utente; un **codice identificativo** facoltativo distingue le edizioni dello stesso corso, e
+  l'**avviso al gruppo** compare in cima a «I miei corsi»
 - **Sessioni live** integrate con **Google Meet**, tramite Google Calendar API (`conferenceData`) — richiede un account di servizio Google con accesso al Calendar
 - **Esercizi interattivi H5P** creati con Lumi: come questionario del modulo, con il punteggio, o
   dentro le lezioni, dove li mette chi scrive
@@ -51,14 +56,15 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
   per gruppo, in una nuvola di parole
 - **Coda delle email**: le email a più persone e quelle periodiche passano da una coda che le
   ritenta per 24 ore; quelle non partite si vedono e si rimandano dal pannello
-- **Report** «Studenti fermi» e «Griglia del corso», oltre ai tagli per corso, gruppo, studente,
-  incontro e video
+- **Report** «Studenti fermi», «Griglia del corso» e «Questionari del corso», oltre ai tagli per
+  corso, gruppo, studente, incontro e video; nei report di un corso si sceglie un gruppo o
+  un'edizione
 - **Corsi a pagamento** con Stripe (06/11): lo studente paga con il link di pagamento del corso e
   Pistacchio lo iscrive quando arriva l'avviso firmato di Stripe; i pagamenti ricevuti si vedono
   in Impostazioni › Pagamenti (vedi **Corsi a pagamento (Stripe)**)
 - **Privacy** (18–19/11): l'informativa scritta dal pannello, con le sue versioni e l'avviso
-  quando cambia; dal profilo lo studente scarica i suoi dati in un file Excel e può chiederne
-  la cancellazione (vedi **Privacy**)
+  quando cambia; dal profilo lo studente scarica i suoi dati in un file Excel e il riepilogo dei
+  suoi corsi in PDF, e può chiedere la cancellazione dei dati (vedi **Privacy**)
 - **Comandi pianificati**: una pagina dice se girano, e un avviso compare quando uno è fermo
 - **Una scala dei testi sola**, di sette misure, per tutte le pagine (vedi **La gerarchia dei
   riquadri**), un'interlinea sola e una scala degli spazi
@@ -66,11 +72,14 @@ Learning Management System leggero e moderno in PHP puro + MySQL.
   (`/salute`) e spazio del piano di hosting
 - **L'organizzazione** sceglie logo, favicon e nome in Aspetto, e lo sfondo della pagina di
   accesso; in fondo a ogni pagina «Powered by Pistacchio LMS © anno»
-- **Incontri** con gli inviti che partono da soli, e il link Meet solo dentro Pistacchio
+- **Incontri** con gli inviti che partono da soli, e il link Meet solo dentro Pistacchio; un
+  incontro si può ripetere, e una serie si sposta o si elimina insieme
 - **Accesso**: lo studente da un dispositivo alla volta; sessioni di due ore e mezza senza
   richieste
 - **Utenti** con tre stati, telefono e città, importazione che aggiunge i dati mancanti
 - **Donazioni** con «Dona» e un link di Stripe, solo per gli studenti
+- **Prevenzione degli errori**: l'avviso prima di uscire con modifiche non salvate, l'anteprima
+  dell'immagine scelta, nessun doppio invio dello stesso modulo, le date sbagliate fermate
 
 ## Stato del progetto
 
@@ -155,21 +164,40 @@ In sviluppo iniziale.
 - ✅ Telefono e città nella scheda e nell'importazione (0573, 0574)
 - ✅ La lezione senza «Durata» e le medie della fruizione su tutti gli iscritti (0575, 0576)
 - ✅ I colori dell'Agenda distinti in ogni tavolozza (0578)
+- ✅ «Attestato» in tutto quello che si legge (0584); Impostazioni › Attestati, con ente, dati fiscali e firma (0593)
+- ✅ Foto del telefono salvate dritte (0583); l'occhio nei campi della password (0587); anteprima dell'immagine scelta (0607)
+- ✅ Cache di un anno per foglio di stile e script (0590); descrizione per i motori di ricerca (0591)
+- ✅ Avviso sulle modifiche non salvate (0603), pulsante che aspetta (0605), «Copia» (0606)
+- ✅ Il passo dopo una lezione completata (0611); date sbagliate fermate in sessioni e aperture (0612, 0614)
+- ✅ Nel gruppo ci si vede come ci vedono gli altri, e la sagoma al posto delle iniziali (0616)
+- ✅ «Scarica il tuo percorso», un PDF per corso (0620)
+- ✅ Il tutor di un gruppo deve avere il ruolo di tutor (0623, 0624)
+- ✅ Incontri che si ripetono (0633), da spostare o eliminare anche insieme ai successivi (0673)
+- ✅ PHPStan a zero segnalazioni, test compresi (0637, 0638)
+- ✅ Ogni corso sceglie quando è completato (0640), se contano gli incontri (0663) e se rilascia l'attestato (0682)
+- ✅ Report: il tentativo con le risposte per lo staff (0641), «Questionari del corso» (0642), il menu «Gruppo» (0648)
+- ✅ Le edizioni di un corso: Bacheca per modulo (0646), codice identificativo dei gruppi (0647, 0651)
+- ✅ L'avviso al gruppo (0668, 0686–0688)
+- ✅ Campi data, zoom e caselle a posto su iPhone e con ogni carattere (0675–0678, 0683, 0684)
+- ✅ «Tre parole» non si chiedono più a corso completato (0685)
 
-Ultimo aggiornamento del manuale: 10/12, versione 1.0.580.
+Ultimo aggiornamento del manuale: 01/01/2027, versione 1.0.690.
 
 ## Requisiti
 
 - PHP **8.1 o superiore**, con estensioni `pdo_mysql`, `mbstring`, `dom`, `gd` (le ultime due richieste da Dompdf per gli attestati)
 - Estensione `zip` per il download dei report in XLSX e per gli **esercizi H5P** (un file `.h5p`
   è un archivio zip). **Non è obbligatoria**: dove manca, il pulsante XLSX non compare e resta il
-  CSV, e un file `.h5p` caricato viene rifiutato con un messaggio che lo dice
+  CSV, e un file `.h5p` caricato viene rifiutato con un messaggio che lo dice. Serve anche a
+  «Scarica i tuoi dati» e a «Scarica il tuo percorso» quando i corsi sono più di uno
+- Facoltative anche `exif` (le foto scattate con il telefono si salvano dritte) e `intl` (l'ordine
+  alfabetico con le lettere accentate)
 - MySQL 8+ o MariaDB 10.6+
 - Server web con supporto al rewrite degli URL (Apache + `mod_rewrite`, oppure Nginx configurato in modo equivalente)
 - Composer (autoload PSR-4 e installazione di Dompdf: senza `composer install` gli attestati non possono essere generati)
 - Estensioni `openssl` e `curl` per l'integrazione Google (già presenti in quasi tutte le installazioni)
 - Per le sessioni live: un progetto Google Cloud con **Calendar API** abilitata e un account di servizio con delega a livello di dominio (vedi sotto). Senza, le sessioni restano utilizzabili con link Meet inseriti a mano
-- **Accesso al cron** (o all'Utilità di pianificazione su Windows) per tre comandi: le email di apertura dei moduli a rilascio programmato, gli inviti agli utenti importati e le conferme di iscrizione fatte dallo staff (`bin/avvisi`). Senza, il resto funziona: mancano quelle email
+- **Accesso al cron** (o all'Utilità di pianificazione su Windows) per tre comandi: le email di apertura dei moduli a rilascio programmato, gli inviti agli utenti importati e `bin/avvisi` (conferme di iscrizione fatte dallo staff, inviti e promemoria degli incontri, email in coda, attestati dei corsi in cui contano gli incontri). Senza, il resto funziona: mancano quelle email
 
 ## Installazione
 
@@ -180,20 +208,16 @@ creazione del database, l'Amministratore («Crea l'Amministratore.») e impostaz
    ```bash
    git clone https://github.com/agilibaus/lms.git
    cd lms
-   composer update
+   composer install --no-dev
    chmod -R 775 storage/
    chmod 700 storage/sessions
    ```
    `storage/sessions` tiene le sessioni (vedi **Sicurezza: sessioni e file**): i nomi dei file
    contengono gli identificativi delle sessioni, e la cartella va chiusa agli altri utenti del
    server.
-   `composer update` (non `install`) installa l'autoload PSR-4 e **Dompdf**, usato per gli
-   attestati PDF: rigenera `composer.lock` includendolo. Dagli aggiornamenti successivi
-   `composer install` è di nuovo sufficiente.
-
-   **In produzione usa `composer install --no-dev`.** Fra le dipendenze di sviluppo c'è
-   PHPStan: senza quell'opzione finisce nel `vendor/` del server con tutto il suo seguito,
-   senza servire a niente.
+   `composer install` installa l'autoload PSR-4 e **Dompdf**, usato per gli attestati PDF, nelle
+   versioni scritte in `composer.lock`. Con `--no-dev` resta fuori PHPStan, che serve solo a chi
+   modifica il codice: lì si usa `composer install`.
 
 2. **Imposta il document root sulla cartella `public/`**
    L'applicazione va servita con `public/` come document root (non la root del repo), così i
@@ -304,6 +328,13 @@ danni. Le piu' recenti:
 | `2026_12_06_inviti_incontri.sql` | la tabella `live_session_invites`: chi ha ricevuto l'invito di un incontro (gli inviti partono da soli) |
 | `2026_12_09_sessione_unica.sql` | `users.session_token`: lo studente collegato da un dispositivo alla volta |
 | `2026_12_10_lezioni_senza_durata.sql` | toglie `lessons.duration_seconds`: la durata del video la dice il lettore |
+| `2026_12_25_corso_completato.sql` | `courses.completato_con`: quando un corso è completato. I corsi che esistono già partono da «lezioni e tutti i questionari», la regola che l'attestato seguiva |
+| `2026_12_26_codice_gruppo.sql` | il codice identificativo dei gruppi (`groups.code`) |
+| `2026_12_27_incontri_previsti.sql` | il numero degli incontri previsti da un corso; dura un giorno, la trasforma la migrazione `2026_12_28_incontri_contano.sql` |
+| `2026_12_28_incontri_contano.sql` | `courses.incontri_contano` al posto del numero: gli incontri dal vivo contano, sì o no |
+| `2026_12_28_avvisi_al_gruppo.sql` | le tabelle `group_notices` e `group_notice_reads`: l'avviso al gruppo e chi l'ha letto |
+| `2026_12_29_serie_di_incontri.sql` | `live_sessions.serie`: gli incontri nati da «Ripeti l'incontro»; riconosce anche le serie già create |
+| `2026_12_31_corsi_senza_attestato.sql` | `courses.rilascia_attestato` ed `enrollments.avviso_completato`: se il corso rilascia l'attestato, e quale email «Corso completato» è già partita |
 
 **Dopo `2026_10_01_rilascio_moduli.sql` va anche impostato il cron** del rilascio progressivo:
 vedi più sotto, altrimenti i moduli si aprono lo stesso ma nessuno avvisa gli studenti.
@@ -322,7 +353,10 @@ torna indietro, se non svuotando la casella a mano.
   /assets/js          → course-order (riordino schede), lesson-video (copertina),
                         lesson-focus (senza distrazioni), lesson-tracking (tempi di
                         fruizione), dropdown, e dal 20/11 caratteri-scelta, email-predefinito,
-                        sfondo-colore, suggerimento, utenti-selezione
+                        sfondo-colore, suggerimento, utenti-selezione; dall'11/12
+                        anteprima-immagine, copia, date-apertura, invio-in-corso,
+                        modifiche-non-salvate, password-occhio, sessione-date,
+                        sessione-gruppo, sessione-ripeti
   /assets/fonts       → Albert Sans per le pagine pubbliche (vedi LEGGIMI.md nella cartella)
                         i caratteri scelti dal catalogo NON stanno qui ma in storage/fonts
   /assets/vendor/tinymce → editor di testo ricco (vedi README-pistacchio.md nella cartella)
@@ -360,6 +394,14 @@ torna indietro, se non svuotando la casella a mano.
                          Sorveglianza, Salute                    → la sorveglianza esterna e /salute
                          Donazioni                               → «Dona»
                          Sessione                                → il cookie, la cartella e la durata delle sessioni
+                         Attestato                               → ente, dati fiscali e firma dell'attestato
+                         Orientamento                            → le foto del telefono, girate dal dato EXIF
+                         OcchioPassword, Copia                   → l'occhio nei campi della password, «Copia»
+                         RiepilogoPercorso                       → «Scarica il tuo percorso», i PDF
+                         Ricorrenza, SerieIncontri               → incontri che si ripetono, spostati o eliminati insieme
+                         CalendarioIncontri, AvvisoIncontri      → gli incontri che contano: al tutor e allo studente
+                         DataApertura                            → le date di apertura: due anni al massimo, l'avviso sull'ordine
+                         FiltroGruppo, ColonneGruppo             → il menu «Gruppo» dei report, le due colonne nei file
     /Google            → client minimale per Calendar API (ServiceAccountClient, MeetCalendar, trasporto HTTP)
     /Mail              → client SMTP scritto in casa, trasporti e testi dei messaggi
   /Views
@@ -368,7 +410,7 @@ torna indietro, se non svuotando la casella a mano.
 /bin
   rilascio-moduli      → comando da cron: avvisa gli studenti dei moduli che si aprono
   invita-utenti        → comando da cron: gli inviti agli utenti importati, a scaglioni
-  avvisi               → comando da cron, ogni quarto d'ora: le email che non partono dalla pagina (conferme di iscrizione, inviti e promemoria degli incontri, pagamenti da controllare) e la coda delle email
+  avvisi               → comando da cron, ogni quarto d'ora: le email che non partono dalla pagina (conferme di iscrizione, inviti e promemoria degli incontri, pagamenti da controllare, «Corso completato» dei corsi senza attestato), gli attestati dei corsi in cui contano gli incontri e la coda delle email
   sorveglia            → comando da cron, ogni 5 minuti, con la sorveglianza esterna: sito e spazio del piano di hosting
   foglio-compatto      → rigenera public/assets/css/style.min.css dopo ogni modifica a style.css
 /config
@@ -387,12 +429,13 @@ torna indietro, se non svuotando la casella a mano.
   /mail                → messaggi .eml quando MAIL_TRANSPORT=log
   /logs                → uscita dei comandi da cron (arriva con il clone, dalla 0545)
   /fonts               → caratteri scaricati dal catalogo di Google Fonts
-  /marchio             → logo, favicon e immagine di sfondo dell'organizzazione (dal 06/12)
+  /marchio             → logo, favicon e immagine di sfondo dell'organizzazione (dal 06/12), firma dell'attestato
   /sessions            → le sessioni (dal 09/12; esclusa da GitHub, chmod 700 sul server)
 /database
   schema.sql
   google-fonts.json    → elenco delle famiglie del catalogo (solo nomi, 50 KB)
   /migrations         → migrazioni incrementali per installazioni gia' esistenti
+/docs/immagini         → le immagini del README, con persone e dati inventati
 /tests                 → vedi la sezione «Test» più sotto per l'elenco completo
 VERSION                → la versione installata (vedi «Versione»)
 ```
@@ -572,7 +615,8 @@ web e il database possono trovarsi su fusi diversi, e qui un'ora di differenza v
 modulo aperto quando non doveva.
 
 **La percentuale di avanzamento non cambia**: continua a contare tutte le lezioni del corso,
-aperte e chiuse, cosi' attestati e report restano confrontabili. Accanto, sulla scheda del
+aperte e chiuse (e gli incontri, nei corsi in cui contano: vedi **Quando un corso è completato**),
+cosi' attestati e report restano confrontabili. Accanto, sulla scheda del
 corso, lo studente legge una frase che risponde all'altra domanda — «Sei in pari — prossimo
 modulo il 31/10/2026» — e che compare solo se c'e' davvero un modulo chiuso.
 
@@ -581,7 +625,9 @@ Il giorno in cui un modulo si apre gli iscritti ricevono un'email: **gli student
 iscritti prima dell'apertura**, e non chi ha il modulo ancora chiuso da un questionario non
 superato (12/10). Chi si iscrive dopo trova il modulo già aperto e non riceve niente; per chi è
 fermo al questionario l'avviso si segna come preso e non parte nemmeno dopo: il modulo lo
-scopre superando il questionario. Non la manda una richiesta
+scopre superando il questionario. Chi è stato importato da un file e aspetta ancora «Il tuo
+accesso» riceve l'avviso dopo, al primo giro del comando successivo (29/12, 0672): prima poteva
+arrivargli «Nuovo modulo» senza la password per entrare. Non la manda una richiesta
 web — non c'e' nessuna richiesta, e' passata una data — ma un comando da eseguire una volta al
 giorno:
 
@@ -611,15 +657,90 @@ Tre cose da sapere prima di affidarglisi:
 **Se il cron non c'e', i moduli si aprono lo stesso** — il blocco si calcola quando lo studente
 apre la pagina — e a mancare sono solo le email.
 
+#### Le date di apertura sbagliate (15/12, 0614)
+Una data di apertura, del modulo o di un gruppo, **non si fissa oltre due anni da oggi**: l'errore
+compare subito sotto il campo (`date-apertura.js`) e il server rifiuta con la stessa frase. Se le
+aperture non seguono l'ordine dei moduli c'è solo un avviso giallo, «Le date di apertura non
+seguono l'ordine dei moduli: controlla, oppure salva così se è voluto.», senza blocco. La regola
+sta in `App\Core\DataApertura`, per la scheda del modulo e per «Date dei moduli» del gruppo.
+`tests/date_apertura.js`.
+
+### Quando un corso è completato (25/12, 0640)
+
+Fino al 25/12 «completato» guardava solo le lezioni e l'attestato anche tutti i questionari: due
+regole, uguali per ogni corso. Ora la regola è una (`EnrollmentModel::requisiti`) e **la sceglie
+ogni corso**, in «Nuovo corso» e «Modifica corso», sotto «Il corso è completato quando lo studente
+ha»:
+
+- **«Completato tutte le lezioni»**: i questionari non servono, tranne quelli obbligatori;
+- **«Completato tutte le lezioni e superato tutti i questionari»**, compresa la verifica finale;
+- in più a una delle due, la casella **«E partecipato a tutti gli incontri dal vivo»** (0663).
+
+Dalla scelta dipendono report, Studenti fermi, attestato, email e «Ti è stato utile questo corso?».
+In un corso nuovo è obbligatoria, e **dal primo iscritto non si può più cambiare**, anche sul
+server. Un corso senza lezioni non si completa. Chi risulta completato lo resta.
+`tests/corso_completato_test.php`, `tests/corso_completato.js`.
+
+**Se gli incontri contano** (`courses.incontri_contano`, `IncontriCorsoModel`), lo studente deve
+essere presente a tutti quelli in calendario, **almeno uno**, ed entrano nella percentuale:
+
+- **quali**: gli incontri su un modulo del corso, dei suoi gruppi o di tutto il corso. Un incontro
+  del solo gruppo, senza modulo, non ha un corso e non conta;
+- **quando valgono**: a incontro finito, se lo studente risulta presente. Quelli finiti prima che si
+  iscrivesse, o entrasse nel gruppo, valgono come fatti;
+- **quanti ne servono** lo dice il calendario: metterceli tutti all'inizio è compito del tutor.
+  Pistacchio non sa se ne manca uno, ma dice quando è l'ultimo, perché dopo quello partono gli
+  attestati: sotto il corso nella scheda del gruppo («3 incontri in calendario, l'ultimo il …»), e
+  nel messaggio dopo aver creato, modificato o eliminato un incontro (`CalendarioIncontri`);
+- **lo studente** che ha finito le lezioni legge nella pagina del corso che cosa gli manca: in
+  azzurro gli incontri ancora da fare, in giallo quelli in cui risulta assente, con «parlane con il
+  tuo tutor» (`AvvisoIncontri`);
+- **gli attestati** li emette `bin/avvisi` a ogni giro dopo l'ultimo incontro, o la presenza segnata
+  a mano.
+
+Nel report del corso, nel dettaglio dello studente e nei loro file c'è la voce «Incontri».
+`tests/incontri_corso_test.php`, `tests/incontri_corso.js`.
+
 ### Attestati
-L'attestato viene emesso **automaticamente** quando lo studente ha completato tutte le
-lezioni del corso **e** superato tutti i questionari presenti. Il PDF (A4 orizzontale, generato con
+L'attestato viene emesso **automaticamente** quando lo studente completa il corso, secondo la
+scelta del corso (vedi **Quando un corso è completato**), se il corso lo rilascia. Il PDF (A4 orizzontale, generato con
 Dompdf) viene salvato in `storage/certificates/` e non e' mai raggiungibile direttamente da
 `public/`: il download passa da un endpoint autenticato. Ogni attestato ha un codice di
 verifica pubblico consultabile su `/verify/{codice}`, pagina che non richiede login e mostra
 solo intestatario, corso e data. L'admin può emettere un attestato manualmente
 (anche in deroga ai requisiti) o revocarlo: un attestato revocato non e' piu' scaricabile,
 risulta "revocato" nella verifica pubblica e non viene rigenerato dall'emissione automatica.
+
+**«Rilascia l'attestato alla fine del corso»** (31/12, 0682) è una casella della scheda del corso,
+attiva per tutti, e si cambia sempre, anche con gli iscritti. Senza la spunta:
+
+- non si emettono attestati, nemmeno a mano; quelli già rilasciati restano;
+- lo studente legge «Hai completato il corso. Complimenti!» e riceve l'email «Corso completato»
+  senza il link, con un testo suo in Messaggi email («Corso completato, senza attestato»). L'email
+  di fine corso parte comunque, una volta sola (`enrollments.avviso_completato`);
+- nel report del corso, e nel suo file, la colonna «Attestato» non c'è, se il corso non ne ha mai
+  rilasciati.
+
+Rimessa la spunta, chi ha finito nel frattempo riceve l'attestato al giro di `bin/avvisi`, se ha
+ancora i requisiti. Nel modulo un campo nascosto con valore 0 precede la casella: distingue la
+spunta tolta da una pagina aperta prima, che la casella non l'aveva.
+`tests/corso_senza_attestato_test.php`, `tests/corso_senza_attestato.js`.
+
+**Impostazioni › Attestati** (12/12, 0593, `App\Core\Attestato`) dice che cosa compare sul PDF oltre
+allo studente e al corso:
+
+- **l'ente** che rilascia l'attestato, sotto il logo; vuoto, vale il nome scelto in Aspetto;
+- **il piede**, su una riga: indirizzo, partita IVA e codice fiscale. I campi vuoti non compaiono;
+- **la firma**: un'immagine PNG, JPG o GIF fino a 1 MB, ridisegnata in PNG al massimo di 900 × 300
+  pixel e salvata in `storage/marchio` senza un indirizzo pubblico, con ruolo e nome sotto.
+
+Data, codice e verifica stanno in basso a sinistra, la firma a destra, e la cornice occupa tutto il
+foglio. Vale per gli attestati rilasciati da quel momento: quelli già emessi non cambiano.
+`tests/attestati_impostazioni.js`, `tests/attestato_modello_test.php`.
+
+**Si legge sempre «attestato»** (11/12, 0584); gli indirizzi (`/certificates`, `/verify/{codice}`) e
+i nomi interni del codice restano in inglese. Dopo l'emissione o la revoca si torna solo all'elenco
+degli attestati o al report di un corso (27/12, 0658).
 
 ### Report
 `/reports` è un **indice che sceglie**, non una pagina che stampa tutto: cinque riquadri, uno
@@ -667,7 +788,7 @@ email), con l'ultimo accesso.
 | Report | Contenuto |
 |---|---|
 | **Studenti fermi** | Il primo riquadro. Vedi sotto |
-| Per corso | Iscritti con progresso, lezioni completate, questionari superati, stato dell'attestato; da qui la **Griglia del corso** |
+| Per corso | Iscritti con progresso, lezioni completate, incontri (se nel corso contano), questionari superati, attestato (se il corso lo rilascia o ne ha rilasciati); da qui la **Griglia del corso** e **Questionari del corso** |
 | Per gruppo | Membri del gruppo incrociati con i corsi assegnati al gruppo (con il simbolo del gruppo accanto al nome, come nel pannello) |
 | Per studente | Tutti i corsi dello studente, con dettaglio tentativi, punteggi e risposte aperte |
 | Per incontro dal vivo | Presenze, con l'origine del dato (piattaforma o segnata a mano) |
@@ -687,6 +808,42 @@ la fruizione dei video, gli incontri, Studenti fermi, la Griglia — e gli elenc
 (Corsi, Studenti, Incontri) contano solo gli studenti del perimetro, come le pagine che si aprono
 da lì. In Report il tutor legge «Stai vedendo solo gli studenti dei gruppi che segui».
 
+#### Il menu «Gruppo» e le edizioni (26/12, 0648, 0653)
+
+Lo stesso corso si ripete con gruppi diversi, e i report sommavano tutte le edizioni. Report del
+corso, «Questionari del corso», Griglia e Fruizione dei video hanno lo stesso menu «Gruppo»: tutti
+gli iscritti, **un codice identificativo** (tutti i suoi gruppi, cioè un'edizione: vedi **Gruppi**),
+un gruppo, e «Senza gruppo» per chi vede tutti, se c'è qualcuno. La scelta passa da un report
+all'altro e vale nei file scaricati, che la dicono nel nome. Tutor e assistente scelgono solo fra i
+gruppi che seguono (`App\Core\FiltroGruppo`).
+
+**Nei file scaricati** il gruppo sta in due colonne, «Gruppo» e «Codice identificativo», in CSV e in
+XLSX. Chi è in più gruppi li ha divisi da «; », con i codici nello stesso ordine e «—» per un gruppo
+senza codice (`App\Core\ColonneGruppo`). `tests/filtro_gruppo_test.php`, `tests/filtro_gruppo.js`,
+`tests/file_gruppo.js`.
+
+#### Questionari del corso (26/12, 0642)
+
+`/reports/courses/{id}/questionari`, dal report del corso: un riquadro per questionario, con quanti
+l'hanno svolto e superato e **le domande dalla più sbagliata**, la risposta corretta e l'errore più
+frequente. Conta solo **il primo tentativo** di ogni iscritto: dal secondo il questionario si conosce
+già. Le domande aperte restano fuori; di un H5P si vedono solo svolti e superati. La vede chi vede il
+report del corso, con i propri studenti; l'assistente solo con «Tentativi dei questionari»
+(`ErroriQuestionariModel`). `tests/errori_questionari_test.php`, `tests/questionari_corso.js`.
+
+#### Il tentativo di uno studente (26/12, 0641)
+
+Aperto dal report di uno studente, allo staff dice quale tentativo è e quando, **che cosa ha risposto
+a ogni domanda, con la risposta giusta dove ha sbagliato**, e tutti i suoi tentativi. Di un H5P
+restano il punteggio e i tentativi: le singole risposte non si conservano. Lo studente vede la pagina
+di sempre, e le risposte giuste non arrivano nemmeno nell'HTML. `tests/tentativo_staff.js`.
+
+#### Le colonne delle tabelle (26/12, 0644, 0645)
+
+Nel report dello studente e in «Questionari del corso» le colonne hanno larghezze fisse, uguali in
+ogni corso. In ogni tabella ordinabile il nome di una colonna di numeri finisce sopra l'ultima cifra:
+la freccia dell'ordine sta prima del nome. `tests/colonne_fisse.js`, `tests/report_colonne.js`.
+
 #### La pagina «Dettaglio» di uno studente (06/11)
 
 Report › Studenti › «Dettaglio» (`/reports/students/{id}`):
@@ -700,15 +857,17 @@ Report › Studenti › «Dettaglio» (`/reports/students/{id}`):
   ce l'hanno, restavano in fondo in tutti e due i versi.
 - **Completato con il contenuto di allora** (0346, strada b): se un corso risulta completato ma
   oggi ha più lezioni o questionari di quelli fatti — una lezione aggiunta dopo — sotto il titolo
-  compare «Completato il 17/09/2026 15:04, prima che il corso cambiasse.». Percentuale e
-  attestato restano: la percentuale si salva quando lo studente completa una lezione e non si
-  ricalcola quando si aggiunge contenuto.
+  compare «Completato il 17/09/2026 15:04, prima che il corso cambiasse.». Il «completato» e
+  l'attestato restano. (Dal 17/11 la percentuale invece si ricalcola quando si aggiunge o si toglie
+  una lezione: vedi **Questionari con dei tentativi, e l'avanzamento**.)
 
 #### Studenti fermi
 `/reports/fermi`: chi non ha attività in un corso da almeno **7, 14 o 30 giorni** (di base 7, dal 25/11), o
 non l'ha mai iniziato. Colonne: Studente (senza email), Corso, Gruppo, Iscritto da, **Ultima
 attività** — l'ultima cosa fatta, senza verbo e senza «da N giorni» («18/09 · incontro «Tappa
-1»») —, Ultima visita al corso e Stato. Lo stato è un **pallino**: nero «non ha mai iniziato»,
+1»») —, Ultima visita al corso, Stato e Progresso. I gruppi, solo quelli a cui è assegnato il corso
+della riga, stanno uno per riga con il loro codice (30/12, 0681). Chi ha finito tutto e aspetta solo
+un incontro ancora da fare non è fermo; chi ne ha perso uno sì (27/12). Lo stato è un **pallino**: nero «non ha mai iniziato»,
 blu «entra ma non avanza», rosso «non entra più» (dal 29/11: il grigio e l'ocra di prima avevano
 la stessa luminosità), con il testo per i lettori di schermo e la
 legenda sotto la tabella. `tests/fermi_colori.js`. Tutte le colonne si ordinano (lo stato per gravità), e la pagina si
@@ -721,9 +880,12 @@ cinque minuti; le regole stanno in `App\Core\StudentiFermi`.
 studente, una colonna per modulo («2/3», con la spunta se completo) o, aprendo un modulo, una per
 ogni sua attività — lezioni e incontri fatti o no, «assente» agli incontri passati, **il
 punteggio migliore** del questionario. In fondo, quanti hanno completato ogni modulo o fatto ogni
-attività. Gli incontri futuri o di un altro gruppo non contano. Filtro per gruppo quando il corso
-ne ha più d'uno, ordine per studente e per avanzamento, scaricamento con tutte le attività. Il
-tutor vede solo i suoi studenti. Regole in `App\Core\GrigliaCorso`.
+attività. Gli incontri futuri o di un altro gruppo non contano. Il menu «Gruppo» degli altri report
+del corso (0648), ordine per studente e per progresso, scaricamento con tutte le attività. Il
+tutor vede solo i suoi studenti. Dal 30/12 (0679, 0680) ha lo stile comune delle tabelle
+(`.data-table`), e sul telefono la parte ferma a sinistra è larga quanto i nomi. Regole in
+`App\Core\GrigliaCorso`. `tests/griglia_stile.js`. **Nei report si legge «Progresso»**, non più
+«Avanzamento», anche nei file scaricati.
 
 ## Pannello di amministrazione
 
@@ -781,6 +943,18 @@ l'organizzazione lo raccoglie fuori da Pistacchio. Nel profilo dell'utente le et
 «(facoltativo)». Campo vuoto vuol dire nessun valore (`App\Core\CampoContato`).
 `tests/contatti_scheda.js`.
 
+**«Password temporanea»** (11/12, 0582) c'è nella scheda di ogni utente, staff compreso, tranne
+quella dell'Amministratore, la cui password si cambia solo dal profilo: anche il server rifiuta, con
+403. `tests/password_temporanea_staff.js`.
+
+**Il cambio di ruolo di un tutor** (18/12, 0623): non è più il tutor dei suoi gruppi, e il messaggio
+lo dice («Utente aggiornato. Era tutor di 1 gruppo: ora è senza tutor. …»). **Un tutor disattivato
+resta tutor** dei suoi gruppi, perché può essere temporaneo: il messaggio avvisa che il gruppo non ha
+un tutor attivo (0624).
+
+Nell'elenco il codice identificativo sta accanto al nome del gruppo («Giallo · FC-1-3»), e i tutor di
+un assistente uno per riga (30/12, 0679).
+
 **L'amministratore è uno solo** (30/10, Alessandro). «Nuovo utente» non crea un admin se ce n'è
 già uno attivo, e «Modifica utente» non ne promuove né ne riattiva un altro: l'avviso dice chi è
 quello che c'è. Nel menu «Ruolo» «Amministratore» (fino al 05/11 «Admin») si offre solo nella scheda dell'admin attivo, che salva
@@ -820,10 +994,37 @@ iscrivere è dell'admin. Sotto «Aggiungi al gruppo» la frase lo dice: «Puoi a
 studenti già iscritti ai corsi del gruppo, purché non facciano già parte di un altro gruppo per lo
 stesso corso.» (`GroupModel::candidati()`).
 
-**I nomi dei gruppi sono unici** (30/10): creando o rinominando un gruppo, un nome già usato da un
-altro gruppo si rifiuta, maiuscole e spazi ai lati a parte, e l'avviso propone l'anno («per
-esempio «Giallo 2027»»). Così un gruppo nuovo, un anno dopo, non si confonde con il vecchio nei
-menu e in «Tre parole» (`GroupModel::nomeUsato`).
+**Il codice identificativo** (26–27/12, 0647–0652) distingue i gruppi dello stesso corso che si
+chiamano allo stesso modo, cioè le sue **edizioni**. È facoltativo: «Massimo 40 caratteri: lettere,
+numeri e trattini, senza spazi.» Le lettere sono senza accento, e il controllo è nel browser e sul
+server (`GroupModel::FORMATO_CODICE`); scrivendo, il campo suggerisce i codici già usati, al tutor
+solo quelli dei suoi gruppi. **Unica è la coppia nome e codice** (`GroupModel::nomeUsato`), maiuscole
+e spazi ai lati a parte: dal 30/10 al 26/12 lo era il solo nome. Lo staff legge «Giallo · FC-1-3» in
+elenchi, menu, sessioni live, Agenda, report e file (`GroupModel::NOME_STAFF`); **allo studente il
+codice non si mostra mai**. `tests/codice_gruppo.js`.
+
+**Il tutor del gruppo deve avere il ruolo di tutor** (18/12, 0623): il server rifiuta chiunque altro
+(«Il tutor del gruppo deve avere il ruolo di tutor.»), e nel menu un tutor disattivato ha
+«(disattivato)» accanto al nome. Prima un tutor diventato supervisore restava registrato come tutor
+del gruppo e poteva ancora porre le domande del giro del cerchio. `tests/tutor_del_gruppo.js`.
+
+**La scheda del gruppo avvisa** quando un corso assegnato ha moduli già aperti per una data del corso
+passata, senza una data del gruppo (26/12, 0646): succede ripetendo un corso con un gruppo nuovo. Solo
+se la data era già passata quando il corso è stato assegnato.
+
+**«avvisa il gruppo»** (28–31/12, 0668, 0686–0688), nella scheda del gruppo, apre una pagina per
+scrivere un messaggio ai partecipanti:
+
+- lo scrivono il tutor del gruppo e l'Amministratore, non il supervisore; fino a 300 caratteri, con
+  una data di fine, proposta a una settimana. Niente email: «Lo vede solo chi entra in Pistacchio: per
+  le cose urgenti avvisa anche in un altro modo.»;
+- i partecipanti lo vedono **in cima a «I miei corsi»**, in giallo, finché non premono «Ho letto» o
+  non passa la data;
+- **uno solo per gruppo**. Si modifica e si toglie: cambiando il testo ricompare a tutti e le letture
+  ripartono da zero, con la sola data restano. L'autore resta chi l'ha scritto;
+- nella stessa pagina, una tabella dice chi l'ha letto e quando.
+
+`GroupNoticeModel`, `tests/avviso_gruppo.js`.
 
 Al telefono l'elenco dei gruppi è **una rubrica**: una riga per gruppo, in ordine alfabetico, con
 il logo, il nome (porta ai dettagli) e «Tutor: … · N membri»; i comandi «Pagina del gruppo»,
@@ -959,7 +1160,7 @@ Il **nucleo fisso** sta in `App\Auth\Ruoli::NUCLEO`. Gli **interruttori**:
 
 Gli interruttori stanno in `settings` (`ROLE_*`): spento vale solo `'0'`, e senza riga sono
 accesi, com'era prima del 26/10. La pagina la apre solo il **ruolo** `admin`. La tabella
-`role_permissions` resta nel database ma non si legge più. `tests/ruoli_test.php` prova la
+`role_permissions` non c'è più (tolta il 16/11, 0369). `tests/ruoli_test.php` prova la
 regola, `permessi.js` ogni interruttore acceso, spento e nelle combinazioni.
 
 #### «Amministratore» (06/11, 0325)
@@ -1169,6 +1370,10 @@ ogni rilievo verificato sul codice). Le correzioni, ciascuna con la sua prova:
 - **Gli inviti un giro alla volta** (`GET_LOCK`, vedi **Importazione di utenti**).
 - **Un utente che ha creato incontri** non si elimina, con la ragione.
 
+**La scansione con Semgrep del 27/12** (0658): 73 segnalazioni, un solo punto da rafforzare. Dopo
+l'emissione o la revoca di un attestato si torna solo a due pagine note, e il link Meet scritto a mano
+accetta solo `https`. `tests/indirizzi_sicuri.js`.
+
 ## Sessioni live (Google Meet)
 
 Una sessione live è un incontro collegato a un **modulo di corso** e/o a un **gruppo**. **Chi è
@@ -1203,10 +1408,10 @@ finestra d'ingresso. Lo staff tiene la tabella.
 
 Al computer è una tabella ordinabile con le colonne **Quando**, **Stato** (In programma, In
 corso, Conclusa), **Titolo** (fino al 30/11 «Sessione»), **Corso**, **Gruppo** (dal 24/11 in due
-colonne, ordinabili), **Link Meet** e **Accesso**, e in fondo i comandi «Modifica» ed «Elimina»
-(dal 06/12, 0557). «Link Meet» dice
-come è nato il collegamento, per intero: «Inserito a mano», «Creato da Google Calendar», o
-«Assente», in rosso; senza link l'accesso dice «Impossibile senza link». **«Entra»** è un
+colonne, ordinabili) e **Accesso**, e in fondo, su una riga, i comandi «Modifica» ed «Elimina»
+(dal 06/12, 0557). Senza link l'accesso dice «Impossibile senza link»; da dove viene il link è
+scritto nella pagina dell'incontro (la colonna «Link Meet» è stata tolta il 29/12, 0674). Se
+l'incontro finisce in un altro giorno, «Quando» lo dice: «fine il …». **«Entra»** è un
 pulsante verde della misura del testo. Delle concluse si vedono le ultime cinque, con «Mostra
 tutte» (22/11).
 
@@ -1234,6 +1439,12 @@ nel gruppo o nel corso, o con il corso pubblicato. Chi l'ha ricevuto sta nella t
 già invitati con il vecchio pulsante risultano invitati). Il riquadro «Inviti» dice quanti
 l'hanno ricevuto. Promemoria, cambio di orario e annullamento vanno a chi ha ricevuto l'invito.
 
+**Un invito solo** (25/12, 0633): se gli inviti da mandare a una persona sono più di uno, parte una
+email sola con tutte le date e un file `.ics` che le contiene tutte («Invito a più incontri»). Vale
+per gli incontri ripetuti e per chi entra in un gruppo o in un corso con più incontri in programma.
+**Chi è stato importato da un file riceve l'invito dopo «Il tuo accesso»** (29/12, 0671), al giro
+successivo: prima poteva arrivargli prima della password. Il promemoria segue l'invito.
+
 **Il link Meet si vede solo dentro Pistacchio** (Alessandro): invito, promemoria, cambio di
 orario e file del calendario portano alla pagina dell'incontro, dove lo studente entra con
 «Entra», che segna la presenza. Il segnaposto `{link_meet}` esce dall'elenco dei segnaposto; nei
@@ -1245,6 +1456,46 @@ Un incontro su un modulo che per lo studente non è ancora aperto si vede in Age
 live, senza link, con «Si apre con il modulo *…* il … alle …»; nella vista a mese è una pillola a
 righe con il bordo, non un collegamento, e la legenda dice «Si apre con il rispettivo modulo».
 `tests/incontri_modulo_chiuso.js`.
+
+### Per chi è l'incontro, e se conta (27/12, 0662)
+
+In «Nuova sessione live» e in «Modifica sessione», sotto modulo e gruppo, **una frase sola** dice per
+chi è l'incontro e se conta per completare il corso, e cambia con la scelta (`sessione-gruppo.js`):
+per esempio «L'incontro è per il gruppo Giallo e conta per completare il corso.». Avvisa anche se
+senza un gruppo l'incontro conterebbe per tutte le edizioni, e se il corso del modulo non è assegnato
+al gruppo. Non blocca niente. Quali incontri contano è scritto in **Quando un corso è completato**.
+
+### Le date sbagliate (15/12, 0612)
+
+Una sessione **non può iniziare oltre due anni da oggi né durare più di 24 ore**: una fine scritta nel
+2206 la lasciava «In corso» per 180 anni. L'errore compare subito sotto il campo, senza perdere quanto
+scritto, e il server rifiuta comunque. Vale per chiunque crei o modifichi. `tests/sessione_date.js`.
+
+### «Ripeti l'incontro» (25/12, 0633)
+
+In «Nuova sessione live» la casella «Ripeti l'incontro» crea più incontri in una volta, alla stessa
+ora, sul modello di Zoom:
+
+- **ogni 1–12 giorni, settimane o mesi**; la settimanale in uno o più giorni, la mensile nello stesso
+  giorno del mese o nella stessa settimana («il secondo giovedì»);
+- **finisce** dopo un numero di incontri o entro una data: al massimo 60 date, non oltre due anni;
+- prima di creare **si vedono le date**, e si toglie la spunta a quelle che non vanno. Senza
+  JavaScript i campi sono tutti visibili e si creano tutte le date.
+
+Ogni incontro ha il suo link Meet, e l'ora resta la stessa quando cambia l'ora legale. Gli eventi su
+Google si creano uno dopo l'altro (`MeetCalendar::createEvents`), poi gli incontri si salvano tutti
+insieme; se Google rifiuta restano senza link, e la pagina lo dice. Le date le calcola sempre il server
+(`App\Core\Ricorrenza`), anche quelle mostrate nella pagina (`/live/ricorrenza`). Li creano
+l'Amministratore e, per i suoi gruppi, il tutor.
+
+**Spostare o eliminare anche i successivi** (29/12, 0673, `App\Core\SerieIncontri`). In «Modifica
+sessione» c'è la casella «Sposta anche i N incontri successivi», sotto «Elimina sessione» «Elimina
+anche i N incontri successivi», tutte e due spente all'inizio. Lo spostamento è lo stesso per tutti,
+nella data e nell'ora, e un incontro già spostato da solo conserva la sua differenza. Agli invitati
+parte **una email sola** a testa, con tutte le date. Gli incontri di una serie sono collegati da
+`live_sessions.serie`.
+
+`tests/ricorrenza_test.php`, `tests/sessioni_ripetute.js`, `tests/serie_incontri.js`.
 
 ### Come nasce il link Meet
 Alla creazione della sessione l'applicazione crea un evento su Google Calendar chiedendo
@@ -1391,6 +1642,23 @@ caselle bianche.
   studente, 8,5 rem le lezioni) e parole che non si spezzano: con molte lezioni scorre di lato
   dentro il suo riquadro, invece di stringere le colonne fino a far uscire i titoli.
 
+### Android e schermi bassi (13/12, 0597–0599)
+
+Su Chrome per Android `100vh` conta anche la barra dell'indirizzo, e in fondo alla pagina «Esci»
+restava fuori: ogni altezza con `100vh` ha sotto la stessa con `100dvh`. Il menu del telefono scorre
+quando è più alto dello schermo. `tests/altezza_schermo_test.php`, `tests/menu_schermo_basso.js`.
+
+### Safari su iPhone (30/12, 0675–0678)
+
+- **I campi data** uscivano dal riquadro: con l'aspetto di sistema Safari somma il margine interno alla
+  larghezza. Una regola sola, con `appearance: none`, vale per tutti.
+- **La pagina si ingrandiva da sola** toccando un campo con il testo sotto i 16 px. Su iPhone e iPad i
+  campi non scendono mai sotto i 16 px veri, anche con la dimensione «Compatto» (`max(16px, …)`
+  dentro `@supports (-webkit-touch-callout: none)`).
+
+`tests/campi_data_iphone.js`, `tests/campi_zoom_iphone.js`. I test imitano le regole di Safari in
+Chromium: non sostituiscono la prova su un iPhone.
+
 ## Comandi e collegamenti: come si riconoscono
 
 Tre regole, decise il 06/10, uguali in ogni pagina e senza elementi in più:
@@ -1424,6 +1692,10 @@ sul telefono resta senza segnale e i controlli non lo guardano.
 `.link-btn` ha `font-family: inherit`: un pulsante non eredita il carattere della pagina, e
 «Elimina» in Arial accanto a «Modifica» nel carattere di sistema, su Windows (Segoe UI),
 stava più in alto.
+
+**Il fuoco della tastiera** su ogni pulsante è un contorno di 2 px nel colore principale, staccato dal
+pulsante (17/12, 0618), al posto di quello del browser, che su Chrome per Mac era un anello blu. Con il
+mouse o il dito non compare. `tests/fuoco_pulsanti.js`.
 
 `accessibilita.js` verifica su ogni pagina che i collegamenti nelle frasi siano sottolineati e
 di un altro colore, che con il mouse i comandi siano neutri a riposo e che i comandi di una
@@ -1519,8 +1791,10 @@ viene scritta una riga: con duecento persone vere la differenza fra vedere prima
 succederà e scoprirlo dopo è un pomeriggio di telefonate.
 
 Il file ha una riga di intestazione, in qualunque ordine: `email`, `nome` e `cognome`
-(obbligatorie) e `gruppo`, `telefono` e `città`, facoltative (le ultime due dal 10/12, 0574;
-valgono anche `tel`, `cellulare`, `cell`, `numero di telefono`, `citta`, `comune`). **Nome e cognome stanno sempre in due colonne
+(obbligatorie) e `gruppo`, `codice identificativo`, `telefono` e `città`, facoltative (telefono e
+città dal 10/12, 0574; valgono anche `tel`, `cellulare`, `cell`, `numero di telefono`, `citta`,
+`comune`). Il **codice identificativo** è quello del gruppo (26/12, 0647) e serve quando più gruppi
+hanno lo stesso nome: senza, quella riga si ferma e lo dice. **Nome e cognome stanno sempre in due colonne
 separate** (deciso da Elena il 07/10): un file con il nome in una colonna sola si rifiuta per
 intero, e il messaggio dice di separarla. Una riga senza cognome si scarta. Gli utenti nascono
 come **studenti**. Massimo 1.000 righe per file.
@@ -1795,6 +2069,13 @@ obiettivo del corso ed esperto sono bianchi come i moduli, e a distinguerli è l
 finale, i moduli prima) è in grigio e senza collegamento, senza frase; la verifica finale nella
 sua riga dice «questionario» e, aperta, non mostra «Nessuna lezione». Vedi **Questionari**.
 
+**Il passo dopo una lezione** (15/12, 0611). Completata una lezione, lo studente torna in fondo alla
+pagina e trova, al posto di «Segna come completata», un pulsante per il passo successivo: «Vai alla
+lezione successiva», «Vai al questionario», «Vai al modulo successivo», «Vai alla verifica finale» o
+«Torna al corso». Se il passo dopo è ancora chiuso, una frase dice quando si apre, accanto a «Torna al
+corso». **Mai un passaggio automatico**, e solo per lo studente (`Percorso::passoDopo`,
+`CourseAccess::passoDopo`). `tests/passo_dopo_test.php`, `tests/passo_dopo.js`.
+
 `tests/percorso_test.php` prova gli stati e da quale lezione riprendere; `accessibilita.js`, nel giro da
 studente, il modulo in corso, il prossimo chiuso, la riga che si apre e «Mostra tutti i moduli»;
 da staff, che non ci sia niente di tutto questo. La semina aggiunge al corso del mondo A un terzo
@@ -1982,7 +2263,8 @@ cosa, l'archivio e l'email all'esperto, e non al tutor.
 Uno studente che accede per la **prima volta** vede una pagina con un video, un pulsante
 «Vai ai miei corsi», e nient'altro. Una volta sola: il pulsante registra la visione in
 `users.welcome_seen_at` e da lì in avanti si atterra su «I miei corsi» come sempre. Dal
-profilo c'è un collegamento «Rivedi video di benvenuto», perché una pagina che si vede una
+profilo lo studente lo rivede dal riquadro «Video di benvenuto», con il pulsante «Rivedi il video di
+benvenuto» (18/12, 0622; lo staff non ce l'ha), perché una pagina che si vede una
 volta sola è una pagina che nessuno può rivedere, e chi la chiude per sbaglio avrebbe perso
 quello che c'era dentro.
 
@@ -2037,6 +2319,8 @@ qualcuno porta la vista che si stava guardando.
 **Dal 05/12 (0551) l'Agenda si apre sul mese**, per tutti i ruoli, anche senza appuntamenti
 (la griglia vuota, senza legenda); l'elenco è a un clic (`?vista=elenco`), con i pulsanti
 nell'ordine «Mese», «Elenco». `tests/agenda_mese.js`.
+Sotto il titolo lo studente legge: «Qui puoi consultare gli appuntamenti dei tuoi corsi e dei tuoi
+gruppi e scoprire quando saranno disponibili i nuovi moduli.» (16/12, 0615).
 
 - **Elenco**: «Oggi», «Nei prossimi sette giorni», «Pianificato», e in
   fondo i passati, richiusi. Sette giorni e non «fino a domenica»: di domenica pomeriggio il
@@ -2127,7 +2411,7 @@ Due modi, dalla stessa pagina:
   al calendario» compare **finché l'incontro non è finito**: nello Storico non c'è, perché
   mettere in agenda un appuntamento già passato non serve a niente;
 - **tutta l'agenda, sempre aggiornata**: un indirizzo personale `/calendario/{token}.ics` da
-  incollare in Google Calendar, Calendario di Apple o Outlook.
+  incollare in Google Calendar, Calendario di Apple o Outlook, con «Copia» accanto.
 
 Accanto all'indirizzo la pagina mostra **da quando esiste e quando è stato letto l'ultima
 volta**: è quello su cui si decide se tenerlo. Un calendario che non risulta letto da mesi
@@ -2187,15 +2471,20 @@ titolo nel colore della categoria, la descrizione e il numero delle risorse pubb
   descrizione fino a 200 caratteri, ordine. **Il colore è libero**, da una tavolozza continua
   (tinte in orizzontale, dal chiaro allo scuro, in OKLCH, più l'intensità e il selettore del
   browser, che senza JavaScript basta da solo): il filo e la tinta usano il colore scelto, il
-  titolo la stessa tinta scurita solo quanto serve a leggersi (almeno 4,5:1). Una categoria con
-  delle risorse non si elimina.
+  titolo la stessa tinta scurita solo quanto serve a leggersi (almeno 4,5:1). **Una categoria si
+  elimina** quando non ha risorse pubblicate né proposte da valutare (29/12, 0670); altrimenti la
+  frase dice di spostarle o toglierle. Se contiene risorse tolte o non pubblicate la conferma dice
+  quante sono: si cancellano con la categoria, **e anche i loro file**.
+  `tests/bacheca_elimina_categoria.js`.
 - **Le risorse** hanno titolo, tipo («Scheda pratica», «Promemoria», video, podcast, articolo,
   altro), categoria, link facoltativo (solo http/https) e descrizione. **Video e podcast sono
   solo link**, mai incorporati. Pubblicano l'admin e i tutor del corso (permessi `board.manage` e
   `board.manage_own`), e possono allegare un file: **solo documenti** (PDF, Word, PowerPoint,
   Excel, testo), **al massimo 3 MB** o meno se il php.ini ne accetta meno. Il file si controlla
-  anche nel browser appena lo si sceglie, e il server ricontrolla. Nella categoria prima le
-  risorse in evidenza, poi dalla più recente.
+  anche nel browser appena lo si sceglie, e il server ricontrolla. **In una categoria le risorse
+  sono divise per modulo**, nell'ordine del corso (26/12, 0646); dentro un modulo prima quelle in
+  evidenza, poi dalla più recente. Prima, ripetendo il corso con un gruppo nuovo, in cima c'erano le
+  risorse degli ultimi moduli. `tests/bacheca_edizioni.js`.
 - **Gli studenti propongono** una risorsa, senza file. La proposta resta in attesa finché il tutor
   del loro gruppo, o l'admin, non la pubblica (scegliendo la categoria) o la scarta, con
   un'email al tutor per ogni proposta nuova. Lo studente vede lo stato in «Le tue proposte».
@@ -2208,7 +2497,7 @@ titolo nel colore della categoria, la descrizione e il numero delle risorse pubb
   materiali e incontri (data di apertura, anche quella del suo gruppo, e questionario
   obbligatorio). Lo staff le vede tutte. Il campo «Modulo» sta prima della categoria: lo studente
   che propone sceglie fra i moduli aperti per lui, chi pubblica fra tutti, e il tutor lo può
-  cambiare. Il modulo non si mostra sulla risorsa. Il blocco è anche sul server: una risorsa di
+  cambiare. Il blocco è anche sul server: una risorsa di
   un modulo chiuso non si tiene, non si racconta, non si scarica, e una proposta in un modulo
   chiuso non nasce. I conti dei riquadri contano solo le risorse che chi guarda vede. Eliminare
   un modulo elimina anche le sue risorse (i file restano sul server), e la conferma lo dice.
@@ -2246,6 +2535,9 @@ stati d'animo, pensieri, immagini —, fino a 30 caratteri ciascuna. Il riquadro
 del corso, sopra i moduli.
 
 - **Facoltative**: il riquadro resta finché non risponde, ma non blocca niente.
+- **A corso completato non si chiedono più** (31/12, 0685): superata la verifica finale il riquadro
+  sparisce. In un corso senza verifica finale restano solo quelle dell'ultimo modulo completato,
+  perché il corso finisce con lui. `tests/tre_parole_fine_corso.js`.
 - **Corso per corso**: si attivano in Modifica corso, spente di partenza, e **si chiedono solo
   per i moduli completati da quel momento** (`courses.three_words_since`), non per quelli finiti
   prima.
@@ -2260,8 +2552,9 @@ del corso, sopra i moduli.
   lati ad altezze sfalsate, con il numero accanto a ognuna (anche ×1). Ogni quantità ha una
   misura e un colore fissi (×1 … ×5, poi «da ×6»), spiegati dalla riga «Quante volte». Niente
   nomi: in un Meet con lo schermo condiviso non compaiono per sbaglio.
-- **«Nominative»**, a richiesta: chi ha scritto che cosa, e chi ha completato il modulo ma non ha
-  ancora risposto.
+- **«Nominative»**, a richiesta: chi ha scritto che cosa e, in grigio, chi ha completato il modulo ma
+  non ha ancora scritto le parole, con il trattino al loro posto e una nota sotto la tabella (24/12,
+  0629). `tests/tre_parole_in_grigio.js`.
 
 Regole in `App\Core\TreParole`. Migrazione `2026_10_21_tre_parole.sql`.
 
@@ -2275,7 +2568,8 @@ a domande nel colore principale, i riquadri e le parole di «Drag the Words» ne
 il verde e il rosso di giusto e sbagliato restano quelli di H5P, perché hanno un significato.
 
 **Sicurezza, livello base** (21/10, Alessandro). Un `.h5p` è un archivio zip con dentro anche
-codice JavaScript: lo caricano solo admin e tutor del corso; si apre **voce per voce** in una
+codice JavaScript: lo carica solo chi può modificare il corso (l'Amministratore, e il supervisore
+nelle sue bozze); si apre **voce per voce** in una
 cartella di `storage/h5p/` scelta da Pistacchio (niente «..», niente percorsi assoluti, niente
 php, html, `.htaccess`, solo le estensioni di H5P più js e css nelle librerie, al massimo 3.000
 file e 300 MB) e **deve contenere il codice della sua libreria principale**. I file li serve PHP
@@ -2429,8 +2723,10 @@ un'installazione con un difetto noto.
 dice al browser per quanto tenere foglio e script, e il browser per un po' riusa la copia che ha:
 dopo un aggiornamento serviva Ctrl+F5. Ora ogni indirizzo di `public/assets` porta la data di
 modifica del file (`?v=…`, `App\Core\Risorsa::url()`, `FoglioDiStile::href()`): cambia il file,
-cambia l'indirizzo, e il browser lo riscarica da solo. Nessuna conservazione lunga in cache
-(Alessandro: «Non voglio rischi di alcun tipo»). `tests/risorse_test.php` controlla che nessuno
+cambia l'indirizzo, e il browser lo riscarica da solo. Proprio per questo dal 12/12 (0590) il browser
+può tenere foglio e script **per un anno** (`public/assets/css/.htaccess` e `js/.htaccess`, non
+`public/.htaccess`, che sugli hosting con cPanel contiene anche le righe del pannello); lo stesso per
+logo, favicon e sfondo. `tests/risorse_test.php` controlla che nessuno
 script scritto a mano nelle viste resti senza la data.
 
 ## Le novità dal 13 al 19/11 (0360–0393)
@@ -2532,9 +2828,18 @@ pagina che blocca.
   studente; mai password, token, tentativi di accesso né foto. Il file si crea al momento e non
   resta sul server (`DatiPersonaliModel`, `Xlsx::buildFogli`). **Serve l'estensione zip di PHP**:
   senza, il pulsante non c'è.
+- **«Scarica il tuo percorso»** (profilo, solo studenti; 18/12, 0620): un PDF per corso, da leggere,
+  che **non è un attestato** e lo dice in cima. Scheda anagrafica, riepilogo del corso, stato di
+  completamento, risultati e attestati, con le percentuali per difetto: il 100% solo a corso finito.
+  Un corso, un PDF; più corsi, `Il tuo percorso.zip`. Senza corsi, senza Dompdf o, con più corsi, senza
+  l'estensione zip il pulsante non c'è (`RiepilogoPercorso`, `RiepilogoPercorsoModel`).
+  `tests/il_tuo_percorso_test.php`, `tests/il_tuo_percorso.js`.
 
 Il riquadro Privacy è l'ultimo del profilo: Immagine, Dati personali, Come ti vedono gli altri
-studenti, I miei gruppi, Password, Privacy (0391).
+studenti, I miei gruppi, Video di benvenuto (se c'è, solo studenti), Password, Privacy (0391, 0622).
+Nel riquadro ogni comando ha sotto la frase che lo spiega. In stampa, di `/privacy` esce solo
+l'informativa (13/12, 0600; `tests/privacy_stampa.js`), e dal 18/12 (0628) la barra in cima è allineata
+al testo (`tests/privacy_allineamento.js`).
 
 ### I collegamenti (0392)
 
@@ -2655,6 +2960,95 @@ Una riga piccola in fondo a ogni pagina: «Pistacchio LMS» porta al repository,
 oggi. In fondo allo schermo quando la pagina è corta, dopo il contenuto quando è lunga. Nelle
 pagine interne, sul computer, sta sul bordo destro del contenuto; sul telefono, nelle pagine di
 accesso e nella privacy è centrata. `tests/piede_piattaforma.js`.
+
+## Le novità dall'11 al 31/12 (0581–0689)
+
+Le parti più grandi stanno nei loro capitoli: Quando un corso è completato, Attestati, Report, Utenti,
+Gruppi, Sessioni live, Mobile, La gerarchia dei moduli, Bacheca, Tre parole, Privacy, Messaggi email,
+Profilo. Qui i comportamenti comuni a tutta la piattaforma e il resto.
+
+### Uscire con modifiche non salvate (14/12, 0603)
+
+Nelle pagine interne, se un modulo che salva è stato modificato e non salvato, uscire chiede conferma:
+un collegamento o «Esci» con «Hai modifiche non salvate. Uscire comunque?»; chiudere la scheda,
+ricaricare o «Indietro» con la domanda del browser. Il confronto è campo per campo con i valori
+all'arrivo, quindi scrivere e cancellare non conta; l'editor delle lezioni risponde da sé. Non chiede
+salvando, né con «Annulla». Limite noto: Safari su iPhone può non mostrare la domanda del browser.
+`modifiche-non-salvate.js`, `tests/modifiche_non_salvate.js`.
+
+### Il pulsante premuto aspetta (14/12, 0605)
+
+Inviato un modulo che salva, il pulsante mostra un cerchio che gira e non manda un secondo invio, né
+con un clic né con Invio. Un lettore di schermo sente «Attendi». Il pulsante non si disabilita, così
+manda ancora il suo valore; `data-senza-attesa` esclude un modulo. `invio-in-corso.js`,
+`tests/invio_in_corso.js`.
+
+### «Copia» (14/12, 0606)
+
+Accanto ai valori da incollare altrove: l'indirizzo degli avvisi e quello dopo il pagamento in
+Impostazioni › Pagamenti, l'indirizzo del calendario in Agenda. Per due secondi diventa «Copiato».
+Senza JavaScript non c'è. `App\Core\Copia`, `copia.js`, `tests/copia.js`.
+
+### Le immagini: anteprima, peso e verso (11–15/12)
+
+- **L'anteprima prima di salvare** (0607, 0609, 0610), negli otto punti in cui si carica un'immagine:
+  profilo, scheda utente, gruppo, copertina del corso, logo, favicon e sfondo in Aspetto, firma
+  dell'attestato. Compare nel posto e nella forma dell'immagine finale, con una frase verde sotto il
+  campo che ricorda di salvare; peso e formato si controllano subito. «Annulla» rimette quella di
+  prima. `anteprima-immagine.js`, `tests/anteprima_immagine.js`.
+- **Le foto del telefono si salvano dritte** (0583): molti telefoni salvano la foto di lato e scrivono
+  nel file come girarla (il dato EXIF «Orientation»). `App\Core\Orientamento` lo legge, nei JPG e con
+  l'estensione `exif` di PHP, e gira l'immagine. Quelle già caricate storte vanno ricaricate.
+  `tests/orientamento_test.php`, `tests/orientamento_foto.js`.
+- **I formati nello stesso ordine ovunque**, «PNG, JPG, GIF o WebP, fino a 4 MB.» (0595,
+  `tests/aiuti_immagini_test.php`).
+
+### Le pagine pubbliche (11–30/12)
+
+- **L'occhio nei campi della password** (0587): un pulsante dentro il campo mostra la password in
+  chiaro, in accesso, Registrati, nuova password, primo accesso, Profilo e installazione. Senza
+  JavaScript non c'è; inviando il modulo il campo torna nascosto. `App\Core\OcchioPassword`,
+  `tests/password_occhio.js`.
+- **«Password dimenticata»** ha sotto il titolo una frase che spiega che cosa fare (0626). Le righe
+  sotto il titolo delle pagine di accesso non hanno il punto finale (0627); le frasi sotto un campo sì.
+- **Il modulo di accesso** è al centro dello spazio sopra la riga «Powered by» (0677,
+  `tests/accesso_centrato.js`).
+
+### Impostazioni (12/12, 0593, 0594)
+
+I riquadri sono in ordine di affinità: Aspetto, Attestati, Messaggi email, Server di posta elettronica,
+Google Meet, Bunny Stream, Video di benvenuto, Pagamenti, Ruoli, Comandi pianificati, Privacy,
+Informazioni su Pistacchio LMS.
+
+### Moduli e titoli (11–31/12)
+
+- **I gruppi di caselle** si dispongono come gli altri campi, con 12 px fra una casella e l'altra (0581,
+  `tests/caselle_gruppo.js`), e sopra ogni campo c'è lo stesso spazio, 16 px, anche con il contatore
+  (0669, `tests/coerenza_moduli.js`).
+- **Le caselle all'altezza del testo** (0683, 0684): `.form label` rimetteva a blocco
+  `.checkbox-label`, e la casella restava alta. Ora poggia sulla linea delle lettere
+  (`align-items: baseline`, `--casella`), che segue qualunque carattere.
+  `tests/caselle_allineate.js` prova tre caratteri e le quattro dimensioni del testo.
+- **Un titolo è sempre più forte delle voci che introduce**, per misura e per peso (0664, 0665), e
+  nessun campo ha il bordo del browser (0667). Lo controlla `tests/scala_testi.js` su tutte le pagine.
+- **L'esito positivo è verde** anche nel riquadro del questionario superato e nelle spunte della
+  Griglia, con ogni tavolozza (0643, `tests/esito_verde.js`).
+
+### Gli esercizi H5P nel registro degli errori (25/12, 0636)
+
+Consegnato un file, PHP dava un errore fatale: la funzione era dichiarata `never` e invece ritornava.
+Lo studente non se ne accorgeva, perché il file era già arrivato, e il registro del server si riempiva.
+`tests/h5p_consegna_test.php`.
+
+### PHPStan a zero (25/12, 0634–0638)
+
+Prima di consegnare una patch che tocca del PHP si lancia PHPStan, livello 8, nella versione di
+`composer.lock`, su tutto il progetto, test compresi: deve dire «No errors». Un'eccezione nuova si
+mette solo quando PHPStan sbaglia, con il motivo scritto accanto.
+
+```bash
+vendor/bin/phpstan analyse --memory-limit=3G
+```
 
 ## Test
 
@@ -2783,19 +3177,51 @@ Ogni file dice in testa che cosa prova, con la data e la decisione. Per tema:
   `fermi_colori.js`, `pagamenti_ordine.js`, `donazioni.js`, `sorveglianza_test.php`,
   `sorveglianza_pannello.js`, `email_predefinito.js`.
 
+### Le suite aggiunte dall'11 al 31/12 (0581–0689)
+
+- **Comportamenti comuni**: `modifiche_non_salvate.js`, `invio_in_corso.js`, `copia.js`,
+  `anteprima_immagine.js`, `fuoco_pulsanti.js`, `pagespeed.js` (cache, descrizione per i motori di
+  ricerca).
+- **Immagini**: `orientamento_test.php`, `orientamento_foto.js`, `aiuti_immagini_test.php`.
+- **Aspetto e telefoni**: `caselle_gruppo.js`, `caselle_allineate.js`, `colonne_fisse.js`,
+  `griglia_stile.js`, `altezza_schermo_test.php`, `menu_schermo_basso.js`, `campi_data_iphone.js`,
+  `campi_zoom_iphone.js`, `accesso_centrato.js`.
+- **Password e accesso**: `password_occhio.js`, `password_temporanea_staff.js`.
+- **Attestati e completamento**: `attestato_test.php` (la parola), `attestato_modello_test.php`,
+  `attestati_impostazioni.js`, `corso_completato_test.php`, `corso_completato.js`,
+  `corso_senza_attestato_test.php`, `corso_senza_attestato.js`, `incontri_corso_test.php`,
+  `incontri_corso.js`, `passo_dopo_test.php`, `passo_dopo.js`, `tre_parole_fine_corso.js`,
+  `tre_parole_in_grigio.js`.
+- **Incontri e date**: `sessione_date.js`, `date_apertura.js`, `ricorrenza_test.php`,
+  `sessioni_ripetute.js`, `serie_incontri.js`.
+- **Gruppi e Bacheca**: `codice_gruppo.js`, `avviso_gruppo.js`, `tutor_del_gruppo.js`,
+  `nome_nel_gruppo.js`, `foto_amministratore.js`, `bacheca_edizioni.js`,
+  `bacheca_elimina_categoria.js`.
+- **Report**: `tentativo_staff.js`, `errori_questionari_test.php`, `questionari_corso.js`,
+  `filtro_gruppo_test.php`, `filtro_gruppo.js`, `file_gruppo.js`, `fermi_gruppi.js`.
+- **Profilo e privacy**: `il_tuo_percorso_test.php`, `il_tuo_percorso.js`, `profilo_benvenuto.js`,
+  `privacy_stampa.js`, `privacy_allineamento.js`.
+- **Sicurezza e H5P**: `indirizzi_sicuri.js`, `h5p_consegna_test.php`.
+- **Di novembre, che mancavano da questo elenco**: `avanzamento_test.php`, `chiave_google_test.php`,
+  `comandi_pianificati_test.php`, `contesto_studente_test.php`, `ricalcolo_test.php`,
+  `ritorno_test.php`.
+
+Al 31/12 i file sono 90 in PHP (`tests/*_test.php`) e 145 in Node (`tests/*.js`, compreso l'elenco
+`rotte_tabella.js`).
+
 I file in `tests/aiuti/` e quelli che finiscono in `_semina.php` servono alle suite, non si
 lanciano da soli. Il test di carico è uscito dal repository il 03/12 (0544).
 
-**Una prova sul codice di prima si fa nella copia principale** (10/12): un clone separato con
-`vendor` collegato alla copia principale carica le classi di quella, e un test nuovo sembra
-verde «sul codice vecchio». Si copia il test fuori, `git stash`, si rimette il test, si lancia,
-`git stash pop`.
+**Una prova sul codice di prima si fa nella copia principale** (10/12) o in un clone separato con un
+`vendor` **suo, copiato**: con `vendor` collegato alla copia principale il clone carica le classi di
+quella, e un test nuovo sembra verde «sul codice vecchio». Nella copia principale si copia il test
+fuori, `git stash`, si rimette il test, si lancia, `git stash pop`.
 
 **Dal 13/11 si lanciano le suite che riguardano la patch, non tutte ogni volta.** `rotte.js`,
 `collegamenti.js`, `permessi.js` e `accessibilita.js` rifanno la semina: mai due insieme. Il 19/11,
 alla 1.0.392: `rotte.js` 1.209 risposte, `collegamenti.js` 573 pagine e 3.038 collegamenti per sei
-ruoli, `privacy.js` 62, `privacy_test.php` 46, tutte verdi; `tema_test.php` ha ancora il rosso
-che dipende dai dati.
+ruoli, `privacy.js` 62, `privacy_test.php` 46, tutte verdi; `tema_test.php` aveva un rosso che
+dipendeva dai dati, corretto il 25/12 (0638).
 
 Il 06/11, sul database di sviluppo, alla 1.0.358: 52 file PHP con 1.870 controlli,
 `accessibilita.js` 5.763, `permessi.js` 698, `ordinamento_pagine.js` 287, `coerenza_moduli.js` 16,
@@ -2959,11 +3385,10 @@ prima».
 Le finestre temporali sono calcolate in SQL (`LiveSessionModel::upcomingForModule`), non in
 PHP: server web e database possono trovarsi su fusi diversi.
 
-Il link è un `<a>` normale, senza `target`: la riunione si apre nella stessa scheda, su
-qualunque dispositivo, così il tasto Indietro riporta alla lezione. Da una scheda nuova si
-tornerebbe indietro solo dal selettore delle schede, scomodo su telefono. Se il telefono
-dirotta il link sull'app Meet, la lezione resta dov'era nel browser. Niente JavaScript: un solo
-comportamento da spiegare e da provare.
+La riunione si apre **in una seconda scheda** (`target="_blank"`, senza JavaScript): chiudendo Meet
+la lezione è ancora lì dov'era. Nella stessa scheda il ritorno dipenderebbe dal tasto Indietro, che
+passa di nuovo dal reindirizzo di `/live/{id}/join` e riporta nella riunione. Fa eccezione «Entra»
+nell'elenco dell'Agenda, che si apre nella stessa scheda.
 
 Google Meet **non si può incorporare** in un iframe dentro la piattaforma: `meet.google.com`
 vieta di essere incorniciato da altri siti e il browser rifiuta di disegnarlo. Per avere la
@@ -3092,13 +3517,17 @@ della tavolozza un collegamento dentro un messaggio verde (non deciso).
 ### La pagina Aspetto, con un solo «Salva» (07/12, 0562)
 
 La pagina è ordinata così: **«Tutta la piattaforma»** (Logo, favicon e nome; Colori; Caratteri;
-Forma e misura), **«Solo le pagine pubbliche»** (Struttura, Sfondo, Testi della presentazione), e in fondo
-**«Ritocchi ai singoli elementi»**. **Un solo modulo e un solo «Salva»**, con una regola sola
+Forma e misura), **«Solo le pagine pubbliche»** (Struttura, Sfondo, Testi della presentazione, Motori
+di ricerca), e in fondo **«Ritocchi ai singoli elementi»**. **Un solo modulo e un solo «Salva»**, con una regola sola
 scritta in calce: se qualcosa non va non si salva niente. Colori, ritocchi, caratteri (scaricati
 prima) e immagini (controllate e ridisegnate prima, `Marchio::prepara`,
 `SfondoAccesso::preparaImmagine`) si verificano prima di scrivere la prima impostazione; i file
 già ridisegnati si buttano se qualcosa non va. Restano a parte solo i comandi «Rimuovi». I
 titoletti delle sezioni sono senza grassetto (0563).
+
+**«Motori di ricerca»** (12/12, 0591, 0592): la «Descrizione», al massimo 160 caratteri con il
+contatore (`AUTH_DESCRIPTION`), è quella che Google può mostrare sotto il nome del sito. Va nelle
+pagine di accesso, registrazione e password; vuota, non c'è. `tests/pagespeed.js`.
 
 ### Logo, favicon e nome dell'organizzazione (06/12, 0553)
 
@@ -3666,10 +4095,12 @@ del progetto sta in `storage/avatars/`, fuori dal document root, e passa da
 quindi la cache del browser non mostra mai quella vecchia, e il file precedente viene eliminato.
 
 La miniatura tonda compare accanto al nome in fondo alla barra laterale, in ogni pagina, e
-porta al profilo; chi non ha ancora caricato nulla vede l'iniziale del proprio nome.
+porta al profilo; chi non ha ancora caricato nulla vede una sagoma (17/12, 0616).
 
 **Chi vede la foto** lo decide `App\Auth\GroupPeers`: la persona stessa, l'amministratore, i
-compagni di gruppo e il tutor del gruppo. L'assistente no. Per tutti gli altri l'indirizzo
+compagni di gruppo e il tutor del gruppo. L'assistente no. **La foto dell'Amministratore la vedono
+tutti** quelli che hanno fatto accesso (17/12, 0617). Nella pagina del gruppo una foto si mostra solo a
+chi la può vedere, altrimenti c'è la sagoma (18/12, 0623). Per tutti gli altri l'indirizzo
 risponde 404 come per una foto che non c'è, così non si può scoprire chi l'ha caricata. Fino al
 06/10 bastava aver fatto accesso, e con un numero a caso nell'indirizzo si vedeva la foto di
 chiunque. Sotto il caricamento, nel profilo, un avviso dice che foto e presentazione sono
@@ -3777,7 +4208,7 @@ prima che calda, e regge gruppi di qualunque misura):
   «Non posso più» (`live_session_rsvps`).
 - **Sotto il cerchio, «Il giro del cerchio»**: la domanda posta al gruppo, le risposte intere una
   sotto l'altra, la propria per prima, con la foto e il nome come ciascuno ha scelto di comparire.
-  **Pongono la domanda il tutor del gruppo e l'admin** (300 caratteri); **rispondono i
+  **Pongono la domanda il tutor del gruppo, finché ha il ruolo di tutor, e l'admin** (300 caratteri); **rispondono i
   partecipanti**, una volta per domanda (200 caratteri, con il contatore), e possono cambiare o
   togliere la risposta. **La domanda resta aperta finché non ne arriva una nuova**: la precedente,
   con le sue risposte, va fra le **domande passate** (`/gruppi/{id}/domande-passate`), che il gruppo
@@ -3789,7 +4220,7 @@ prima che calda, e regge gruppi di qualunque misura):
 - **I riquadri dell'incontro e del giro ci sono sempre** (17/10): senza un incontro in programma
   «Nessun incontro in programma, per ora.»; senza una domanda, a chi non la può fare «Il tutor non
   ha ancora fatto una domanda al gruppo. Quando la farà, la trovi qui.». **«Prossimo incontro del
-  gruppo» e «Il giro del cerchio» sono titoli** (h2, 16 px), e il titolo dell'incontro e la
+  gruppo» e «Il giro del cerchio» sono titoli** (h2, a 1,2 rem come gli altri riquadri dal 28/12, 0665), e il titolo dell'incontro e la
   domanda diventano h3.
 - **Tre riquadri bianchi uguali** (13/10, Alessandro, variante A del mockup): anche il cerchio
   (o la griglia) sta in un riquadro come l'incontro e il giro del cerchio, senza un titolo suo —
@@ -3804,8 +4235,8 @@ prima che calda, e regge gruppi di qualunque misura):
 
 Le regole stanno in `App\Core\GiroDelCerchio`, senza database (`tests/giro_test.php`);
 `permessi.js` prova che nessuno scrive nel gruppo di un altro, che lo studente non pone domande
-né modera, e che il tutor di un altro gruppo non modera. **Da aggiornare l'informativa privacy**:
-le risposte le leggono i compagni di gruppo e il tutor, come le presentazioni.
+né modera, e che il tutor di un altro gruppo non modera. Le risposte le leggono i compagni di gruppo e
+il tutor, come le presentazioni.
 
 **La presentazione si apre sopra la pagina.** Chi ne ha scritta una è un pulsante — foto e
 nome insieme — con un piccolo fumetto verde sull'angolo della foto, bianco con il bordo del
@@ -3908,7 +4339,8 @@ migrazione non hanno la data degli inviti: il promemoria parte se si rimandano.
 Due email nuove partono invece dalla pagina, subito:
 
 - **«Corso completato»**, a ogni emissione dell'attestato, automatica o a mano, con il
-  collegamento per scaricarlo;
+  collegamento per scaricarlo. In un corso che non rilascia l'attestato arriva lo stesso, una volta
+  sola e senza il collegamento (31/12, 0682); se non è partita prima la manda `bin/avvisi`;
 - **«La tua domanda ha una risposta»**, allo studente che l'ha fatta, quando l'esperto la
   pubblica: con la domanda, la risposta e il collegamento alle domande e risposte del corso.
   Una correzione successiva non manda niente;
@@ -4077,8 +4509,8 @@ da chi dona), titolo e testo del riquadro con il predefinito nel campo. `{organi
 diventa il nome scritto in Messaggi email. Un errore non salva niente della pagina.
 
 **Solo per gli studenti** (Alessandro): il pulsante «Dona» con un piccolo cuore rosso subito
-dopo, con il bordo in fondo al menu, sopra il nome; e pieno nel riquadro in fondo al corso
-completato, dopo l'ultimo modulo. Il link si apre in una nuova scheda. **Pistacchio mostra solo
+dopo, con il bordo in fondo al menu, sopra il nome; e pieno, con il cuore bianco (25/12, 0639: il rosso
+lì non si vedeva), nel riquadro in fondo al corso completato, dopo l'ultimo modulo. Il link si apre in una nuova scheda. **Pistacchio mostra solo
 il link**: pagamento, importo, ricevute e rimborsi sono di Stripe. Nessuna chiave, nessun
 avviso, nessuna migrazione. `App\Core\Donazioni`, `tests/donazioni.js`.
 
@@ -4128,7 +4560,9 @@ si vede nella prova. I testi sono senza genere: la piattaforma non sa chi legge.
 
 Le tre email degli incontri dal vivo di prima (invito, cambio di orario, annullamento) sono
 nello stesso elenco e tengono le chiavi di prima (`LIVE_*`): i testi già salvati restano. Il
-promemoria, nuovo, ha le sue (`EMAIL_PROMEMORIA_*`). La vecchia pagina `/admin/settings/inviti` porta al
+promemoria, nuovo, ha le sue (`EMAIL_PROMEMORIA_*`). Dal 25 al 31/12 si sono aggiunte «Invito a più
+incontri», «Cambio di orario di più incontri», «Più incontri annullati» e «Corso completato, senza
+attestato». La vecchia pagina `/admin/settings/inviti` porta al
 gruppo «Incontri dal vivo».
 
 ### Com'è fatta la pagina (31/10)
