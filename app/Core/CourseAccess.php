@@ -49,6 +49,18 @@ class CourseAccess
             return [];
         }
 
+        return self::locksDi($userId, $courseId);
+    }
+
+    /**
+     * Gli stessi moduli chiusi, per uno studente guardato da un altro
+     * (01/01/2027, `DateDelGruppo`): `locks()` risponde per chi e' entrato, e
+     * allo staff dice sempre che e' tutto aperto.
+     *
+     * @return array<int, array{motivo: string, available_from: ?string}>
+     */
+    public static function locksDi(int $userId, int $courseId): array
+    {
         $locks = [];
         $catena = false;
 

@@ -1,7 +1,9 @@
 /**
  * Le date dei moduli di un gruppo che smettono di valere (01/01/2027,
  * Alessandro): tolto uno studente, tolto il corso o eliminato il gruppo, il
- * messaggio dice quali moduli si aprono, si chiudono o cambiano data.
+ * messaggio dice quali moduli si aprono, si chiudono o cambiano data. Aperto
+ * e chiuso sono quelli della pagina dello studente, questionari obbligatori
+ * compresi.
  *
  * Crea un corso con quattro moduli, un gruppo con le sue date, due studenti
  * che seguono il corso e uno che l'ha finito; alla fine toglie tutto.
@@ -114,6 +116,34 @@ function togli() {
         nuovo('INSERT INTO group_module_dates (group_id, module_id, available_from) SELECT ?, module_id, available_from FROM group_module_dates WHERE group_id = ?', altro, gruppo);
         t = await premi(scheda() + '/edit', scheda() + '/members/' + anna + '/delete');
         check('se e\' anche in un altro gruppo con le stesse date non cambia niente, e non si dice niente', !t.includes('Le date di questo gruppo'), [t]);
+
+        // Il questionario obbligatorio del primo modulo, non superato, chiude
+        // quelli dopo: prima lo stesso caso diceva «aperto» guardando la data.
+        monta();
+        nuovo('UPDATE modules SET available_from = NULL, quiz_required = 1 WHERE id = ?', moduli[0].id);
+        const quiz = nuovo("INSERT INTO quizzes (module_id, title) VALUES (?, 'Questionario')", moduli[0].id);
+        nuovo("INSERT INTO quiz_questions (quiz_id, question_text, question_type) VALUES (?, 'Domanda', 'open')", quiz);
+        nuovo('DELETE FROM group_module_dates WHERE group_id = ?', gruppo);
+        nuovo('UPDATE modules SET available_from = NULL WHERE course_id = ?', corso);
+        nuovo('INSERT INTO group_module_dates (group_id, module_id, available_from) VALUES (?, ?, NOW() + INTERVAL 20 DAY)', gruppo, moduli[1].id);
+        t = await premi(scheda() + '/edit', scheda() + '/members/' + anna + '/delete');
+        check('la data non lo chiude piu\', ma il questionario obbligatorio si\': non si dice «aperto»', !t.includes('Le date di questo gruppo'), [t]);
+
+        // Bruno l'ha superato: per lui si apre davvero.
+        nuovo('INSERT INTO quiz_attempts (user_id, quiz_id, score_pct, passed) VALUES (?, ?, 100, 1)', bruno, quiz);
+        t = await premi(scheda() + '/edit', scheda() + '/members/' + bruno + '/delete');
+        check('chi l\'ha superato: il modulo e\' aperto', t.endsWith('per lo studente: 1 modulo che era chiuso ora è aperto.'), [t]);
+
+        // Il modulo con il questionario ha la data del gruppo: chiudeva anche
+        // i tre dopo, che una data non ce l'hanno.
+        monta();
+        nuovo('DELETE FROM group_module_dates WHERE group_id = ?', gruppo);
+        nuovo('INSERT INTO group_module_dates (group_id, module_id, available_from) VALUES (?, ?, NOW() + INTERVAL 20 DAY)', gruppo, moduli[0].id);
+        t = await premi(scheda() + '/edit', scheda() + '/members/' + bruno + '/delete');
+        check('si contano anche i moduli che dipendevano da quello', t.endsWith('per lo studente: 4 moduli che erano chiusi ora sono aperti.'), [t]);
+        const studentePage = uno('SELECT COUNT(*) FROM modules WHERE course_id = ?', corso);
+        const ancora = php('echo count(App\\Core\\CourseAccess::locksDi((int) $argv[1], (int) $argv[2]));', bruno, corso).trim();
+        check('e per lui sono davvero tutti aperti', studentePage === '4' && ancora === '0', [ancora]);
 
         monta();
         nuovo('DELETE FROM group_module_dates WHERE group_id = ?', gruppo);

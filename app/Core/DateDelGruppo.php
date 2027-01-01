@@ -13,27 +13,35 @@ use App\Models\GroupModuleDateModel;
  * gruppo dello studente, e un modulo chiuso puo' aprirsi subito, o il
  * contrario. Il comportamento e' quello giusto; qui la frase che lo dice.
  *
+ * «Aperto» e «chiuso» sono quelli che vede lo studente, con la data e con i
+ * questionari obbligatori: la regola e' `CourseAccess::locksDi`, la stessa
+ * della sua pagina. Per questo contano tutti i moduli del corso, anche senza
+ * una data del gruppo: possono dipendere da uno che ce l'ha.
+ *
  * Si chiama `prima()` prima di toccare il gruppo, e `frase()` dopo. Contano
- * gli studenti iscritti che non hanno finito il corso, e solo la data: se un
- * modulo resta chiuso per un questionario obbligatorio, qui non si guarda.
+ * gli studenti iscritti che non hanno finito il corso.
  */
 final class DateDelGruppo
 {
     /**
-     * Le aperture dei moduli che oggi hanno la data del gruppo.
+     * I moduli chiusi di adesso, per ogni studente e corso con le date del
+     * gruppo.
      *
-     * @return array<string, array{utente: int, modulo: int, data: ?string, aperto: bool}>
+     * @return list<array{utente: int, corso: int, chiusi: array<int, array{motivo: string, available_from: ?string}>}>
      */
     public static function prima(int $groupId, ?int $userId = null, ?int $courseId = null): array
     {
-        return GroupModuleDateModel::aperture($groupId, $userId, $courseId);
+        return array_map(
+            static fn (array $r): array => $r + ['chiusi' => CourseAccess::locksDi($r['utente'], $r['corso'])],
+            GroupModuleDateModel::seguono($groupId, $userId, $courseId)
+        );
     }
 
     /**
      * La frase da aggiungere al messaggio, con uno spazio davanti; vuota se
      * per nessuno cambia qualcosa.
      *
-     * @param array<string, array{utente: int, modulo: int, data: ?string, aperto: bool}> $prima
+     * @param list<array{utente: int, corso: int, chiusi: array<int, array{motivo: string, available_from: ?string}>}> $prima
      */
     public static function frase(array $prima, bool $unoSolo = false): string
     {
@@ -41,15 +49,17 @@ final class DateDelGruppo
         $chiusi = [];
         $spostati = [];
 
-        foreach (GroupModuleDateModel::apertureDi($prima) as $chiave => $ora) {
-            $era = $prima[$chiave];
+        foreach ($prima as $r) {
+            $ora = CourseAccess::locksDi($r['utente'], $r['corso']);
+            $aperti += array_diff_key($r['chiusi'], $ora);
+            $chiusi += array_diff_key($ora, $r['chiusi']);
 
-            if ($ora['aperto'] && !$era['aperto']) {
-                $aperti[$era['modulo']] = true;
-            } elseif (!$ora['aperto'] && $era['aperto']) {
-                $chiusi[$era['modulo']] = true;
-            } elseif (!$ora['aperto'] && $ora['data'] !== $era['data']) {
-                $spostati[$era['modulo']] = true;
+            // Chiuso per data prima e dopo, ma si apre in un altro giorno.
+            foreach (array_intersect_key($ora, $r['chiusi']) as $modulo => $blocco) {
+                if ($blocco['motivo'] === CourseAccess::MOTIVO_DATA && $r['chiusi'][$modulo]['motivo'] === CourseAccess::MOTIVO_DATA
+                    && $blocco['available_from'] !== $r['chiusi'][$modulo]['available_from']) {
+                    $spostati[$modulo] = true;
+                }
             }
         }
 
