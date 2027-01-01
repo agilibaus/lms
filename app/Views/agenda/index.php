@@ -104,7 +104,10 @@ $voce = static function (array $e) use ($esc, $adesso, $urlEvento): string {
     // «Entra» per ultimo, appoggiato al margine destro; «Aggiungi al
     // calendario» alla sua sinistra (20/10, Alessandro).
     if ($apribile) {
-        $html .= '<a class="btn btn-primary btn-con-icona" href="/live/' . (int) $e['id'] . '/join">' . Icona::svg('camera-video') . 'Entra</a>';
+        // In una scheda nuova, come in Sessioni live e nella lezione
+        // (01/01/2027, Alessandro): chiudendo Meet l'Agenda e' ancora qui.
+        $html .= '<a class="btn btn-primary btn-con-icona" href="/live/' . (int) $e['id'] . '/join" target="_blank" rel="noopener">'
+            . Icona::svg('camera-video') . 'Entra<span class="sr-only"> (si apre in una nuova scheda)</span></a>';
     }
 
     return $html . '</span></li>';

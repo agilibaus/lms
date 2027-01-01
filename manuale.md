@@ -4,8 +4,7 @@
 
 Il manuale completo dell'applicazione: come funziona ogni parte, le scelte fatte e perché.
 Per una presentazione breve e l'installazione basta il [README](README.md). Questo testo era il
-README fino alla versione 1.0.306, ed è in pari con la patch 0689 (versione 1.0.690, che è questo
-aggiornamento).
+README fino alla versione 1.0.306, ed è in pari con la versione 1.0.691.
 
 Learning Management System leggero e moderno in PHP puro + MySQL.
 
@@ -181,7 +180,7 @@ In sviluppo iniziale.
 - ✅ Campi data, zoom e caselle a posto su iPhone e con ogni carattere (0675–0678, 0683, 0684)
 - ✅ «Tre parole» non si chiedono più a corso completato (0685)
 
-Ultimo aggiornamento del manuale: 01/01/2027, versione 1.0.690.
+Ultimo aggiornamento del manuale: 01/01/2027, versione 1.0.691.
 
 ## Requisiti
 
@@ -3387,8 +3386,8 @@ PHP: server web e database possono trovarsi su fusi diversi.
 
 La riunione si apre **in una seconda scheda** (`target="_blank"`, senza JavaScript): chiudendo Meet
 la lezione è ancora lì dov'era. Nella stessa scheda il ritorno dipenderebbe dal tasto Indietro, che
-passa di nuovo dal reindirizzo di `/live/{id}/join` e riporta nella riunione. Fa eccezione «Entra»
-nell'elenco dell'Agenda, che si apre nella stessa scheda.
+passa di nuovo dal reindirizzo di `/live/{id}/join` e riporta nella riunione. Vale per ogni «Entra»,
+dal 01/01/2027 (0691) anche nell'elenco dell'Agenda. `tests/entra_scheda.js`.
 
 Google Meet **non si può incorporare** in un iframe dentro la piattaforma: `meet.google.com`
 vieta di essere incorniciato da altri siti e il browser rifiuta di disegnarlo. Per avere la
