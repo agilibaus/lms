@@ -202,6 +202,13 @@ const RIGHE = [
     ['POST', '/admin/groups/{id}/courses/{courseId}/delete',                '/admin/groups/{B.gruppo}/courses/{B.corso}/delete',                'L', '403', '403', '403', '-', '-'],
     ['GET',  '/admin/groups/{id}/courses/{courseId}/date',                  '/admin/groups/{B.gruppo}/courses/{B.corso}/date',                  'L', '403', '403', '403', 'S', 'S'],
     ['POST', '/admin/groups/{id}/courses/{courseId}/date',                  '/admin/groups/{B.gruppo}/courses/{B.corso}/date',                  'L', '403', '403', '403', '-', '-'],
+    // L'avviso al gruppo (28/12): il tutor di quel gruppo e l'Amministratore, non il supervisore.
+    ['GET',  '/admin/groups/{id}/avviso',                                   '/admin/groups/{B.gruppo}/avviso',                                  'L', '403', '403', '403', '403', 'S'],
+    ['POST', '/admin/groups/{id}/avviso',                                   '/admin/groups/{B.gruppo}/avviso',                                  'L', '403', '403', '403', '403', '-'],
+    ['GET',  '/admin/groups/{id}/avviso/modifica',                          '/admin/groups/{B.gruppo}/avviso/modifica',                         'L', '403', '403', '403', '403', 'R/admin/groups/{B.gruppo}/avviso'],
+    ['POST', '/admin/groups/{id}/avviso/modifica',                          '/admin/groups/{B.gruppo}/avviso/modifica',                         'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/groups/{id}/avviso/togli',                             '/admin/groups/{B.gruppo}/avviso/togli',                            'L', '403', '403', '403', '403', '-'],
+    ['POST', '/avvisi/{id}/letto',                                          '/avvisi/1/letto',                                                  'L', '-', '-', '-', '-', '-'],
     ['GET',  '/admin/courses',                                              '/admin/courses',                                                   'L', '403', '403', 'S', 'S', 'S'],
     ['GET',  '/admin/courses/create',                                       '/admin/courses/create',                                            'L', '403', '403', '403', 'S', 'S'],
     ['POST', '/admin/courses',                                              '/admin/courses',                                                   'L', '403', '403', '403', '-', '-'],
