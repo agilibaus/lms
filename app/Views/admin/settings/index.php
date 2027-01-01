@@ -87,7 +87,7 @@ $sezioni = [
     [
         'titolo' => 'Privacy',
         'href' => '/admin/settings/privacy',
-        'testo' => 'Il testo dell’informativa, le sue versioni e le richieste di cancellazione dei dati.',
+        'testo' => 'Il testo dell’informativa, le richieste di cancellazione dei dati e gli account inattivi.',
         'visibile' => $canSettings,
         // Un punto esclamativo se qualcuno ha chiesto la cancellazione (18/11).
         'avviso' => ($richiestePrivacy ?? 0) > 0,

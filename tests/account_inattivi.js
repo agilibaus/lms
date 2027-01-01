@@ -70,7 +70,10 @@ const riga = (page, nome) => page.evaluate((nome) => {
 
         await page.goto(BASE + PAGINA);
         check('l\'interruttore nasce spento', !(await interruttore.isChecked()));
-        check('senza nessuno: «Nessun account in scadenza.»', (await scheda.textContent()).includes('Nessun account in scadenza.'));
+        check('senza nessuno il riquadro «Account in scadenza» non c\'e\'', await scheda.count() === 0);
+        await page.goto(BASE + '/admin/settings');
+        check('dalle Impostazioni si capisce dove sono gli account inattivi',
+            (await page.locator('a[href="' + PAGINA + '"]').textContent()).includes('le richieste di cancellazione dei dati e gli account inattivi.'));
 
         crea('Anna', true);
         crea('Bruno', false);

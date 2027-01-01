@@ -73,7 +73,8 @@ use App\Core\Quando;
 
 <?php /* Gli account inattivi (01/01/2027, Alessandro, mockup): l'interruttore
          come in Pagamenti, e chi e' in scadenza. Anche a interruttore spento:
-         cosi' si sa prima chi riceverebbe l'avviso. */ ?>
+         cosi' si sa prima chi riceverebbe l'avviso. Senza nessuno il secondo
+         riquadro non c'e': sarebbe vuoto per anni. */ ?>
 <section class="card">
     <h2>Account inattivi</h2>
     <form action="/admin/settings/privacy/inattivi" method="post" class="form"<?= $inattiviAccesa ? '' : ' onsubmit="return !this.elements[\'inattivi-accesa\'].checked || confirm(\'Accendere la cancellazione automatica? Gli studenti in scadenza riceveranno gli avvisi, e chi non accede verrà cancellato.\');"' ?>>
@@ -94,11 +95,9 @@ use App\Core\Quando;
     </form>
 </section>
 
-<section class="card">
-    <h2>Account in scadenza</h2>
-    <?php if ($inattivi === []): ?>
-        <p class="empty-state">Nessun account in scadenza.</p>
-    <?php else: ?>
+<?php if ($inattivi !== []): ?>
+    <section class="card">
+        <h2>Account in scadenza</h2>
         <p class="form-hint">
             <?= $inattiviAccesa
                 ? 'Se lo studente accede, esce da questo elenco. Se un avviso non parte, l’account non viene cancellato: controlla l’indirizzo dello studente.'
@@ -159,8 +158,8 @@ use App\Core\Quando;
                 </tbody>
             </table>
         </div>
-    <?php endif; ?>
-</section>
+    </section>
+<?php endif; ?>
 
 <section class="card">
     <h2>Informativa</h2>
