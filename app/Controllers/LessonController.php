@@ -354,6 +354,7 @@ class LessonController
         // solo con il comando apposito. In cambio si avvisa, altrimenti un
         // video sparito dalla lezione sembrerebbe perso.
         $this->warnIfVideoDetached($lesson, (int) $lesson['id']);
+        $this->avvisaSeVideoCambiato($lesson, (int) $lesson['id']);
 
         header('Location: /lessons/' . $lesson['id'] . '/edit');
         exit;
@@ -994,6 +995,35 @@ class LessonController
         $_SESSION['flash_info'] = 'Il video ' . basename((string) $previous['video_ref'])
             . ' non e\' piu\' collegato a questa lezione. Il file resta sul server: '
             . 'per toglierlo davvero usa "Rimuovi dalla lezione e dal server".';
+    }
+
+    /**
+     * Un video al posto di un altro (01/01/2027, Alessandro): la visione
+     * degli studenti e' della lezione e non del video, quindi resta e vale
+     * anche per quello nuovo. Non si azzera, perche' puo' essere lo stesso
+     * video corretto; lo si dice a chi lo cambia. Anche se il vecchio era
+     * stato tolto prima, in un altro salvataggio.
+     */
+    private function avvisaSeVideoCambiato(array $previous, int $lessonId): void
+    {
+        $current = LessonModel::find($lessonId);
+
+        if ($current === null || $current['video_provider'] === 'none' || empty($current['video_ref'])
+            || ($current['video_provider'] === $previous['video_provider'] && $current['video_ref'] === $previous['video_ref'])) {
+            return;
+        }
+
+        $studenti = VideoProgressModel::studenti($lessonId);
+
+        if ($studenti === 0) {
+            return;
+        }
+
+        $frase = 'Il video della lezione è cambiato. ' . ($studenti === 1
+            ? '1 studente aveva già visto quello di prima, in tutto o in parte: nei report la sua visione resta, e vale anche per quello nuovo.'
+            : $studenti . ' studenti avevano già visto quello di prima, in tutto o in parte: nei report la loro visione resta, e vale anche per quello nuovo.');
+
+        $_SESSION['flash_info'] = trim($frase . ' ' . ($_SESSION['flash_info'] ?? ''));
     }
 
     private function handleVideoUpload(int $lessonId): void

@@ -479,4 +479,16 @@ class VideoProgressModel
 
         return $per;
     }
+
+    /** Quanti studenti hanno aperto il video di una lezione (01/01/2027). */
+    public static function studenti(int $lessonId): int
+    {
+        $stmt = Database::connection()->prepare(
+            "SELECT COUNT(*) FROM lesson_video_progress p INNER JOIN users u ON u.id = p.user_id AND u.role = 'studente'
+              WHERE p.lesson_id = :lesson_id"
+        );
+        $stmt->execute(['lesson_id' => $lessonId]);
+
+        return (int) $stmt->fetchColumn();
+    }
 }
