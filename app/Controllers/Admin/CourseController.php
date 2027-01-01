@@ -14,6 +14,7 @@ use App\Core\CourseCover;
 use App\Core\Mail\Mailer;
 use App\Core\TestoBreve;
 use App\Core\Url;
+use App\Core\UscitaIncontri;
 use App\Core\View;
 use App\Models\BoardModel;
 use App\Models\CourseModel;
@@ -610,10 +611,12 @@ class CourseController extends AdminController
             return;
         }
 
+        $incontri = UscitaIncontri::prima((int) $params['userId']);
         EnrollmentModel::remove((int) $params['userId'], (int) $course['id']);
 
         $this->success(
-            'Iscrizione rimossa. Le lezioni completate, i tentativi dei questionari e l’eventuale attestato restano.',
+            'Iscrizione rimossa. Le lezioni completate, i tentativi dei questionari e l’eventuale attestato restano.'
+                . UscitaIncontri::avvisa((int) $params['userId'], $incontri),
             '/admin/courses/' . (int) $course['id'] . '/edit'
         );
     }

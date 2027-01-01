@@ -116,6 +116,30 @@ class LiveSessionMail
 
             Ci scusiamo per il cambiamento.
             TESTO,
+
+        'LIVE_EXIT_SUBJECT' => 'Non sei più fra i partecipanti: {titolo} del {data}',
+        'LIVE_EXIT_BODY' => <<<'TESTO'
+            Ciao {nome},
+
+            non sei più fra i partecipanti dell'incontro "{titolo}", previsto per il {data} alle {ora_inizio}.
+
+            In allegato trovi il file per toglierlo dal tuo calendario.
+
+            Se pensi che sia un errore, scrivi al tuo tutor.
+            TESTO,
+
+        'LIVE_EXITS_SUBJECT' => 'Non sei più fra i partecipanti: {titolo} — {numero} incontri',
+        'LIVE_EXITS_BODY' => <<<'TESTO'
+            Ciao {nome},
+
+            non sei più fra i partecipanti di questi incontri:
+
+            {elenco_date}
+
+            Se li avevi aggiunti al tuo calendario, ricordati di toglierli.
+
+            Se pensi che sia un errore, scrivi al tuo tutor.
+            TESTO,
     ];
 
     /**
@@ -345,6 +369,29 @@ class LiveSessionMail
     public static function cancellation(array $session, array $recipient): Message
     {
         return self::compose($session, $recipient, 'incontro_annullato', null, true);
+    }
+
+    /**
+     * Lo studente non e' piu' fra i partecipanti (01/01/2027). L'allegato e'
+     * quello dell'annullamento: toglie l'incontro dal suo calendario.
+     *
+     * @param array<string, mixed> $session
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
+     */
+    public static function exit(array $session, array $recipient): Message
+    {
+        return self::compose($session, $recipient, 'incontro_uscita', null, true);
+    }
+
+    /**
+     * Lo stesso per piu' incontri, senza allegato come `cancellations()`.
+     *
+     * @param non-empty-list<array<string, mixed>> $sessions in ordine di data
+     * @param array{full_name?: string, first_name?: string, email: string} $recipient
+     */
+    public static function exits(array $sessions, array $recipient): Message
+    {
+        return self::piuIncontri('incontro_uscite', $sessions, $recipient, false);
     }
 
     /**

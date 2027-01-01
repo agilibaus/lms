@@ -450,6 +450,39 @@ class LiveSessionModel
     }
 
     /**
+     * Gli incontri non conclusi a cui una persona e' attesa e ha gia'
+     * ricevuto l'invito, in ordine di data (01/01/2027,
+     * `App\Core\UscitaIncontri`).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function inviti(int $userId): array
+    {
+        $stmt = Database::connection()->prepare(
+            self::BASE_SELECT . '
+             INNER JOIN live_session_invites i ON i.session_id = ls.id AND i.user_id = :user_id
+             WHERE ls.ends_at > NOW() AND ' . self::atteso('i.user_id') . '
+             ORDER BY ls.starts_at, ls.id'
+        );
+        $stmt->execute(['user_id' => $userId]);
+
+        return array_values($stmt->fetchAll());
+    }
+
+    /**
+     * Toglie l'invito e il «Ci saro'» di chi non e' piu' atteso: se torna a
+     * esserlo, `daInvitare()` lo ritrova.
+     */
+    public static function togliInvito(int $sessionId, int $userId): void
+    {
+        foreach (['live_session_invites', 'live_session_rsvps'] as $tabella) {
+            Database::connection()->prepare(
+                "DELETE FROM {$tabella} WHERE session_id = :s AND user_id = :u"
+            )->execute(['s' => $sessionId, 'u' => $userId]);
+        }
+    }
+
+    /**
      * Prende in carico il promemoria di una persona: scrive la riga e dice
      * se e' riuscito. Prima la riga, poi l'email; la chiave unica impedisce
      * i doppioni anche con due giri sovrapposti.

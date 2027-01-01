@@ -23,6 +23,7 @@ use App\Core\Invites;
 use App\Core\Settings;
 use App\Core\StatoAccount;
 use App\Core\TentativiAccesso;
+use App\Core\UscitaIncontri;
 use App\Core\View;
 use App\Core\Xlsx;
 use App\Models\EnrollmentModel;
@@ -693,11 +694,12 @@ class UserController extends AdminController
         }
 
         $date = DateDelGruppo::prima((int) $group['id'], (int) $user['id']);
+        $incontri = UscitaIncontri::prima((int) $user['id']);
         GroupModel::removeMember((int) $group['id'], (int) $user['id']);
 
         $this->success(
             'Utente rimosso dal gruppo. Le iscrizioni ai corsi restano attive: rimuovile dalla scheda del corso se necessario.'
-                . DateDelGruppo::frase($date, true),
+                . DateDelGruppo::frase($date, true) . UscitaIncontri::avvisa((int) $user['id'], $incontri),
             $redirect
         );
     }

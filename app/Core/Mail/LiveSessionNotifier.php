@@ -8,7 +8,7 @@ use App\Models\LiveSessionModel;
 
 /**
  * Mette in coda i messaggi di una sessione live che parte dalla pagina: il
- * cambio di orario e l'annullamento.
+ * cambio di orario, l'annullamento e l'uscita di uno studente.
  *
  * Dal 30/10 (strada C) non si manda niente dalla pagina: le email vanno nella
  * coda (`CodaEmail`) e partono al giro della posta, cosi' la pagina non resta
@@ -82,6 +82,31 @@ class LiveSessionNotifier
         return self::insieme($persone, static fn (array $suoi, array $persona): Message => count($suoi) === 1
             ? LiveSessionMail::cancellation($suoi[0], $persona)
             : LiveSessionMail::cancellations($suoi, $persona));
+    }
+
+    /**
+     * Una persona che non e' piu' fra i partecipanti di uno o piu' incontri
+     * (01/01/2027): un'email sola. Per gli altri l'incontro si fa, quindi non
+     * e' l'annullamento.
+     *
+     * @param non-empty-list<array<string, mixed>> $sessions in ordine di data
+     * @param array<string, mixed> $persona
+     * @return array{recipients: int, queued: int, already: int, failed: int}
+     */
+    public static function uscita(array $sessions, array $persona): array
+    {
+        $chi = [
+            'id' => (int) $persona['id'],
+            'full_name' => (string) $persona['full_name'],
+            'email' => (string) $persona['email'],
+        ];
+
+        return self::dispatch(
+            [$chi],
+            static fn (array $p): Message => count($sessions) === 1
+                ? LiveSessionMail::exit($sessions[0], $p)
+                : LiveSessionMail::exits($sessions, $p)
+        );
     }
 
     /**

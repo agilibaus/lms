@@ -633,6 +633,35 @@ final class Modelli
                     '{descrizione}' => 'Parleremo delle prime settimane.', '{link_sessioni}' => $esempioLink,
                 ],
             ],
+            'incontro_uscita' => [
+                'gruppo' => 'incontri',
+                'titolo' => 'Non più fra i partecipanti',
+                'quando' => 'Quando togli uno studente da un gruppo o da un corso con un incontro non ancora concluso, se aveva '
+                    . 'ricevuto l’invito. Ha allegato il file che toglie l’incontro dal calendario.',
+                'oggetto' => 'LIVE_EXIT_SUBJECT',
+                'testo' => 'LIVE_EXIT_BODY',
+                'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_EXIT_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_EXIT_BODY']],
+                'segnaposto' => $incontri,
+                'obbligatori' => [],
+                'esempio' => $esempioIncontro,
+            ],
+            'incontro_uscite' => [
+                'gruppo' => 'incontri',
+                'titolo' => 'Non più fra i partecipanti di più incontri',
+                'quando' => 'Quando togli uno studente da un gruppo o da un corso con più incontri non ancora conclusi: una sola '
+                    . 'email con tutte le date. Senza allegato.',
+                'oggetto' => 'LIVE_EXITS_SUBJECT',
+                'testo' => 'LIVE_EXITS_BODY',
+                'predefinito' => [LiveSessionMail::DEFAULTS['LIVE_EXITS_SUBJECT'], LiveSessionMail::DEFAULTS['LIVE_EXITS_BODY']],
+                'segnaposto' => LiveSessionMail::placeholdersPiuIncontri(),
+                'obbligatori' => [],
+                'esempio' => [
+                    '{titolo}' => 'Incontro del giovedì', '{numero}' => '2', '{data}' => '14/01/2027',
+                    '{elenco_date}' => "- giovedì 14/01/2027, dalle 20:30 alle 22:00\n"
+                        . '- giovedì 21/01/2027, dalle 20:30 alle 22:00',
+                    '{descrizione}' => 'Parleremo delle prime settimane.', '{link_sessioni}' => $esempioLink,
+                ],
+            ],
         ];
     }
 

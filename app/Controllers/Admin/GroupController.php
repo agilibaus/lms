@@ -14,6 +14,7 @@ use App\Core\DateDelGruppo;
 use App\Core\GiroDelCerchio;
 use App\Core\GroupLogo;
 use App\Core\Upload;
+use App\Core\UscitaIncontri;
 use App\Core\View;
 use App\Models\CourseModel;
 use App\Models\EnrollmentModel;
@@ -376,13 +377,14 @@ class GroupController extends AdminController
         }
 
         $date = DateDelGruppo::prima((int) $group['id'], (int) $params['userId']);
+        $incontri = UscitaIncontri::prima((int) $params['userId']);
         GroupModel::removeMember((int) $group['id'], (int) $params['userId']);
 
         $this->success(
             (Auth::can('group.manage')
                 ? 'Membro rimosso dal gruppo. Le iscrizioni ai corsi restano attive: rimuovile dalla scheda del corso se necessario.'
                 : 'Membro rimosso dal gruppo. Le iscrizioni ai corsi restano attive: le gestisce l’Amministratore.')
-                . DateDelGruppo::frase($date, true),
+                . DateDelGruppo::frase($date, true) . UscitaIncontri::avvisa((int) $params['userId'], $incontri),
             '/admin/groups/' . (int) $group['id'] . '/edit'
         );
     }

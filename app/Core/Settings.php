@@ -60,6 +60,10 @@ class Settings
         'LIVE_UPDATE_BODY',
         'LIVE_CANCEL_SUBJECT',
         'LIVE_CANCEL_BODY',
+        'LIVE_EXIT_SUBJECT',
+        'LIVE_EXIT_BODY',
+        'LIVE_EXITS_SUBJECT',
+        'LIVE_EXITS_BODY',
     ];
 
     public const GOOGLE_KEYS = [
