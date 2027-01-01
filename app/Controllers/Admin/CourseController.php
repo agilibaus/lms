@@ -395,8 +395,9 @@ class CourseController extends AdminController
         // giorno lo avesse anche il tutor, cancellerebbe solo i suoi.
         CourseRights::requireEdit((int) $course['id']);
 
-        // Moduli, lezioni, iscrizioni, tentativi e certificati vengono eliminati
-        // a cascata: i file caricati in /storage restano invece su disco.
+        // Moduli, lezioni, iscrizioni e tentativi vengono eliminati a cascata;
+        // gli attestati restano (01/01/2027), e i file caricati in /storage
+        // restano su disco.
         CourseModel::delete((int) $course['id']);
 
         $this->success('Corso eliminato.', '/admin/courses');

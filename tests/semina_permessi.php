@@ -124,6 +124,8 @@ $pdo->prepare('UPDATE users SET welcome_seen_at = NOW()
 // moduli, lezioni, quiz e iscrizioni, i gruppi i propri membri.
 
 $pdo->prepare('DELETE FROM live_sessions WHERE title LIKE :m')->execute(['m' => MARCHIO . '%']);
+// Gli attestati non se ne vanno piu' con il corso (01/01/2027).
+$pdo->exec("DELETE FROM certificates WHERE file_path = 'certificates/prova-permessi.pdf'");
 $pdo->prepare('DELETE FROM courses WHERE title LIKE :m')->execute(['m' => MARCHIO . '%']);
 $pdo->prepare('DELETE FROM `groups` WHERE name LIKE :m')->execute(['m' => MARCHIO . '%']);
 

@@ -530,7 +530,10 @@ CREATE TABLE quiz_attempt_answers (
 CREATE TABLE certificates (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id         INT UNSIGNED NOT NULL,
-    course_id       INT UNSIGNED NOT NULL,
+    -- NULL quando il corso e' stato eliminato: l'attestato resta, con il
+    -- titolo che il corso aveva al rilascio (2027_01_01_attestati_senza_corso.sql)
+    course_id       INT UNSIGNED NULL,
+    course_title    VARCHAR(200) NOT NULL DEFAULT '',
     certificate_code VARCHAR(40) NOT NULL UNIQUE,   -- codice per verifica pubblica
     file_path       VARCHAR(255) NOT NULL,
     issued_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -539,7 +542,7 @@ CREATE TABLE certificates (
     revoked_reason  VARCHAR(255) NULL,
     UNIQUE KEY uq_user_course_cert (user_id, course_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
+    CONSTRAINT fk_certificates_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL,
     FOREIGN KEY (issued_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

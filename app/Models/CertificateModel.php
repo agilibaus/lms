@@ -10,6 +10,10 @@ use App\Core\Database;
  * Accesso dati per la tabella `certificates`.
  * Un certificato revocato resta in tabella (revoked_at valorizzato) cosi'
  * l'emissione automatica non lo rigenera al primo accesso successivo.
+ *
+ * L'attestato resta anche quando il suo corso si elimina (01/01/2027,
+ * Alessandro): `course_id` diventa NULL e vale `course_title`, il titolo al
+ * rilascio, quello scritto sul PDF. Si cancella solo con l'account.
  */
 class CertificateModel
 {
@@ -39,10 +43,10 @@ class CertificateModel
     public static function findByCode(string $code): ?array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT c.*, u.full_name, co.title AS course_title
+            'SELECT c.*, u.full_name, COALESCE(co.title, c.course_title) AS course_title
              FROM certificates c
              INNER JOIN users u ON u.id = c.user_id
-             INNER JOIN courses co ON co.id = c.course_id
+             LEFT JOIN courses co ON co.id = c.course_id
              WHERE c.certificate_code = :code LIMIT 1'
         );
         $stmt->execute(['code' => $code]);
@@ -57,9 +61,9 @@ class CertificateModel
     public static function forUser(int $userId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT c.*, co.title AS course_title
+            'SELECT c.*, COALESCE(co.title, c.course_title) AS course_title
              FROM certificates c
-             INNER JOIN courses co ON co.id = c.course_id
+             LEFT JOIN courses co ON co.id = c.course_id
              WHERE c.user_id = :user_id
              ORDER BY c.issued_at DESC'
         );
@@ -89,10 +93,10 @@ class CertificateModel
         }
 
         $stmt = Database::connection()->prepare(
-            'SELECT c.*, u.full_name, u.email, co.title AS course_title
+            'SELECT c.*, u.full_name, u.email, COALESCE(co.title, c.course_title) AS course_title
              FROM certificates c
              INNER JOIN users u ON u.id = c.user_id
-             INNER JOIN courses co ON co.id = c.course_id
+             LEFT JOIN courses co ON co.id = c.course_id
              ' . $filtro . '
              ORDER BY c.issued_at DESC'
         );
@@ -106,8 +110,9 @@ class CertificateModel
         $db = Database::connection();
 
         $stmt = $db->prepare(
-            'INSERT INTO certificates (user_id, course_id, certificate_code, file_path, issued_by)
-             VALUES (:user_id, :course_id, :certificate_code, :file_path, :issued_by)'
+            'INSERT INTO certificates (user_id, course_id, course_title, certificate_code, file_path, issued_by)
+             SELECT :user_id, co.id, co.title, :certificate_code, :file_path, :issued_by
+               FROM courses co WHERE co.id = :course_id'
         );
         $stmt->execute([
             'user_id' => $userId,
@@ -126,10 +131,10 @@ class CertificateModel
     public static function reinstate(int $id, string $filePath, ?int $issuedBy): void
     {
         $stmt = Database::connection()->prepare(
-            'UPDATE certificates
-             SET file_path = :file_path, issued_by = :issued_by, issued_at = NOW(),
-                 revoked_at = NULL, revoked_reason = NULL
-             WHERE id = :id'
+            'UPDATE certificates c INNER JOIN courses co ON co.id = c.course_id
+             SET c.course_title = co.title, c.file_path = :file_path, c.issued_by = :issued_by, c.issued_at = NOW(),
+                 c.revoked_at = NULL, c.revoked_reason = NULL
+             WHERE c.id = :id'
         );
         $stmt->execute(['file_path' => $filePath, 'issued_by' => $issuedBy, 'id' => $id]);
     }

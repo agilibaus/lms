@@ -348,7 +348,8 @@ class CourseModel
     public static function delete(int $id): void
     {
         self::dimentica();
-        // Moduli, lezioni, iscrizioni e certificati seguono via FK ON DELETE CASCADE.
+        // Moduli, lezioni e iscrizioni seguono via FK ON DELETE CASCADE. Gli
+        // attestati restano, con il loro titolo (ON DELETE SET NULL, 01/01/2027).
         $stmt = Database::connection()->prepare('DELETE FROM courses WHERE id = :id');
         $stmt->execute(['id' => $id]);
     }

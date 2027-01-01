@@ -146,10 +146,17 @@ class DatiPersonaliModel
         }
 
         foreach (self::righe(
-            'SELECT ce.course_id, c.title, ce.certificate_code, ce.issued_at, ce.revoked_at
-               FROM certificates ce JOIN courses c ON c.id = ce.course_id
+            'SELECT ce.course_id, COALESCE(c.title, ce.course_title) AS title, ce.certificate_code, ce.issued_at, ce.revoked_at
+               FROM certificates ce LEFT JOIN courses c ON c.id = ce.course_id
               WHERE ce.user_id = :u ORDER BY ce.issued_at, ce.id', $userId) as $r) {
-            $k = $corso((int) $r['course_id'], $r['title']);
+            // Il corso eliminato lascia l'attestato (01/01/2027): una riga sua.
+            if ($r['course_id'] === null) {
+                $k = 'attestato ' . $r['certificate_code'];
+                $corsi[$k] = ['titolo' => $r['title'] . ' (corso eliminato)'];
+            } else {
+                $k = $corso((int) $r['course_id'], $r['title']);
+            }
+
             $corsi[$k]['certificato'] = $r['certificate_code'];
             $corsi[$k]['emesso'] = $r['issued_at'];
             $corsi[$k]['revocato'] = $r['revoked_at'];

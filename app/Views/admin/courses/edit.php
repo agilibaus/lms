@@ -261,7 +261,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
     <?php /* Il comando e accanto, a 0,92 rem, che cosa sparisce: come in
              «Elimina gruppo» (30/11, Alessandro). Prima la frase stava sopra,
              a 0,8 rem. */ ?>
-    <?php $sparisce = 'Vengono rimossi anche moduli, lezioni, questionari, tentativi, iscrizioni e attestati collegati.'; ?>
+    <?php $sparisce = 'Vengono rimossi anche moduli, lezioni, questionari, tentativi e iscrizioni. Gli attestati già rilasciati restano.'; ?>
     <div class="card">
         <?php /* Una bozza presso il supervisore non si elimina (14/11): prima
                  si riprende. Il comando resta, spento. */ ?>
@@ -272,7 +272,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
             </div>
         <?php else: ?>
         <form action="/admin/courses/<?= $courseId ?>/delete" method="post" class="elimina-riga"
-              onsubmit="return confirm('Eliminare definitivamente questo corso e tutti i dati collegati?');">
+              onsubmit="return confirm('Eliminare definitivamente questo corso e i suoi dati? Gli attestati già rilasciati restano.');">
             <?= Csrf::field() ?>
             <button type="submit" class="link-btn link-btn-danger comando-con-icona"><?= Icona::svg('trash3') ?>Elimina corso</button>
             <p class="form-hint"><?= $sparisce ?></p>
