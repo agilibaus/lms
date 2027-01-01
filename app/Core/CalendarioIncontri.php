@@ -10,6 +10,9 @@ namespace App\Core;
  * tutor quando e' l'ultimo, perche' dopo quello partono gli attestati. Se la
  * data non gli torna, si accorge che ne manca uno. I dati vengono da
  * `IncontriCorsoModel::delGruppo`.
+ *
+ * E la frase di chi elimina un modulo o un corso che ha ancora degli
+ * incontri in calendario (01/01/2027).
  */
 final class CalendarioIncontri
 {
@@ -25,6 +28,23 @@ final class CalendarioIncontri
 
         return $quando . '. Dopo ' . ($quanti === 1 ? 'l’incontro' : 'l’ultimo') . ', chi ha finito ' . $resto
             . ($attestato ? ' riceve l’attestato' : ' completa il corso') . ': se ne manca qualcuno, programmalo prima di quella data.';
+    }
+
+    /**
+     * Un modulo o un corso con incontri non ancora conclusi non si elimina
+     * (01/01/2027, Alessandro): sparirebbero con lui, senza la disdetta agli
+     * invitati e lasciando l'evento su Google. Prima si eliminano da Sessioni
+     * live, che fa tutte e due le cose. `$cosa` e' «Questo modulo» o «Questo
+     * corso»; chi non gestisce le sessioni live (il supervisore) lo chiede.
+     */
+    public static function primaDiEliminare(string $cosa, int $quanti, bool $gestisce): string
+    {
+        $uno = $quanti === 1;
+
+        return $cosa . ' ha ' . ($uno ? '1 incontro' : $quanti . ' incontri') . ' in calendario. '
+            . ($gestisce
+                ? ($uno ? 'Eliminalo' : 'Eliminali') . ' prima da Sessioni live: gli invitati riceveranno la disdetta.'
+                : 'Chiedi all’Amministratore di ' . ($uno ? 'eliminarlo' : 'eliminarli') . ' prima da Sessioni live.');
     }
 
     /** Nell'esito, dopo aver creato, modificato o eliminato un incontro. */

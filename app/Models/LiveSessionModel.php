@@ -267,6 +267,21 @@ class LiveSessionModel
         $stmt->execute(['google_event_id' => $googleEventId, 'meet_link' => $meetLink, 'id' => $id]);
     }
 
+    /**
+     * Quanti incontri non ancora conclusi ha un modulo, o tutti i moduli di
+     * un corso: quelli che se ne andrebbero con lui (01/01/2027).
+     */
+    public static function inCalendario(?int $moduleId, ?int $courseId = null): int
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT COUNT(*) FROM live_sessions ls INNER JOIN modules m ON m.id = ls.module_id
+              WHERE ls.ends_at > NOW() AND ' . ($moduleId !== null ? 'm.id' : 'm.course_id') . ' = :id'
+        );
+        $stmt->execute(['id' => $moduleId ?? $courseId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     public static function delete(int $id): void
     {
         // Le presenze seguono via FK ON DELETE CASCADE.

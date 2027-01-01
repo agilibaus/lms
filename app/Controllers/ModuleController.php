@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Auth\Auth;
 use App\Auth\CourseRights;
+use App\Core\CalendarioIncontri;
 use App\Core\Database;
 use App\Core\DataApertura;
 use App\Core\PrimaDomanda;
@@ -13,6 +14,7 @@ use App\Core\TestoBreve;
 use App\Core\View;
 use App\Models\CourseModel;
 use App\Models\LessonModel;
+use App\Models\LiveSessionModel;
 use App\Models\ModuleModel;
 use App\Models\QuizModel;
 use App\Core\Errore;
@@ -465,6 +467,14 @@ class ModuleController
         if (!$module) {
             Errore::pagina(404, 'Modulo non trovato.');
             return;
+        }
+
+        $incontri = LiveSessionModel::inCalendario((int) $module['id']);
+
+        if ($incontri > 0) {
+            $_SESSION['flash_error'] = CalendarioIncontri::primaDiEliminare('Questo modulo', $incontri, Auth::can('course.edit'));
+            header('Location: /courses/' . $module['course_id']);
+            exit;
         }
 
         ModuleModel::delete((int) $module['id']);

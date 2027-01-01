@@ -8,6 +8,7 @@ use App\Controllers\Admin\TutorWelcomeController;
 use App\Auth\Auth;
 use App\Auth\CourseRights;
 use App\Auth\StudentScope;
+use App\Core\CalendarioIncontri;
 use App\Core\CorsiAPagamento;
 use App\Core\CourseCover;
 use App\Core\Mail\Mailer;
@@ -20,6 +21,7 @@ use App\Models\TreParoleModel;
 use App\Models\EnrollmentModel;
 use App\Models\EnrollmentRequestModel;
 use App\Models\GroupModel;
+use App\Models\LiveSessionModel;
 use App\Models\TutorWelcomeModel;
 use App\Models\UserModel;
 use App\Core\Errore;
@@ -394,6 +396,12 @@ class CourseController extends AdminController
         // `course.delete` ce l'ha solo l'admin, che li modifica tutti; se un
         // giorno lo avesse anche il tutor, cancellerebbe solo i suoi.
         CourseRights::requireEdit((int) $course['id']);
+
+        $incontri = LiveSessionModel::inCalendario(null, (int) $course['id']);
+
+        if ($incontri > 0) {
+            $this->fail(CalendarioIncontri::primaDiEliminare('Questo corso', $incontri, Auth::can('course.edit')), '/admin/courses');
+        }
 
         // Moduli, lezioni, iscrizioni e tentativi vengono eliminati a cascata;
         // gli attestati restano (01/01/2027), e i file caricati in /storage
