@@ -8,6 +8,7 @@ use App\Auth\CourseRights;
 use App\Core\Csrf;
 use App\Core\H5P;
 use App\Core\Icona;
+use App\Core\Percentuale;
 use App\Core\QuizScoring;
 
 /**
@@ -49,7 +50,7 @@ $id = (int) $quiz['id'];
     </div>
 <?php elseif ($best !== null): ?>
     <div class="alert <?= $best['passed'] ? 'alert-success' : 'alert-warning' ?>">
-        Miglior risultato: <?= number_format((float) $best['score_pct'], 0) ?>%
+        Miglior risultato: <?= Percentuale::intera($best['score_pct']) ?>
         (<?= $best['passed'] ? 'superato' : 'non superato' ?>) su <?= (int) $best['attempts'] === 1 ? '1 tentativo' : (int) $best['attempts'] . ' tentativi' ?>.
     </div>
 <?php endif; ?>
@@ -91,7 +92,7 @@ $id = (int) $quiz['id'];
                 <tr role="row">
                     <td role="cell" data-label="Data"><?= htmlspecialchars(Quando::dataOra((string) $attempt['attempted_at'])) ?></td>
                     <td role="cell" data-label="Punteggio">
-                        <?= number_format((float) $attempt['score_pct'], 0) ?>%
+                        <?= Percentuale::intera($attempt['score_pct']) ?>
                         <?php if (($attempt['h5p_raw'] ?? null) !== null && ($attempt['h5p_max'] ?? null) !== null): ?>
                             <span class="cell-sub"><?= htmlspecialchars(H5P::punti((float) $attempt['h5p_raw'], (float) $attempt['h5p_max'])) ?></span>
                         <?php endif; ?>

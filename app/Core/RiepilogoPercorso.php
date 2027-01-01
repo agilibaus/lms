@@ -148,15 +148,6 @@ final class RiepilogoPercorso
     }
 
     /**
-     * Una percentuale senza decimali, per difetto: il 100% solo quando c'e'
-     * davvero tutto (18/12).
-     */
-    public static function percento(float|int|string|null $valore): string
-    {
-        return (int) floor((float) $valore) . '%';
-    }
-
-    /**
      * @param array<string, mixed> $scheda
      * @param array<string, mixed> $corso
      */

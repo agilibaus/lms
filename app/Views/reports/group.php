@@ -7,6 +7,7 @@ use App\Core\Ritorno;
 use App\Core\ContestoStudente;
 use App\Core\Ordinamento;
 use App\Core\Icona;
+use App\Core\Percentuale;
 
 /** @var array $group */
 /** @var array $courses */
@@ -99,7 +100,7 @@ $rows = $ordine->applica($rows);
                         <?php if ($row['completed_at'] !== null): ?>
                             <span class="badge badge-success">Completato</span>
                         <?php endif; ?>
-                        <?= number_format((float) $row['progress_pct'], 0) ?>%
+                        <?= Percentuale::intera($row['progress_pct']) ?>
                     <?php endif; ?>
                 </td>
                 <td role="cell" data-label="Questionari superati" class="col-numero"><?= (int) $row['quizzes_passed'] ?>/<?= (int) $row['quizzes_total'] ?></td>

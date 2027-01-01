@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Core\Percentuale;
 use App\Core\Quando;
-use App\Core\RiepilogoPercorso;
 
 /**
  * «Il tuo percorso» (18/12, Alessandro): il PDF di un corso dello studente,
@@ -89,7 +89,7 @@ $soglie = array_values(array_unique(array_map(static fn (array $q): int => (int)
 
 <h2>Stato di completamento</h2>
 <table class="dati">
-    <tr><td class="voce">Avanzamento</td><td><?= RiepilogoPercorso::percento($corso['progress_pct']) ?></td></tr>
+    <tr><td class="voce">Avanzamento</td><td><?= Percentuale::intera($corso['progress_pct']) ?></td></tr>
     <tr><td class="voce">Completato il</td><td><?= $corso['completed_at'] !== null ? Quando::data((string) $corso['completed_at']) : 'Non ancora' ?></td></tr>
 </table>
 
@@ -135,7 +135,7 @@ $soglie = array_values(array_unique(array_map(static fn (array $q): int => (int)
             <tr>
                 <td><?= $h($q['quiz_title']) ?><br><span class="sotto"><?= $h($q['module_title']) ?></span></td>
                 <td class="n"><?= $tentativi ?></td>
-                <td class="n"><?= $tentativi > 0 && $q['best_score_pct'] !== null ? RiepilogoPercorso::percento($q['best_score_pct']) : '—' ?></td>
+                <td class="n"><?= $tentativi > 0 && $q['best_score_pct'] !== null ? Percentuale::intera($q['best_score_pct']) : '—' ?></td>
                 <td class="n"><?= $tentativi === 0 ? 'Non svolto' : ((int) $q['passed'] === 1 ? 'Superato' : 'Non superato') ?></td>
             </tr>
         <?php endforeach; ?>

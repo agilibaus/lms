@@ -6,6 +6,7 @@ use App\Auth\Auth;
 use App\Controllers\GroupPageController;
 use App\Core\CourseCover;
 use App\Core\Csrf;
+use App\Core\Percentuale;
 use App\Models\CourseModel;
 
 /** @var array $courses */
@@ -91,9 +92,9 @@ use App\Models\CourseModel;
 
                     <?php if (isset($course['progress_pct'])): ?>
                         <div class="progress-bar">
-                            <div class="progress-bar-fill" style="width: <?= (float) $course['progress_pct'] ?>%"></div>
+                            <div class="progress-bar-fill" style="width: <?= Percentuale::intera($course['progress_pct']) ?>"></div>
                         </div>
-                        <span class="cell-sub progress-label"><?= (float) $course['progress_pct'] ?>% completato</span>
+                        <span class="cell-sub progress-label"><?= Percentuale::intera($course['progress_pct']) ?> completato</span>
 
                         <?php
                         /* La frase del rilascio progressivo.

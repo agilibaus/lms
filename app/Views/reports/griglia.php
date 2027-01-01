@@ -8,6 +8,7 @@ use App\Core\ContestoStudente;
 use App\Core\GrigliaCorso;
 use App\Core\Icona;
 use App\Core\Ordinamento;
+use App\Core\Percentuale;
 use App\Core\Xlsx;
 
 /**
@@ -83,7 +84,7 @@ $casella = static function (array $c) use ($esc): string {
         $titolo = 'migliore di ' . (int) $c['tentativi'] . ' ' . ((int) $c['tentativi'] === 1 ? 'tentativo' : 'tentativi');
 
         return '<span' . ($superato ? '' : ' class="griglia-bocciato"') . ' title="' . $esc($titolo) . '">'
-            . $esc(GrigliaCorso::punteggio((float) $c['punteggio']))
+            . $esc(Percentuale::intera($c['punteggio']))
             . ($superato ? ' <span class="griglia-fatto">' . Icona::svg('check-circle-fill') . '</span><span class="sr-only">, superato</span>' : '<span class="sr-only">, non superato</span>')
             . '</span>';
     }
@@ -233,7 +234,7 @@ $casella = static function (array $c) use ($esc): string {
                                 <?php endforeach; ?>
                             <?php endif; ?>
                             <td class="col-numero griglia-avanzamento">
-                                <?= (int) round($s['progress_pct']) ?>%
+                                <?= Percentuale::intera($s['progress_pct']) ?>
                                 <?php if ($s['certificato']): ?>
                                     <span class="cell-sub">attestato</span>
                                 <?php endif; ?>

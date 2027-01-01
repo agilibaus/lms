@@ -10,6 +10,7 @@ use App\Core\Csrf;
 use App\Core\ExStudente;
 use App\Core\Ordinamento;
 use App\Core\Icona;
+use App\Core\Percentuale;
 
 /** @var array $course */
 /** @var array $rows */
@@ -144,7 +145,7 @@ $materiali = $ordineMateriali->applica(array_map(
                     <?php if ($row['completed_at'] !== null): ?>
                         <span class="badge badge-success">Completato</span>
                     <?php endif; ?>
-                    <?= number_format((float) $row['progress_pct'], 0) ?>%
+                    <?= Percentuale::intera($row['progress_pct']) ?>
                 </span></td>
                 <td role="cell" data-label="Lezioni" class="col-numero"><?= (int) $row['lessons_completed'] ?>/<?= (int) $totals['lessons'] ?></td>
                 <?php if ($totals['incontri']): ?>

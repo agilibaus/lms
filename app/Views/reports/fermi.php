@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\ContestoStudente;
 use App\Core\Icona;
 use App\Core\Ordinamento;
+use App\Core\Percentuale;
 use App\Core\StudentiFermi;
 use App\Core\Xlsx;
 
@@ -142,7 +143,7 @@ $legenda = [
                                 <span class="pallino pallino-<?= $esc((string) $r['stato']) ?>" title="<?= $esc($etichetta) ?>" aria-hidden="true"></span>
                                 <span class="sr-only"><?= $esc($etichetta) ?></span>
                             </td>
-                            <td role="cell" data-label="Progresso" class="col-numero"><?= (int) round((float) $r['progress_pct']) ?>%</td>
+                            <td role="cell" data-label="Progresso" class="col-numero"><?= Percentuale::intera($r['progress_pct']) ?></td>
                             <td role="cell" class="col-azioni row-actions">
                                 <a href="<?= $esc(ContestoStudente::link((int) $r['user_id'], 'fermi', (int) $r['course_id'], $_GET)) ?>">Dettaglio</a>
                                 <?php /* L'email gia' indirizzata, con il corso nell'oggetto:

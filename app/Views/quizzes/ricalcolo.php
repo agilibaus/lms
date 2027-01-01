@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Csrf;
+use App\Core\Percentuale;
 
 /**
  * «Ricalcolo dei voti» (16/11, Alessandro, mockup approvato): prima di
@@ -30,7 +31,6 @@ $righe = $riepilogo['righe'];
 
 usort($righe, static fn (array $a, array $b): int => strcasecmp($nomi[$a['user_id']] ?? '', $nomi[$b['user_id']] ?? ''));
 
-$esito = static fn (float $pct, bool $superato): string => number_format($pct, 0) . '%';
 ?>
 <div class="page-header">
     <a href="/quizzes/<?= (int) $quiz['id'] ?>/edit" class="back-link"><span class="back-link-testo"><?= htmlspecialchars((string) $quiz['title']) ?></span></a>
@@ -73,11 +73,11 @@ $esito = static fn (float $pct, bool $superato): string => number_format($pct, 0
                     <tr role="row">
                         <td role="cell" data-label="Studente"><?= htmlspecialchars($nomi[$riga['user_id']] ?? '—') ?></td>
                         <td role="cell" data-label="Prima">
-                            <?= $esito($riga['prima'], $riga['prima_superato']) ?> ·
+                            <?= Percentuale::intera($riga['prima']) ?> ·
                             <?= $riga['prima_superato'] ? 'superato' : 'non superato' ?>
                         </td>
                         <td role="cell" data-label="Dopo">
-                            <?= $esito($riga['dopo'], $riga['dopo_superato']) ?> ·
+                            <?= Percentuale::intera($riga['dopo']) ?> ·
                             <?php if ($riga['dopo_superato'] !== $riga['prima_superato']): ?>
                                 <strong><?= $riga['dopo_superato'] ? 'superato' : 'non superato' ?></strong>
                             <?php else: ?>

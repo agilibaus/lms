@@ -9,6 +9,7 @@ use App\Core\Csrf;
 use App\Core\ExStudente;
 use App\Core\Icona;
 use App\Core\Ordinamento;
+use App\Core\Percentuale;
 
 /** @var array $course */
 /** @var array $requests */
@@ -209,7 +210,7 @@ $enrollments = $ordineIscritti->applica($enrollments);
                     </td>
                     <td role="cell" data-label="Iscritto il"><?= htmlspecialchars(Quando::dataOra((string) $row['enrolled_at'])) ?></td>
                     <td role="cell" data-label="Progresso">
-                        <?= number_format((float) $row['progress_pct'], 0) ?>%
+                        <?= Percentuale::intera($row['progress_pct']) ?>
                         <?php if ($row['completed_at'] !== null): ?>
                             <span class="badge badge-success">Completato</span>
                         <?php endif; ?>

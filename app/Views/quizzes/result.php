@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\UserModel;
+use App\Core\Percentuale;
 use App\Core\Quando;
 use App\Core\Ritorno;
 /** @var array $attempt */
@@ -64,7 +65,7 @@ $soloAperte = $scoredCount === 0 && !$h5p;
     </div>
 <?php else: ?>
     <div class="result-panel <?= $passed ? 'result-passed' : 'result-failed' ?>">
-        <p class="result-score"><?= number_format($scorePct, 0) ?>%</p>
+        <p class="result-score"><?= Percentuale::intera($scorePct) ?></p>
         <p class="result-label"><?= $passed ? 'Questionario superato' : 'Questionario non superato' ?></p>
         <p class="result-detail">
             <?php if ($h5p): ?>
@@ -110,7 +111,7 @@ $soloAperte = $scoredCount === 0 && !$h5p;
 <?php if (!$perStaff): ?>
 <?php if ($best !== null && !$passed): ?>
     <p class="form-hint">
-        Miglior risultato finora: <?= number_format($best['score_pct'], 0) ?>%
+        Miglior risultato finora: <?= Percentuale::intera($best['score_pct']) ?>
         su <?= (int) $best['attempts'] === 1 ? '1 tentativo' : (int) $best['attempts'] . ' tentativi' ?>. I tentativi sono illimitati.
     </p>
 <?php endif; ?>

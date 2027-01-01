@@ -193,8 +193,8 @@ const testo = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, (
         check('la conferma dice che cosa: «da «Emme uno» e «Emme 2» a «Emme uno» e «Emme tre»» e «2 tentativi di 2 studenti»',
             conferma.includes('Hai cambiato le risposte corrette della domanda «[ricalcolo] Quali sono giuste? (corretta)»: da «Emme uno» e «Emme 2» a «Emme uno» e «Emme tre».')
             && conferma.includes('Il ricalcolo cambia il punteggio di 2 tentativi di 2 studenti.'), [conferma.slice(conferma.indexOf('Hai cambiato'), conferma.indexOf('Hai cambiato') + 300)]);
-        check('nella tabella i due studenti il cui miglior risultato cambia (100% → 67%, 67% → 100%)',
-            conferma.includes('Prova 100% · superato 67% · superato') && conferma.includes('Compagno 1 67% · superato 100% · superato')
+        check('nella tabella i due studenti il cui miglior risultato cambia (100% → 66%, 66% → 100%)',
+            conferma.includes('Prova 100% · superato 66% · superato') && conferma.includes('Compagno 1 66% · superato 100% · superato')
             && (conferma.match(/· superato/g) || []).length === 4, [conferma.slice(conferma.indexOf('STUDENTE') - 10, conferma.indexOf('STUDENTE') + 300)]);
         r = await posta(page, '/questions/' + q3, [...campiCorrette, ['conferma_ricalcolo', '1']], indietroDomanda);
         check('«Salva e ricalcola»: corrette «uno e tre», e i due tentativi ricalcolati (66,67% e 100%)',
@@ -230,8 +230,8 @@ const testo = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, (
         const stud = await entra(browser, 'stud@test.it');
         await stud.page.goto(BASE + '/attempts/' + x1);
         const esito = await stud.page.evaluate(() => (document.querySelector('.result-panel')?.textContent || '').replace(/\s+/g, ' ').trim());
-        check('lo studente: «67% Questionario non superato · 2 risposte corrette su 3 · soglia richiesta 71%»',
-            esito.startsWith('67% Questionario non superato 2 risposte corrette su 3 · soglia richiesta 71%'), [esito]);
+        check('lo studente: «66% Questionario non superato · 2 risposte corrette su 3 · soglia richiesta 71%»',
+            esito.startsWith('66% Questionario non superato 2 risposte corrette su 3 · soglia richiesta 71%'), [esito]);
 
         // --- 8. l'H5P: la soglia non si cambia --------------------------------
         const h5p = Number(php(`$pdo->prepare("INSERT INTO quizzes (module_id, title, passing_score_pct, kind, h5p_dir, h5p_library, h5p_file) VALUES (?, '[ricalcolo] H5P', 60, 'h5p', 'q999-aaaaaaaaaaaa', 'H5P.DragText 1.10', 'prova.h5p')")->execute([(int) $argv[1]]);`

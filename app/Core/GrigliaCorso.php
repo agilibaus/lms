@@ -121,14 +121,6 @@ final class GrigliaCorso
         };
     }
 
-    /** Il punteggio come si legge: «90%», «72,5%». */
-    public static function punteggio(float $pct): string
-    {
-        $arrotondato = round($pct, 1);
-
-        return ($arrotondato == (int) $arrotondato ? (string) (int) $arrotondato : str_replace('.', ',', (string) $arrotondato)) . '%';
-    }
-
     /** L'intestazione dell'attivita' nel file scaricato: «M1 · Lezione · Benvenuto!». */
     public static function intestazione(int $modulo, string $tipo, string $titolo): string
     {

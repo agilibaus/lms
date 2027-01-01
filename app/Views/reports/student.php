@@ -10,6 +10,7 @@ use App\Controllers\ReportController;
 use App\Core\Ordinamento;
 use App\Core\Icona;
 use App\Core\ContestoStudente;
+use App\Core\Percentuale;
 use App\Core\Quando;
 
 /** @var array $student */
@@ -171,7 +172,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                     <h2><a href="/reports/courses/<?= (int) $course['course_id'] ?>"><?= htmlspecialchars((string) $course['course_title']) ?></a></h2>
                 <?php endif; ?>
                 <span>
-                    <?= number_format((float) $course['progress_pct'], 0) ?>%
+                    <?= Percentuale::intera($course['progress_pct']) ?>
                     <?php if ($course['completed_at'] !== null): ?>
                         <span class="badge badge-success">Completato</span>
                     <?php endif; ?>
@@ -180,7 +181,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
 
             <?php /* La barra dell'avanzamento (variante C), come in «I miei corsi». */ ?>
             <div class="report-studente-barra" aria-hidden="true">
-                <span style="width: <?= max(0, min(100, (int) round((float) $course['progress_pct']))) ?>%"></span>
+                <span style="width: <?= Percentuale::intera($course['progress_pct']) ?>"></span>
             </div>
             <?php /* Completato con il contenuto di allora (06/11, Alessandro,
                      strada b): se dopo il completamento il corso ha avuto
@@ -241,7 +242,7 @@ $quando = static fn (?string $d): string => ReportController::dateTimeLabel($d);
                             <td role="cell" data-label="Questionario"><?= htmlspecialchars((string) $quiz['quiz_title']) ?></td>
                             <td role="cell" data-label="Modulo"><?= htmlspecialchars((string) $quiz['module_title']) ?></td>
                             <td role="cell" data-label="Tentativi" class="col-numero"><?= (int) $quiz['attempts'] ?></td>
-                            <td role="cell" data-label="Miglior punteggio" class="col-numero"><?= $quiz['best_score_pct'] === null ? '—' : number_format((float) $quiz['best_score_pct'], 0) . '%' ?></td>
+                            <td role="cell" data-label="Miglior punteggio" class="col-numero"><?= $quiz['best_score_pct'] === null ? '—' : Percentuale::intera($quiz['best_score_pct']) ?></td>
                             <td role="cell" data-label="Esito">
                                 <?php $esito = (string) $quiz['esito_etichetta']; ?>
                                 <span class="badge<?= $esito === 'superato' ? ' badge-success' : ($esito === 'non superato' ? ' badge-danger' : '') ?>"><?= htmlspecialchars(Etichetta::maiuscola($esito)) ?></span>

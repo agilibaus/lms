@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Percentuale;
 use App\Core\Quando;
 use App\Core\Ritorno;
 
@@ -85,7 +86,7 @@ $elenco = static function (string $etichetta, array $voci): string {
                 ?>
                 <tr role="row"<?= $questo ? ' aria-current="true"' : '' ?>>
                     <td role="cell" data-label="Data"><?= htmlspecialchars(Quando::dataOra((string) $t['attempted_at'])) ?></td>
-                    <td role="cell" data-label="Punteggio" class="col-numero"><?= $soloAperte ? '—' : number_format((float) $t['score_pct'], 0) . '%' ?></td>
+                    <td role="cell" data-label="Punteggio" class="col-numero"><?= $soloAperte ? '—' : Percentuale::intera($t['score_pct']) ?></td>
                     <td role="cell" data-label="Esito"><span class="badge <?= $superato ? 'badge-success' : 'badge-danger' ?>"><?= $esito ?></span></td>
                     <td role="cell" class="row-actions col-azioni">
                         <?php if ($questo): ?>

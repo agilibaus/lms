@@ -81,8 +81,6 @@ check('un array', G::modulo(['3'], 8) === null, '?modulo[]=3 arriva come array')
 
 echo PHP_EOL . 'Le scritte' . PHP_EOL;
 
-check('il punteggio intero', G::punteggio(90.0) === '90%');
-check('il punteggio con decimali, all italiana', G::punteggio(72.5) === '72,5%');
 check('l intestazione del file', G::intestazione(1, G::LEZIONE, 'Benvenuto!') === 'M1 · Lezione · Benvenuto!');
 
 echo PHP_EOL . "Totale: {$ok} superati, {$fail} falliti" . PHP_EOL;

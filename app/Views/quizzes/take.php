@@ -9,6 +9,7 @@ use App\Auth\CourseRights;
 use App\Controllers\QuizController;
 use App\Core\Csrf;
 use App\Core\Icona;
+use App\Core\Percentuale;
 use App\Core\QuizScoring;
 
 /** @var array $quiz */
@@ -53,7 +54,7 @@ use App\Core\QuizScoring;
     </div>
 <?php elseif ($best !== null): ?>
     <div class="alert <?= $best['passed'] ? 'alert-success' : 'alert-warning' ?>">
-        Miglior risultato: <?= number_format($best['score_pct'], 0) ?>%
+        Miglior risultato: <?= Percentuale::intera($best['score_pct']) ?>
         (<?= $best['passed'] ? 'superato' : 'non superato' ?>) su <?= (int) $best['attempts'] === 1 ? '1 tentativo' : (int) $best['attempts'] . ' tentativi' ?>.
     </div>
 <?php endif; ?>
@@ -198,7 +199,7 @@ use App\Core\QuizScoring;
             <?php foreach ($attempts as $attempt): ?>
                 <tr role="row">
                     <td role="cell" data-label="Data"><?= htmlspecialchars(Quando::dataOra((string) $attempt['attempted_at'])) ?></td>
-                    <td role="cell" data-label="Punteggio"><?= number_format((float) $attempt['score_pct'], 0) ?>%</td>
+                    <td role="cell" data-label="Punteggio"><?= Percentuale::intera($attempt['score_pct']) ?></td>
                     <td role="cell" data-label="Esito"><?= (int) $attempt['passed'] === 1 ? 'Superato' : 'Non superato' ?></td>
                     <td role="cell" class="row-actions col-azioni"><a href="/attempts/<?= (int) $attempt['id'] ?>">Dettaglio</a></td>
                 </tr>

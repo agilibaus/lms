@@ -11,6 +11,7 @@ use App\Core\CourseAccess;
 use App\Core\FileStream;
 use App\Core\H5P;
 use App\Core\H5PArchivio;
+use App\Core\Percentuale;
 use App\Core\QuizScoring;
 use App\Core\Theme;
 use App\Models\EnrollmentModel;
@@ -215,7 +216,7 @@ class H5PController
         $this->json(200, [
             'salvato' => true,
             'messaggio' => 'Tentativo salvato: ' . H5P::punti($punteggio['raw'], $punteggio['max'])
-                . ' (' . number_format($punteggio['pct'], 0) . '%), '
+                . ' (' . Percentuale::intera($punteggio['pct']) . '), '
                 . ($superato ? 'superato.' : 'non superato: la soglia è ' . $soglia . '%.'),
             'superato' => $superato,
             'migliore' => $migliore === null ? null : (float) $migliore['score_pct'],

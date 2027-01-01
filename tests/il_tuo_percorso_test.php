@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /**
- * «Il tuo percorso» (18/12, `RiepilogoPercorso`): i nomi dei file, le
- * percentuali senza decimali, gli incontri del corso e il contenuto del PDF
- * di un corso, prima di Dompdf. La pagina e lo scaricamento li prova
+ * «Il tuo percorso» (18/12, `RiepilogoPercorso`): i nomi dei file,
+ * gli incontri del corso e il contenuto del PDF di un corso, prima di
+ * Dompdf. Le percentuali le prova `tests/percentuali_test.php`. La pagina e lo scaricamento li prova
  * `tests/il_tuo_percorso.js`.
  *
  * Usa lo studente di prova della semina (`stud@test.it`, corso del mondo A):
@@ -50,13 +50,7 @@ check('un titolo senza lettere diventa «Corso»', $nomi[3] === 'Corso.pdf', $no
 check('niente punto prima di .pdf', $nomi[4] === 'Mindfulness per Genitori.pdf', $nomi[4]);
 check('le lettere accentate restano', $nomi[5] === 'Perché sì.pdf', $nomi[5]);
 
-echo "\n2. Le percentuali, senza decimali e per difetto\n";
-check('31,25 → 31%', RiepilogoPercorso::percento('31.25') === '31%');
-check('99,9 → 99%: il 100% solo a corso finito', RiepilogoPercorso::percento(99.9) === '99%');
-check('100 → 100%', RiepilogoPercorso::percento('100.00') === '100%');
-check('vuoto → 0%', RiepilogoPercorso::percento(null) === '0%');
-
-echo "\n3. Gli incontri di un corso\n";
+echo "\n2. Gli incontri di un corso\n";
 $db = Database::connection();
 $corsoA = (int) $db->query("SELECT id FROM courses WHERE title = '[prova-permessi] mondo A'")->fetchColumn();
 $gruppiA = array_map('intval', $db->query("SELECT group_id FROM group_course_access WHERE course_id = {$corsoA}")->fetchAll(PDO::FETCH_COLUMN));
@@ -69,7 +63,7 @@ $righe = [
 $tenuti = array_column(LiveSessionModel::delCorso($righe, $corsoA), 'id');
 check('quelli di un suo modulo e quelli di un suo gruppo senza modulo', $gruppiA !== [] && $tenuti === [1, 3], implode(',', $tenuti));
 
-echo "\n4. Il PDF di un corso\n";
+echo "\n3. Il PDF di un corso\n";
 $uid = (int) $db->query("SELECT id FROM users WHERE email = 'stud@test.it'")->fetchColumn();
 $corso = array_values(array_filter(ReportModel::studentDetail($uid), static fn (array $c): bool => (int) $c['course_id'] === $corsoA))[0] ?? null;
 $scheda = RiepilogoPercorsoModel::scheda($uid);
