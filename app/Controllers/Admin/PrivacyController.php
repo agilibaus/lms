@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Auth\Auth;
+use App\Core\AccountInattivi;
+use App\Core\CancellazioneAccount;
 use App\Core\Privacy;
-use App\Core\Upload;
 use App\Core\View;
+use App\Models\AccountInattiviModel;
 use App\Models\PrivacyModel;
 use App\Models\UserModel;
 
 /**
  * Impostazioni › Privacy (18/11, Alessandro): le richieste di cancellazione
- * dei dati e il testo dell'informativa, con le sue versioni. Solo
- * l'Amministratore (`settings.manage`).
+ * dei dati, gli account inattivi e il testo dell'informativa, con le sue
+ * versioni. Solo l'Amministratore (`settings.manage`).
  */
 class PrivacyController extends AdminController
 {
@@ -27,6 +29,8 @@ class PrivacyController extends AdminController
         View::render('admin/settings/privacy', [
             'pageTitle' => 'Privacy',
             'richieste' => PrivacyModel::richieste(),
+            'inattiviAccesa' => AccountInattivi::accesa(),
+            'inattivi' => AccountInattiviModel::inScadenza(),
             'inVigore' => PrivacyModel::inVigore(),
             'precedenti' => PrivacyModel::precedenti(),
             'adesso' => time(),
@@ -70,6 +74,24 @@ class PrivacyController extends AdminController
     }
 
     /**
+     * «Cancellazione automatica» degli account inattivi (01/01/2027).
+     */
+    public function inattivi(array $params = []): void
+    {
+        Auth::requirePermission('settings.manage');
+
+        $accesa = ($_POST[AccountInattivi::KEY] ?? '0') === '1';
+        AccountInattivi::imposta($accesa, (int) Auth::id());
+
+        $this->success(
+            $accesa
+                ? 'Cancellazione automatica accesa. I primi avvisi partono entro 15 minuti.'
+                : 'Cancellazione automatica spenta. Gli avvisi già mandati non valgono più.',
+            self::PAGINA
+        );
+    }
+
+    /**
      * «Cancella l'account» di chi l'ha chiesto. Solo da qui, solo uno
      * studente con una richiesta aperta: per tutti gli altri c'e' la scheda
      * dell'utente.
@@ -84,17 +106,7 @@ class PrivacyController extends AdminController
             $this->fail('Questa richiesta non c’è più.', self::PAGINA);
         }
 
-        $id = (int) $user['id'];
-
-        // Come `UserController::destroy()`: l'immagine sta su disco e la
-        // cascata del database non la tocca. Il resto (iscrizioni, progressi,
-        // risposte, attestati) se ne va con l'utente.
-        if (!empty($user['avatar_path'])) {
-            @unlink(Upload::absolutePath((string) $user['avatar_path']));
-            @rmdir(Upload::absolutePath('avatars/' . $id));
-        }
-
-        UserModel::delete($id);
+        CancellazioneAccount::esegui($user);
 
         $this->success('Account di ' . $user['full_name'] . ' cancellato.', self::PAGINA);
     }

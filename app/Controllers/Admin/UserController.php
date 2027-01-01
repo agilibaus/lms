@@ -9,6 +9,7 @@ use App\Core\PersonName;
 use App\Auth\Auth;
 use App\Core\AvatarImage;
 use App\Core\CampoContato;
+use App\Core\CancellazioneAccount;
 use App\Core\ColonneGruppo;
 use App\Core\Csv;
 use App\Core\Mail\MailException;
@@ -621,18 +622,9 @@ class UserController extends AdminController
 
     private static function elimina(array $utente): void
     {
-        $id = (int) $utente['id'];
-
-        // L'immagine del profilo sta su disco: la cascata del database non la
-        // tocca, quindi va rimossa qui.
-        if (!empty($utente['avatar_path'])) {
-            @unlink(Upload::absolutePath((string) $utente['avatar_path']));
-            @rmdir(Upload::absolutePath('avatars/' . $id));
-        }
-
-        // Iscrizioni, progressi, tentativi e certificati vengono eliminati a
-        // cascata insieme all'utente: per conservarli, disattivarlo e' preferibile.
-        UserModel::delete($id);
+        // Iscrizioni, progressi, tentativi e attestati se ne vanno con
+        // l'utente: per conservarli, disattivarlo e' preferibile.
+        CancellazioneAccount::esegui($utente);
     }
 
     // ---------------------------------------------------------------

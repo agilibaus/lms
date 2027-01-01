@@ -76,6 +76,13 @@ CREATE TABLE users (
     -- quando lo studente ha chiesto la cancellazione dei suoi dati.
     privacy_version_id INT UNSIGNED NULL DEFAULT NULL,
     deletion_requested_at DATETIME NULL DEFAULT NULL,
+    -- Gli account inattivi (2027_01_01_account_inattivi.sql): i due avvisi
+    -- partiti, il giorno della cancellazione scritto nell'email, e l'ultimo
+    -- avviso non partito. Tutte NULL finche' lo studente non e' in scadenza.
+    inactivity_notice_at   DATETIME NULL DEFAULT NULL,
+    inactivity_reminder_at DATETIME NULL DEFAULT NULL,
+    inactivity_delete_on   DATE NULL DEFAULT NULL,
+    inactivity_failed_at   DATETIME NULL DEFAULT NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     -- Indici con i nomi delle migrazioni che li hanno creati

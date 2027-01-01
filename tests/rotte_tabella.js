@@ -235,6 +235,7 @@ const RIGHE = [
     ['POST', '/admin/settings/comandi/prova',                               '/admin/settings/comandi/prova',                                    'L', '403', '403', '403', '403', '-'],
     ['GET',  '/admin/settings/privacy',                                     '/admin/settings/privacy',                                          'L', '403', '403', '403', '403', 'S'],
     ['POST', '/admin/settings/privacy',                                     '/admin/settings/privacy',                                          'L', '403', '403', '403', '403', '-'],
+    ['POST', '/admin/settings/privacy/inattivi',                            '/admin/settings/privacy/inattivi',                                 'L', '403', '403', '403', '403', '-'],
     ['POST', '/admin/settings/privacy/{id}/cancella',                       '/admin/settings/privacy/{x.studente}/cancella',                    'L', '403', '403', '403', '403', '-'],
     ['GET',  '/admin/settings/posta',                                       '/admin/settings/posta',                                            'L', '403', '403', '403', '403', 'S'],
     ['POST', '/admin/settings/posta',                                       '/admin/settings/posta',                                            'L', '403', '403', '403', '403', '-'],

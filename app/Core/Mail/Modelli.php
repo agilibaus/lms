@@ -214,6 +214,46 @@ final class Modelli
                 'obbligatori' => [],
                 'esempio' => [$link => $esempioLink],
             ],
+            'account_inattivo' => [
+                'gruppo' => 'account',
+                'titolo' => 'Account inattivo, primo avviso',
+                'quando' => 'Allo studente che non accede da quasi 24 mesi, 30 giorni prima della cancellazione dell’account. Solo con la cancellazione automatica accesa in Impostazioni › Privacy.',
+                'oggetto' => 'EMAIL_INATTIVO_OGGETTO',
+                'testo' => 'EMAIL_INATTIVO_TESTO',
+                'predefinito' => [
+                    'Il tuo account verrà cancellato il {data}',
+                    "Ciao {nome},\n\n"
+                    . "al tuo account per i corsi online di {organizzazione} non risultano accessi da quasi 24 mesi. "
+                    . "Il {data} verrà cancellato, con i corsi seguiti, i risultati e gli attestati.\n\n"
+                    . "Se vuoi conservarlo, basta accedere prima di quella data:\n\n"
+                    . "{link}\n\n"
+                    . "Se non ricordi la password, puoi sceglierne una nuova da «Password dimenticata».\n\n"
+                    . "Se l'account non ti serve più, non devi fare niente.",
+                ],
+                'segnaposto' => ['{data}' => 'il giorno della cancellazione', $link => 'la pagina di accesso'],
+                'obbligatori' => ['{data}', $link],
+                'esempio' => ['{data}' => '31/01/2027', $link => $esempioLink],
+            ],
+            'account_inattivo_ultimo' => [
+                'gruppo' => 'account',
+                'titolo' => 'Account inattivo, ultimo avviso',
+                'quando' => '7 giorni prima della cancellazione dell’account, se dopo il primo avviso lo studente non ha fatto accesso.',
+                'oggetto' => 'EMAIL_INATTIVO_ULTIMO_OGGETTO',
+                'testo' => 'EMAIL_INATTIVO_ULTIMO_TESTO',
+                'predefinito' => [
+                    'Ultimo avviso: il tuo account verrà cancellato il {data}',
+                    "Ciao {nome},\n\n"
+                    . "il {data} il tuo account per i corsi online di {organizzazione} verrà cancellato, con i corsi "
+                    . "seguiti, i risultati e gli attestati. Dopo non sarà possibile recuperarli.\n\n"
+                    . "Per conservarlo basta accedere prima di quella data:\n\n"
+                    . "{link}\n\n"
+                    . "Se non ricordi la password, puoi sceglierne una nuova da «Password dimenticata».\n\n"
+                    . "Se l'account non ti serve più, non devi fare niente.",
+                ],
+                'segnaposto' => ['{data}' => 'il giorno della cancellazione', $link => 'la pagina di accesso'],
+                'obbligatori' => ['{data}', $link],
+                'esempio' => ['{data}' => '31/01/2027', $link => $esempioLink],
+            ],
             'iscrizione_confermata' => [
                 'gruppo' => 'iscrizioni',
                 'titolo' => 'Iscrizione confermata',

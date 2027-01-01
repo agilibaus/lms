@@ -333,6 +333,7 @@ $router->post('/admin/settings/comandi', [SettingsController::class, 'updateComa
 $router->post('/admin/settings/comandi/prova', [SettingsController::class, 'testComandi']);
 $router->get('/admin/settings/privacy', [AdminPrivacyController::class, 'index']);
 $router->post('/admin/settings/privacy', [AdminPrivacyController::class, 'salva']);
+$router->post('/admin/settings/privacy/inattivi', [AdminPrivacyController::class, 'inattivi']);
 $router->post('/admin/settings/privacy/{id}/cancella', [AdminPrivacyController::class, 'cancella']);
 $router->get('/admin/settings/posta', [SettingsController::class, 'mail']);
 $router->post('/admin/settings/posta', [SettingsController::class, 'updateMail']);

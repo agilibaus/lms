@@ -10,6 +10,8 @@ declare(strict_types=1);
  * promemoria degli incontri, sette ore prima. Dal 27/12 anche gli attestati
  * dei corsi che prevedono incontri, dopo l'ultimo, e dal 31/12 l'email
  * «Corso completato» dei corsi senza attestato. Vedi `App\Core\Avvisi`.
+ * Dal 01/01/2027, se accesa in Impostazioni › Privacy, la cancellazione
+ * degli account inattivi con i suoi avvisi (`App\Core\AccountInattivi`).
  *
  * Esecuzione da cron, ogni quarto d'ora:
  *
@@ -34,6 +36,7 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../config/config.php';
 
+use App\Core\AccountInattivi;
 use App\Core\Avvisi;
 use App\Core\Env;
 use App\Core\Mail\CodaEmail;
@@ -55,6 +58,7 @@ $inviti = Avvisi::inviti($prova);
 $promemoria = Avvisi::promemoria($prova);
 $attestati = Avvisi::attestati($prova);
 $completati = Avvisi::completati($prova);
+$inattivi = AccountInattivi::giro($prova);
 
 if ($prova) {
     foreach ($conferme['prova'] as $riga) {
@@ -77,11 +81,16 @@ if ($prova) {
         echo '  [prova] corso completato: ' . $riga . PHP_EOL;
     }
 
+    foreach ($inattivi['prova'] as $riga) {
+        echo '  [prova] account inattivo, ' . $riga . PHP_EOL;
+    }
+
     echo date('Y-m-d H:i:s') . ' — prova: ' . count($conferme['prova']) . ' conferme, '
         . count($inviti['prova']) . ' inviti e '
         . count($promemoria['prova']) . ' promemoria da mandare, '
         . count($attestati['prova']) . ' attestati da emettere, '
-        . count($completati['prova']) . " corsi completati da comunicare, niente inviato.\n";
+        . count($completati['prova']) . ' corsi completati da comunicare, '
+        . count($inattivi['prova']) . " account inattivi, niente inviato.\n";
     exit(0);
 }
 
@@ -96,9 +105,11 @@ echo date('Y-m-d H:i:s') . ' — conferme di iscrizione messe in coda: ' . $conf
     . ', promemoria degli incontri messi in coda: ' . $promemoria['mandate']
     . ', attestati emessi: ' . $attestati['emessi']
     . ', corsi completati senza attestato: ' . $completati['mandate']
+    . ', avvisi agli account inattivi: ' . $inattivi['avvisi']
+    . ', account inattivi cancellati: ' . $inattivi['cancellati']
     . '; dalla coda partite: ' . $giro['mandate'] . PHP_EOL;
 
-$fallite = array_merge($conferme['fallite'], $inviti['fallite'], $promemoria['fallite'], $attestati['fallite'], $giro['fallite']);
+$fallite = array_merge($conferme['fallite'], $inviti['fallite'], $promemoria['fallite'], $attestati['fallite'], $inattivi['fallite'], $giro['fallite']);
 
 if ($fallite !== []) {
     echo 'non partite: ' . implode(', ', $fallite) . PHP_EOL;

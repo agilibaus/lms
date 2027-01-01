@@ -166,6 +166,19 @@ class Mailer
         return Modelli::messaggio('password_cambiata', $email, $name, ['{link}' => $link]);
     }
 
+    /**
+     * I due avvisi di un account inattivo (01/01/2027, `AccountInattivi`).
+     */
+    public static function accountInScadenza(string $email, string $name, string $data, string $link, bool $ultimo): Message
+    {
+        return Modelli::messaggio(
+            $ultimo ? 'account_inattivo_ultimo' : 'account_inattivo',
+            $email,
+            $name,
+            ['{data}' => $data, '{link}' => $link]
+        );
+    }
+
     public static function enrollmentConfirmed(string $email, string $name, string $courseTitle, string $link): Message
     {
         return Modelli::messaggio('iscrizione_confermata', $email, $name, ['{corso}' => $courseTitle, '{link}' => $link]);
