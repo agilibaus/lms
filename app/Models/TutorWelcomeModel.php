@@ -118,6 +118,35 @@ final class TutorWelcomeModel
         $stmt->execute(['c' => $courseId, 't' => $tutorId, 'a' => $audio, 'x' => $transcript]);
     }
 
+    /**
+     * I file audio dei benvenuti di un tutor, o di un corso: si leggono prima
+     * di eliminarlo, perche' le righe vanno via con lui (01/01/2027).
+     *
+     * @return list<string>
+     */
+    public static function audioDelTutor(int $tutorId): array
+    {
+        return self::audio('tutor_id', $tutorId);
+    }
+
+    /** @return list<string> */
+    public static function audioDelCorso(int $courseId): array
+    {
+        return self::audio('course_id', $courseId);
+    }
+
+    /**
+     * @param 'tutor_id'|'course_id' $colonna
+     * @return list<string>
+     */
+    private static function audio(string $colonna, int $id): array
+    {
+        $stmt = Database::connection()->prepare("SELECT audio_path FROM course_tutor_welcomes WHERE {$colonna} = :id ORDER BY id");
+        $stmt->execute(['id' => $id]);
+
+        return array_map('strval', array_column($stmt->fetchAll(), 'audio_path'));
+    }
+
     public static function delete(int $id): void
     {
         Database::connection()->prepare('DELETE FROM course_tutor_welcomes WHERE id = :id')->execute(['id' => $id]);

@@ -496,6 +496,49 @@ class UserModel
         $stmt->execute(['id' => $id]);
     }
 
+    /**
+     * Se con l'utente se ne vanno iscrizioni, progressi, tentativi o
+     * attestati: di solito e' uno studente, ma li ha anche chi lo e' stato.
+     */
+    public static function haUnPercorso(int $id): bool
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT EXISTS (SELECT 1 FROM enrollments WHERE user_id = :a)
+                 OR EXISTS (SELECT 1 FROM certificates WHERE user_id = :b)
+                 OR EXISTS (SELECT 1 FROM quiz_attempts WHERE user_id = :c)
+                 OR EXISTS (SELECT 1 FROM lesson_progress WHERE user_id = :d)'
+        );
+        $stmt->execute(['a' => $id, 'b' => $id, 'c' => $id, 'd' => $id]);
+
+        return (int) $stmt->fetchColumn() === 1;
+    }
+
+    /**
+     * Gli assistenti che senza questo tutor non ne affiancano piu' nessuno
+     * (01/01/2027), contando come gia' usciti tutti gli `$eliminati`.
+     *
+     * @param list<int> $eliminati
+     * @return list<string> i nomi
+     */
+    public static function assistentiSoloDi(int $tutorId, array $eliminati): array
+    {
+        $fuori = implode(',', array_map('intval', [$tutorId, ...$eliminati]));
+        $stmt = Database::connection()->prepare(
+            "SELECT a.full_name
+               FROM assistant_tutors x
+              INNER JOIN users a ON a.id = x.assistant_id AND a.role = 'assistente'
+              WHERE x.tutor_id = :id AND a.id NOT IN ({$fuori})
+                AND NOT EXISTS (
+                    SELECT 1 FROM assistant_tutors y
+                     INNER JOIN users t ON t.id = y.tutor_id AND t.role = 'tutor'
+                     WHERE y.assistant_id = a.id AND y.tutor_id NOT IN ({$fuori}))
+              ORDER BY a.full_name"
+        );
+        $stmt->execute(['id' => $tutorId]);
+
+        return array_map('strval', array_column($stmt->fetchAll(), 'full_name'));
+    }
+
     public static function delete(int $id): void
     {
         self::$tutorDiAssistente = [];

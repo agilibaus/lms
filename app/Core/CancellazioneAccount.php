@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Models\CertificateModel;
+use App\Models\TutorWelcomeModel;
 use App\Models\UserModel;
 
 /**
@@ -12,9 +13,9 @@ use App\Models\UserModel;
  * pagina Utenti, da una richiesta dello studente e per inattivita'.
  *
  * Nel database iscrizioni, progressi, risposte e attestati se ne vanno a
- * cascata con l'utente. I file su disco no: la foto del profilo e i PDF
- * degli attestati, che portano il suo nome, si tolgono qui. Prima i PDF
- * restavano in `storage/certificates`.
+ * cascata con l'utente. I file su disco no: la foto del profilo, i PDF
+ * degli attestati, che portano il suo nome, e l'audio dei benvenuti di un
+ * tutor si tolgono qui. Prima i PDF e l'audio restavano in `storage`.
  *
  * Prima il database, poi i file: se il database rifiuta, l'account resta
  * intero.
@@ -28,6 +29,7 @@ final class CancellazioneAccount
     {
         $id = (int) $utente['id'];
         $file = array_column(CertificateModel::forUser($id), 'file_path');
+        $audio = TutorWelcomeModel::audioDelTutor($id);
 
         UserModel::delete($id);
 
@@ -36,6 +38,8 @@ final class CancellazioneAccount
                 @unlink(Upload::absolutePath((string) $percorso));
             }
         }
+
+        array_map(TutorWelcome::delete(...), $audio);
 
         if (!empty($utente['avatar_path'])) {
             @unlink(Upload::absolutePath((string) $utente['avatar_path']));

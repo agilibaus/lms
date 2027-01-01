@@ -704,6 +704,22 @@ class GroupModel
     }
 
     /**
+     * I nomi dei gruppi di un tutor, con il codice (01/01/2027, la conferma
+     * prima di eliminarlo).
+     *
+     * @return list<string>
+     */
+    public static function nomiComeTutor(int $userId): array
+    {
+        $stmt = Database::connection()->prepare(
+            'SELECT ' . self::NOME_STAFF . ' AS nome FROM `groups` g WHERE g.tutor_id = :id ORDER BY g.name, g.code'
+        );
+        $stmt->execute(['id' => $userId]);
+
+        return array_map('strval', array_column($stmt->fetchAll(), 'nome'));
+    }
+
+    /**
      * Un tutor che cambia ruolo non e' piu' il tutor dei suoi gruppi (18/12):
      * restano senza tutor, e l'Amministratore ne assegna uno nuovo. Torna
      * quanti erano.

@@ -16,6 +16,7 @@ use App\Core\Icona;
 
 /** @var list<array<string, mixed>> $eliminabili */
 /** @var list<array<string, mixed>> $bloccati */
+/** @var bool $haUnPercorso se con qualcuno se ne vanno iscrizioni, progressi o attestati */
 
 $quanti = count($eliminabili);
 ?>
@@ -31,13 +32,20 @@ $quanti = count($eliminabili);
                 <li>
                     <?= htmlspecialchars((string) $utente['full_name']) ?>
                     <span class="cell-sub"><?= htmlspecialchars((string) $utente['email']) ?> · <?= htmlspecialchars(Auth::roleLabel($utente['role'] ?? null)) ?></span>
+                    <?php foreach ($utente['conseguenze'] as $riga): ?>
+                        <span class="cell-sub"><?= htmlspecialchars((string) $riga) ?></span>
+                    <?php endforeach; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
         <p class="form-hint">
-            <?= $quanti === 1 ? 'Con l\'utente vengono eliminati' : 'Con gli utenti vengono eliminati' ?>
-            iscrizioni, progressi, tentativi dei questionari e attestati.
-            Per conservarli, <?= $quanti === 1 ? 'disattivalo' : 'disattivali' ?> da «Modifica».
+            <?php if ($haUnPercorso): ?>
+                <?= $quanti === 1 ? 'Con l\'utente vengono eliminati' : 'Con gli utenti vengono eliminati' ?>
+                iscrizioni, progressi, tentativi dei questionari e attestati.
+                Per conservarli, <?= $quanti === 1 ? 'disattivalo' : 'disattivali' ?> da «Modifica».
+            <?php else: ?>
+                Per conservare <?= $quanti === 1 ? 'l’account, disattivalo' : 'gli account, disattivali' ?> da «Modifica».
+            <?php endif; ?>
         </p>
 
         <form action="/admin/users/elimina" method="post" class="form-actions">

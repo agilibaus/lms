@@ -13,6 +13,7 @@ use App\Core\CorsiAPagamento;
 use App\Core\CourseCover;
 use App\Core\Mail\Mailer;
 use App\Core\TestoBreve;
+use App\Core\TutorWelcome;
 use App\Core\Url;
 use App\Core\UscitaIncontri;
 use App\Core\View;
@@ -406,8 +407,11 @@ class CourseController extends AdminController
 
         // Moduli, lezioni, iscrizioni e tentativi vengono eliminati a cascata;
         // gli attestati restano (01/01/2027), e i file caricati in /storage
-        // restano su disco.
+        // restano su disco, tranne l'audio dei benvenuti: e' la voce di una
+        // persona, e senza il corso nessuna pagina lo raggiunge piu'.
+        $audio = TutorWelcomeModel::audioDelCorso((int) $course['id']);
         CourseModel::delete((int) $course['id']);
+        array_map(TutorWelcome::delete(...), $audio);
 
         $this->success('Corso eliminato.', '/admin/courses');
     }

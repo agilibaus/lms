@@ -24,6 +24,7 @@ use App\Core\Settings;
 use App\Core\StatoAccount;
 use App\Core\TentativiAccesso;
 use App\Core\UscitaIncontri;
+use App\Core\UscitaTutor;
 use App\Core\View;
 use App\Core\Xlsx;
 use App\Models\EnrollmentModel;
@@ -482,10 +483,22 @@ class UserController extends AdminController
             }
         }
 
+        // Che cosa succede eliminando un tutor, sotto il suo nome, e se con
+        // qualcuno se ne vanno iscrizioni o attestati (01/01/2027): anche uno
+        // studente diventato staff li ha ancora.
+        $ids = array_map(static fn (array $u): int => (int) $u['id'], $eliminabili);
+        $haUnPercorso = false;
+
+        foreach ($eliminabili as $i => $utente) {
+            $eliminabili[$i]['conseguenze'] = $utente['role'] === 'tutor' ? UscitaTutor::righe((int) $utente['id'], $ids) : [];
+            $haUnPercorso = $haUnPercorso || $utente['role'] === 'studente' || UserModel::haUnPercorso((int) $utente['id']);
+        }
+
         View::render('admin/users/elimina', [
             'pageTitle' => count($eliminabili) === 1 ? 'Eliminare un utente?' : 'Eliminare ' . count($eliminabili) . ' utenti?',
             'eliminabili' => $eliminabili,
             'bloccati' => $bloccati,
+            'haUnPercorso' => $haUnPercorso,
         ]);
     }
 
@@ -513,6 +526,7 @@ class UserController extends AdminController
 
         $eliminati = [];
         $rifiuti = [];
+        $senzaTutor = 0;
 
         foreach ($utenti as $utente) {
             $motivo = self::motivoPerNonEliminare($utente);
@@ -522,6 +536,7 @@ class UserController extends AdminController
                 continue;
             }
 
+            $senzaTutor += $utente['role'] === 'tutor' ? GroupModel::quantiComeTutor((int) $utente['id']) : 0;
             self::elimina($utente);
             $eliminati[] = (string) $utente['full_name'];
         }
@@ -535,9 +550,10 @@ class UserController extends AdminController
         }
 
         $this->success(
-            count($eliminati) === 1
+            (count($eliminati) === 1
                 ? 'Utente eliminato: ' . $eliminati[0] . '.'
-                : count($eliminati) . ' utenti eliminati: ' . implode(', ', $eliminati) . '.',
+                : count($eliminati) . ' utenti eliminati: ' . implode(', ', $eliminati) . '.')
+                . UscitaTutor::dopo($senzaTutor),
             '/admin/users'
         );
     }
