@@ -135,6 +135,7 @@
         var n = f.querySelector('.lezione-h5p-nota');
 
         if (n) {
+            n.hidden = false;
             n.textContent = testo;
             n.classList.add('lezione-h5p-errore');
         }

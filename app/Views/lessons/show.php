@@ -85,7 +85,10 @@ $esercizio = static function (int $id) use ($h5pPerId): string {
         . ' data-titolo="' . htmlspecialchars('Esercizio interattivo: ' . $titolo) . '">'
         . '<div class="h5p-contenitore"></div>'
         . '<noscript><p class="empty-state">Per usare questo esercizio serve JavaScript attivo nel browser.</p></noscript>'
-        . '<figcaption class="lezione-h5p-nota">Esercizio interattivo · non dà una valutazione</figcaption>'
+        // Vuota e nascosta: serve solo a dire che l'esercizio non si carica
+        // (h5p-lezione.js). La scritta «non dà una valutazione» e' stata
+        // tolta il 02/01/2027 (Alessandro): confondeva e basta.
+        . '<figcaption class="lezione-h5p-nota" hidden></figcaption>'
         . '</figure>';
 };
 
