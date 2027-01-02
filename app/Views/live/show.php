@@ -93,10 +93,13 @@ $apribile = (bool) ($session['joinable'] ?? false);
 <section class="card">
     <?php /* Il titolo e la frase dicono che cosa fare (02/01/2027,
              Alessandro); da dove viene il link interessa solo a chi
-             organizza. */ ?>
-    <h2><?= !empty($session['meet_link']) && !$isPast ? 'Partecipa all’incontro' : 'Collegamento' ?></h2>
+             organizza. A incontro finito il titolo da' la notizia, e del
+             link non si parla piu'. */ ?>
+    <h2><?= $isPast ? 'Incontro concluso' : (!empty($session['meet_link']) ? 'Partecipa all’incontro' : 'Collegamento') ?></h2>
 
-    <?php if (!empty($session['meet_link'])): ?>
+    <?php if ($isPast): ?>
+        <p class="riquadro-intro">Non è più possibile entrare.<?= $hasJoined ? ' Il tuo ingresso è stato registrato.' : '' ?></p>
+    <?php elseif (!empty($session['meet_link'])): ?>
         <?php if ($canManage): ?>
             <p class="riquadro-intro">
                 <?= !empty($session['google_event_id'])
@@ -104,9 +107,7 @@ $apribile = (bool) ($session['joinable'] ?? false);
                     : 'Link inserito manualmente: questa sessione non è sincronizzata con Google Calendar.' ?>
             </p>
         <?php endif; ?>
-        <?php if ($isPast): ?>
-            <p class="empty-state-small">La sessione è conclusa.</p>
-        <?php elseif ($apribile): ?>
+        <?php if ($apribile): ?>
             <?php /* La riunione si apre in una seconda scheda: chiudendo Meet si
                      ritrova Pistacchio dov'era, senza dover tornare indietro.
                      Google non offre un modo per rimandare al mittente chi esce

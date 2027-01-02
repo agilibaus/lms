@@ -157,11 +157,20 @@ function togli() {
         t = await riquadro(page, adesso);
         check('quando si può entrare: il pulsante, senza la frase su Google', t.startsWith('Partecipa all’incontro Entra nella sessione') && !t.includes('Google'), [t]);
         t = await riquadro(page, concluso);
-        check('concluso: «Partecipa» non si dice più', t === 'Collegamento La sessione è conclusa.', [t]);
+        check('concluso, per chi non risulta entrato', t === 'Incontro concluso Non è più possibile entrare.', [t]);
+        nuovo("INSERT INTO live_session_attendance (session_id, user_id, joined_at) SELECT ?, id, NOW() - INTERVAL 2 DAY FROM users WHERE email = 'stud@test.it'", concluso);
+        t = await riquadro(page, concluso);
+        check('concluso, per chi è entrato', t === 'Incontro concluso Non è più possibile entrare. Il tuo ingresso è stato registrato.', [t]);
+        nuovo('UPDATE live_sessions SET meet_link = NULL WHERE id = ?', concluso);
+        t = await riquadro(page, concluso);
+        check('concluso senza link: lo stesso riquadro', t.startsWith('Incontro concluso Non è più possibile entrare.'), [t]);
+        nuovo("UPDATE live_sessions SET meet_link = 'https://meet.google.com/abc-defg-hij' WHERE id = ?", concluso);
 
         const admin = await entra('admin@test.it');
         t = await riquadro(admin, futuro);
         check('chi organizza legge anche da dove viene il link', t.includes('Link creato da Google Calendar insieme all’evento.') && t.includes('Potrai entrare il') && !t.includes('Aggiungi al calendario'), [t]);
+        t = await riquadro(admin, concluso);
+        check('chi organizza, a incontro concluso: niente frase su Google', t === 'Incontro concluso Non è più possibile entrare.', [t]);
     } finally {
         await browser.close();
         togli();
