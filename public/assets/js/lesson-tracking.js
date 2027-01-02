@@ -229,10 +229,33 @@
             return;
         }
 
+        // Per «Segna come completata» (lesson-video.js, 02/01/2027): il
+        // lettore c'è, il video scorre, il video non va. Scorre quando il
+        // secondo avanza rispetto al primo che il lettore ha detto: il primo
+        // da solo può arrivare anche a video fermo.
+        var partenza = null;
+        var scorre = false;
+
+        function avvisa(nome) {
+            box.dispatchEvent(new CustomEvent(nome));
+        }
+
         player.on('ready', function () {
+            avvisa('lezione:lettore-pronto');
+            player.on('error', function () {
+                avvisa('lezione:lettore-errore');
+            });
+
             player.on('timeupdate', function (stato) {
                 if (stato && typeof stato.seconds === 'number') {
                     avanza(stato.seconds);
+
+                    if (partenza === null) {
+                        partenza = stato.seconds;
+                    } else if (!scorre && stato.seconds > partenza) {
+                        scorre = true;
+                        avvisa('lezione:video-scorre');
+                    }
                 }
 
                 if (stato && typeof stato.duration === 'number' && stato.duration > 0) {

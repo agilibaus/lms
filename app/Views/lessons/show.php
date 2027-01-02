@@ -247,12 +247,13 @@ $embed = VideoEmbed::render($lesson['video_provider'], $lesson['video_ref'], (in
              se il JavaScript non c'e' o qualcosa va storto, lo studente puo'
              comunque concludere la lezione. Uno bloccato e' un danno vero;
              uno che segna senza aver premuto play e' un fastidio. */ ?>
-    <form action="/lessons/<?= (int) $lesson['id'] ?>/complete" method="post">
+    <form action="/lessons/<?= (int) $lesson['id'] ?>/complete" method="post" class="comando-con-frase">
         <?= Csrf::field() ?>
         <button type="submit" class="btn btn-primary" data-completa>Segna come completata</button>
         <?php /* La frase la scrive lesson-completa.js, con quello che
-                 manca: «Guarda il video», «fai l'esercizio», o tutti e due. */ ?>
-        <span class="form-hint" data-avviso-completa role="status" hidden></span>
+                 manca: «Guarda il video», «fai l'esercizio», o tutti e due.
+                 Sotto il pulsante, non di fianco (02/01/2027, Alessandro). */ ?>
+        <p class="form-hint" data-avviso-completa role="status" hidden></p>
     </form>
 <?php endif; ?>
 

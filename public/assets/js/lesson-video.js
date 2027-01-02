@@ -10,6 +10,11 @@
  * allegati o esercizi (il riquadro lo dichiara con data-attende-avvio).
  * La frase sotto il pulsante la compone lesson-completa.js.
  *
+ * Il video di un servizio esterno sblocca il pulsante quando scorre davvero,
+ * non quando si tocca la copertina (02/01/2027, Alessandro): Safari su iPhone
+ * non lo fa partire da solo, e al primo tocco il pulsante era già acceso. Che
+ * scorra lo dice il lettore, attraverso lesson-tracking.js.
+ *
  * La copertina è nascosta nell'HTML e la scopre questo script: senza
  * JavaScript resta invisibile e il player si comporta come ha sempre fatto,
  * invece di lasciare davanti un'immagine che nessuno può togliere.
@@ -66,11 +71,32 @@
         window.LezioneCompleta.manca('video', 'guarda il video');
     }
 
-    function started() {
-        // Riprendere dal minuto 7 conta come avvio: chi torna su una lezione
-        // gia' cominciata non deve rifarla da capo per sbloccare il pulsante.
+    // Quanto si aspetta che il lettore esterno dia segno di sé. Se tace (rete,
+    // libreria assente, un servizio che non parla con la pagina) il pulsante
+    // si sblocca lo stesso: uno studente bloccato e' un danno vero.
+    var ATTESA_LETTORE_MS = 10000;
+    var attesa = null;
+
+    // Riprendere dal minuto 7 conta come avvio: chi torna su una lezione
+    // gia' cominciata non deve rifarla da capo per sbloccare il pulsante.
+    function sblocca() {
+        window.clearTimeout(attesa);
         remember();
         unlock();
+    }
+
+    box.addEventListener('lezione:lettore-pronto', function () {
+        window.clearTimeout(attesa);
+    });
+    box.addEventListener('lezione:video-scorre', sblocca);
+    box.addEventListener('lezione:lettore-errore', sblocca);
+
+    function started() {
+        if (iframe === null) {
+            sblocca();
+        } else {
+            attesa = window.setTimeout(sblocca, ATTESA_LETTORE_MS);
+        }
 
         // Lo sa anche chi si occupa della modalità senza distrazioni: prima
         // dell'avvio il player è nascosto dietro la copertina, e allargarlo

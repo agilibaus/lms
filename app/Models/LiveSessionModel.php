@@ -79,8 +79,11 @@ class LiveSessionModel
      * diversi: e' la trappola di §5, gia' pagata una volta con i tempi di
      * fruizione.
      */
+    /** Da quanti minuti prima dell'inizio si entra. */
+    public const MINUTI_PRIMA = 15;
+
     private const FINESTRA_SELECT =
-        '(NOW() >= DATE_SUB(ls.starts_at, INTERVAL 15 MINUTE) AND NOW() <= ls.ends_at) AS joinable,
+        '(NOW() >= DATE_SUB(ls.starts_at, INTERVAL ' . self::MINUTI_PRIMA . ' MINUTE) AND NOW() <= ls.ends_at) AS joinable,
          (NOW() >= ls.starts_at AND NOW() <= ls.ends_at) AS started';
 
     private const BASE_SELECT =

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Auth\Auth;
 use App\Controllers\GroupPageController;
 use App\Models\GroupModel;
+use App\Models\LiveSessionModel;
 use App\Core\Ritorno;
 use App\Core\Csrf;
 use App\Core\Mail\CodaEmail;
@@ -90,14 +91,19 @@ $apribile = (bool) ($session['joinable'] ?? false);
 <?php endif; ?>
 
 <section class="card">
-    <h2>Collegamento</h2>
+    <?php /* Il titolo e la frase dicono che cosa fare (02/01/2027,
+             Alessandro); da dove viene il link interessa solo a chi
+             organizza. */ ?>
+    <h2><?= !empty($session['meet_link']) && !$isPast ? 'Partecipa all’incontro' : 'Collegamento' ?></h2>
 
     <?php if (!empty($session['meet_link'])): ?>
-        <p class="riquadro-intro">
-            <?= !empty($session['google_event_id'])
-                ? 'Link creato da Google Calendar insieme all’evento.'
-                : 'Link inserito manualmente: questa sessione non è sincronizzata con Google Calendar.' ?>
-        </p>
+        <?php if ($canManage): ?>
+            <p class="riquadro-intro">
+                <?= !empty($session['google_event_id'])
+                    ? 'Link creato da Google Calendar insieme all’evento.'
+                    : 'Link inserito manualmente: questa sessione non è sincronizzata con Google Calendar.' ?>
+            </p>
+        <?php endif; ?>
         <?php if ($isPast): ?>
             <p class="empty-state-small">La sessione è conclusa.</p>
         <?php elseif ($apribile): ?>
@@ -112,7 +118,14 @@ $apribile = (bool) ($session['joinable'] ?? false);
             </p>
             <p class="form-hint">Si apre in una nuova scheda: questa pagina resta aperta.</p>
         <?php else: ?>
-            <p class="empty-state-small">Si entra da 15 minuti prima.</p>
+            <?php $daQuando = $startsAt->modify('-' . LiveSessionModel::MINUTI_PRIMA . ' minutes'); ?>
+            <p class="riquadro-intro">
+                Potrai entrare il <?= htmlspecialchars($daQuando->format('d/m/Y')) ?> dalle <?= htmlspecialchars($daQuando->format('H:i')) ?>,
+                <?= LiveSessionModel::MINUTI_PRIMA ?> minuti prima dell’inizio. Torna su questa pagina: troverai il pulsante «Entra nella sessione».
+            </p>
+            <?php if (Auth::hasRole('studente')): ?>
+                <p><a href="/agenda/evento/<?= $id ?>.ics">Aggiungi al calendario</a></p>
+            <?php endif; ?>
         <?php endif; ?>
         <?php if ($hasJoined): ?>
             <p class="form-hint">Il tuo ingresso è stato registrato.</p>
