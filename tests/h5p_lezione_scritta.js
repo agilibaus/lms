@@ -1,8 +1,11 @@
 /**
  * Sotto un esercizio H5P della lezione non c'e' piu' nessuna scritta
  * (02/01/2027, Alessandro); se l'esercizio non si carica, lo si dice ancora.
+ * Sul telefono non c'e' nemmeno la cornice, nelle lezioni e nei questionari;
+ * su tablet e computer resta.
  *
- * Crea un corso con una lezione e un contenuto H5P; alla fine toglie tutto.
+ * Crea un corso con una lezione, un contenuto H5P e un questionario H5P; alla
+ * fine toglie tutto.
  *
  * Esecuzione:  node tests/h5p_lezione_scritta.js   (server di sviluppo
  * acceso, semina dei permessi fatta: entra come stud@test.it)
@@ -59,6 +62,7 @@ function togli() {
         $z->close();
         $a = App\\Core\\H5PArchivio::apriPerLezione($f, (int) $argv[1]); unlink($f);
         App\\Models\\LessonH5PModel::create((int) $argv[1], $a, "prova.h5p"); echo $a["dir"];`, lezione).trim();
+    const quiz = nuovo("INSERT INTO quizzes (module_id, title, kind, h5p_dir, h5p_library, h5p_file) VALUES (?, 'Questionario', 'h5p', ?, 'H5P.MultiChoice 1.16', 'prova.h5p')", modulo, cartella);
     const browser = await chromium.launch();
 
     try {
@@ -79,6 +83,32 @@ function togli() {
             return { testo: f.innerText.trim(), sotto: f.getBoundingClientRect().bottom - f.querySelector('.h5p-contenitore').getBoundingClientRect().bottom };
         });
         check('sotto l\'esercizio nessuna scritta e nessuno spazio vuoto', sotto.testo === '' && sotto.sotto < 1, [JSON.stringify(sotto)]);
+
+        // Il questionario si apre a lezioni fatte.
+        nuovo("INSERT INTO lesson_progress (user_id, lesson_id, completed_at) SELECT id, ?, NOW() FROM users WHERE email = 'stud@test.it'", lezione);
+        await page.route('**/quizzes/' + quiz + '/h5p/**', () => {});
+        const cornice = async (indirizzo) => {
+            await page.goto(BASE + indirizzo, { waitUntil: 'domcontentloaded' });
+            return page.evaluate(() => {
+                const c = document.querySelector('.h5p-contenitore');
+                if (c === null) { return 'manca: ' + location.pathname; }
+                const s = getComputedStyle(c);
+                return [s.paddingLeft, s.borderTopWidth, s.borderTopLeftRadius, s.backgroundColor].join(' ');
+            });
+        };
+        const senza = '0px 0px 0px rgba(0, 0, 0, 0)';
+        for (const [nome, indirizzo] of [['lezione', '/lessons/' + lezione], ['questionario', '/quizzes/' + quiz]]) {
+            await page.setViewportSize({ width: 393, height: 760 });
+            const telefono = await cornice(indirizzo);
+            check(nome + ', telefono: niente cornice', telefono === senza, [telefono]);
+            await page.setViewportSize({ width: 768, height: 1000 });
+            const tablet = await cornice(indirizzo);
+            await page.setViewportSize({ width: 1100, height: 760 });
+            const computer = await cornice(indirizzo);
+            check(nome + ', tablet e computer: la cornice resta', tablet === computer && computer.startsWith('16px 1px ') && computer.endsWith('rgb(255, 255, 255)'), [tablet, computer]);
+        }
+        const tema = await (await page.request.get(BASE + '/h5p/tema.css')).text();
+        check('il fondo bianco di H5P si toglie', /\.h5p-content > \.h5p-question \{\s*background-color: transparent;/.test(tema));
 
         await page.unroute(esercizio);
         await page.route(esercizio, (r) => r.abort());

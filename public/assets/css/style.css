@@ -5997,6 +5997,18 @@ fieldset.checkbox-group .form-hint {
     background: transparent !important;
 }
 
+/* Sul telefono niente cornice (02/01/2027, Alessandro): l'esercizio prende
+   tutta la larghezza, allineato al testo. Il fondo che H5P mette da se' lo
+   toglie /h5p/tema.css. */
+@media (max-width: 40rem) {
+    .h5p-contenitore {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+    }
+}
+
 /* Il questionario superato al 100%: visibile ma spento. */
 .quiz-concluso-avviso {
     display: flex;

@@ -236,6 +236,11 @@ class H5PController
      * con i colori di H5P. I colori vengono da `Theme::valori()`, che li ha gia' controllati;
      * il verde e il rosso di giusto e sbagliato restano quelli di H5P,
      * perche' hanno un significato.
+     *
+     * Il fondo bianco dell'esercizio si toglie (02/01/2027): su computer c'e'
+     * quello del riquadro, sul telefono il riquadro non c'e' e resterebbe un
+     * rettangolo bianco. Solo quello piu' esterno: una domanda dentro una
+     * presentazione il suo fondo lo tiene, puo' stare sopra un'immagine.
      */
     public function tema(array $params = []): void
     {
@@ -258,6 +263,12 @@ class H5PController
         // propri (H5PFontIcons, FontAwesome), che non vanno sostituiti.
         echo 'html body, .h5p-content, .h5p-content *:not(.fa):not([class*="icon"]):not([class*="Icon"]){font-family:' . $carattere . "}\n";
         echo <<<'CSS'
+html,
+body,
+.h5p-content,
+.h5p-content > .h5p-question {
+    background-color: transparent;
+}
 .h5p-joubelui-button,
 .h5p-question-buttons .h5p-joubelui-button {
     background: var(--h5p-primario);
